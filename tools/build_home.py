@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Builds index.html for the physics-simulations repo: hero, topic chips, preview cards, search.
+
+Run from anywhere:  python3 tools/build_home.py
+To add a simulation to the menu, add a (file-name-without-.html, title, description) entry to the right topic in TOPICS below,
+make sure assets/previews/<file-name>.jpg exists (python3 tools/preview.py <file-name>), then run this script."""
+import html, os, re
+
+REPO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '')  # the repository root
+
+ICONS = {
+  'forces': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/><path d="M12 7V2.5M10 4l2-2 2 2M12 17v4.5M10 20l2 2 2-2M7 12H2.5M4 10l-2 2 2 2M17 12h4.5M20 10l2 2-2 2"/></svg>',
+  'circular': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4h4M14.5 1.8L17 4l-2.5 2.2"/><circle cx="6.3" cy="17.7" r="1.6"/></svg>',
+  'momentum': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="7" height="6" rx="1"/><rect x="15" y="9" width="7" height="6" rx="1"/><path d="M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5"/><path d="M3 18.5h18"/></svg>',
+  'energy': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V13h4v8M10 21V5h4v16M16 21v-11h4v11M2.5 21h19"/></svg>',
+  'rotation': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17.5 2v4.5H13"/><circle cx="12" cy="12" r="1.4"/></svg>',
+  'projectile': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20C6 6 14 4 21.5 20" stroke-dasharray="1 2.6"/><circle cx="12" cy="7.2" r="2"/><path d="M2 21h20"/></svg>',
+  'oscillation': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l1.4-4 2.4 8 2.4-8 2.4 8 2.4-8 1.4 4H22"/></svg>',
+  'fluids': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0"/></svg>',
+  'lab': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.5 19a1.6 1.6 0 0 0 1.4 2.4h12.2a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>',
+}
+
+TOPICS = [
+ ('forces', 'Forces and Free-Body Diagrams', 'Balanced and unbalanced forces, drawn and checked.', [
+   ('free-body-diagram-challenge', 'Free-Body Diagram Challenge', 'Draw the forces for every scenario in the unit.'),
+   ('free-body-diagrams-everyday-forces', 'Everyday Forces', 'Free-body diagrams for situations from daily life.'),
+   ('free-body-diagrams-components', 'Components', 'Forces on slopes and at angles, split into parts.'),
+   ('free-body-diagrams-pulleys', 'Pulleys', 'Connected objects and pulley systems.'),
+ ]),
+ ('circular', 'Circular Motion and Gravity', 'What pulls an object toward the center, from spinning hammers to orbiting planets.', [
+   ('circular-motion-challenge', 'Circular Motion Challenge', 'Horizontal and vertical circles, all in one place.'),
+   ('circular-motion-horizontal-circles', 'Horizontal Circles', 'Circular Motion Challenge, horizontal circles only.'),
+   ('circular-motion-vertical-circles', 'Vertical Circles', 'Circular Motion Challenge, vertical circles only.'),
+   ('driving-around-curves', 'Driving Around Curves', 'Steer a car around a curve and find the force that turns it.'),
+   ('hammer-throw-lab', 'Hammer Throw Lab', 'Investigate the circular motion of a hammer throw.'),
+   ('gravity-of-orbits', 'Gravity of Orbits', 'Explore gravitational force and orbits.'),
+   ('newtons-cannon', "Newton's Cannon", 'Fire faster and faster until the shot goes into orbit.'),
+ ]),
+ ('momentum', 'Momentum and Collisions', 'Impulse, momentum bar graphs, collisions and explosions.', [
+   ('collision-carts', 'Collision Carts', 'Two-cart collisions and explosions with momentum bar graphs.'),
+   ('momentum-challenge', 'Momentum Challenge', 'Build momentum bar graphs for twelve problems.'),
+   ('momentum-problem-practice', 'Momentum Problem Practice', 'Step-by-step conservation and impulse problems.'),
+ ]),
+ ('energy', 'Energy', 'Where the energy starts, where it goes, and what does the work.', [
+   ('energy-bar-graph-challenge', 'Energy Bar Graph Challenge', 'Choose the system and build the energy bar graphs.'),
+ ]),
+ ('rotation', 'Rotation', 'Torque, angular momentum and rotational energy.', [
+   ('rotational-motion-challenge', 'Rotational Motion Challenge', 'Torque diagrams, angular momentum and rotational energy.'),
+ ]),
+ ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
+   ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
+   ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
+   ('ballistic-cart', 'Ballistic Cart', 'Predict where a ball launched from a moving cart will land.'),
+   ('feed-the-monkey', 'Feed the Monkey', 'Aim a banana launcher at a hungry monkey.'),
+ ]),
+ ('oscillation', 'Oscillations', 'Springs and simple harmonic motion.', [
+   ('spring-oscillators', 'Spring Oscillators', 'Horizontal and vertical springs with graphs and energy.'),
+ ]),
+ ('fluids', 'Fluids and Pressure', 'Buoyancy, pressure and flow.', [
+   ('fluid-mechanics-challenge', 'Fluid Mechanics Challenge', 'Buoyancy free-body diagrams and Bernoulli energy bar graphs.'),
+   ('pressure-and-buoyancy-lab', 'Pressure and Buoyancy Lab', 'Balloons, air molecules and the forces on them.'),
+   ('bernoullis-principle', "Bernoulli's Principle", 'Watch pressure and speed change as fluid flows.'),
+ ]),
+ ('lab', 'Lab Investigations', 'Virtual versions of the investigation labs, plus a graphing tool.', [
+   ('wheels-to-watts-virtual-lab', 'Wheels to Watts', 'Waterwheel energy conversion lab.'),
+   ('thermal-tales-virtual-lab', 'Thermal Tales', 'Calorimetry and heat transfer lab.'),
+   ('induction-junction-virtual-lab', 'Induction Junction', 'Circuits and electromagnetic induction lab.'),
+   ('determining-coefficients-of-friction', 'Coefficients of Friction', 'Turntable, force sensor pull and tilting ramp labs.'),
+   ('determining-acceleration-due-to-gravity', 'Acceleration Due to Gravity', 'Freefall and pendulum labs.'),
+   ('determining-the-spring-constant', 'Determining the Spring Constant', 'Hanging spring, spring gun, launcher and oscillating spring labs.'),
+   ('basic-graphing-studio', 'Graphing and Linearization Studio', 'Graph your data and find the mathematical model.'),
+ ]),
+]
+
+def flags(slug):
+    src = open(REPO + slug + '.html', encoding='utf-8').read()
+    low = src.lower()
+    scored = ('redobox' in low) or ('half credit' in low)
+    pdf = 'jspdf' in low
+    return scored, pdf
+
+nav, sections = [], []
+count = 0
+for tid, title, blurb, items in TOPICS:
+    nav.append(f'<a href="#{tid}"><span class="ico">{ICONS[tid]}</span>{html.escape(title)}</a>')
+    cards = []
+    for slug, t, d in items:
+        assert os.path.exists(REPO + slug + '.html'), slug
+        assert os.path.exists(REPO + 'assets/previews/' + slug + '.jpg'), slug
+        scored, pdf = flags(slug)
+        tags = ''
+        if scored: tags += '<span class="tag scored">Scored</span>'
+        if pdf: tags += '<span class="tag">PDF download</span>'
+        count += 1
+        cards.append(
+            f'<li class="card" data-text="{html.escape((t + " " + d + " " + title).lower(), quote=True)}">'
+            f'<a href="{slug}.html">'
+            f'<span class="thumb"><img src="assets/previews/{slug}.jpg" alt="Preview of {html.escape(t, quote=True)}" width="720" height="450" loading="lazy"></span>'
+            f'<span class="body"><span class="name">{html.escape(t)}</span><span class="desc">{html.escape(d)}</span>'
+            f'<span class="tags">{tags}</span></span></a></li>')
+    sections.append(
+        f'<section class="topic" id="{tid}">'
+        f'<div class="topic-head"><span class="ico big">{ICONS[tid]}</span>'
+        f'<div><h2>{html.escape(title)}</h2><p>{html.escape(blurb)}</p></div></div>'
+        f'<ul class="grid">{"".join(cards)}</ul></section>')
+
+HERO_SVG = '''<svg class="hero-art" viewBox="0 0 520 300" role="img" aria-label="Decorative physics diagram with a projectile path, an orbit and a wave">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 268H500" class="ground"/>
+<path d="M36 268C80 70 200 40 300 268" class="arc"/>
+<g class="dots"><circle cx="66" cy="164" r="6"/><circle cx="96" cy="108" r="6"/><circle cx="132" cy="74" r="6"/><circle cx="170" cy="62" r="6"/><circle cx="208" cy="80" r="6"/><circle cx="244" cy="130" r="6"/><circle cx="276" cy="212" r="6"/></g>
+<path d="M170 62L214 62" class="vec a" marker-end="url(#ah)"/>
+<path d="M170 62L170 108" class="vec b" marker-end="url(#ah)"/>
+<ellipse cx="408" cy="124" rx="88" ry="58" class="orbit"/>
+<circle cx="408" cy="124" r="15" class="planet"/>
+<circle cx="478" cy="88" r="7" class="sat"/>
+<path d="M332 214c14-24 28-24 42 0s28 24 42 0 28-24 42 0 20 20 30 12" class="wave"/>
+</g></svg>'''
+
+TEMPLATE = r'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Physics Simulations</title>
+<meta name="description" content="Interactive physics simulations for students, organized by topic.">
+<meta name="theme-color" content="#155E57">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23155E57'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='23' cy='11' r='3' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D; --line:#C5D3C9;
+  --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1; --red:#C42E3A; --blue:#1F5FB4; --amber:#A86A00;
+  --shadow:0 1px 2px rgba(20,40,32,.08), 0 6px 18px rgba(20,40,32,.07); --shadow-up:0 2px 4px rgba(20,40,32,.10), 0 14px 30px rgba(20,40,32,.14);
+  --focus:#D18F00; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB; --line:#31423B;
+    --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --red:#F2646F; --blue:#6CA5F6; --amber:#F2B544;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3); --shadow-up:0 2px 4px rgba(0,0,0,.5), 0 14px 30px rgba(0,0,0,.45);
+    --focus:#F2B544; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Atkinson Hyperlegible',Verdana,'Segoe UI',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--accent-soft),var(--paper));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:20px;padding-top:44px;padding-bottom:36px}
+.eyebrow{display:inline-block;font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-size:clamp(2.1rem,1.4rem + 3vw,3.4rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.lede{font-size:1.12rem;color:var(--ink-2);max-width:46ch;margin:0 0 22px}
+.search{position:relative;max-width:440px}
+.search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search input{width:100%;font:inherit;font-size:1.02rem;padding:13px 16px 13px 44px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.search input::placeholder{color:var(--ink-2);opacity:.85}
+.hero-art{width:100%;height:auto;color:var(--accent);max-height:300px}
+.hero-art .ground{stroke:var(--ink-2);stroke-width:2;opacity:.5}
+.hero-art .arc{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:2 8;opacity:.7}
+.hero-art .dots circle{fill:var(--accent);stroke:var(--panel);stroke-width:2}
+.hero-art .dots circle:nth-child(4){fill:var(--red)}
+.hero-art .vec{stroke-width:3}.hero-art .vec.a{stroke:var(--blue);color:var(--blue)}.hero-art .vec.b{stroke:var(--red);color:var(--red)}
+.hero-art .orbit{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:5 6;opacity:.7}
+.hero-art .planet{fill:var(--blue);stroke:var(--panel);stroke-width:3}
+.hero-art .sat{fill:var(--amber);stroke:var(--panel);stroke-width:2}
+.hero-art .wave{stroke:var(--accent);stroke-width:3}
+
+/* topic chips */
+.chips{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:thin}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 14px 7px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:.92rem;text-decoration:none;white-space:nowrap}
+.chips a:hover{border-color:var(--accent);color:var(--accent)}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.chips .ico{color:var(--accent);display:inline-flex}
+
+/* notice */
+.notice{margin:26px 0 0;display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}
+.notice svg{flex:none;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.notice p{margin:0}
+
+/* topics */
+main{padding-bottom:30px}
+.topic{padding-top:40px;scroll-margin-top:56px}
+.topic-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ico.big{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+.ico.big svg{width:28px;height:28px}
+h2{font-size:1.5rem;line-height:1.2;margin:0}
+.topic-head p{margin:2px 0 0;color:var(--ink-2)}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card[hidden]{display:none}
+.card a{display:flex;flex-direction:column;height:100%;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);color:inherit;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.card a:hover{transform:translateY(-3px);box-shadow:var(--shadow-up);border-color:var(--accent)}
+.thumb{display:block;aspect-ratio:16/10;background:var(--panel-2);overflow:hidden;border-bottom:1px solid var(--line)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .35s ease}
+.card a:hover .thumb img{transform:scale(1.04)}
+.body{display:flex;flex-direction:column;gap:4px;padding:13px 15px 15px;flex:1}
+.name{font-weight:700;font-size:1.06rem;line-height:1.25}
+.desc{color:var(--ink-2);font-size:.93rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.tags:empty{display:none}
+.tag{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--panel-2)}
+.tag.scored{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.empty{display:none;text-align:center;color:var(--ink-2);padding:50px 0}
+.empty.show{display:block}
+
+footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:.9rem}
+footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:30px;padding-bottom:26px}
+  .hero-art{max-height:190px;order:-1}
+}
+@media (max-width:480px){ .grid{grid-template-columns:1fr} .topic-head h2{font-size:1.3rem} }
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .card a,.thumb img{transition:none} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">H·S·I Physics</span>
+      <h1>Physics Simulations</h1>
+      <p class="lede">Pick a topic, open a simulation, and work through it. Look at the preview first to find the one you need.</p>
+      <label class="search"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search simulations</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search simulations" autocomplete="off">
+      </label>
+    </div>
+    __HERO__
+  </div>
+</header>
+
+<nav class="chips" aria-label="Topics"><div class="wrap">__NAV__</div></nav>
+
+<main class="wrap">
+  <div class="notice" role="note">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>
+    <p><strong>Download your work as a PDF before you leave a scored simulation.</strong> The badge in the top-right corner of each simulation shows whether this browser is saving your work.</p>
+  </div>
+  __SECTIONS__
+  <p id="empty" class="empty">No simulations match your search.</p>
+</main>
+
+<footer><div class="wrap"><span>H·S·I Physics Simulations</span><span>__COUNT__ simulations in __TOPICS__ topics</span></div></footer>
+
+<script>
+(function(){
+  var q = document.getElementById('q'), cards = [].slice.call(document.querySelectorAll('.card')),
+      topics = [].slice.call(document.querySelectorAll('.topic')), chips = [].slice.call(document.querySelectorAll('.chips a')),
+      empty = document.getElementById('empty');
+  function run(){
+    var s = q.value.trim().toLowerCase(), any = false;
+    cards.forEach(function(c){ c.hidden = !!s && c.getAttribute('data-text').indexOf(s) < 0; });
+    topics.forEach(function(t, i){
+      var vis = t.querySelectorAll('.card:not([hidden])').length > 0;
+      t.hidden = !vis; chips[i].style.display = vis ? '' : 'none'; if (vis) any = true;
+    });
+    empty.classList.toggle('show', !any);
+  }
+  q.addEventListener('input', run);
+})();
+</script>
+</body>
+</html>
+'''
+
+page = (TEMPLATE.replace('__HERO__', HERO_SVG).replace('__NAV__', ''.join(nav))
+        .replace('__SECTIONS__', ''.join(sections)).replace('__COUNT__', str(count)).replace('__TOPICS__', str(len(TOPICS))))
+open(REPO + 'index.html', 'w', encoding='utf-8').write(page)
+print('home page written:', count, 'cards,', len(page) // 1024, 'KB')
