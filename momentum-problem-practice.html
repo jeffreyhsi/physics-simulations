@@ -1,0 +1,2487 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Momentum Problem Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+/* Layout: one column of worked steps under a problem picker; each step is a card that unlocks when the one above is right.
+   Colors match Collision Carts, so Cart A is red, Cart B is blue and impulse is amber in both pages. */
+:root{
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D;
+  --line:#C5D3C9; --grid:#DCE6DF; --grid-strong:#A9BEB0;
+  --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1;
+  --cart-a:#C42E3A; --cart-a-fill:rgba(196,46,58,.24); --cart-b:#1F5FB4; --cart-b-fill:rgba(31,95,180,.22);
+  --impulse:#A86A00; --impulse-fill:rgba(222,150,20,.30); --band:rgba(222,150,20,.13);
+  --warn:#8A4B00; --warn-soft:#F6E7CF; --ok-soft:#D8EDE6;
+  --rail:#AAB5B1; --stop:#3A4642; --wheel:#2D3835; --velcro:#D9D2BF; --focus:#D18F00;
+  --hero-suit:#1E7A6E; --hero-cape:#E39B1B; --hero-trim:#F4ECD8; --hero-visor:#FFFFFF;
+  --hay:#E2B84E; --hay-line:#9A7420; --brick:#A8473A; --mortar:#D8CFC4; --rough:#8B7E6E;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+    --line:#31423B; --grid:#24312B; --grid-strong:#3F544A;
+    --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35;
+    --cart-a:#F2646F; --cart-a-fill:rgba(242,100,111,.27); --cart-b:#6CA5F6; --cart-b-fill:rgba(108,165,246,.25);
+    --impulse:#F2B544; --impulse-fill:rgba(242,181,68,.27); --band:rgba(242,181,68,.10);
+    --warn:#F2B544; --warn-soft:#3A2E17; --ok-soft:#1F3B35;
+    --rail:#56635E; --stop:#9DAAA5; --wheel:#C7D2CD; --velcro:#6E6858; --focus:#F2B544;
+    --hero-suit:#3DB3A1; --hero-cape:#F2B544; --hero-trim:#F4ECD8; --hero-visor:#0E1A17;
+    --hay:#C79B35; --hay-line:#6E5418; --brick:#B5554A; --mortar:#4A423C; --rough:#6B6056;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+  --line:#31423B; --grid:#24312B; --grid-strong:#3F544A;
+  --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35;
+  --cart-a:#F2646F; --cart-a-fill:rgba(242,100,111,.27); --cart-b:#6CA5F6; --cart-b-fill:rgba(108,165,246,.25);
+  --impulse:#F2B544; --impulse-fill:rgba(242,181,68,.27); --band:rgba(242,181,68,.10);
+  --warn:#F2B544; --warn-soft:#3A2E17; --ok-soft:#1F3B35;
+  --rail:#56635E; --stop:#9DAAA5; --wheel:#C7D2CD; --velcro:#6E6858; --focus:#F2B544;
+  --hero-suit:#3DB3A1; --hero-cape:#F2B544; --hero-trim:#F4ECD8; --hero-visor:#0E1A17;
+  --hay:#C79B35; --hay-line:#6E5418; --brick:#B5554A; --mortar:#4A423C; --rough:#6B6056;
+  color-scheme: dark;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;
+}
+.wrap{
+  max-width:1060px; margin:0 auto;
+  padding-block:22px 80px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1{ font-size:clamp(1.6rem, 1.15rem + 1.6vw, 2.3rem); line-height:1.1; margin:0 0 8px; letter-spacing:-0.012em; text-wrap:balance; }
+h2, h3{ text-wrap:balance; }
+.lede{ margin:0; color:var(--ink-2); max-width:68ch; }
+.name-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:16px; }
+.name-row label{ font-weight:700; }
+.text-in{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); width:min(100%, 300px); }
+.sync{ font-size:.9rem; color:var(--ink-2); }
+.sync[data-tone="warn"]{ color:var(--warn); }
+
+/* problem picker */
+.picker{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:12px 18px; margin-top:20px; }
+.pgroup h2{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); margin:0 0 8px; }
+.pgrid{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
+.pbtn{
+  font:inherit; display:grid; justify-items:center; gap:2px; padding:7px 4px 6px; border-radius:10px; cursor:pointer;
+  border:1.5px solid var(--line); background:var(--panel); color:var(--ink); min-height:52px;
+}
+.pbtn .pn{ font-weight:700; font-size:1.08rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.pbtn .ps{ font-size:.72rem; color:var(--ink-2); line-height:1; min-height:.9em; }
+.pbtn[data-state="part"] .ps{ color:var(--impulse); }
+.pbtn[data-state="done"]{ border-color:var(--accent); }
+.pbtn[data-state="done"] .ps{ color:var(--accent); font-weight:700; }
+.pbtn[aria-current="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.pbtn[aria-current="true"] .ps{ color:var(--accent-ink); }
+
+/* the problem */
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.prob{ margin-top:18px; padding:16px 18px 14px; }
+.eyebrow{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:700; margin:0 0 6px; }
+.prob-text{ font-size:1.12rem; margin:0; max-width:70ch; }
+.scene{ margin-top:10px; }
+.scene-ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:6px; }
+.scene-ctl .btn{ min-height:38px; padding:6px 16px; }
+.check{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.check input{ width:18px; height:18px; margin:0; accent-color:var(--accent); }
+.clock{ margin-left:auto; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.scene-note{ margin:8px 0 0; font-weight:700; color:var(--accent); max-width:72ch; }
+.scene-note:empty{ display:none; }
+.step[data-state="done"] .step-h h3{ cursor:pointer; }
+.conv{ margin:4px 0 0; font-size:.9rem; color:var(--ink-2); }
+canvas{ display:block; width:100%; }
+.steps{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:14px; }
+.step{ padding:14px 18px 16px; }
+.step-h{ display:flex; align-items:center; gap:10px; }
+.step-h h3{ font-size:1.12rem; margin:0; flex:1 1 auto; }
+.badge{ display:inline-grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; background:var(--panel-2); border:1.5px solid var(--line); font-weight:700; font-variant-numeric:tabular-nums; }
+.step[data-state="open"] .badge{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.step[data-state="done"] .badge{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.step[data-state="locked"]{ background:transparent; border-style:dashed; }
+.step[data-state="locked"] h3{ color:var(--ink-2); }
+.step-state{ font-size:.86rem; color:var(--ink-2); white-space:nowrap; }
+.step-tog{ font:inherit; font-size:.88rem; font-weight:700; color:var(--accent); background:transparent; border:1.5px solid var(--line); border-radius:8px; padding:4px 12px; min-height:32px; cursor:pointer; flex:none; }
+.step-tog::after{ content:' ▾'; }
+.step-tog[aria-expanded="true"]::after{ content:' ▴'; }
+.step-sum{ margin:8px 0 0 40px; max-width:76ch; color:var(--ink); }
+.step-sum.q{ display:grid; gap:10px; }
+@media (max-width:560px){ .step-sum{ margin-left:0; } }
+.step[data-state="done"] .step-state{ color:var(--accent); font-weight:700; }
+.step-b{ margin-top:10px; display:grid; gap:12px; min-width:0; }
+.instr{ margin:0; max-width:72ch; }
+.instr + .instr{ margin-top:-4px; }
+
+/* number inputs and equations */
+.inrow{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.inrow label{ font-size:1rem; }
+.num-in{ font:inherit; font-size:1.05rem; width:96px; min-height:42px; padding:6px 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); text-align:right; font-variant-numeric:tabular-nums; }
+.num-in:disabled{ background:var(--panel-2); color:var(--ink); opacity:1; -webkit-text-fill-color:var(--ink); }
+.num-in[data-bad="1"]{ border-color:var(--warn); }
+.unit{ color:var(--ink-2); }
+.inputs{ display:grid; gap:8px; }
+.eqn{ padding:10px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); overflow-x:auto; display:grid; gap:4px; }
+.eqn .row{ white-space:nowrap; }
+.eqn .lbl{ font-size:.86rem; color:var(--ink-2); white-space:normal; }
+.ca{ color:var(--cart-a); font-weight:700; }
+.cb{ color:var(--cart-b); font-weight:700; }
+.cj{ color:var(--impulse); font-weight:700; }
+sub{ font-size:.72em; }
+
+/* sliders */
+.rng{ width:100%; accent-color:var(--accent); margin:0; }
+.rng.a{ accent-color:var(--cart-a); } .rng.b{ accent-color:var(--cart-b); } .rng.j{ accent-color:var(--impulse); }
+.vrange{ writing-mode:vertical-lr; direction:rtl; width:30px; height:var(--vh, 220px); margin:0; }
+.ed{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 10px; align-items:start; }
+.vcol{ display:flex; gap:6px; }
+.vs{ display:grid; justify-items:center; gap:4px; width:58px; }
+.vs .vl{ font-size:.8rem; font-weight:700; text-align:center; line-height:1.15; }
+.vs output{ font-size:.86rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.hs{ display:grid; grid-template-columns:auto minmax(0,1fr) 62px; align-items:center; gap:4px 10px; }
+.hs label{ font-size:.9rem; font-weight:700; }
+.hs output{ font-size:.9rem; font-variant-numeric:tabular-nums; text-align:right; }
+.hsl{ display:grid; gap:6px; grid-column:1 / 2; }
+.canvas-cell{ position:relative; min-width:0; }
+.drag{ touch-action:none; cursor:grab; border-radius:8px; }
+/* bar graph controls: one row of − / + steppers per cart, as in Momentum Challenge */
+.bars-ed{ display:grid; gap:10px; min-width:0; }
+.stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.stepper button{ font:inherit; font-size:1.05rem; font-weight:700; width:34px; height:34px; border:0; background:transparent; color:var(--accent); cursor:pointer; touch-action:manipulation; }
+.stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+.stepper output{ min-width:58px; height:34px; display:grid; place-items:center; padding:0 6px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;
+  border-left:1px solid var(--line); border-right:1px solid var(--line); background:var(--panel); }
+.vals{ display:grid; gap:6px; }
+.vrow{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; padding:6px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); }
+.vrow .who{ font-weight:700; min-width:5.5em; display:inline-flex; align-items:center; gap:6px; }
+.vrow .ctl{ display:inline-flex; align-items:center; gap:6px; font-size:.95rem; white-space:nowrap; }
+.vrow .ctl small{ color:var(--ink-2); }
+.dot{ display:inline-block; width:11px; height:11px; border-radius:50%; flex:none; }
+.dot.a{ background:var(--cart-a); } .dot.b{ background:var(--cart-b); }
+.drag:active{ cursor:grabbing; }
+.drag[data-off="1"]{ cursor:default; touch-action:auto; }
+
+/* qualitative graphs */
+.pair{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap:12px 16px; }
+.gbox{ border:1px solid var(--line); border-radius:12px; padding:10px 10px 8px; background:var(--panel-2); min-width:0; }
+.gbox h4{ margin:0 0 4px; font-size:1rem; }
+.gbox .sub{ margin:0 0 6px; font-size:.84rem; color:var(--ink-2); }
+.key{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.86rem; color:var(--ink-2); }
+.key span{ display:inline-flex; align-items:center; gap:6px; }
+.sw{ display:inline-block; width:18px; height:4px; border-radius:2px; }
+.sw.a{ background:var(--cart-a); } .sw.b{ background:var(--cart-b); }
+.sw.t{ background:none; border-top:2.5px dashed var(--ink); height:0; }
+
+/* actions and feedback */
+.actions{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.btn{
+  font:inherit; font-weight:700; border-radius:10px; padding:8px 18px; cursor:pointer;
+  border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px;
+}
+.btn.primary{ background:var(--accent); color:var(--accent-ink); min-width:110px; }
+.btn.quiet{ border-color:var(--line); color:var(--ink); font-weight:400; }
+.btn:hover{ filter:brightness(1.06); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; filter:none; }
+.fb{ border-radius:10px; padding:10px 14px; max-width:78ch; }
+.fb:empty{ display:none; }
+.fb[data-tone="ok"]{ background:var(--ok-soft); border:1px solid var(--accent); }
+.fb[data-tone="bad"]{ background:var(--warn-soft); border:1px solid var(--warn); }
+.fb[data-tone="info"]{ background:var(--panel-2); border:1px solid var(--line); }
+.fb p{ margin:0; }
+.fb p + p{ margin-top:6px; }
+.fb ul{ margin:4px 0 0; padding-left:1.2em; }
+.hints{ display:grid; gap:6px; }
+.after-fig{ border:1px solid var(--line); border-radius:12px; padding:8px 10px 6px; background:var(--panel-2); }
+.after-fig h4{ margin:0; font-size:.95rem; }
+.hintbox{ padding:8px 12px; border-left:4px solid var(--impulse); background:var(--panel-2); border-radius:0 8px 8px 0; overflow-x:auto; }
+.hintbox .row{ white-space:normal; overflow-wrap:anywhere; }
+
+/* question */
+.qtext{ font-size:1.08rem; font-weight:700; margin:0; max-width:72ch; }
+.opts{ display:grid; gap:8px; margin:0; padding:0; border:0; }
+.opt{ display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; background:var(--panel); cursor:pointer; }
+.opt input{ width:18px; height:18px; margin:2px 0 0; accent-color:var(--accent); flex:none; }
+.opt .ol{ font-weight:700; color:var(--ink-2); flex:none; width:1.2em; }
+.opt:has(input:checked){ border-color:var(--accent); background:var(--accent-soft); }
+.opt[data-mark="right"], .opt[data-mark="right"]:has(input:checked){ border-color:var(--accent); background:var(--accent-soft); }
+.opt[data-mark="wrong"], .opt[data-mark="wrong"]:has(input:checked){ border-color:var(--warn); background:var(--warn-soft); }
+.opts[disabled] .opt{ cursor:default; }
+.eqtext{ font-size:1.05rem; overflow-wrap:anywhere; }
+.eqtext sub{ font-size:.7em; }
+textarea.explain{
+  display:block; width:100%; min-height:96px; resize:vertical; font:inherit; line-height:1.45; color:var(--ink);
+  background:var(--panel); border:1.5px solid var(--line); border-radius:10px; padding:10px 12px;
+}
+textarea.explain[readonly]{ background:var(--panel-2); }
+.nav{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:16px; }
+
+/* answer list */
+.answers{ margin-top:22px; padding:16px 18px 18px; display:grid; gap:10px; }
+.answers h2{ margin:0; font-size:1.25rem; }
+.answers p{ margin:0; max-width:72ch; }
+textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical; font:inherit; font-size:.95rem; line-height:1.5; color:var(--ink);
+  background:var(--panel-2); border:1.5px solid var(--line); border-radius:10px; padding:12px 14px; white-space:pre-wrap; }
+.muted{ color:var(--ink-2); }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+@media (max-width:560px){
+  .prob, .step{ padding-left:12px; padding-right:12px; }
+  .pgrid{ gap:5px; }
+  .pbtn .ps{ font-size:.66rem; }
+  .vs{ width:50px; }
+}
+@media (prefers-reduced-motion: reduce){ *{ scroll-behavior:auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Momentum Problem Practice</h1>
+    <p class="lede">Work each problem one step at a time: draw the momentum bar graphs, solve for what’s missing, find the impulse, then sketch the graphs. Each step opens when the one before it is right.</p>
+    <div class="name-row">
+      <label for="nameIn">Your name</label>
+      <input type="text" class="text-in" id="nameIn" autocomplete="name" maxlength="80" placeholder="First and last name">
+      <span class="sync">Your work is saved in this browser.</span>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Choose a problem">
+    <div class="pgroup">
+      <h2 id="pg1">Conservation of momentum · two carts</h2>
+      <div class="pgrid" id="pick1" role="group" aria-labelledby="pg1"></div>
+    </div>
+    <div class="pgroup">
+      <h2 id="pg2">Impulse · one cart</h2>
+      <div class="pgrid" id="pick2" role="group" aria-labelledby="pg2"></div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="card prob" aria-labelledby="probEyebrow">
+      <p class="eyebrow" id="probEyebrow"></p>
+      <p class="prob-text" id="probText"></p>
+      <div class="scene" id="sceneWrap"><canvas id="sceneCv" role="img"></canvas></div>
+      <div class="scene-ctl">
+        <button type="button" class="btn primary" id="playBtn">▶ Play</button>
+        <button type="button" class="btn quiet" id="restartBtn">Restart</button>
+        <label class="check"><input type="checkbox" id="slowChk"> Slow motion</label>
+        <span class="clock" id="clock" aria-live="off">t = 0.00 s</span>
+      </div>
+      <p class="scene-note" id="sceneNote" aria-live="polite"></p>
+      <p class="conv">Right is +, left is −.</p>
+    </section>
+    <ol class="steps" id="steps"></ol>
+    <div class="nav">
+      <button type="button" class="btn quiet" id="prevBtn">← Previous problem</button>
+      <button type="button" class="btn" id="nextBtn">Next problem →</button>
+    </div>
+    <section class="card answers" aria-labelledby="ansHead">
+      <h2 id="ansHead">Your answers</h2>
+      <p class="muted">When you’re done, download your work as a PDF and turn it in. It has your answers, your explanations and pictures of your bar graphs and graphs. You can also show your answers as text and copy them.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+        <button type="button" class="btn" id="showAnsBtn">Show all my answers</button>
+        <span class="muted" id="pdfNote" role="status"></span>
+      </div>
+      <div id="ansBox" hidden>
+        <label for="ansText" class="sr-only">All of your answers</label>
+        <textarea class="ans-list" id="ansText" readonly spellcheck="false"></textarea>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn" id="copyAnsBtn">Copy all my answers</button>
+          <span class="muted" id="copyNote" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+'use strict';
+/* ================= problems =================
+   Right is +, left is −. Two-cart problems: the carts touch for 0.2 s, from t = 0.5 s to 0.7 s, on a 1.2 s graph.
+   One-cart problems: the push starts at t = 0.5 s. mis = [wrong answer, what to say] for common mistakes. */
+const PROBS = [
+{ id:'p1', kind:'two', type:'sticky', label:'Sticky collision',
+  mA:2, mB:1, vAi:3, vBi:0, vAf:2, vBf:2, find:'v',
+  text:'Cart A (2 kg) rolls to the right at 3 m/s toward Cart B (1 kg), which is at rest. The carts have Velcro bumpers, so they stick together. What is their velocity after the collision?',
+  mis:[[1.5, 'That’s the average of 3 m/s and 0 m/s. The carts don’t have the same mass, so you can’t just average their velocities. Use momentum.'],
+       [6, '6 kg·m/s is the total momentum. Divide it by the total mass to get the velocity.'],
+       [3, 'That’s Cart A’s velocity before. After the collision, both carts (3 kg) share the momentum.']],
+  q:{ text:'Cart B’s velocity changed by 2 m/s, but Cart A’s velocity changed by only 1 m/s. Which cart got the bigger impulse?',
+      opts:['Cart B, because its velocity changed more.', 'Cart A, because it is heavier.', 'They got impulses of the same size, in opposite directions.', 'Neither cart got an impulse, because momentum was conserved.'],
+      ans:2, why:'By Newton’s third law, the carts push on each other with equal and opposite forces (10 N each) for the same 0.2 s, so their impulses are equal and opposite: −2 N·s on Cart A (+6 to +4 kg·m/s) and +2 N·s on Cart B (0 to +2 kg·m/s). Cart B’s velocity changed more because it has less mass: Δv = Δp ÷ m.' } },
+
+{ id:'p2', kind:'two', type:'sticky', label:'Sticky, head-on',
+  mA:3, mB:1, vAi:2, vBi:-2, vAf:1, vBf:1, find:'v',
+  text:'Cart A (3 kg) moves to the right at 2 m/s. Cart B (1 kg) moves to the left at 2 m/s. They collide head-on and stick together. What is their velocity after the collision?',
+  mis:[[2, 'Did you count Cart B’s momentum as positive? Cart B moves left, so its momentum is negative: (1 kg)(−2 m/s) = −2 kg·m/s.'],
+       [0, 'That’s the average of +2 m/s and −2 m/s. Cart A is heavier, so it counts more. Use momentum.'],
+       [4, '4 kg·m/s is the total momentum. Divide it by the total mass to get the velocity.']],
+  q:{ text:'Cart A is three times as heavy as Cart B. Which cart pushed harder on the other during the collision?',
+      opts:['Cart A pushed harder, because it is heavier.', 'Cart B pushed harder, because its velocity changed more.', 'They pushed on each other equally hard.', 'Neither cart pushed, because they stuck together.'],
+      ans:2, why:'By Newton’s third law, the carts push on each other with equal and opposite forces: 15 N each, for the same 0.2 s. That is why their impulses are equal and opposite too (−3 N·s and +3 N·s).' } },
+
+{ id:'p3', kind:'two', type:'explosion', label:'Explosion from rest',
+  mA:2, mB:4, vAi:0, vBi:0, vAf:-4, vBf:2, find:'vBf',
+  text:'Cart A (2 kg) and Cart B (4 kg) sit together at rest with a compressed spring between them. The spring is released, and Cart A moves to the left at 4 m/s. What is Cart B’s velocity?',
+  mis:[[4, 'Cart B is twice as heavy as Cart A, so the same push gives it a smaller velocity.'],
+       [8, '8 kg·m/s is Cart B’s momentum. Divide it by Cart B’s mass to get its velocity.']],
+  q:{ text:'Before the spring was released, the total momentum was zero. Afterward, both carts are moving. What happened to the total momentum?',
+      opts:['The spring created momentum, so the total went up.', 'It is still zero. The carts’ momenta are equal in size and opposite in direction.', 'It is 16 kg·m/s, because each cart has 8 kg·m/s.', 'Momentum isn’t conserved in explosions.'],
+      ans:1, why:'Cart A has −8 kg·m/s and Cart B has +8 kg·m/s, which add to zero. By Newton’s third law, the carts push on each other through the spring with equal and opposite forces for the same time, so their impulses are equal and opposite (−8 N·s and +8 N·s).' } },
+
+{ id:'p4', kind:'two', type:'explosion', label:'Explosion while moving',
+  mA:3, mB:1, vAi:1, vBi:1, vAf:0, vBf:4, find:'vBf',
+  text:'Cart A (3 kg) and Cart B (1 kg) roll to the right together at 1 m/s with a compressed spring between them. The spring is released, and Cart A ends up at rest. What is Cart B’s velocity?',
+  mis:[[1, 'If Cart B kept moving at 1 m/s, the carts would have lost momentum. Cart B picks up the momentum that Cart A lost.'],
+       [3, '3 kg·m/s is the momentum Cart A lost. Cart B gains that on top of the 1 kg·m/s it already had.']],
+  q:{ text:'The total momentum stayed 4 kg·m/s. What happened to the total kinetic energy?',
+      opts:['It stayed the same, because energy is conserved like momentum.', 'It went up, because energy stored in the spring became kinetic energy.', 'It went down, because Cart A stopped.', 'It became zero, because Cart A stopped.'],
+      ans:1, why:'The kinetic energy went from 2 J (½ · 4 kg · (1 m/s)²) to 8 J (½ · 1 kg · (4 m/s)²). The extra 6 J came from the compressed spring. Momentum is conserved in every collision and explosion, but kinetic energy is not.' } },
+
+{ id:'p5', kind:'two', type:'elastic', label:'Elastic collision',
+  mA:1, mB:3, vAi:4, vBi:0, vAf:-2, vBf:2, find:'vAf',
+  text:'Cart A (1 kg) rolls to the right at 4 m/s into Cart B (3 kg), which is at rest. The carts bounce off each other (an elastic collision). Afterward, Cart B moves to the right at 2 m/s. What is Cart A’s velocity?',
+  mis:[[10, 'Subtract Cart B’s momentum from the total: 4 kg·m/s − 6 kg·m/s.'],
+       [4, 'Cart A can’t keep all its momentum: Cart B now has 6 kg·m/s of it.']],
+  q:{ text:'Cart A was moving right before the collision and moves left after it. Which way was the force on Cart A during the collision?',
+      opts:['To the right, the way it was moving at first.', 'To the left, the whole time.', 'To the right at first, then to the left.', 'There was no force on Cart A. It just bounced.'],
+      ans:1, why:'Cart B pushed Cart A to the left for the whole 0.2 s (−30 N). That leftward impulse of −6 N·s first slowed Cart A down, then sent it back to the left. By Newton’s third law, Cart A pushed Cart B to the right just as hard, giving Cart B an impulse of +6 N·s.' } },
+
+{ id:'p6', kind:'two', type:'elastic', label:'Elastic, head-on',
+  mA:2, mB:1, vAi:2, vBi:-4, vAf:-2, vBf:4, find:'vBf',
+  text:'Cart A (2 kg) moves to the right at 2 m/s. Cart B (1 kg) moves to the left at 4 m/s. They collide elastically. Afterward, Cart A moves to the left at 2 m/s. What is Cart B’s velocity?',
+  mis:[[12, 'Did you count Cart B’s momentum before the collision as positive? Cart B moves left, so its momentum is −4 kg·m/s.'],
+       [8, 'Cart A’s momentum after the collision is negative: (2 kg)(−2 m/s) = −4 kg·m/s.']],
+  q:{ text:'Before the collision, Cart A has 4 kg·m/s of momentum and Cart B has 4 kg·m/s. Why is the total momentum zero instead of 8 kg·m/s?',
+      opts:['Because the carts haven’t collided yet.', 'Because momentum has a direction: Cart A’s is +4 kg·m/s and Cart B’s is −4 kg·m/s.', 'Because the total momentum is always zero.', 'It isn’t. The total is 8 kg·m/s.'],
+      ans:1, why:'Momentum is a vector. With right as + and left as −, the total before is (+4) + (−4) = 0. After the collision it is (−4) + (+4) = 0, so momentum is conserved.' } },
+
+{ id:'p7', kind:'one', src:'hero', label:'Superhero push',
+  m:2, vi:0, vf:3, F:4, dt:1.5, find:'vf', xs:[2, 2, 6, 9],
+  text:'A 2 kg cart is at rest. A superhero pushes it to the right with a constant 4 N force for 1.5 s. What is the cart’s final velocity?',
+  misDp:[[4, '4 N is the force. Impulse is force × time.']],
+  mis:[[6, '6 kg·m/s is the impulse, the change in momentum. Divide it by the mass to get the change in velocity.']],
+  q:{ text:'While the superhero pushes, which graph is a straight, sloped line?',
+      opts:['The position–time graph', 'The velocity–time graph', 'Both graphs', 'Neither graph'],
+      ans:1, why:'A constant force gives a constant acceleration, so the velocity goes up steadily: a straight, sloped line on the velocity–time graph. The position–time graph curves upward, because the cart covers more distance each second.' } },
+
+{ id:'p8', kind:'one', src:'hero', label:'Superhero turnaround',
+  m:2, vi:3, vf:-2, F:-4, dt:2.5, find:'vf', xs:[4, 7, 8, 6],
+  text:'A 2 kg cart rolls to the right at 3 m/s. A superhero pushes it to the left with a constant 4 N force for 2.5 s. What is the cart’s final velocity?',
+  misDp:[[10, 'The superhero pushes to the left, so the impulse is negative.']],
+  mis:[[-5, '−5 m/s is the change in velocity. Add it to the starting velocity: (+3 m/s) + (−5 m/s).'],
+       [8, 'The impulse is to the left (negative), so it lowers the velocity.']],
+  q:{ text:'The superhero pushed to the left the whole time. Why was the cart moving to the right for the first part of the push?',
+      opts:['The superhero wasn’t strong enough until later.', 'The cart was already moving right. The leftward force slowed it down first, then turned it around.', 'Another force must have pushed it to the right.', 'It wasn’t. Objects always move the way the force pushes.'],
+      ans:1, why:'A force changes an object’s velocity. It doesn’t decide which way the object moves. The −4 N push took 1.5 s to bring the cart’s momentum from +6 kg·m/s to zero, then 1 more second to reach −4 kg·m/s.' } },
+
+{ id:'p9', kind:'one', src:'friction', label:'Friction',
+  m:4, vi:3, vf:0, F:-6, dt:2, find:'dt', xs:[2, 5, 8, 8],
+  text:'A 4 kg cart slides to the right at 3 m/s onto a rough strip. Friction pushes on it with a 6 N force to the left until it stops. How long does the cart take to stop?',
+  misDp:[[12, 'The cart loses momentum, so its impulse is negative.']],
+  mis:[[0.5, 'Δt = Δp ÷ F = (−12 N·s) ÷ (−6 N).'],
+       [72, 'Divide, don’t multiply: Δt = Δp ÷ F.'],
+       [-2, 'Time can’t be negative. Δp and F both point left (both negative), so dividing them gives a positive time.']],
+  q:{ text:'Suppose the friction force were only 3 N. How long would the cart take to stop?',
+      opts:['1 s', '2 s', '4 s', 'It would never stop.'],
+      ans:2, why:'The cart still needs an impulse of −12 N·s to stop. With half the force, that takes twice as long: (3 N)(4 s) = 12 N·s.' } },
+
+{ id:'p10', kind:'one', src:'hay', label:'Hay stack',
+  m:2, vi:4, vf:0, F:-16, dt:0.5, find:'F', axisEnd:1.5, xs:[2, 6, 8, 8],
+  text:'A 2 kg cart rolls to the right at 4 m/s into a hay stack and stops in 0.5 s. What is the average force from the hay stack on the cart?',
+  misDp:[[8, 'The cart loses momentum, so its impulse is negative.']],
+  mis:[[-4, 'Divide, don’t multiply: F = Δp ÷ Δt.'],
+       [16, 'The hay stack pushes the cart to the left, so the force is negative.']],
+  q:{ text:'The cart’s momentum went from 8 kg·m/s to zero. What happened to that momentum?',
+      opts:['It was destroyed. Momentum is only conserved in elastic collisions.', 'It went into the hay stack and the Earth, so the total momentum of everything was conserved.', 'The cart still has it. Each object always keeps its momentum.', 'It turned into heat.'],
+      ans:1, why:'Momentum is conserved for a system with no outside forces, and the cart alone isn’t one: the hay stack pushed it. By Newton’s third law, the cart pushed back on the hay stack just as hard for the same 0.5 s, so the hay stack and the Earth it sits on gained the 8 kg·m/s the cart lost. The Earth is so massive that its change in velocity is far too small to notice. Kinetic energy can turn into heat, but momentum can’t.' } },
+
+{ id:'p11', kind:'one', src:'wall', label:'Brick wall, sticks',
+  m:2, vi:4, vf:0, F:-400, dt:0.02, find:'F', axisEnd:1.5, xs:[2, 6, 6],
+  text:'The same 2 kg cart rolls to the right at 4 m/s into a brick wall with a sticky pad. It stops in 0.02 s. What is the average force from the wall on the cart?',
+  misDp:[[8, 'The cart loses momentum, so its impulse is negative.']],
+  mis:[[-0.16, 'Divide, don’t multiply: F = Δp ÷ Δt.'],
+       [-40, 'Check the division: 8 ÷ 0.02 = 400.'],
+       [400, 'The wall pushes the cart to the left, so the force is negative.']],
+  q:{ text:'The hay stack (Problem 10) and the brick wall each stopped the same cart. Which statement is true?',
+      opts:['The wall gave a bigger impulse and a bigger force.', 'Both gave the same impulse, but the wall’s force was much bigger.', 'Both gave the same force, but the wall’s impulse was bigger.', 'The hay stack gave a bigger impulse, because it pushed for longer.'],
+      ans:1, why:'Both stopped the cart, so both impulses were −8 N·s. The wall did it in 0.02 s instead of 0.5 s, so its force was 25 times bigger (400 N instead of 16 N). That is why airbags and padding protect you: they make the stop take longer.' } },
+
+{ id:'p12', kind:'one', src:'bounce', label:'Brick wall, bounces',
+  m:2, vi:4, vf:-4, F:-800, dt:0.02, find:'F', axisEnd:1.5, xs:[2, 6, 0],
+  text:'The same 2 kg cart rolls to the right at 4 m/s into a bouncy brick wall. It bounces straight back at 4 m/s, and the bounce lasts 0.02 s. What is the average force from the wall on the cart?',
+  misDp:[[0, 'The speed is the same, but the velocity changed from +4 m/s to −4 m/s. Use Δp = m·v_f − m·v_i.'],
+         [-8, '−8 N·s would only stop the cart. Sending it back at 4 m/s takes another −8 N·s.'],
+         [16, 'The cart’s momentum goes down (from +8 to −8 kg·m/s), so the impulse is negative.']],
+  mis:[[-400, '−400 N would only stop the cart. Use the impulse for the whole bounce.'],
+       [-0.32, 'Divide, don’t multiply: F = Δp ÷ Δt.'],
+       [800, 'The wall pushes the cart to the left, so the force is negative.']],
+  q:{ text:'Which takes a bigger impulse from the wall: stopping the cart (Problem 11) or bouncing it straight back?',
+      opts:['Stopping it, because the cart ends up at rest.', 'They take the same impulse, because the speed is 4 m/s both times.', 'Bouncing it back, which takes twice as much.', 'Bouncing takes no impulse, because the speed doesn’t change.'],
+      ans:2, why:'To bounce, the wall has to stop the cart (−8 N·s) and then send it back at 4 m/s (another −8 N·s): −16 N·s in all. That is twice the impulse, so in the same 0.02 s the force is twice as big too.' } }
+];
+
+/* The two-cart problems come in a mixed order, so a problem's place in the list doesn't give away its type
+   (sticky, sticky, explosion, explosion, … would). The ids stay the same, so saved work follows the problem. */
+const TWO_ORDER = ['p1', 'p3', 'p6', 'p2', 'p5', 'p4'];
+PROBS.splice(0, 6, ...TWO_ORDER.map(id => PROBS.find(P => P.id === id)));
+
+/* Fill in everything the steps need from the givens. */
+for (const [i, P] of PROBS.entries()){
+  P.n = i + 1;
+  if (P.kind === 'two'){
+    Object.assign(P, { dt:0.2, t1:0.5, t2:0.7, tc:0.6, tEnd:1.2, ev:P.type === 'explosion' ? 'explosion' : 'collision', Fmax:50, Fstep:5 });
+    P.pAi = P.mA*P.vAi; P.pBi = P.mB*P.vBi; P.pAf = P.mA*P.vAf; P.pBf = P.mB*P.vBf;
+    P.pTot = P.pAi + P.pBi;
+    P.dpA = P.pAf - P.pAi; P.dpB = P.pBf - P.pBi;
+    P.FA = P.dpA/P.dt; P.FB = P.dpB/P.dt;
+    P.findVal = P.find === 'vBf' ? P.vBf : P.vAf;
+  } else {
+    P.t1 = 0.5; P.t2 = 0.5 + P.dt; P.tEnd = P.axisEnd || P.t2 + 0.5;
+    P.pi = P.m*P.vi; P.pf = P.m*P.vf; P.dp = P.pf - P.pi;
+    P.findVal = P.find === 'vf' ? P.vf : P.find === 'dt' ? P.dt : P.F;
+    const lim = { hero:[10, 1], friction:[10, 1], hay:[20, 2], wall:[500, 50], bounce:[1000, 100] }[P.src];
+    P.Fmax = lim[0]; P.Fstep = lim[1];
+    P.instant = P.dt < 0.1;
+    P.ev = { hero:'the push', friction:'the rough strip', hay:'the hay stack', wall:'the wall', bounce:'the wall' }[P.src];
+  }
+}
+
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const MINUS = '−';
+const FONT = "'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif";
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  C = { paper:g('--paper'), panel:g('--panel'), panel2:g('--panel-2'), ink:g('--ink'), ink2:g('--ink-2'), line:g('--line'),
+    grid:g('--grid'), gridStrong:g('--grid-strong'), accent:g('--accent'), a:g('--cart-a'), aFill:g('--cart-a-fill'),
+    b:g('--cart-b'), bFill:g('--cart-b-fill'), imp:g('--impulse'), impFill:g('--impulse-fill'), band:g('--band'),
+    rail:g('--rail'), stop:g('--stop'), wheel:g('--wheel'), velcro:g('--velcro'),
+    heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
+    hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough') };
+}
+readColors();
+const colOf = k => k === 'B' ? C.b : C.a;
+const fillOf = k => k === 'B' ? C.bFill : C.aFill;
+
+const r2 = x => Math.round(x*1000)/1000;
+function num(x){ x = r2(x); if (x === 0) return '0'; return (x < 0 ? MINUS : '') + String(Math.abs(x)); }
+function sgn(x){ x = r2(x); return x > 0 ? '+' + num(x) : num(x); }
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+// Reads "3", "-2", "−2", "+1.5", "1/2", "2 m/s" and the like. Anything else is NaN.
+function parseNum(s){
+  s = String(s == null ? '' : s).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(',', '.');
+  const m = s.match(/^([+-]?)(\d+\.?\d*|\.\d+)(?:\/(\d+\.?\d*|\.\d+))?(.*)$/);
+  if (!m || /\d/.test(m[4])) return NaN;
+  let v = parseFloat(m[2]); if (m[3]) v /= parseFloat(m[3]);
+  return m[1] === '-' ? -v : v;
+}
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)){
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+let UID = 0; const uid = p => (p || 'u') + (++UID);
+// HTML for symbols: V('A','i') → v with subscript "A,i", colored by cart
+function V(c, w, base){ const cls = c === 'A' ? 'ca' : c === 'B' ? 'cb' : ''; return `<span class="${cls}"><i>${base || 'v'}</i><sub>${[c, w].filter(Boolean).join(',')}</sub></span>`; }
+
+/* canvas helpers */
+let EXPORT_DPR = 0;                                            // set while drawing pictures for the PDF
+function sizeCanvas(cv, ctx, w, h){
+  const dpr = EXPORT_DPR || Math.min(3, window.devicePixelRatio || 1);
+  cv.style.height = h + 'px';
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function rr(ctx, x, y, w, h, r){
+  if (w < 0){ x += w; w = -w; } if (h < 0){ y += h; h = -h; }
+  r = Math.max(0, Math.min(r, w/2, h/2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function fontFor(p, size){ const s = p.sub ? size*0.74 : size; return `${p.it ? 'italic ' : ''}${p.b ? '700 ' : '400 '}${s}px ${FONT}`; }
+function richW(ctx, parts, size){ let w = 0; for (const p of parts){ ctx.font = fontFor(p, size); w += ctx.measureText(p.t).width; } return w; }
+function drawRich(ctx, parts, x, y, align, color, size, halo){
+  const w = richW(ctx, parts, size);
+  let cx = align === 'center' ? x - w/2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (const p of parts){
+    ctx.font = fontFor(p, size);
+    const dy = p.sub ? size*0.3 : 0;
+    if (halo){ ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = halo; ctx.strokeText(p.t, cx, y + dy); }
+    ctx.fillStyle = p.color || color; ctx.fillText(p.t, cx, y + dy);
+    cx += ctx.measureText(p.t).width;
+  }
+  return w;
+}
+function text(ctx, s, x, y, align, color, size, bold, halo){ return drawRich(ctx, [{ t:s, b:bold }], x, y, align, color, size, halo); }
+function arrow(ctx, x1, y1, x2, y2, color, lw, head){
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ux = dx/len, uy = dy/len; head = Math.min(head, len*0.6);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux*head*0.7, y2 - uy*head*0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux*head - uy*head*0.55, y2 - uy*head + ux*head*0.55);
+  ctx.lineTo(x2 - ux*head + uy*head*0.55, y2 - uy*head - ux*head*0.55);
+  ctx.closePath(); ctx.fill();
+}
+function niceStep(x){
+  if (x <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(x))), f = x/p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10)*p;
+}
+function knob(ctx, x, y, color, focus){
+  ctx.save();
+  if (focus){ ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI*2); ctx.stroke(); }
+  ctx.fillStyle = color; ctx.strokeStyle = C.panel; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function grip(ctx, x, y, w, h, color, focus){
+  ctx.save();
+  if (focus){ ctx.strokeStyle = C.ink; ctx.lineWidth = 2; rr(ctx, x - w/2 - 4, y - h/2 - 4, w + 8, h + 8, 6); ctx.stroke(); }
+  ctx.fillStyle = color; ctx.strokeStyle = C.panel; ctx.lineWidth = 2;
+  rr(ctx, x - w/2, y - h/2, w, h, Math.min(w, h)/2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+/* Everything drawn on a canvas redraws itself when the theme or its width changes. */
+const LIVE = new Set();
+function redrawAll(){ readColors(); for (const f of LIVE) f(); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e){}
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class', 'style'] });
+function watchSize(box, onSize){
+  let last = -1;
+  let raf = 0;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { const w = Math.floor(box.clientWidth); if (w > 0 && w !== last){ last = w; onSize(w); } });
+  });
+  ro.observe(box);
+  return ro;
+}
+// Pointer dragging on a canvas: hit(x, y) picks something to drag, move(x, y, target) moves it.
+function dragOn(cv, hit, move, done){
+  let cur = null;
+  cv.addEventListener('pointerdown', e => {
+    if (cv.dataset.off === '1') return;
+    const r = cv.getBoundingClientRect(), t = hit(e.clientX - r.left, e.clientY - r.top);
+    if (!t) return;
+    cur = t; e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err){}
+    move(e.clientX - r.left, e.clientY - r.top, cur);
+  });
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect();
+    if (cur){ move(e.clientX - r.left, e.clientY - r.top, cur); return; }
+    if (cv.dataset.off !== '1') cv.style.cursor = hit(e.clientX - r.left, e.clientY - r.top) ? 'grab' : 'default';
+  });
+  const end = () => { if (cur){ cur = null; if (done) done(); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+
+/* ================= momentum bar graph editor =================
+   Width of a bar = mass (kg), height = velocity (m/s), area = momentum. One grid square is 1 kg·m/s. */
+function makeBars(o){
+  // o: { carts:['A','B'], names:{A,B}, mMax, val:{A:{m,v}}, onChange }
+  const PAD = { l:44, r:12, t:28, b:50 }, H = 304, VMAX = 5;
+  const plotH = H - PAD.t - PAD.b;
+  const root = el('div', { class:'bars-ed' });
+  const cell = el('div', { class:'canvas-cell' });
+  const cv = el('canvas', { class:'drag', role:'img' });
+  cell.append(cv);
+  const vals = el('div', { class:'vals' });
+  root.append(cell, vals);
+  const ctx = cv.getContext('2d');
+  let W = 0, enabled = true, showP = false, focus = null;
+  const ctl = {}, MMIN = 1, MTOP = 4;
+  const clampV = v => Math.max(-VMAX, Math.min(VMAX, v)), clampM = m => Math.max(MMIN, Math.min(MTOP, m));
+  function stepper(k, what, label, unit, aria){
+    const minus = el('button', { type:'button', 'aria-label':aria[0], text:'−' }), out = el('output'), plus = el('button', { type:'button', 'aria-label':aria[1], text:'+' });
+    const bump = d => {
+      const v = o.val[k];
+      if (what === 'm') v.m = clampM(Math.round(v.m) + d); else v.v = clampV(Math.round(v.v) + d);
+      focus = { k, what }; changed();
+    };
+    minus.addEventListener('click', () => bump(-1)); plus.addEventListener('click', () => bump(1));
+    const wrap = el('span', { class:'ctl' }, el('span', { html:label }), el('span', { class:'stepper', role:'group', 'aria-label':aria[2] }, minus, out, plus), unit ? el('small', { text:unit }) : null);
+    return { wrap, minus, plus, out };
+  }
+  for (const k of o.carts){
+    const cls = k === 'B' ? 'b' : 'a', nm = o.names[k];
+    const m = stepper(k, 'm', '<i>m</i>', 'kg', [`${nm}: less mass (narrower bar)`, `${nm}: more mass (wider bar)`, `${nm} mass`]);
+    const v = stepper(k, 'v', '<i>v</i>', 'm/s', [`${nm}: velocity down (toward −)`, `${nm}: velocity up (toward +)`, `${nm} velocity`]);
+    vals.append(el('div', { class:'vrow' }, el('span', { class:'who' }, el('span', { class:'dot ' + cls }), nm), m.wrap, v.wrap));
+    ctl[k] = { m, v };
+  }
+  function sync(){
+    for (const k of o.carts){
+      const c = ctl[k], { m, v } = o.val[k];
+      c.m.out.textContent = num(m); c.v.out.textContent = sgn(v);
+      c.m.minus.disabled = !enabled || m <= MMIN; c.m.plus.disabled = !enabled || m >= MTOP;
+      c.v.minus.disabled = !enabled || v <= -VMAX; c.v.plus.disabled = !enabled || v >= VMAX;
+    }
+    cv.setAttribute('aria-label', 'Momentum bar graph. ' + o.carts.map(k => `${o.names[k]}: ${num(o.val[k].m)} kg wide, ${sgn(o.val[k].v)} m/s tall.`).join(' '));
+  }
+  function changed(){ sync(); draw(); if (o.onChange) o.onChange(); }
+  const geom = () => {
+    const pw = W - PAD.l - PAD.r, sx = pw/o.mMax, sy = plotH/(2*VMAX);
+    return { sx, sy, X:m => PAD.l + m*sx, Y:v => PAD.t + (VMAX - v)*sy, Xi:x => (x - PAD.l)/sx, y0:PAD.t + VMAX*sy };
+  };
+  function spans(){ let x = 0; return o.carts.map(k => { const s = { k, a:x, b:x + o.val[k].m, v:o.val[k].v }; x = s.b; return s; }); }
+  function draw(){
+    if (!W) return;
+    const g = geom();
+    ctx.clearRect(0, 0, W, H);
+    // grid: one square per kg·m/s
+    ctx.lineWidth = 1; ctx.strokeStyle = C.grid; ctx.beginPath();
+    for (let m = 0; m <= o.mMax; m++){ ctx.moveTo(g.X(m) + .5, g.Y(VMAX)); ctx.lineTo(g.X(m) + .5, g.Y(-VMAX)); }
+    for (let v = -VMAX; v <= VMAX; v++){ ctx.moveTo(g.X(0), g.Y(v) + .5); ctx.lineTo(g.X(o.mMax), g.Y(v) + .5); }
+    ctx.stroke();
+    // axes
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(g.X(0), g.Y(VMAX)); ctx.lineTo(g.X(0), g.Y(-VMAX));
+    ctx.moveTo(g.X(0), g.y0); ctx.lineTo(g.X(o.mMax), g.y0); ctx.stroke();
+    for (let v = -VMAX; v <= VMAX; v++) text(ctx, v > 0 ? '+' + v : num(v), g.X(0) - 6, g.Y(v) + 4, 'right', C.ink2, 11.5);
+    for (let m = 1; m <= o.mMax; m++) text(ctx, String(m), g.X(m), g.Y(-VMAX) + 14, 'center', C.ink2, 11.5);
+    drawRich(ctx, [{ t:'v', it:true }, { t:' (m/s)' }], 4, 13, 'left', C.ink2, 12);
+    drawRich(ctx, [{ t:'m', it:true }, { t:' (kg)' }], W - 4, H - 4, 'right', C.ink2, 12);
+    // bars
+    for (const s of spans()){
+      const x0 = g.X(s.a), x1 = g.X(s.b), yv = g.Y(s.v), col = colOf(s.k);
+      if (Math.abs(s.v) > 1e-9){
+        ctx.fillStyle = fillOf(s.k); ctx.fillRect(x0, Math.min(yv, g.y0), x1 - x0, Math.abs(yv - g.y0));
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(x0 + 1, Math.min(yv, g.y0), x1 - x0 - 2, Math.abs(yv - g.y0));
+      }
+      ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x0 + 2, yv); ctx.lineTo(x1 - 2, yv); ctx.stroke();
+      // which cart this bar is, under the axis
+      const by = g.Y(-VMAX) + 24;
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + 2, by); ctx.lineTo(x1 - 2, by); ctx.stroke();
+      text(ctx, o.names[s.k], (x0 + x1)/2, by + 15, 'center', col, 12, true);
+      if (showP){
+        const p = o.val[s.k].m*s.v, lab = [{ t:'p', it:true, b:true }, ...(o.carts.length > 1 ? [{ t:s.k, sub:true, b:true }] : []), { t:' = ' + sgn(p), b:true }];
+        const ly = Math.abs(s.v) < 1e-9 ? g.y0 - 8 : s.v > 0 ? yv - 8 : yv + 18;
+        drawRich(ctx, lab, (x0 + x1)/2, ly, 'center', col, 13, C.panel);
+      }
+    }
+    // drag handles
+    if (enabled){
+      for (const s of spans()){
+        const col = colOf(s.k), x0 = g.X(s.a), x1 = g.X(s.b), yv = g.Y(s.v);
+        knob(ctx, (x0 + x1)/2, yv, col, focus && focus.k === s.k && focus.what === 'v');
+        knob(ctx, x1, Math.abs(s.v) < 1e-9 ? g.y0 : (yv + g.y0)/2, col, focus && focus.k === s.k && focus.what === 'm');
+      }
+    }
+  }
+  function hit(px, py){
+    if (!enabled) return null;
+    const g = geom(); let best = null, bd = 16;
+    for (const s of spans()){
+      const x0 = g.X(s.a), x1 = g.X(s.b), yv = g.Y(s.v);
+      const my = Math.abs(s.v) < 1e-9 ? g.y0 : (yv + g.y0)/2;
+      const dm = Math.hypot(px - x1, py - my), dv = Math.hypot(px - (x0 + x1)/2, py - yv);
+      if (dm < bd){ bd = dm; best = { k:s.k, what:'m' }; }
+      if (dv < bd){ bd = dv; best = { k:s.k, what:'v' }; }
+    }
+    if (best) return best;
+    for (const s of spans()){                         // anywhere along a bar's top edge or its right edge
+      const x0 = g.X(s.a), x1 = g.X(s.b), yv = g.Y(s.v);
+      if (Math.abs(px - x1) < 8 && py >= Math.min(yv, g.y0) - 6 && py <= Math.max(yv, g.y0) + 6) return { k:s.k, what:'m' };
+      if (px > x0 + 3 && px < x1 - 3 && Math.abs(py - yv) < 9) return { k:s.k, what:'v' };
+    }
+    return null;
+  }
+  dragOn(cv, hit, (px, py, t) => {
+    const g = geom();
+    focus = t;
+    if (t.what === 'v') o.val[t.k].v = clampV(Math.round((g.y0 - py)/g.sy));
+    else { const s = spans().find(z => z.k === t.k); o.val[t.k].m = clampM(Math.round(g.Xi(px) - s.a)); }
+    changed();
+  });
+  if (o.fixedW){ W = o.fixedW; sizeCanvas(cv, ctx, W, H); draw(); }   // a one-off picture for the PDF
+  else { watchSize(cell, w => { W = w; sizeCanvas(cv, ctx, W, H); draw(); }); LIVE.add(draw); }
+  sync();
+  return {
+    el:root, draw,
+    setEnabled(b){ enabled = b; cv.dataset.off = b ? '' : '1'; sync(); draw(); },
+    setShowP(b){ showP = b; draw(); },
+    refresh(){ sync(); draw(); },
+    dispose(){ LIVE.delete(draw); }
+  };
+}
+
+/* ================= force–time graph =================
+   A constant force on each cart while they touch (or while the push lasts). Area = force × time = impulse. */
+function makeFT(o){
+  // o: { P, carts, names, val:{A:F}, editable, onChange }
+  const P = o.P, PAD = { l:50, r:12, t:28, b:34 }, H = o.editable ? 282 : 232;
+  const plotH = H - PAD.t - PAD.b;
+  const root = el('div', { class:o.editable ? 'bars-ed' : '' });
+  const cell = el('div', { class:'canvas-cell' });
+  const cv = el('canvas', { class:o.editable ? 'drag' : '', role:'img' });
+  cell.append(cv); root.append(cell);
+  const ctx = cv.getContext('2d');
+  let W = 0, enabled = !!o.editable, focus = null;
+  const ctl = {};
+  if (o.editable){
+    const vals = el('div', { class:'vals' });
+    root.append(vals);
+    const bump = (k, d) => { o.val[k] = Math.max(-P.Fmax, Math.min(P.Fmax, r2(Math.round(o.val[k]/P.Fstep)*P.Fstep + d*P.Fstep))); focus = k; changed(); };
+    for (const k of o.carts){
+      const cls = k === 'B' ? 'b' : 'a', nm = o.names[k], who = o.carts.length > 1 ? `Force on ${nm}` : 'Force on the cart';
+      const minus = el('button', { type:'button', 'aria-label':`${who}: toward − (left)`, text:'−' }), out = el('output'),
+        plus = el('button', { type:'button', 'aria-label':`${who}: toward + (right)`, text:'+' });
+      minus.addEventListener('click', () => bump(k, -1)); plus.addEventListener('click', () => bump(k, 1));
+      vals.append(el('div', { class:'vrow' }, el('span', { class:'who' }, el('span', { class:'dot ' + cls }), o.carts.length > 1 ? nm : 'Cart'),
+        el('span', { class:'ctl' }, el('span', { html:'<i>F</i>' }), el('span', { class:'stepper', role:'group', 'aria-label':who }, minus, out, plus), el('small', { text:'N' }))));
+      ctl[k] = { minus, plus, out };
+    }
+  }
+  function sync(){
+    for (const k of o.carts) if (ctl[k]){ const c = ctl[k], F = o.val[k]; c.out.textContent = sgn(F); c.minus.disabled = !enabled || F <= -P.Fmax + 1e-9; c.plus.disabled = !enabled || F >= P.Fmax - 1e-9; }
+    cv.setAttribute('aria-label', 'Force–time graph. ' + o.carts.map(k => `Force on ${o.names[k]}: ${sgn(o.val[k])} N for ${num(P.dt)} s.`).join(' '));
+  }
+  function changed(){ sync(); draw(); if (o.onChange) o.onChange(); }
+  const geom = () => {
+    const pw = W - PAD.l - PAD.r, sx = pw/P.tEnd, sy = plotH/(2*P.Fmax);
+    return { sx, sy, X:t => PAD.l + t*sx, Y:F => PAD.t + (P.Fmax - F)*sy, y0:PAD.t + P.Fmax*sy };
+  };
+  function draw(){
+    if (!W) return;
+    const g = geom();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.band; ctx.fillRect(g.X(P.t1), PAD.t, Math.max(2, g.X(P.t2) - g.X(P.t1)), plotH);
+    const fs = niceStep(P.Fmax/3), ts = niceStep(P.tEnd/6);
+    const fTicks = []; for (let k = -Math.floor(P.Fmax/fs + 1e-9); k*fs <= P.Fmax + 1e-9; k++) fTicks.push(r2(k*fs));
+    ctx.lineWidth = 1; ctx.strokeStyle = C.grid; ctx.beginPath();
+    for (const F of fTicks){ ctx.moveTo(PAD.l, Math.round(g.Y(F)) + .5); ctx.lineTo(W - PAD.r, Math.round(g.Y(F)) + .5); }
+    for (let t = ts; t <= P.tEnd + 1e-9; t += ts){ ctx.moveTo(Math.round(g.X(t)) + .5, PAD.t); ctx.lineTo(Math.round(g.X(t)) + .5, PAD.t + plotH); }
+    ctx.stroke();
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(PAD.l, PAD.t); ctx.lineTo(PAD.l, PAD.t + plotH); ctx.moveTo(PAD.l, g.y0); ctx.lineTo(W - PAD.r, g.y0); ctx.stroke();
+    for (const F of fTicks) text(ctx, F > 0 ? '+' + num(F) : num(F), PAD.l - 6, g.Y(F) + 4, 'right', C.ink2, 11.5);
+    for (let t = 0; t <= P.tEnd + 1e-9; t += ts) text(ctx, num(r2(t)), g.X(t), PAD.t + plotH + 15, 'center', C.ink2, 11.5);
+    drawRich(ctx, [{ t:'F', it:true }, { t:' (N)' }], 4, 13, 'left', C.ink2, 12);
+    drawRich(ctx, [{ t:'t', it:true }, { t:' (s)' }], W - 4, H - 4, 'right', C.ink2, 12);
+    // one rectangle per cart
+    const x0 = g.X(P.t1), x1 = Math.max(g.X(P.t2), x0 + 2);
+    const labs = [];
+    for (const k of o.carts){
+      const F = o.val[k], yF = g.Y(F), col = colOf(k);
+      if (Math.abs(F) > 1e-9){
+        ctx.fillStyle = fillOf(k); ctx.fillRect(x0, Math.min(yF, g.y0), x1 - x0, Math.abs(yF - g.y0));
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(x0, Math.min(yF, g.y0), x1 - x0, Math.abs(yF - g.y0));
+      }
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, yF); ctx.lineTo(x1, yF); ctx.stroke();
+      const imp = F*P.dt, sub = o.carts.length > 1 ? [{ t:k, sub:true, b:true }] : [];
+      const long = [{ t:'Δp', b:true }, ...sub, { t:` = (${sgn(F)} N)(${num(P.dt)} s) = ${sgn(imp)} N·s` }];
+      const short = [{ t:'Δp', b:true }, ...sub, { t:` = ${sgn(imp)} N·s` }];
+      labs.push({ long, short, col, yF, F });
+    }
+    const roomR = W - 4 - (x1 + 8), roomL = (x0 - 8) - (PAD.l + 2), inside = (x1 - x0) - 16;
+    for (const L of labs){
+      const wl = richW(ctx, L.long, 13), ws = richW(ctx, L.short, 13), hRect = Math.abs(L.yF - g.y0);
+      const mid = Math.abs(L.F) < 1e-9 ? g.y0 - 8 : (L.yF + g.y0)/2 + 4;
+      if (!o.compact && wl <= inside && hRect >= 20) Object.assign(L, { parts:L.long, x:(x0 + x1)/2, align:'center', y:mid });
+      else if (!o.compact && wl <= inside) Object.assign(L, { parts:L.long, x:(x0 + x1)/2, align:'center', y:L.F >= 0 ? L.yF - 6 : L.yF + 16 });
+      else if (!o.compact && wl <= roomR) Object.assign(L, { parts:L.long, x:x1 + 8, align:'left', y:mid });
+      else if (!o.compact && wl <= roomL) Object.assign(L, { parts:L.long, x:x0 - 8, align:'right', y:mid });
+      else if (ws <= inside && hRect >= 20) Object.assign(L, { parts:L.short, x:(x0 + x1)/2, align:'center', y:mid });
+      else if (ws <= inside) Object.assign(L, { parts:L.short, x:(x0 + x1)/2, align:'center', y:L.F >= 0 ? L.yF - 6 : L.yF + 16 });
+      else if (ws <= roomR) Object.assign(L, { parts:L.short, x:x1 + 8, align:'left', y:mid });
+      else Object.assign(L, { parts:L.short, x:Math.max(PAD.l + 2 + ws, x0 - 8), align:'right', y:mid });
+    }
+    // keep two labels on the same side at least a line apart
+    if (labs.length === 2 && labs[0].align === labs[1].align && Math.abs(labs[0].y - labs[1].y) < 17){
+      const [hi, lo] = labs[0].y <= labs[1].y ? [labs[0], labs[1]] : [labs[1], labs[0]], m = (hi.y + lo.y)/2;
+      hi.y = m - 8.5; lo.y = m + 8.5;
+    }
+    for (const L of labs) drawRich(ctx, L.parts, L.x, Math.max(PAD.t + 12, Math.min(PAD.t + plotH - 4, L.y)), L.align, L.col, 13, C.panel);
+    if (enabled) for (const k of o.carts) knob(ctx, (x0 + x1)/2, g.Y(o.val[k]), colOf(k), focus === k);
+  }
+  function hit(px, py){
+    if (!enabled) return null;
+    const g = geom(), cx = (g.X(P.t1) + Math.max(g.X(P.t2), g.X(P.t1) + 2))/2, half = Math.max(16, (g.X(P.t2) - g.X(P.t1))/2 + 6);
+    if (Math.abs(px - cx) > half) return null;
+    let best = null, bd = 16;
+    for (const k of o.carts){ const d = Math.abs(py - g.Y(o.val[k])); if (d < bd){ bd = d; best = k; } }
+    return best;
+  }
+  dragOn(cv, hit, (px, py, k) => {
+    const g = geom(), st = P.Fstep;
+    focus = k;
+    o.val[k] = Math.max(-P.Fmax, Math.min(P.Fmax, Math.round(((g.y0 - py)/g.sy)/st)*st));
+    changed();
+  });
+  if (!o.editable) cv.dataset.off = '1';
+  if (o.fixedW){ W = o.fixedW; sizeCanvas(cv, ctx, W, H); draw(); }   // a one-off picture for the PDF
+  else { watchSize(cell, w => { W = w; sizeCanvas(cv, ctx, W, H); draw(); }); LIVE.add(draw); }
+  sync();
+  return {
+    el:root, draw,
+    setEnabled(b){ enabled = b && !!o.editable; cv.dataset.off = enabled ? '' : '1'; sync(); draw(); },
+    refresh(){ sync(); draw(); },
+    dispose(){ LIVE.delete(draw); }
+  };
+}
+
+/* ================= sketch graphs (qualitative) =================
+   'points' mode (position–time): drag a dot at each key time; the lines between are straight, except during a long push,
+   where the line curves smoothly from one slope to the other. 'levels' mode (velocity–time, momentum–time): drag a level
+   for before and after; during the collision or push the line goes straight from one level to the other. */
+function makeSketch(o){
+  // o: { P, q:'x'|'v'|'p', carts, names, val:{A:[...]}, total:boolean, onChange }
+  const P = o.P, H = 228, PAD = { l:26, r:14, t:14, b:30 };
+  const range = o.q === 'x' ? [0, 12] : o.q === 'v' ? [-5, 5] : [-8, 8];
+  const times = sketchTimes(P, o.q);
+  const cell = el('div', { class:'canvas-cell' });
+  const cv = el('canvas', { class:'drag', tabindex:'0', role:'application' });
+  cell.append(cv);
+  const ctx = cv.getContext('2d');
+  let W = 0, enabled = true, sel = 0, focused = false, dragging = null;
+  const plotH = H - PAD.t - PAD.b;
+  const geom = () => {
+    const pw = W - PAD.l - PAD.r, sx = pw/P.tEnd, sy = plotH/(range[1] - range[0]);
+    return { X:t => PAD.l + t*sx, Y:y => PAD.t + (range[1] - y)*sy, sy };
+  };
+  // the draggable handles, in the order the arrow keys step through them
+  function handles(){
+    const hs = [];
+    o.carts.forEach((k, ci) => {
+      if (o.q === 'x') times.forEach((t, i) => hs.push({ k, i, t }));
+      else {
+        const f = o.carts.length > 1 ? (ci === 0 ? 0.3 : 0.7) : 0.5;
+        hs.push({ k, i:0, t:P.t1*f }); hs.push({ k, i:1, t:P.t2 + (P.tEnd - P.t2)*f });
+      }
+    });
+    return hs;
+  }
+  function hxy(g, h){
+    const y = o.val[h.k][h.i];
+    let x = g.X(h.t);
+    if (o.q === 'x' && o.carts.length > 1){                       // two dots in the same place sit side by side
+      const other = o.carts.find(c => c !== h.k);
+      if (near(o.val[other][h.i], y)) x += h.k === 'A' ? -6 : 6;
+    }
+    return { x, y:g.Y(y) };
+  }
+  function curve(k){
+    // returns [[t, y], ...] for cart k
+    const v = o.val[k], pts = [];
+    if (o.q !== 'x'){ pts.push([0, v[0]], [P.t1, v[0]], [P.t2, v[1]], [P.tEnd, v[1]]); return pts; }
+    if (times.length === 3){ times.forEach((t, i) => pts.push([t, v[i]])); return pts; }
+    const [t0, t1, t2, t3] = times, s1 = (v[1] - v[0])/(t1 - t0), s2 = (v[3] - v[2])/(t3 - t2), D = t2 - t1;
+    pts.push([t0, v[0]]);
+    for (let j = 0; j <= 40; j++){
+      const u = j/40, h00 = 2*u**3 - 3*u**2 + 1, h10 = u**3 - 2*u**2 + u, h01 = -2*u**3 + 3*u**2, h11 = u**3 - u**2;
+      pts.push([t1 + u*D, h00*v[1] + h10*D*s1 + h01*v[2] + h11*D*s2]);
+    }
+    pts.push([t3, v[3]]);
+    return pts;
+  }
+  function draw(){
+    if (!W) return;
+    const g = geom();
+    ctx.clearRect(0, 0, W, H);
+    // the collision or push
+    const bx0 = g.X(P.t1), bx1 = Math.max(g.X(P.t2), bx0 + 3);
+    ctx.fillStyle = C.band; ctx.fillRect(bx0, PAD.t, bx1 - bx0, plotH);
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let y = range[0]; y <= range[1]; y++){ ctx.moveTo(PAD.l, Math.round(g.Y(y)) + .5); ctx.lineTo(W - PAD.r, Math.round(g.Y(y)) + .5); }
+    ctx.stroke();
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(PAD.l, PAD.t); ctx.lineTo(PAD.l, PAD.t + plotH);
+    const yAx = o.q === 'x' ? g.Y(0) : g.Y(0);
+    ctx.moveTo(PAD.l, yAx); ctx.lineTo(W - PAD.r, yAx); ctx.stroke();
+    if (o.q !== 'x') text(ctx, '0', PAD.l - 6, g.Y(0) + 4, 'right', C.ink2, 11.5);
+    drawRich(ctx, [{ t:o.q, it:true }], PAD.l - 10, PAD.t + 8, 'right', C.ink2, 13);
+    drawRich(ctx, [{ t:'t', it:true }], W - 4, (o.q === 'x' ? g.Y(0) : g.Y(0)) - 5, 'right', C.ink2, 13);
+    // phase names under the graph
+    const by = PAD.t + plotH + 18, bandName = P.kind === 'two' ? P.ev : 'push';
+    text(ctx, 'before', (PAD.l + bx0)/2, by, 'center', C.ink2, 11.5);
+    text(ctx, 'after', (bx1 + W - PAD.r)/2, by, 'center', C.ink2, 11.5);
+    ctx.font = `11.5px ${FONT}`;
+    if (ctx.measureText(bandName).width < (bx1 - bx0) + 34) text(ctx, bandName, (bx0 + bx1)/2, by + (bx1 - bx0 < 60 ? 0 : 0), 'center', C.imp, 11.5, true);
+    // lines, clipped to the plot
+    ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, PAD.t - 2, W - PAD.l - PAD.r, plotH + 4); ctx.clip();
+    if (o.total){
+      const tot = [0, 1].map(i => o.carts.reduce((s, k) => s + o.val[k][i], 0));
+      ctx.setLineDash([7, 5]); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(g.X(0), g.Y(tot[0])); ctx.lineTo(g.X(P.t1), g.Y(tot[0])); ctx.lineTo(g.X(P.t2), g.Y(tot[1])); ctx.lineTo(g.X(P.tEnd), g.Y(tot[1]));
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    o.carts.forEach((k, ci) => {
+      const pts = curve(k);
+      ctx.strokeStyle = colOf(k); ctx.lineWidth = ci === 0 && o.carts.length > 1 ? 5 : 2.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.globalAlpha = ci === 0 && o.carts.length > 1 ? 0.85 : 1;
+      ctx.beginPath(); pts.forEach(([t, y], j) => j ? ctx.lineTo(g.X(t), g.Y(y)) : ctx.moveTo(g.X(t), g.Y(y))); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+    ctx.restore();
+    if (o.total){
+      const tot1 = o.carts.reduce((s, k) => s + o.val[k][1], 0);
+      text(ctx, 'total', W - PAD.r - 2, Math.max(PAD.t + 10, Math.min(PAD.t + plotH - 4, g.Y(tot1) - 6)), 'right', C.ink, 11.5, true, C.panel2);
+    }
+    if (enabled){
+      handles().forEach((h, j) => {
+        const p = hxy(g, h);
+        ctx.save();
+        if (focused && j === sel){ ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI*2); ctx.stroke(); }
+        ctx.fillStyle = colOf(h.k); ctx.strokeStyle = C.panel; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 6.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+    }
+  }
+  function hit(px, py){
+    if (!enabled) return null;
+    const g = geom(); let best = null, bd = 20;
+    handles().forEach((h, j) => { const p = hxy(g, h), d = Math.hypot(px - p.x, py - p.y); if (d < bd - 0.01){ bd = d; best = j; } });
+    return best === null ? null : { j:best };
+  }
+  function setY(j, y){
+    const h = handles()[j];
+    y = Math.max(range[0], Math.min(range[1], Math.round(y)));
+    if (o.val[h.k][h.i] === y) return;
+    o.val[h.k][h.i] = y; draw(); if (o.onChange) o.onChange();
+  }
+  dragOn(cv, hit, (px, py, t) => { const g = geom(); sel = t.j; setY(t.j, range[1] - (py - PAD.t)/g.sy); });
+  cv.addEventListener('focus', () => { focused = true; draw(); });
+  cv.addEventListener('blur', () => { focused = false; draw(); });
+  cv.addEventListener('keydown', e => {
+    if (!enabled) return;
+    const n = handles().length, h = handles()[sel];
+    if (e.key === 'ArrowRight'){ sel = (sel + 1) % n; draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft'){ sel = (sel - 1 + n) % n; draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp'){ setY(sel, o.val[h.k][h.i] + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowDown'){ setY(sel, o.val[h.k][h.i] - 1); e.preventDefault(); }
+  });
+  const what = { x:'position–time', v:'velocity–time', p:'momentum–time' }[o.q];
+  cv.setAttribute('aria-label', `Sketch the ${what} graph. Drag the dots, or use the left and right arrow keys to pick a dot and the up and down arrow keys to move it.`);
+  if (o.fixedW){ W = o.fixedW; sizeCanvas(cv, ctx, W, H); draw(); }   // a one-off picture for the PDF
+  else { watchSize(cell, w => { W = w; sizeCanvas(cv, ctx, W, H); draw(); }); LIVE.add(draw); }
+  return {
+    el:cell, draw,
+    setEnabled(b){ enabled = b; cv.dataset.off = b ? '' : '1'; cv.tabIndex = b ? 0 : -1; draw(); },
+    refresh(){ draw(); },
+    dispose(){ LIVE.delete(draw); }
+  };
+}
+// key times for the position dots
+function sketchTimes(P, q){
+  if (q !== 'x') return null;
+  if (P.kind === 'two') return [0, P.tc, P.tEnd];
+  if (P.instant) return [0, (P.t1 + P.t2)/2, P.tEnd];
+  return [0, P.t1, P.t2, P.tEnd];
+}
+
+/* ================= the picture of each problem ================= */
+function drawHero(ctx, x, y, facing, u){
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(facing, 1);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.fillStyle = C.heroCape;
+  ctx.beginPath();
+  ctx.moveTo(-1.1*u, -0.32*u); ctx.quadraticCurveTo(-2.0*u, -0.72*u, -3.25*u, -0.62*u);
+  ctx.lineTo(-2.95*u, -0.36*u); ctx.lineTo(-3.2*u, -0.12*u); ctx.quadraticCurveTo(-2.2*u, -0.02*u, -1.5*u, 0.02*u);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.heroSuit; ctx.lineWidth = 0.27*u;
+  ctx.beginPath(); ctx.moveTo(-2.0*u, 0.0); ctx.lineTo(-2.8*u, -0.06*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.0*u, 0.12*u); ctx.lineTo(-2.75*u, 0.24*u); ctx.stroke();
+  ctx.strokeStyle = C.heroCape; ctx.lineWidth = 0.25*u;
+  ctx.beginPath(); ctx.moveTo(-2.8*u, -0.06*u); ctx.lineTo(-2.98*u, -0.08*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.75*u, 0.24*u); ctx.lineTo(-2.93*u, 0.28*u); ctx.stroke();
+  ctx.fillStyle = C.heroSuit; rr(ctx, -2.15*u, -0.24*u, 1.12*u, 0.5*u, 0.22*u); ctx.fill();
+  ctx.fillStyle = C.heroTrim; ctx.fillRect(-1.98*u, -0.24*u, 0.1*u, 0.5*u);
+  ctx.beginPath(); ctx.arc(-1.5*u, 0.01*u, 0.16*u, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = C.heroSuit; ctx.lineWidth = 0.2*u;
+  ctx.beginPath(); ctx.moveTo(-1.2*u, -0.12*u); ctx.lineTo(-0.12*u, -0.1*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-1.2*u, 0.05*u); ctx.lineTo(-0.12*u, 0.1*u); ctx.stroke();
+  ctx.fillStyle = C.heroCape;
+  ctx.beginPath(); ctx.arc(-0.1*u, -0.1*u, 0.12*u, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-0.1*u, 0.1*u, 0.12*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.heroSuit; ctx.beginPath(); ctx.arc(-0.92*u, -0.36*u, 0.26*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.heroVisor; rr(ctx, -0.96*u, -0.46*u, 0.28*u, 0.1*u, 0.05*u); ctx.fill();
+  ctx.restore();
+}
+function sceneCart(ctx, x, gy, w, k, label, mass){
+  const h = 32, top = gy - 10 - h, col = k === 'B' ? C.b : C.a;
+  ctx.fillStyle = C.wheel;
+  for (const f of [0.22, 0.78]){ ctx.beginPath(); ctx.arc(x - w/2 + w*f, gy - 6, 6, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = col; rr(ctx, x - w/2, top, w, h, 5); ctx.fill();
+  text(ctx, label ? label + '  ' + mass : mass, x, top + h/2 + 5, 'center', '#FFFFFF', 14, true);
+  return { l:x - w/2, r:x + w/2, top, h, mid:top + h/2 };
+}
+function sceneVel(ctx, x, y, v, col){
+  if (Math.abs(v) < 1e-9){ text(ctx, 'at rest', x, y + 4, 'center', col, 13, true, C.panel); return; }
+  const len = Math.sign(v)*Math.min(78, 18 + Math.abs(v)*14);
+  arrow(ctx, x - len/2, y, x + len/2, y, col, 3, 10);
+  text(ctx, num(Math.abs(v)) + ' m/s', x, y - 9, 'center', col, 13, true, C.panel);
+}
+// pieces of the problem pictures
+function sceneStrip(ctx, x0, x1, gy){
+  ctx.fillStyle = C.rough; ctx.fillRect(x0, gy - 2, x1 - x0, 6);
+  ctx.strokeStyle = C.panel; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = x0 + 4; x < x1; x += 7){ ctx.moveTo(x, gy + 4); ctx.lineTo(x + 4, gy - 2); }
+  ctx.stroke();
+  text(ctx, 'rough strip', Math.max(x0 + 40, x1 - 44), gy - 10, 'center', C.ink2, 12, false, C.panel);
+}
+function sceneHay(ctx, x0, gy, hw){
+  const hh = 46;
+  ctx.fillStyle = C.hay; rr(ctx, x0, gy - hh, hw, hh, 10); ctx.fill();
+  ctx.strokeStyle = C.hayLine; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (const f of [0.3, 0.7]){ ctx.moveTo(x0 + hw*f, gy - hh); ctx.lineTo(x0 + hw*f, gy); }
+  ctx.stroke();
+  ctx.lineWidth = 1; ctx.globalAlpha = 0.6; ctx.beginPath();
+  for (let i = 0; i < 26; i++){ const xx = x0 + 6 + ((i*37) % (hw - 12)), yy = gy - hh + 6 + ((i*23) % (hh - 12)); ctx.moveTo(xx, yy); ctx.lineTo(xx + 8, yy + ((i % 3) - 1)*3); }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  text(ctx, 'hay stack', x0 + hw/2, gy - hh - 8, 'center', C.ink2, 12.5, true, C.panel);
+}
+function sceneWall(ctx, x0, gy, sticky){
+  const ww = 40, wh = 92;
+  ctx.fillStyle = C.brick; ctx.fillRect(x0, gy - wh, ww, wh);
+  ctx.strokeStyle = C.mortar; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let r = 0, y = gy - wh; y < gy; r++, y += 13){
+    ctx.moveTo(x0, y); ctx.lineTo(x0 + ww, y);
+    for (let x = x0 + (r % 2 ? 10 : 20); x < x0 + ww; x += 20){ ctx.moveTo(x, y); ctx.lineTo(x, Math.min(gy, y + 13)); }
+  }
+  ctx.stroke();
+  if (sticky){ ctx.fillStyle = C.velcro; rr(ctx, x0 - 6, gy - 36, 6, 22, 2); ctx.fill(); }
+  else { ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, gy - 25); for (let i = 1; i <= 8; i++) ctx.lineTo(x0 - 16*i/8, gy - 25 + (i === 8 ? 0 : (i % 2 ? -7 : 7))); ctx.stroke(); ctx.fillStyle = C.stop; ctx.fillRect(x0 - 19, gy - 34, 3, 18); }
+  text(ctx, sticky ? 'brick wall (sticky pad)' : 'bouncy brick wall', x0 + ww/2, gy - wh - 8, 'center', C.ink2, 12.5, true, C.panel);
+}
+function sceneSpring(ctx, x, y, len, amp, n){
+  ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(x, y);
+  for (let i = 1; i <= n; i++) ctx.lineTo(x + len*i/n, y + (i === n ? 0 : (i % 2 ? -amp : amp)));
+  ctx.stroke();
+}
+/* The picture of a problem: before (at the top of the problem) or after (under step 2, once it is solved). */
+function drawScene(cv, ctx, W, P, after){
+  const H = 124, gy = H - 16;
+  sizeCanvas(cv, ctx, W, H);
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = C.rail; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(W - 8, gy); ctx.stroke();
+  const cw = Math.max(74, Math.min(104, W*0.14)), ay = gy - 58;
+  const hayX = c => c.r + Math.max(40, W*0.12), hayW = Math.min(150, W*0.22);
+  const wallX = c => Math.min(W - 60, c.r + Math.max(40, W*0.12));
+  if (P.kind === 'two' && !after){
+    if (P.type === 'explosion'){
+      const gap = 16, xa = W*0.46 - cw/2 - gap/2, xb = W*0.46 + cw/2 + gap/2;
+      const a = sceneCart(ctx, xa, gy, cw, 'A', 'A', `${num(P.mA)} kg`); sceneCart(ctx, xb, gy, cw, 'B', 'B', `${num(P.mB)} kg`);
+      sceneSpring(ctx, a.r, a.mid, gap, 8, 8);                    // compressed spring between them
+      if (Math.abs(P.vAi) < 1e-9){ text(ctx, 'together, at rest', (xa + xb)/2, ay + 4, 'center', C.ink, 13, true, C.panel); }
+      else { sceneVel(ctx, (xa + xb)/2, ay, P.vAi, C.ink); text(ctx, 'together', (xa + xb)/2 + 50, ay + 4, 'left', C.ink2, 12.5, false, C.panel); }
+    } else {
+      const xa = W*0.26, xb = W*0.66;
+      const a = sceneCart(ctx, xa, gy, cw, 'A', 'A', `${num(P.mA)} kg`), b = sceneCart(ctx, xb, gy, cw, 'B', 'B', `${num(P.mB)} kg`);
+      if (P.type === 'sticky'){ ctx.fillStyle = C.velcro; rr(ctx, a.r, a.mid - 9, 6, 18, 2); ctx.fill(); rr(ctx, b.l - 6, b.mid - 9, 6, 18, 2); ctx.fill(); }
+      else { sceneSpring(ctx, a.r, a.mid, 18, 7, 8); ctx.fillStyle = C.stop; ctx.fillRect(a.r + 18, a.mid - 9, 3, 18); }
+      sceneVel(ctx, xa, ay, P.vAi, C.a); sceneVel(ctx, xb, ay, P.vBi, C.b);
+    }
+  } else if (P.kind === 'two'){
+    text(ctx, `After the ${P.ev}`, 8, 16, 'left', C.ink2, 12.5, true, C.panel);
+    if (P.type === 'sticky'){                                   // stuck together, one shared velocity
+      const xa = W*0.46 - cw/2 - 3, xb = W*0.46 + cw/2 + 3;
+      const a = sceneCart(ctx, xa, gy, cw, 'A', 'A', `${num(P.mA)} kg`); sceneCart(ctx, xb, gy, cw, 'B', 'B', `${num(P.mB)} kg`);
+      ctx.fillStyle = C.velcro; rr(ctx, a.r, a.mid - 9, 6, 18, 2); ctx.fill();
+      sceneVel(ctx, (xa + xb)/2, ay, P.vAf, C.ink); text(ctx, 'together', (xa + xb)/2 + 50, ay + 4, 'left', C.ink2, 12.5, false, C.panel);
+    } else {
+      const xa = W*0.24, xb = W*0.68;
+      const a = sceneCart(ctx, xa, gy, cw, 'A', 'A', `${num(P.mA)} kg`); sceneCart(ctx, xb, gy, cw, 'B', 'B', `${num(P.mB)} kg`);
+      if (P.type === 'explosion') sceneSpring(ctx, a.r, a.mid, 30, 4, 8);   // the spring, relaxed now
+      else { sceneSpring(ctx, a.r, a.mid, 18, 7, 8); ctx.fillStyle = C.stop; ctx.fillRect(a.r + 18, a.mid - 9, 3, 18); }
+      sceneVel(ctx, xa, ay, P.vAf, C.a); sceneVel(ctx, xb, ay, P.vBf, C.b);
+    }
+  } else {
+    const x0c = P.src === 'hero' && P.F < 0 ? W*0.36 : W*0.3;   // where the cart starts
+    const ref = { r:x0c + cw/2 };
+    let xc = x0c;
+    if (after){
+      if (P.src === 'hero') xc = P.vf > 0 ? W*0.52 : W*0.22;
+      else if (P.src === 'friction'){ const s0 = ref.r + 20, s1 = Math.min(W - 10, s0 + W*0.4); xc = s0 + (s1 - s0)*0.22; }
+      else if (P.src === 'hay') xc = hayX(ref) - cw/2;
+      else if (P.src === 'wall') xc = wallX(ref) - 6 - cw/2;
+    }
+    // what the cart meets
+    if (P.src === 'friction'){ const s0 = ref.r + 20; sceneStrip(ctx, s0, Math.min(W - 10, s0 + W*0.4), gy); }
+    else if (P.src === 'hay') sceneHay(ctx, hayX(ref), gy, hayW);
+    else if (P.src === 'wall' || P.src === 'bounce') sceneWall(ctx, wallX(ref), gy, P.src === 'wall');
+    const c = sceneCart(ctx, xc, gy, cw, 'A', '', `${num(P.m)} kg`);
+    sceneVel(ctx, xc, ay, after ? P.vf : P.vi, C.a);
+    if (after){
+      text(ctx, { hero:'After the push', friction:'After the cart stops', hay:'After the cart hits the hay stack', wall:'After the cart hits the wall', bounce:'After the cart bounces off the wall' }[P.src],
+        8, 16, 'left', C.ink2, 12.5, true, C.panel);
+    } else if (P.src === 'hero'){
+      const u = Math.max(12, Math.min(18, cw*0.2));
+      if (P.F > 0) drawHero(ctx, c.l, c.mid, 1, u); else drawHero(ctx, c.r, c.mid, -1, u);
+      text(ctx, `Superhero pushes ${P.F > 0 ? 'right' : 'left'} with ${num(Math.abs(P.F))} N`, 8, 16, 'left', C.imp, 12.5, true, C.panel);
+    } else if (P.src === 'friction') text(ctx, `Rough strip: friction pushes left with ${num(Math.abs(P.F))} N`, 8, 16, 'left', C.ink2, 12.5, true, C.panel);
+  }
+  // which way is +
+  arrow(ctx, W - 62, 16, W - 18, 16, C.ink2, 2, 8);
+  text(ctx, '+', W - 68, 21, 'right', C.ink2, 14, true);
+}
+
+/* ================= the moving problem picture =================
+   The carts move until they collide (or until the push, rough strip, hay stack or wall). After that, anything the
+   problem asks for shows "?" and stays put; a cart whose final velocity is given keeps moving. Once step 2 is
+   solved, the whole motion plays. Positions are in meters on an 8 m track; the event happens at x = 0 before the
+   whole picture is shifted to fit. */
+const TRACK_L = 8;
+function sceneModel(P, W, solved){
+  const L = TRACK_L, ppm = (W - 16)/L, cw = Math.max(74, Math.min(104, W*0.14)), cwm = cw/ppm, u = Math.max(12, Math.min(18, cw*0.2));
+  const two = P.kind === 'two';
+  const known = k => solved || (two ? (P.find !== 'v' && P.find !== 'v' + k + 'f') : P.find === 'F');
+  const m = { P, L, ppm, cw, cwm, u, two, solved, carts:[] };
+  m.hayW = two || P.src !== 'hay' ? 0 : Math.max(Math.min(150, W*0.22)/ppm, P.vi*P.dt/2 + 0.8);
+  let Ta = 1.0;
+  if (two){
+    const gA = P.type === 'sticky' ? 6 : P.type === 'elastic' ? 21 : 8, gB = P.type === 'elastic' ? 0 : P.type === 'sticky' ? 6 : 8;
+    m.carts = [
+      { k:'A', rel:-(cw/2 + gA)/ppm, vi:P.vAi, vf:P.vAf, D:0, known:known('A') },
+      { k:'B', rel:(cw/2 + gB)/ppm, vi:P.vBi, vf:P.vBf, D:0, known:known('B') }];
+  } else {
+    m.carts = [{ k:'A', rel:P.src === 'hero' ? 0 : -(cw/2)/ppm, vi:P.vi, vf:P.vf, D:P.dt, known:known('A') }];
+    Ta = P.src === 'bounce' ? 1.1 : P.src === 'hero' ? 0.8 : 0.6;
+    if (P.src === 'hero') m.heroDir = P.F > 0 ? -1 : 1;                 // which side of the cart the hero pushes from
+  }
+  // shrink the before and after times until everything fits on the track
+  let s = 1, ext;
+  for (let i = 0; i < 8; i++){
+    m.tE = 1.0*s; m.Ta = Ta*s; m.tEnd = m.tE + (two ? 0 : P.dt) + m.Ta;
+    ext = sceneExtents(m);
+    if (ext.hi - ext.lo <= L - 0.4) break;
+    s *= 0.85;
+  }
+  m.off = L/2 - (ext.lo + ext.hi)/2;
+  // where the hay stack, wall and rough strip sit (meters from the event point)
+  m.stripEnd = two ? 0 : (P.vi*P.dt/2 + cwm*0.4 + 0.5);
+  // when the picture stops: at the end, or just after the event if nothing that is known moves afterward
+  const movesAfter = m.carts.some(c => c.known && (Math.abs(c.vf) > 1e-9 || (c.D > 0)));
+  m.tStop = movesAfter ? m.tEnd : m.tE + 0.35;
+  return m;
+}
+// a cart's center (relative to the event point) and velocity at time t; layout=true ignores what is unknown
+function scenePos(m, c, t, layout){
+  const tau = t - m.tE;
+  if (tau <= 0) return { x:c.rel + c.vi*tau, v:c.vi };
+  if (!c.known && !layout) return { x:c.rel, v:null };
+  const D = c.D, a = D > 0 ? (c.vf - c.vi)/D : 0;
+  if (tau <= D) return { x:c.rel + c.vi*tau + a*tau*tau/2, v:c.vi + a*tau };
+  return { x:c.rel + c.vi*D + a*D*D/2 + c.vf*(tau - D), v:c.vf };
+}
+function sceneExtents(m){
+  let lo = Infinity, hi = -Infinity;
+  const add = (a, b) => { lo = Math.min(lo, a, b); hi = Math.max(hi, a, b); };
+  for (const c of m.carts){
+    const ts = [0, m.tE, m.tEnd];
+    if (c.D > 0){ ts.push(m.tE + c.D); const a = (c.vf - c.vi)/c.D, ta = -c.vi/a; if (ta > 0 && ta < c.D) ts.push(m.tE + ta); }
+    for (const t of ts){ const p = scenePos(m, c, t, true); add(p.x - m.cwm/2, p.x + m.cwm/2); }
+  }
+  const P = m.P;
+  if (!m.two){
+    const px = 1/m.ppm;
+    if (P.src === 'hero'){ const side = m.carts[0].rel + m.heroDir*m.cwm/2; add(side, side + m.heroDir*(3.4*m.u*px + 1.2)); }
+    if (P.src === 'hay') add(0, m.hayW);
+    if (P.src === 'wall' || P.src === 'bounce') add(0, (19 + 44)*px);
+    if (P.src === 'friction') add(0, P.vi*P.dt/2 + m.cwm*0.4 + 0.5);
+  }
+  return { lo, hi };
+}
+function drawSceneAt(cv, ctx, W, P, t, solved){
+  const m = sceneModel(P, W, solved), H = 124, gy = H - 16, ay = gy - 58;
+  sizeCanvas(cv, ctx, W, H);
+  ctx.clearRect(0, 0, W, H);
+  const X = x => 8 + (x + m.off)*m.ppm, cw = m.cw;
+  ctx.strokeStyle = C.rail; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(W - 8, gy); ctx.stroke();
+  const pos = m.carts.map(c => ({ c, ...scenePos(m, c, Math.min(t, m.tEnd)) }));
+  // keep carts on the track
+  for (const p of pos) p.x = Math.max(-m.off + m.cwm/2, Math.min(m.L - m.off - m.cwm/2, p.x));
+  const frozen = p => p.v === null;
+  if (m.two){
+    const [a, b] = pos, xa = X(a.x), xb = X(b.x);
+    const ca = sceneCart(ctx, xa, gy, cw, 'A', 'A', `${num(P.mA)} kg`), cb = sceneCart(ctx, xb, gy, cw, 'B', 'B', `${num(P.mB)} kg`);
+    const released = t > m.tE;
+    if (P.type === 'sticky'){ ctx.fillStyle = C.velcro; rr(ctx, ca.r, ca.mid - 9, 6, 18, 2); ctx.fill(); if (!released){ rr(ctx, cb.l - 6, cb.mid - 9, 6, 18, 2); ctx.fill(); } }
+    else if (P.type === 'elastic'){ sceneSpring(ctx, ca.r, ca.mid, 18, 7, 8); ctx.fillStyle = C.stop; ctx.fillRect(ca.r + 18, ca.mid - 9, 3, 18); }
+    else if (!released) sceneSpring(ctx, ca.r, ca.mid, cb.l - ca.r, 8, 8);
+    else sceneSpring(ctx, ca.r, ca.mid, Math.min(30, Math.max(8, cb.l - ca.r)), 4, 8);
+    // velocities
+    const together = (P.type === 'explosion' && !released) || (P.type === 'sticky' && released && !frozen(a));
+    if (P.type === 'sticky' && released && frozen(a)) qMark(ctx, (xa + xb)/2, ay);
+    else if (together){
+      const v = a.v;
+      if (Math.abs(v) < 1e-9) text(ctx, 'together, at rest', (xa + xb)/2, ay + 4, 'center', C.ink, 13, true, C.panel);
+      else { sceneVel(ctx, (xa + xb)/2, ay, v, C.ink); text(ctx, 'together', (xa + xb)/2 + 50, ay + 4, 'left', C.ink2, 12.5, false, C.panel); }
+    } else {
+      if (frozen(a)) qMark(ctx, xa, ay); else sceneVel(ctx, xa, ay, roundV(a.v), C.a);
+      if (frozen(b)) qMark(ctx, xb, ay); else sceneVel(ctx, xb, ay, roundV(b.v), C.b);
+    }
+  } else {
+    const p = pos[0], xc = X(p.x), front = p.x + m.cwm/2;
+    if (P.src === 'friction') sceneStrip(ctx, X(0), X(m.stripEnd), gy);
+    if (P.src === 'hay'){ const x0 = Math.max(0, front), right = m.hayW; sceneHay(ctx, X(x0), gy, Math.max(20, (right - x0)*m.ppm)); }
+    if (P.src === 'wall') sceneWall(ctx, X(0) + 6, gy, true);
+    if (P.src === 'bounce') sceneWall(ctx, X(0) + 19, gy, false);
+    const c = sceneCart(ctx, xc, gy, cw, 'A', '', `${num(P.m)} kg`);
+    if (P.src === 'hero'){
+      const dir = m.heroDir, edge = dir < 0 ? c.l : c.r;
+      let hx = edge;
+      if (t < m.tE) hx = edge + dir*(1 - t/m.tE)*1.2*m.ppm;                       // flying in
+      else if (p.v !== null && t > m.tE + P.dt){                                    // the push is over: the hero stays put
+        const endPos = scenePos(m, m.carts[0], m.tE + P.dt).x, endEdge = X(endPos) + (dir < 0 ? -cw/2 : cw/2);
+        hx = endEdge + dir*Math.min(1, (t - m.tE - P.dt)/0.4)*0.25*m.ppm;
+      }
+      drawHero(ctx, hx, c.mid, -dir, m.u);
+      text(ctx, `Superhero pushes ${P.F > 0 ? 'right' : 'left'} with ${num(Math.abs(P.F))} N for ${num(P.dt)} s`, 8, 16, 'left', C.imp, 12.5, true, C.panel);
+    }
+    if (P.src === 'friction') text(ctx, `Rough strip: friction pushes left with ${num(Math.abs(P.F))} N`, 8, 16, 'left', C.ink2, 12.5, true, C.panel);
+    if (frozen(p)) qMark(ctx, xc, ay); else sceneVel(ctx, xc, ay, roundV(p.v), C.a);
+  }
+  arrow(ctx, W - 62, 16, W - 18, 16, C.ink2, 2, 8);
+  text(ctx, '+', W - 68, 21, 'right', C.ink2, 14, true);
+  return m;
+}
+const roundV = v => Math.round(v*10)/10;
+function qMark(ctx, x, y){
+  ctx.save();
+  ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0, Math.PI*2); ctx.fill();
+  text(ctx, '?', x, y + 2, 'center', C.panel, 18, true);
+  ctx.restore();
+}
+// What the picture says when it stops at a "?".
+function sceneNote(P){
+  if (P.kind === 'two'){
+    const ev = P.ev;
+    if (P.find === 'v') return `What happens after the ${ev}? That’s what you’ll find in step 2.`;
+    const known = P.find === 'vBf' ? 'A' : 'B', unknown = known === 'A' ? 'B' : 'A';
+    const kv = known === 'A' ? P.vAf : P.vBf;
+    return `Cart ${known}’s velocity after the ${ev} is given, so ${Math.abs(kv) < 1e-9 ? 'you can see it stop' : 'it keeps moving'}. Cart ${unknown}’s velocity is what you’ll find in step 2.`;
+  }
+  if (P.find === 'vf') return 'What happens during and after the push? That’s what you’ll find in step 2.';
+  if (P.find === 'dt') return 'How long does friction take to stop the cart? That’s what you’ll find in step 2.';
+  return '';
+}
+
+/* ================= saved work (this browser) ================= */
+const LS_KEY = 'momentum-practice-v1';
+let ST = { name:'', cur:0, probs:{} };
+function loadLocal(){
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (s && typeof s === 'object') ST = { name:String(s.name || ''), cur:Number.isInteger(s.cur) && s.cur >= 0 && s.cur < PROBS.length ? s.cur : 0,
+      probs:s.probs && typeof s.probs === 'object' ? s.probs : {} };
+  } catch (e){}
+}
+let saveT = 0;
+function saveLocal(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e){} }, 200); }
+function PS(pid){ const p = ST.probs[pid] || (ST.probs[pid] = { steps:{}, q:null }); if (!p.steps || typeof p.steps !== 'object') p.steps = {}; return p; }
+function SS(pid, key){
+  const p = PS(pid);
+  let s = p.steps[key];
+  if (!s || typeof s !== 'object') s = p.steps[key] = { done:false, tries:0, hints:0, shown:false, val:null };
+  return s;
+}
+const clone = x => JSON.parse(JSON.stringify(x));
+const STEPS = ['before', 'solve', 'after', 'impulse', 'motion', 'mom', 'q'];
+// The one-cart (impulse) problems skip the momentum–time sketch, so their question is step 6.
+const stepsOf = P => P.kind === 'two' ? STEPS : STEPS.filter(k => k !== 'mom');
+const workOf = P => stepsOf(P).filter(k => k !== 'q');
+const stepNo = (P, key) => stepsOf(P).indexOf(key) + 1;
+const cartsOf = P => P.kind === 'two' ? ['A', 'B'] : ['A'];
+const namesOf = P => P.kind === 'two' ? { A:'Cart A', B:'Cart B' } : { A:'Cart' };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function stepTitle(P, key){
+  const two = P.kind === 'two';
+  return {
+    before:'Draw the momentum before',
+    solve:two ? 'Solve for the missing velocity' : P.find === 'vf' ? 'Find the impulse and the final velocity' : P.find === 'dt' ? 'Find the impulse and the stopping time' : 'Find the impulse and the force',
+    after:'Draw the momentum after',
+    impulse:two ? 'Find the impulse on each cart' : 'Draw the force–time graph',
+    motion:'Sketch the motion graphs',
+    mom:'Sketch the momentum–time graph',
+    q:'Question'
+  }[key];
+}
+// "before the collision", "after the push", …
+function phrase(P, ph){
+  if (P.kind === 'two') return (ph ? 'after the ' : 'before the ') + P.ev;
+  return {
+    hero:ph ? 'after the push' : 'before the push',
+    friction:ph ? 'after it stops' : 'before the rough strip',
+    hay:ph ? 'after it hits the hay stack' : 'before it hits the hay stack',
+    wall:ph ? 'after it hits the wall' : 'before it hits the wall',
+    bounce:ph ? 'after it bounces off the wall' : 'before it hits the wall'
+  }[P.src];
+}
+const pusher = P => ({ hero:'The superhero pushes', friction:'Friction pushes', hay:'The hay stack pushes', wall:'The wall pushes', bounce:'The wall pushes' }[P.src]);
+
+/* ================= answers ================= */
+function barAnswer(P, which){
+  const aft = which === 'after';
+  if (P.kind === 'two') return { A:{ m:P.mA, v:aft ? P.vAf : P.vAi }, B:{ m:P.mB, v:aft ? P.vBf : P.vBi }, total:P.pTot };
+  return { A:{ m:P.m, v:aft ? P.vf : P.vi }, total:aft ? P.pf : P.pi };
+}
+function sketchAnswer(P, q){
+  if (q === 'x'){
+    if (P.kind === 'two') return { A:[6 - P.vAi, 6, 6 + P.vAf], B:[6 - P.vBi, 6, 6 + P.vBf] };
+    return { A:P.xs.slice() };
+  }
+  if (q === 'v') return P.kind === 'two' ? { A:[P.vAi, P.vAf], B:[P.vBi, P.vBf] } : { A:[P.vi, P.vf] };
+  const raw = P.kind === 'two' ? { A:[P.pAi, P.pAf], B:[P.pBi, P.pBf] } : { A:[P.pi, P.pf] };
+  const all = Object.values(raw).flat();
+  const k = [1, 0.5, 0.25].find(f => all.every(x => Number.isInteger(r2(x*f)) && Math.abs(x*f) <= 6)) || 0.25;
+  const out = {}; for (const c in raw) out[c] = raw[c].map(x => Math.round(x*k));
+  return out;
+}
+function defaultVal(P, key){
+  const cs = cartsOf(P), by = f => Object.fromEntries(cs.map(k => [k, f(k)]));
+  switch (key){
+    case 'before': case 'after': return { ...by(() => ({ m:1, v:0 })), total:'' };
+    case 'solve': return P.kind === 'two' ? { f:null, x:'' } : { f:null, dp:'', x:'' };
+    case 'impulse': return P.kind === 'two' ? { dpA:'', dpB:'', F:{ A:0, B:0 } } : { F:{ A:0 } };
+    case 'motion': {
+      const n = sketchTimes(P, 'x').length;
+      return { x:by(k => Array(n).fill(k === 'A' ? 3 : 9)), v:by(() => [0, 0]) };
+    }
+    case 'mom': return { p:by(() => [0, 0]) };
+    case 'q': return { choice:null, explain:'' };
+  }
+}
+// Keep a saved value only if it still has the right shape.
+function goodVal(P, key, v){
+  if (!v || typeof v !== 'object') return false;
+  const cs = cartsOf(P), isNum = x => typeof x === 'number' && isFinite(x);
+  const arr = (a, n) => Array.isArray(a) && a.length === n && a.every(isNum);
+  switch (key){
+    case 'before': case 'after': return cs.every(k => v[k] && isNum(v[k].m) && isNum(v[k].v));
+    case 'solve': return 'x' in v;
+    case 'impulse': return v.F && cs.every(k => isNum(v.F[k]));
+    case 'motion': return v.x && v.v && cs.every(k => arr(v.x[k], sketchTimes(P, 'x').length) && arr(v.v[k], 2));
+    case 'mom': return v.p && cs.every(k => arr(v.p[k], 2));
+    case 'q': return true;
+  }
+  return false;
+}
+function valOf(P, key){ const s = SS(P.id, key); if (!goodVal(P, key, s.val)) s.val = defaultVal(P, key); return s; }
+
+/* feedback on a typed number */
+function numCheck(raw, target, mis, generic){
+  const v = parseNum(raw);
+  if (String(raw == null ? '' : raw).trim() === '') return 'Type a number in the empty box.';
+  if (!Number.isFinite(v)) return `“${String(raw).trim()}” isn’t a number. Type just the number, like 2 or −1.5.`;
+  if (near(v, target)) return null;
+  for (const [w, msg] of mis || []) if (near(v, w)) return msg;
+  if (!near(target, 0) && near(v, -target)) return 'The size is right, but check the sign. Right (or speeding up to the right) is +, left is −.';
+  return generic;
+}
+
+/* ================= sketch checking ================= */
+function slopes(P, vals){
+  const t = sketchTimes(P, 'x'), n = t.length;
+  return [(vals[1] - vals[0])/(t[1] - t[0]), (vals[n - 1] - vals[n - 2])/(t[n - 1] - t[n - 2])];
+}
+function sketchIssues(P, q, val){
+  const cs = cartsOf(P), out = [], two = P.kind === 'two';
+  const truth = q === 'p'
+    ? (two ? { A:[P.pAi, P.pAf], B:[P.pBi, P.pBf] } : { A:[P.pi, P.pf] })
+    : (two ? { A:[P.vAi, P.vAf], B:[P.vBi, P.vBf] } : { A:[P.vi, P.vf] });
+  const segs = {};
+  for (const k of cs){
+    const s = q === 'x' ? slopes(P, val[k]) : val[k];
+    segs[k] = [0, 1].map(ph => ({ k, ph, t:truth[k][ph], s:s[ph] }));
+  }
+  const nm = k => two ? 'Cart ' + k : 'the cart', sg = x => Math.abs(x) < 1e-9 ? 0 : Math.sign(x);
+  // 1. up, down or flat
+  for (const k of cs) for (const g of segs[k]){
+    const ts = sg(g.t);
+    if (sg(g.s) === ts) continue;
+    const ph = cap(phrase(P, g.ph));
+    if (q === 'x') out.push(`${ph}, ${nm(k)}’s line should ${ts > 0 ? 'slope up' : ts < 0 ? 'slope down' : 'be flat'}, because ${nm(k)} ${ts > 0 ? 'moves right' : ts < 0 ? 'moves left' : 'is at rest'}.`);
+    else if (q === 'v') out.push(`${ph}, ${nm(k)}’s velocity should be ${ts > 0 ? 'above zero, because it moves right' : ts < 0 ? 'below zero, because it moves left' : 'on the zero line, because it is at rest'}.`);
+    else out.push(`${ph}, ${nm(k)}’s momentum should be ${ts > 0 ? 'above zero (positive)' : ts < 0 ? 'below zero (negative)' : 'zero, on the zero line'}.`);
+  }
+  if (out.length) return out;
+  // 2. the carts touch at the collision
+  if (q === 'x' && two && !near(val.A[1], val.B[1]))
+    out.push(P.type === 'explosion' ? `The carts are together until the explosion, so their lines should start at the same place and meet at the middle dots.`
+      : `The carts touch at the collision, so their lines should meet at the middle dots.`);
+  // 3. carts moving together have matching lines
+  if (two && q !== 'p') for (const ph of [0, 1]){
+    const a = segs.A[ph], b = segs.B[ph];
+    if (near(a.t, b.t) && !near(a.t, 0) && !near(a.s, b.s)) out.push(`${cap(phrase(P, ph))}, the carts move together, so their lines should match.`);
+  }
+  // 4. steeper / farther from zero where the motion is faster
+  const pairs = [[segs.A[0], segs.A[1]]];
+  if (two) pairs.push([segs.B[0], segs.B[1]], [segs.A[0], segs.B[0]], [segs.A[1], segs.B[1]]);
+  for (const [g1, g2] of pairs){
+    const d = Math.abs(g1.t) - Math.abs(g2.t);
+    if (Math.abs(d) < 1e-9 || Math.abs(g1.t) < 1e-9 || Math.abs(g2.t) < 1e-9) continue;
+    const ds = Math.abs(g1.s) - Math.abs(g2.s);
+    if (Math.abs(ds) > 1e-9 && Math.sign(ds) === Math.sign(d)) continue;
+    const [big, small] = d > 0 ? [g1, g2] : [g2, g1];
+    const more = q === 'p' ? 'has more momentum' : 'moves faster', shape = q === 'x' ? 'steeper' : 'farther from zero';
+    if (big.k === small.k) out.push(`${cap(nm(big.k))} ${more} ${phrase(P, big.ph)} than ${phrase(P, small.ph)}, so that part of its line should be ${shape}.`);
+    else out.push(`${cap(phrase(P, big.ph))}, Cart ${big.k} ${more} than Cart ${small.k}, so Cart ${big.k}’s line should be ${shape}.`);
+  }
+  // 5. the total momentum stays the same
+  if (q === 'p' && two){
+    const before = val.A[0] + val.B[0], after = val.A[1] + val.B[1];
+    if (!near(before, after)) out.push(`Your dashed total line changes. The total momentum before the ${P.ev} should equal the total after, so the dashed line should stay level.`);
+  }
+  return out;
+}
+
+/* ================= building the steps ================= */
+let CUR = { widgets:[] };
+function eqRow(html){ return el('div', { class:'row', html }); }
+
+function buildBars(P, key){
+  const s = valOf(P, key), two = P.kind === 'two', cs = cartsOf(P), names = namesOf(P), aft = key === 'after';
+  const ans = barAnswer(P, key);
+  const ed = makeBars({ carts:cs, names, mMax:two ? 8 : 5, val:s.val, onChange:saveLocal });
+  const inId = uid('tot');
+  const totIn = el('input', { class:'num-in', id:inId, inputmode:'decimal', autocomplete:'off', spellcheck:'false' });
+  totIn.value = s.val.total || '';
+  totIn.addEventListener('input', () => { s.val.total = totIn.value; totIn.dataset.bad = ''; saveLocal(); });
+  const lab = two ? `Total momentum ${aft ? 'after' : 'before'}` : `Momentum ${aft ? 'after' : 'before'}`;
+  const row = el('div', { class:'inrow' }, el('label', { for:inId, text:lab + ' =' }), totIn, el('span', { class:'unit', text:'kg·m/s' }));
+  const when = phrase(P, aft ? 1 : 0);
+  const instr = [];
+  return {
+    nodes:[...instr, ed.el, row], widgets:[ed],
+    lock(){ ed.setEnabled(false); ed.setShowP(true); totIn.disabled = true; },
+    check(){
+      const msgs = [];
+      for (const k of cs){
+        const cur = s.val[k], a = ans[k], nm = two ? names[k] : 'the cart';
+        if (!near(cur.m, a.m)) msgs.push(`${cap(nm)}’s bar should be ${num(a.m)} kg wide: its width is its mass.`);
+        if (!near(cur.v, a.v)){
+          if (near(a.v, 0)) msgs.push(`${cap(nm)} is at rest ${when}, so its bar should have no height.`);
+          else if (Math.sign(cur.v) !== Math.sign(a.v)) msgs.push(`${cap(nm)} moves ${a.v > 0 ? 'right' : 'left'} ${when}, so its bar should go ${a.v > 0 ? 'up, above' : 'down, below'} the axis.`);
+          else msgs.push(`Check the height of ${nm}’s bar. Its height is its velocity ${when}.`);
+        }
+      }
+      const tm = numCheck(s.val.total, ans.total, [], two ? 'Find each cart’s momentum (mass × velocity, or count its squares), then add them, keeping their signs.' : 'Momentum = mass × velocity. Count the squares in the bar.');
+      if (tm){ msgs.push(tm); totIn.dataset.bad = '1'; }
+      return msgs;
+    },
+    show(){ for (const k of cs){ s.val[k].m = ans[k].m; s.val[k].v = ans[k].v; } s.val.total = num(ans.total); },
+    hints:[
+      'Width = mass (kg). Height = velocity (m/s). A cart moving left has a bar below the axis, and a cart at rest has no height at all.',
+      two ? (aft ? `Momentum is conserved, so the total after should equal the total before: ${sgn(P.pTot)} kg·m/s.` : 'Each cart’s momentum is its mass × velocity (the area of its bar). Add them with their signs.')
+        : 'Momentum = mass × velocity, which is the area of the bar.'
+    ]
+  };
+}
+
+/* Step 2 equation choices: one right equation and three that match common mistakes.
+   EQ_POS puts the right one in a different place from problem to problem. */
+const EQ_POS = [1, 3, 0, 2, 2, 0, 3, 1, 0, 2, 1, 3];
+function eqChoices(P){
+  const mA = '<i>m</i><sub>A</sub>', mB = '<i>m</i><sub>B</sub>';
+  const vAi = V('A', 'i'), vBi = V('B', 'i'), vAf = V('A', 'f'), vBf = V('B', 'f');
+  const L = `${mA}${vAi} + ${mB}${vBi}`, Lt = 'mA·vA,i + mB·vB,i';
+  const momSep = { id:'mom', ok:true, html:`${L} = ${mA}${vAf} + ${mB}${vBf}`, txt:`${Lt} = mA·vA,f + mB·vB,f` };
+  const stick = { id:'stick', html:`${L} = (${mA} + ${mB})<i>v</i>`, txt:`${Lt} = (mA + mB)·v` };
+  const vel = { id:'vel', html:`${vAi} + ${vBi} = ${vAf} + ${vBf}`, txt:'vA,i + vB,i = vA,f + vB,f',
+    why:'That adds up velocities. Velocity isn’t what stays the same; momentum (mass × velocity) is, so each velocity needs its cart’s mass.' };
+  let set;
+  if (P.kind === 'two' && P.type === 'sticky') set = [
+    { ...stick, id:'mom', ok:true },
+    { id:'avg', html:`<i>v</i> = (${vAi} + ${vBi}) ÷ 2`, txt:'v = (vA,i + vB,i) ÷ 2',
+      why:'Averaging the two velocities leaves out the masses. Momentum, mass × velocity, is what stays the same.' },
+    { id:'ke', html:`½${mA}${vAi}² + ½${mB}${vBi}² = ½(${mA} + ${mB})<i>v</i>²`, txt:'½mA·vA,i² + ½mB·vB,i² = ½(mA + mB)·v²',
+      why:'That says kinetic energy stays the same. When carts stick together, some kinetic energy turns into heat and sound, so it doesn’t. Momentum is what stays the same.' },
+    { id:'onem', html:`${L} = ${mA}<i>v</i>`, txt:`${Lt} = mA·v`,
+      why:'After the collision both carts move together, so the mass on the right side has to be both carts: (m_A + m_B).' }];
+  else if (P.kind === 'two' && P.type === 'explosion') set = [momSep,
+    { ...stick, why:'That equation is for carts that stick together and share one velocity. In an explosion the carts fly apart with different velocities.' },
+    { id:'ke', html:`½${mA}${vAi}² + ½${mB}${vBi}² = ½${mA}${vAf}² + ½${mB}${vBf}²`, txt:'½mA·vA,i² + ½mB·vB,i² = ½mA·vA,f² + ½mB·vB,f²',
+      why:'That says kinetic energy stays the same, but the spring adds energy in an explosion. Momentum is what stays the same.' },
+    vel];
+  else if (P.kind === 'two') set = [momSep,
+    { ...stick, why:'That equation is for carts that stick together and share one velocity. Here the carts bounce apart with different velocities.' },
+    vel,
+    { id:'sub', html:`${mA}${vAi} − ${mB}${vBi} = ${mA}${vAf} − ${mB}${vBf}`, txt:'mA·vA,i − mB·vB,i = mA·vA,f − mB·vB,f',
+      why:'Don’t subtract Cart B’s momentum. Add the momenta: a cart moving left already has a negative velocity, so its momentum comes out negative by itself.' }];
+  else set = [
+    { id:'imp', ok:true, html:'<i>F</i>Δ<i>t</i> = <i>m</i><i>v</i><sub>f</sub> − <i>m</i><i>v</i><sub>i</sub>', txt:'F·Δt = m·v_f − m·v_i' },
+    { id:'nodt', html:'<i>F</i> = <i>m</i><i>v</i><sub>f</sub> − <i>m</i><i>v</i><sub>i</sub>', txt:'F = m·v_f − m·v_i',
+      why:'Impulse is force × time. That equation leaves out Δt.' },
+    { id:'cons', html:'<i>m</i><i>v</i><sub>i</sub> = <i>m</i><i>v</i><sub>f</sub>', txt:'m·v_i = m·v_f',
+      why:'That says the cart’s momentum stays the same, but an outside force pushes on the cart, so its momentum changes.' },
+    { id:'ke', html:'<i>F</i>Δ<i>t</i> = ½<i>m</i><i>v</i><sub>f</sub>² − ½<i>m</i><i>v</i><sub>i</sub>²', txt:'F·Δt = ½m·v_f² − ½m·v_i²',
+      why:'Force × time changes momentum (m·v), not kinetic energy (½·m·v²).' }];
+  const right = set[0], rest = set.slice(1), out = rest.slice();
+  out.splice(EQ_POS[P.n - 1] % 4, 0, right);
+  return out;
+}
+
+function buildSolve(P){
+  const s = valOf(P, 'solve'), two = P.kind === 'two';
+  const nodes = [], ins = [];
+  const field = (key, labHtml, unit) => {
+    const id = uid('in'), inp = el('input', { class:'num-in', id, inputmode:'decimal', autocomplete:'off', spellcheck:'false' });
+    inp.value = s.val[key] || '';
+    inp.addEventListener('input', () => { s.val[key] = inp.value; inp.dataset.bad = ''; saveLocal(); });
+    ins.push(inp);
+    return { inp, row:el('div', { class:'inrow' }, el('label', { for:id, html:labHtml + ' =' }), inp, el('span', { class:'unit', text:unit })) };
+  };
+  // which equation?
+  const eqs = eqChoices(P), good = eqs.find(e => e.ok), gname = 'eq-' + P.id;
+  const fs = el('fieldset', { class:'opts' }, el('legend', { class:'qtext', style:'font-size:1rem;margin-bottom:6px', text:'Which equation will you use?' }));
+  const radios = eqs.map((e, i) => {
+    const r = el('input', { type:'radio', name:gname, value:e.id });
+    r.checked = s.val.f === e.id;
+    r.addEventListener('change', () => { s.val.f = e.id; saveLocal(); });
+    fs.append(el('label', { class:'opt' }, r, el('span', { class:'ol', text:LETTERS[i] }), el('span', { class:'eqtext', html:e.html })));
+    return r;
+  });
+  nodes.push(fs);
+  let hints, numCheckFn, show;
+  if (two){
+    const { mA, mB, vAi, vBi, vAf, vBf, pTot } = P, M = mA + mB;
+    const lab = P.find === 'v' ? '<i>v</i> (both carts, after)' : P.find === 'vBf' ? `${V('B', 'f')} (Cart B, after)` : `${V('A', 'f')} (Cart A, after)`;
+    const f = field('x', lab, 'm/s'); nodes.push(f.row);
+    const L = `(${num(mA)} kg)(${sgn(vAi)} m/s) + (${num(mB)} kg)(${sgn(vBi)} m/s)`;
+    const idea = `No outside force pushes on the carts, so their total momentum stays the same. ${P.type === 'sticky'
+      ? `The carts stick together, so after the collision they share one velocity, <i>v</i>.`
+      : P.type === 'explosion' ? 'After the explosion the carts move apart, each with its own velocity.' : 'After the collision the carts bounce apart, each with its own velocity.'}`;
+    if (P.find === 'v') hints = [idea, `${L} = (${num(mA)} kg + ${num(mB)} kg)<i>v</i>`,
+      `${sgn(pTot)} kg·m/s = (${num(M)} kg)<i>v</i>, so <i>v</i> = (${sgn(pTot)} kg·m/s) ÷ (${num(M)} kg)`];
+    else if (P.find === 'vBf') hints = [idea, `${L} = (${num(mA)} kg)(${sgn(vAf)} m/s) + (${num(mB)} kg)${V('B', 'f')}`,
+      `${sgn(pTot)} kg·m/s = ${sgn(P.mA*vAf)} kg·m/s + (${num(mB)} kg)${V('B', 'f')}, so (${num(mB)} kg)${V('B', 'f')} = ${sgn(pTot - P.mA*vAf)} kg·m/s`];
+    else hints = [idea, `${L} = (${num(mA)} kg)${V('A', 'f')} + (${num(mB)} kg)(${sgn(vBf)} m/s)`,
+      `${sgn(pTot)} kg·m/s = (${num(mA)} kg)${V('A', 'f')} + ${sgn(P.mB*vBf)} kg·m/s, so (${num(mA)} kg)${V('A', 'f')} = ${sgn(pTot - P.mB*vBf)} kg·m/s`];
+    numCheckFn = () => {
+      const m = numCheck(s.val.x, P.findVal, P.mis, 'Not quite. Put the numbers into your equation and solve. The hints walk you through it.');
+      if (m){ f.inp.dataset.bad = '1'; return ['Answer: ' + m]; } return [];
+    };
+    show = () => { s.val.x = num(P.findVal); };
+  } else {
+    const { m, vi, vf, F, dt } = P;
+    const fdp = field('dp', 'Impulse, Δ<i>p</i>', 'N·s');
+    const fx = P.find === 'vf' ? field('x', 'Final velocity, <i>v</i><sub>f</sub>', 'm/s')
+      : P.find === 'dt' ? field('x', 'Stopping time, Δ<i>t</i>', 's') : field('x', 'Average force, <i>F</i>', 'N');
+    nodes.push(el('div', { class:'inputs' }, fdp.row, fx.row));
+    const idea = 'An outside force acts on the cart, so its momentum changes. The impulse, force × time, equals that change in momentum.';
+    if (P.find === 'vf') hints = [idea, `Δ<i>p</i> = <i>F</i>Δ<i>t</i> = (${sgn(F)} N)(${num(dt)} s)`,
+      `<i>m</i><i>v</i><sub>f</sub> = <i>m</i><i>v</i><sub>i</sub> + Δ<i>p</i> = (${num(m)} kg)(${sgn(vi)} m/s) + Δ<i>p</i>. Then divide by ${num(m)} kg.`];
+    else if (P.find === 'dt') hints = [idea, `Δ<i>p</i> = <i>m</i><i>v</i><sub>f</sub> − <i>m</i><i>v</i><sub>i</sub> = (${num(m)} kg)(0 m/s) − (${num(m)} kg)(${sgn(vi)} m/s)`,
+      `Δ<i>t</i> = Δ<i>p</i> ÷ <i>F</i> = Δ<i>p</i> ÷ (${sgn(F)} N)`];
+    else hints = [idea, `Δ<i>p</i> = <i>m</i><i>v</i><sub>f</sub> − <i>m</i><i>v</i><sub>i</sub> = (${num(m)} kg)(${sgn(vf)} m/s) − (${num(m)} kg)(${sgn(vi)} m/s)`,
+      `<i>F</i> = Δ<i>p</i> ÷ Δ<i>t</i> = Δ<i>p</i> ÷ (${num(dt)} s)`];
+    const xGen = P.find === 'vf' ? 'Use your equation and solve for v_f.' : P.find === 'dt' ? 'Use Δt = Δp ÷ F.' : 'Use F = Δp ÷ Δt.';
+    numCheckFn = () => {
+      const out = [];
+      const a = numCheck(s.val.dp, P.dp, P.misDp, P.find === 'vf' ? 'Impulse = force × time.' : 'Impulse = momentum after − momentum before = m·v_f − m·v_i.');
+      if (a){ out.push('Impulse: ' + a); fdp.inp.dataset.bad = '1'; }
+      const b = numCheck(s.val.x, P.findVal, P.mis, xGen);
+      if (b){ out.push((P.find === 'vf' ? 'Final velocity: ' : P.find === 'dt' ? 'Time: ' : 'Force: ') + b); fx.inp.dataset.bad = '1'; }
+      return out;
+    };
+    show = () => { s.val.dp = num(P.dp); s.val.x = num(P.findVal); };
+  }
+  const check = () => {
+    const out = [], ch = eqs.find(e => e.id === s.val.f);
+    if (ch && !s.fFirst) s.fFirst = ch.id;                 // the first equation they checked with
+    if (!ch) out.push('Equation: Pick the equation you will use.');
+    else if (!ch.ok){ out.push('Equation: ' + ch.why); s.fWrong = (s.fWrong || 0) + 1; }
+    return out.concat(numCheckFn());
+  };
+  return {
+    nodes, widgets:[], check, hints, hintHtml:true,
+    show(){ s.val.f = good.id; show(); },
+    lock(){
+      ins.forEach(i => i.disabled = true);
+      radios.forEach(r => { r.disabled = true; r.checked = r.value === s.val.f; const lab = r.closest('.opt'); if (r.checked) lab.dataset.mark = r.value === good.id ? 'right' : 'wrong'; });
+      fs.setAttribute('disabled', '');
+    }
+  };
+}
+
+function buildImpulse(P){
+  const s = valOf(P, 'impulse'), two = P.kind === 'two', cs = cartsOf(P), names = namesOf(P);
+  const nodes = [], ins = [];
+  const ft = makeFT({ P, carts:cs, names, val:s.val.F, editable:true, onChange:saveLocal });
+  if (two){
+    nodes.push(el('p', { class:'instr', text:`${P.type === 'explosion' ? 'The spring pushes on both carts' : 'The carts push on each other'} for ${num(P.dt)} s (the shaded strip). First find each cart’s impulse, its change in momentum.` }));
+    const rows = [];
+    for (const k of cs){
+      const key = 'dp' + k, id = uid('dp'), inp = el('input', { class:'num-in', id, inputmode:'decimal', autocomplete:'off', spellcheck:'false' });
+      inp.value = s.val[key] || '';
+      inp.addEventListener('input', () => { s.val[key] = inp.value; inp.dataset.bad = ''; saveLocal(); });
+      ins.push(inp);
+      rows.push(el('div', { class:'inrow' }, el('label', { for:id, html:`Impulse on <span class="c${k.toLowerCase()}">Cart ${k}</span>, Δ<i>p</i><sub>${k}</sub> =` }), inp, el('span', { class:'unit', text:'N·s' })));
+    }
+    nodes.push(el('div', { class:'inputs' }, ...rows));
+  } else {
+    nodes.push(el('p', { class:'instr', text:`${pusher(P)} on the cart for ${num(P.dt)} s (the shaded strip).` }));
+  }
+  nodes.push(ft.el);
+  const check = () => {
+    const out = [];
+    if (two){
+      for (const k of cs){
+        const dp = k === 'A' ? P.dpA : P.dpB, pf = k === 'A' ? P.pAf : P.pBf, dv = k === 'A' ? P.vAf - P.vAi : P.vBf - P.vBi;
+        const m = numCheck(s.val['dp' + k], dp, [[pf, `That’s Cart ${k}’s momentum after. Impulse is the change: momentum after − momentum before.`],
+          [dv, `That’s Cart ${k}’s change in velocity. Multiply it by Cart ${k}’s mass to get the change in momentum.`]],
+          `Impulse on Cart ${k} = its momentum after − its momentum before.`);
+        if (m){ out.push(`Cart ${k}: ${m}`); ins[cs.indexOf(k)].dataset.bad = '1'; }
+      }
+      const a = parseNum(s.val.dpA), b = parseNum(s.val.dpB);
+      if (Number.isFinite(a) && Number.isFinite(b) && !near(a + b, 0))
+        out.unshift('By Newton’s third law, the carts push on each other equally hard, in opposite directions, for the same time. So their impulses should be equal in size and opposite in sign.');
+    }
+    for (const k of cs){
+      const F = two ? (k === 'A' ? P.FA : P.FB) : P.F, cur = s.val.F[k], who = two ? `Cart ${k}` : 'the cart';
+      if (near(cur, F)) continue;
+      if (Math.sign(cur) !== Math.sign(F)) out.push(`The force on ${who} points ${F < 0 ? 'left, so it is negative' : 'right, so it is positive'}, the same way as its impulse.`);
+      else out.push(`Make the area of ${who}’s rectangle (force × ${num(P.dt)} s) equal ${two ? 'its' : 'the'} impulse.`);
+    }
+    return out;
+  };
+  const show = () => {
+    if (two){ s.val.dpA = num(P.dpA); s.val.dpB = num(P.dpB); s.val.F.A = P.FA; s.val.F.B = P.FB; }
+    else s.val.F.A = P.F;
+  };
+  const hints = two
+    ? [`Impulse = momentum after − momentum before. For Cart A: (${num(P.mA)} kg)(${sgn(P.vAf)} m/s) − (${num(P.mA)} kg)(${sgn(P.vAi)} m/s).`,
+       'By Newton’s third law, the force on Cart B is the same size as the force on Cart A but in the opposite direction, so Cart B’s impulse is the opposite of Cart A’s.',
+       `Force = impulse ÷ time. For Cart A: Δp ÷ (${num(P.dt)} s).`]
+    : [`Force = impulse ÷ time = (${sgn(P.dp)} N·s) ÷ (${num(P.dt)} s).`];
+  return { nodes, widgets:[ft], lock(){ ft.setEnabled(false); ins.forEach(i => i.disabled = true); }, check, show, hints };
+}
+
+function gbox(title, sub, child, key){
+  return el('div', { class:'gbox' }, el('h4', { text:title }), sub ? el('p', { class:'sub', text:sub }) : null, child, key || null);
+}
+function keyFor(P, total){
+  const two = P.kind === 'two';
+  return el('div', { class:'key' },
+    el('span', {}, el('i', { class:'sw a' }), two ? 'Cart A' : 'Cart'),
+    two ? el('span', {}, el('i', { class:'sw b' }), 'Cart B') : null,
+    total ? el('span', {}, el('i', { class:'sw t' }), 'Total') : null);
+}
+
+function buildMotion(P){
+  const s = valOf(P, 'motion'), cs = cartsOf(P), names = namesOf(P), two = P.kind === 'two';
+  const xs = makeSketch({ P, q:'x', carts:cs, names, val:s.val.x, onChange:saveLocal });
+  const vs = makeSketch({ P, q:'v', carts:cs, names, val:s.val.v, onChange:saveLocal });
+  const curve = !two && !P.instant;
+  const nodes = [
+    el('p', { class:'instr', text:`Sketch the position–time and velocity–time graphs by dragging the dots. They don’t need numbers, just the right shape: going up, going down or flat; steeper or less steep; and where lines meet.${curve ? ' During the push, the position line curves on its own.' : ''}` }),
+    el('div', { class:'pair' },
+      gbox('Position–time', 'Higher is farther to the right.', xs.el, keyFor(P)),
+      gbox('Velocity–time', 'Above zero is moving right; below zero is moving left.', vs.el, keyFor(P)))
+  ];
+  return {
+    nodes, widgets:[xs, vs],
+    lock(){ xs.setEnabled(false); vs.setEnabled(false); },
+    check(){
+      const a = sketchIssues(P, 'x', s.val.x).slice(0, 2).map(m => 'Position–time: ' + m);
+      const b = sketchIssues(P, 'v', s.val.v).slice(0, 2).map(m => 'Velocity–time: ' + m);
+      return [...a, ...b];
+    },
+    show(){ const x = sketchAnswer(P, 'x'), v = sketchAnswer(P, 'v'); for (const k of cs){ s.val.x[k] = x[k]; s.val.v[k] = v[k]; } },
+    hints:['Position–time: the slope is the velocity. Steeper means faster, flat means at rest, and a line going down means moving left.',
+      'Velocity–time: the height of the line is the velocity. Above zero is moving right, below zero is moving left, and on the zero line is at rest.']
+  };
+}
+
+function buildMom(P){
+  const s = valOf(P, 'mom'), cs = cartsOf(P), names = namesOf(P), two = P.kind === 'two';
+  const ps = makeSketch({ P, q:'p', carts:cs, names, val:s.val.p, total:two, onChange:saveLocal });
+  const imp = valOf(P, 'impulse').val;
+  const ft = makeFT({ P, carts:cs, names, val:clone(imp.F), editable:false, compact:true });
+  const nodes = [
+    el('p', { class:'instr', text:two
+      ? 'Sketch each cart’s momentum (p = mv) by dragging the dots. The dashed line is the total momentum, worked out from your sketch. Your force–time graph from step 4 is beside it, on the same time scale.'
+      : 'Sketch the cart’s momentum (p = mv) by dragging the dots. Your force–time graph from step 4 is beside it, on the same time scale.' }),
+    el('div', { class:'pair' },
+      gbox('Momentum–time', 'Above zero is momentum to the right.', ps.el, keyFor(P, two)),
+      gbox('Force–time (from step 4)', 'The force on each cart.', ft.el))
+  ];
+  return {
+    nodes, widgets:[ps, ft],
+    lock(){ ps.setEnabled(false); },
+    check(){ return sketchIssues(P, 'p', s.val.p).slice(0, 3); },
+    show(){ const a = sketchAnswer(P, 'p'); for (const k of cs) s.val.p[k] = a[k]; },
+    hints:[two ? 'Each cart’s momentum line has the same shape as its velocity line from step 5.' : 'The momentum line has the same shape as the velocity line from step 5.',
+      two ? 'By Newton’s third law, the carts get equal and opposite impulses, so whatever momentum one cart loses, the other gains. The total (dashed) line stays level.'
+        : 'The momentum changes only while the force acts. A negative force makes the momentum go down.']
+  };
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+function buildQuestion(P, li){
+  const s = valOf(P, 'q'), rec = PS(P.id).q, q = P.q;
+  const name = 'q-' + P.id, locked = !!rec;
+  const fs = el('fieldset', { class:'opts' }, el('legend', { class:'sr-only', text:q.text }));
+  const radios = q.opts.map((t, i) => {
+    const r = el('input', { type:'radio', name, value:String(i) });
+    r.checked = locked ? rec.choice === i : s.val.choice === i;
+    r.disabled = locked;
+    r.addEventListener('change', () => { s.val.choice = i; saveLocal(); sync(); });
+    const lab = el('label', { class:'opt' }, r, el('span', { class:'ol', text:LETTERS[i] }), el('span', { text:t }));
+    if (locked) lab.dataset.mark = i === q.ans ? 'right' : i === rec.choice ? 'wrong' : '';
+    fs.append(lab);
+    return r;
+  });
+  if (locked) fs.setAttribute('disabled', '');
+  const exId = uid('ex');
+  const ta = el('textarea', { class:'explain', id:exId, maxlength:'2000', placeholder:'Explain your choice in a sentence or two.' });
+  ta.value = locked ? String(rec.explain || '') : s.val.explain || '';
+  ta.readOnly = locked;
+  ta.addEventListener('input', () => { s.val.explain = ta.value; saveLocal(); sync(); });
+  const btn = el('button', { type:'button', class:'btn primary', text:'Submit' });
+  const note = el('span', { class:'muted' });
+  const fb = el('div', { class:'fb', role:'status', 'aria-live':'polite' });
+  function sync(){
+    if (locked){ btn.hidden = true; note.textContent = 'Submitted.'; return; }
+    const ok = s.val.choice !== null && s.val.choice !== undefined && (s.val.explain || '').trim().length >= 8;
+    btn.disabled = !ok;
+    note.textContent = !ok ? 'Pick an answer and explain why.' : 'You can’t change your answer after you submit it.';
+  }
+  btn.addEventListener('click', () => {
+    PS(P.id).q = { choice:s.val.choice, explain:(s.val.explain || '').trim().slice(0, 2000), correct:s.val.choice === q.ans, at:new Date().toISOString() };
+    EXP.delete(P.id + ':q');
+    saveLocal(); renderPicker(); renderSteps(P, 'q');
+  });
+  const nodes = [el('p', { class:'qtext', text:q.text }), fs,
+    el('label', { for:exId, style:'font-weight:700', text:'Explain why' }), ta];
+  if (locked){
+    const right = rec.choice === q.ans;
+    showFb(fb, right ? 'ok' : 'bad', [`You chose ${LETTERS[rec.choice]}. ` + (right ? `Correct. ${q.why}` : `The answer is ${LETTERS[q.ans]}. ${q.why}`)]);
+    nodes.summary = [fb, P.n < PROBS.length
+      ? el('div', { class:'actions' }, el('button', { type:'button', class:'btn primary', text:`Go to Problem ${P.n + 1} →`, onclick:() => selectProblem(P.n) }))
+      : el('p', { class:'instr', text:'That was the last problem. Nice work. Download your work as a PDF at the bottom of the page and turn it in.' })];
+  } else nodes.push(el('div', { class:'actions' }, btn, note), fb);
+  sync();
+  return nodes;
+}
+
+function showFb(box, tone, lines){
+  box.replaceChildren();
+  if (!lines || !lines.length) { box.removeAttribute('data-tone'); return; }
+  box.dataset.tone = tone;
+  if (lines.length === 1) box.append(el('p', { text:lines[0] }));
+  else { box.append(el('p', { text:tone === 'bad' ? 'Not quite yet:' : '' })); box.append(el('ul', {}, ...lines.map(t => el('li', { text:t })))); }
+}
+
+const BUILDERS = { before:P => buildBars(P, 'before'), solve:buildSolve, after:P => buildBars(P, 'after'), impulse:buildImpulse, motion:buildMotion, mom:buildMom };
+
+function stepDone(P, key){ return key === 'q' ? !!PS(P.id).q : !!SS(P.id, key).done; }
+const EXP = new Set();       // finished steps the student has opened again ("p1:solve")
+function stepSummary(P, key){
+  const s = SS(P.id, key), line = okLine(P, key);
+  return s.shown ? 'The answer was shown. ' + line.replace(/^Right[.:]\s*/, '') : '✓ ' + line;
+}
+function renderSteps(P, focusKey){
+  for (const w of CUR.widgets) w.dispose && w.dispose();
+  CUR.widgets = [];
+  const ol = $('#steps'); ol.replaceChildren();
+  const SL = stepsOf(P);
+  SL.forEach((key, idx) => {
+    const done = stepDone(P, key), open = idx === 0 || stepDone(P, SL[idx - 1]);
+    const state = done ? 'done' : open ? 'open' : 'locked';
+    const li = el('li', { class:'card step', 'data-state':state, id:'step-' + key });
+    const hid = uid('sh'), bid = uid('sb'), ek = P.id + ':' + key;
+    const head = el('div', { class:'step-h' }, el('span', { class:'badge', 'aria-hidden':'true', text:String(idx + 1) }),
+      el('h3', { id:hid, tabindex:'-1', text:`Step ${idx + 1}: ${stepTitle(P, key)}` }),
+      el('span', { class:'step-state', text:done ? (key === 'q' ? 'Submitted' : SS(P.id, key).shown ? 'Shown' : 'Done ✓') : state === 'locked' ? 'Locked' : '' }));
+    li.append(head);
+    li.setAttribute('aria-labelledby', hid);
+    if (state === 'locked'){ li.append(el('p', { class:'step-b muted', style:'margin:8px 0 0', text:`Finish step ${idx} to open this step.` })); ol.append(li); return; }
+    const body = el('div', { class:'step-b', id:bid });
+    let summary = null;
+    if (key === 'q'){
+      const qn = buildQuestion(P, li);
+      body.append(...qn);
+      if (qn.summary) summary = el('div', { class:'step-sum q' }, ...qn.summary);
+    } else {
+      if (key === 'after') body.append(afterPicture(P));        // the carts after the collision, to draw this chart from
+      const s = SS(P.id, key), spec = BUILDERS[key](P);
+      CUR.widgets.push(...spec.widgets);
+      body.append(...spec.nodes);
+      const hintsBox = el('div', { class:'hints' });
+      const showHints = () => {
+        hintsBox.replaceChildren(...spec.hints.slice(0, s.hints).map((h, i) => el('div', { class:'hintbox' },
+          spec.hintHtml ? el('div', { class:'row', html:`<strong>Hint ${i + 1}:</strong> ${h}` }) : el('p', { style:'margin:0', html:`<strong>Hint ${i + 1}:</strong> ` + h.replace(/&/g, '&amp;').replace(/</g, '&lt;') }))));
+      };
+      showHints();
+      body.append(hintsBox);
+      if (done){
+        spec.lock();
+        summary = el('p', { class:'step-sum', text:stepSummary(P, key) });
+      } else {
+        const fb = el('div', { class:'fb', role:'status', 'aria-live':'polite' });
+        const checkBtn = el('button', { type:'button', class:'btn primary', text:'Check' });
+        const hintBtn = el('button', { type:'button', class:'btn', text:'Hint' });
+        const showBtn = el('button', { type:'button', class:'btn quiet', text:'Show me the answer' });
+        const syncBtns = () => { hintBtn.hidden = s.hints >= spec.hints.length; showBtn.hidden = s.tries < 3; };
+        syncBtns();
+        checkBtn.addEventListener('click', () => {
+          s.tries++;
+          const msgs = spec.check();
+          if (!msgs.length){
+            s.done = true; for (const k of SL) EXP.delete(P.id + ':' + k);   // finished steps fold up, a shown one too
+            saveLocal(); renderPicker(); renderSteps(P, SL[idx + 1]);
+          } else {
+            showFb(fb, 'bad', msgs.slice(0, 4)); syncBtns(); saveLocal();
+          }
+        });
+        hintBtn.addEventListener('click', () => { s.hints = Math.min(spec.hints.length, s.hints + 1); showHints(); syncBtns(); saveLocal(); });
+        showBtn.addEventListener('click', () => {
+          spec.show(); s.shown = true; s.done = true; EXP.add(ek);  // stays open, so the answer can be read
+          saveLocal(); renderPicker(); renderSteps(P, key);
+        });
+        body.append(el('div', { class:'actions' }, checkBtn, hintBtn, showBtn), fb);
+      }
+    }
+    if (done){
+      // folded unless the student opened it again
+      const openNow = EXP.has(ek);
+      const tog = el('button', { type:'button', class:'step-tog', 'aria-controls':bid, 'aria-expanded':String(openNow), text:openNow ? 'Hide' : 'Show' });
+      tog.addEventListener('click', () => {
+        const show = body.hidden;
+        body.hidden = !show; tog.setAttribute('aria-expanded', String(show)); tog.textContent = show ? 'Hide' : 'Show';
+        if (show) EXP.add(ek); else EXP.delete(ek);
+      });
+      head.append(tog);
+      head.querySelector('h3').addEventListener('click', () => tog.click());
+      body.hidden = !openNow;
+      if (summary) li.append(summary);
+    }
+    li.append(body); ol.append(li);
+  });
+  refreshAnswers();
+  drawSceneNow();
+  if (focusKey){
+    const target = $('#step-' + focusKey);
+    if (target) requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+      const h = target.querySelector('h3'); if (h) h.focus({ preventScroll:true });
+    });
+  }
+}
+// At the top of step 3: the carts after the collision, with their masses and velocities, to draw the chart from.
+function afterPicture(P){
+  const cell = el('div', { class:'canvas-cell' });
+  const cv = el('canvas', { role:'img' }), ctx = cv.getContext('2d');
+  cell.append(cv);
+  let W = 0;
+  const draw = () => { if (W) drawScene(cv, ctx, W, P, true); };
+  watchSize(cell, w => { W = w; draw(); });
+  LIVE.add(draw);
+  CUR.widgets.push({ dispose(){ LIVE.delete(draw); } });
+  const desc = P.kind === 'two'
+    ? (P.type === 'sticky' ? `Cart A (${num(P.mA)} kg) and Cart B (${num(P.mB)} kg) move together at ${num(Math.abs(P.vAf))} m/s to the ${P.vAf > 0 ? 'right' : 'left'}.`
+      : `Cart A (${num(P.mA)} kg) ${vWords(P.vAf)}; Cart B (${num(P.mB)} kg) ${vWords(P.vBf)}.`)
+    : `The ${num(P.m)} kg cart ${vWords(P.vf)}.`;
+  cv.setAttribute('aria-label', 'Picture after the ' + (P.kind === 'two' ? P.ev : 'push') + ': ' + desc);
+  return el('div', { class:'after-fig' }, cell);
+}
+const vWords = v => Math.abs(v) < 1e-9 ? 'is at rest' : `moves ${v > 0 ? 'right' : 'left'} at ${num(Math.abs(v))} m/s`;
+
+function okLine(P, key){
+  const two = P.kind === 'two';
+  switch (key){
+    case 'before': return two ? `Right. The total momentum before the ${P.ev} is ${sgn(P.pTot)} kg·m/s.` : `Right. The cart’s momentum ${phrase(P, 0)} is ${sgn(P.pi)} kg·m/s.`;
+    case 'solve': return two ? `Right: ${P.find === 'v' ? 'v' : P.find === 'vBf' ? 'Cart B’s velocity' : 'Cart A’s velocity'} is ${sgn(P.findVal)} m/s.`
+      : `Right: the impulse is ${sgn(P.dp)} N·s, so ${P.find === 'vf' ? `the final velocity is ${sgn(P.vf)} m/s` : P.find === 'dt' ? `the cart takes ${num(P.dt)} s to stop` : `the average force is ${sgn(P.F)} N`}.`;
+    case 'after': return two ? `Right. The total momentum after is still ${sgn(P.pTot)} kg·m/s.` : `Right. The cart’s momentum changed from ${sgn(P.pi)} to ${sgn(P.pf)} kg·m/s.`;
+    case 'impulse': return two ? `Right. By Newton’s third law, the carts push on each other${P.type === 'explosion' ? ' through the spring' : ''} with equal and opposite forces (${sgn(P.FA)} N and ${sgn(P.FB)} N) for the same ${num(P.dt)} s, so their impulses are equal and opposite too (${sgn(P.dpA)} and ${sgn(P.dpB)} N·s).` : `Right. The area is (${sgn(P.F)} N)(${num(P.dt)} s) = ${sgn(P.dp)} N·s.`;
+    case 'motion': return 'Right. Those graphs have the right shapes.';
+    case 'mom': return two ? `Right. Each cart’s momentum changes only during the ${P.ev}. By Newton’s third law the two impulses are equal and opposite, so the total stays level.` : 'Right. The momentum changes only while the force acts.';
+  }
+  return 'Right.';
+}
+
+/* ================= problem picker ================= */
+function probState(P){
+  const p = ST.probs[P.id];
+  if (p && p.q) return 'done';
+  if (p && p.steps && Object.values(p.steps).some(s => s && (s.done || s.tries))) return 'part';
+  return '';
+}
+function renderPicker(){
+  for (const [gid, list] of [['#pick1', PROBS.slice(0, 6)], ['#pick2', PROBS.slice(6)]]){
+    const box = $(gid); box.replaceChildren();
+    for (const P of list){
+      const st = probState(P), cur = PROBS.indexOf(P) === ST.cur;
+      const b = el('button', { type:'button', class:'pbtn', 'data-state':st, 'aria-current':cur ? 'true' : 'false',
+        'aria-label':`Problem ${P.n}${st === 'done' ? ', done' : st === 'part' ? ', started' : ''}` },
+        el('span', { class:'pn', text:String(P.n) }), el('span', { class:'ps', text:st === 'done' ? '✓ done' : st === 'part' ? 'started' : '' }));
+      b.addEventListener('click', () => selectProblem(PROBS.indexOf(P)));
+      box.append(b);
+    }
+  }
+}
+
+let sceneW = 0;
+const sceneCv = $('#sceneCv'), sceneCtx = sceneCv.getContext('2d');
+const SC = { t:0, playing:false, last:0, raf:0, m:null };
+function drawSceneNow(){
+  if (!sceneW) return;
+  SC.m = drawSceneAt(sceneCv, sceneCtx, sceneW, PROBS[ST.cur], SC.t, stepDone(PROBS[ST.cur], 'solve'));
+  if (SC.t > SC.m.tStop) SC.t = SC.m.tStop;
+  syncScene();
+}
+function syncScene(){
+  const m = SC.m, P = PROBS[ST.cur]; if (!m) return;
+  $('#clock').textContent = `t = ${SC.t.toFixed(2)} s`;
+  const atEnd = SC.t >= m.tStop - 1e-9;
+  $('#playBtn').textContent = SC.playing ? '❚❚ Pause' : atEnd ? '▶ Play again' : SC.t > 0 ? '▶ Play' : '▶ Play';
+  $('#sceneNote').textContent = atEnd && SC.t > 0 ? (m.solved ? 'That’s the whole motion, using your answer from step 2.' : sceneNote(P)) : '';
+}
+function sceneFrame(ts){
+  if (!SC.playing) return;
+  const dt = Math.min(0.05, Math.max(0, (ts - SC.last)/1000)); SC.last = ts;
+  SC.t = Math.min(SC.m.tStop, SC.t + dt*($('#slowChk').checked ? 0.25 : 1));
+  if (SC.t >= SC.m.tStop) SC.playing = false;
+  drawSceneNow();
+  if (SC.playing) SC.raf = requestAnimationFrame(sceneFrame);
+}
+function stopScene(reset){ SC.playing = false; cancelAnimationFrame(SC.raf); if (reset) SC.t = 0; }
+$('#playBtn').addEventListener('click', () => {
+  if (SC.playing){ stopScene(false); drawSceneNow(); return; }
+  if (SC.m && SC.t >= SC.m.tStop - 1e-9) SC.t = 0;
+  SC.playing = true; SC.last = performance.now(); SC.raf = requestAnimationFrame(sceneFrame); syncScene();
+});
+$('#restartBtn').addEventListener('click', () => { stopScene(true); drawSceneNow(); });
+LIVE.add(drawSceneNow);
+watchSize($('#sceneWrap'), w => { sceneW = w; drawSceneNow(); });
+
+function selectProblem(i, noScroll){
+  ST.cur = Math.max(0, Math.min(PROBS.length - 1, i)); saveLocal();
+  const P = PROBS[ST.cur];
+  $('#probEyebrow').textContent = `Problem ${P.n} · ${P.kind === 'two' ? 'Two carts' : 'One cart'}`;
+  $('#probText').textContent = P.text;
+  sceneCv.setAttribute('aria-label', 'Picture of the problem: ' + P.text + ' Press Play to watch the motion.');
+  stopScene(true); drawSceneNow();
+  renderPicker(); renderSteps(P);
+  $('#prevBtn').disabled = ST.cur === 0; $('#nextBtn').disabled = ST.cur === PROBS.length - 1;
+  try { history.replaceState(null, '', '#p' + P.n); } catch (e){}
+  if (!noScroll) requestAnimationFrame(() => $('.prob').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }));
+}
+$('#prevBtn').addEventListener('click', () => selectProblem(ST.cur - 1));
+$('#nextBtn').addEventListener('click', () => selectProblem(ST.cur + 1));
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#p(\d+)$/); if (m && +m[1] - 1 !== ST.cur) selectProblem(+m[1] - 1); });
+
+/* ================= the answer list =================
+   Students show all their answers as plain text and copy it onto their answer sheet. Work stays in this browser only. */
+const ANS_LABEL = { before:'Step 1, momentum before', solve:'Step 2, equation and answer', after:'Step 3, momentum after',
+  impulse:'Step 4, impulse', motion:'Step 5, motion graphs', mom:'Step 6, momentum–time graph' };
+function stepAnswer(P, key){
+  const p = ST.probs[P.id], s = p && p.steps && p.steps[key], label = ANS_LABEL[key].replace(/^Step \d+/, 'Step ' + stepNo(P, key));
+  if (!s || !s.done) return `${label}: not finished`;
+  const two = P.kind === 'two', shown = s.shown ? ' (answer was shown)' : '';
+  if (key === 'before' || key === 'after'){
+    const a = barAnswer(P, key);
+    const bars = two ? `Cart A ${num(a.A.m)} kg at ${sgn(a.A.v)} m/s, Cart B ${num(a.B.m)} kg at ${sgn(a.B.v)} m/s` : `cart ${num(a.A.m)} kg at ${sgn(a.A.v)} m/s`;
+    return `${label}: ${bars}. ${two ? 'Total momentum' : 'Momentum'} = ${sgn(a.total)} kg·m/s${shown}`;
+  }
+  if (key === 'solve'){
+    const eqs = eqChoices(P), i = eqs.findIndex(e => s.val && e.id === s.val.f);
+    const eq = i >= 0 ? `equation ${LETTERS[i]}: ${eqs[i].txt}. ` : '';
+    const ans = two ? `${P.find === 'v' ? 'v' : P.find === 'vBf' ? 'v_B,f' : 'v_A,f'} = ${sgn(P.findVal)} m/s`
+      : `Δp = ${sgn(P.dp)} N·s, ${P.find === 'vf' ? `v_f = ${sgn(P.vf)} m/s` : P.find === 'dt' ? `Δt = ${num(P.dt)} s` : `F = ${sgn(P.F)} N`}`;
+    return `${label}: ${eq}${ans}${shown}`;
+  }
+  if (key === 'impulse') return two
+    ? `${label}: Δp on Cart A = ${sgn(P.dpA)} N·s, Δp on Cart B = ${sgn(P.dpB)} N·s. Force on Cart A = ${sgn(P.FA)} N, force on Cart B = ${sgn(P.FB)} N, for ${num(P.dt)} s${shown}`
+    : `${label}: force = ${sgn(P.F)} N for ${num(P.dt)} s, so Δp = ${sgn(P.dp)} N·s${shown}`;
+  return `${label}: done${shown}`;
+}
+function answerText(){
+  const L = ['Momentum Problem Practice', `Name: ${ST.name.trim() || '________________'}`,
+    `Date: ${new Date().toLocaleDateString([], { year:'numeric', month:'short', day:'numeric' })}`];
+  const finished = PROBS.filter(P => ST.probs[P.id] && ST.probs[P.id].q).length;
+  L.push(`Problems finished: ${finished} of ${PROBS.length}`);
+  for (const P of PROBS){
+    L.push('');
+    const head = `Problem ${P.n} (${P.kind === 'two' ? 'two carts' : 'one cart'})`;
+    if (probState(P) === ''){ L.push(`${head}: not started`); continue; }
+    L.push(head);
+    for (const key of stepsOf(P)){
+      if (key !== 'q'){ L.push('  ' + stepAnswer(P, key)); continue; }
+      const q = ST.probs[P.id].q;
+      if (!q){ L.push(`  Step ${stepNo(P, 'q')}, question: not answered`); continue; }
+      L.push(`  Step ${stepNo(P, 'q')}, question: ${LETTERS[q.choice]}. ${P.q.opts[q.choice]} (${q.choice === P.q.ans ? 'correct' : `not correct; the answer is ${LETTERS[P.q.ans]}`})`);
+      L.push(`    My explanation: ${String(q.explain || '').trim() || '(none)'}`);
+    }
+  }
+  return L.join('\n');
+}
+function refreshAnswers(){
+  const box = $('#ansBox');
+  if (!box || box.hidden) return;
+  const ta = $('#ansText');
+  ta.value = answerText();
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight + 6, Math.max(320, window.innerHeight*0.75)) + 'px';
+}
+$('#showAnsBtn').addEventListener('click', () => {
+  $('#ansBox').hidden = false; $('#copyNote').textContent = '';
+  $('#showAnsBtn').textContent = 'Update my answers';
+  refreshAnswers();
+  $('#ansText').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'nearest' });
+});
+$('#copyAnsBtn').addEventListener('click', () => {
+  refreshAnswers();
+  const ta = $('#ansText'), note = $('#copyNote');
+  const fallback = () => { ta.focus(); ta.select(); note.textContent = 'Your answers are selected. Press Ctrl+C (⌘C on a Mac) to copy them.'; };
+  try {
+    navigator.clipboard.writeText(ta.value).then(() => { note.textContent = 'Copied. Paste them onto your answer sheet.'; }, fallback);
+  } catch (e){ fallback(); }
+});
+$('#nameIn').addEventListener('input', () => { ST.name = $('#nameIn').value; saveLocal(); refreshAnswers(); });
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* ================= this simulation's PDF ================= */
+// the light palette, so pictures in the PDF look the same in light and dark mode
+const LIGHT_C = { paper:'#E3EBE5', panel:'#FAFCFA', panel2:'#F0F5F1', ink:'#1B2925', ink2:'#53625D', line:'#C5D3C9',
+  grid:'#DCE6DF', gridStrong:'#A9BEB0', accent:'#155E57', a:'#C42E3A', aFill:'rgba(196,46,58,.24)', b:'#1F5FB4', bFill:'rgba(31,95,180,.22)',
+  imp:'#A86A00', impFill:'rgba(222,150,20,.30)', band:'rgba(222,150,20,.13)', rail:'#AAB5B1', stop:'#3A4642', wheel:'#2D3835', velcro:'#D9D2BF',
+  heroSuit:'#1E7A6E', heroCape:'#E39B1B', heroTrim:'#F4ECD8', heroVisor:'#FFFFFF', hay:'#E2B84E', hayLine:'#9A7420', brick:'#A8473A',
+  mortar:'#D8CFC4', rough:'#8B7E6E' };
+// Draws one picture off screen (light colors, 2x sharp) and returns it as a JPEG on white, shown at `scale` of its size.
+function snapshot(make, w, scale){
+  const keep = C; C = LIGHT_C; EXPORT_DPR = 2;
+  try {
+    const r = make(w), cv = r.cv;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c2 = out.getContext('2d'); c2.fillStyle = '#FFFFFF'; c2.fillRect(0, 0, out.width, out.height); c2.drawImage(cv, 0, 0);
+    if (r.dispose) r.dispose();
+    const k = (scale || 1)/2;
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width*k, h:cv.height*k };
+  } finally { C = keep; EXPORT_DPR = 0; }
+}
+const PIC_W = 680, PIC_K = 0.8;
+const wcv = w => w.el.querySelector('canvas');
+function stepNote(s){
+  const h = s.hints ? `, ${s.hints} ${s.hints === 1 ? 'hint' : 'hints'}` : '';
+  if (s.done) return (s.shown ? `answer was shown after ${s.tries} ${s.tries === 1 ? 'try' : 'tries'}` : `right on try ${s.tries || 1}`) + h;
+  return (s.tries ? `not finished yet (${s.tries} ${s.tries === 1 ? 'try' : 'tries'} so far)` : 'not finished yet') + h;
+}
+function probSummary(P){
+  if (probState(P) === '') return 'Not started';
+  const W = workOf(P), done = W.filter(k => SS(P.id, k).done), shown = done.filter(k => SS(P.id, k).shown).length;
+  return `${done.length} of ${W.length} steps done` + (shown ? `, ${shown} shown` : '');
+}
+function qSummary(P){
+  const q = ST.probs[P.id] && ST.probs[P.id].q;
+  if (!q) return 'Not answered';
+  return (q.choice === P.q.ans ? 'Correct' : 'Not correct') + ` (${LETTERS[q.choice]})`;
+}
+// what the student has entered so far on a step that isn't finished
+function draftLine(P, key){
+  const s = SS(P.id, key), v = s.val, two = P.kind === 'two', typed = x => (x == null || String(x).trim() === '') ? '(blank)' : `"${String(x).trim()}"`;
+  if (!v || !goodVal(P, key, v)) return null;
+  if (key === 'before' || key === 'after'){
+    const bars = cartsOf(P).map(k => `${two ? 'Cart ' + k : 'cart'} ${num(v[k].m)} kg at ${sgn(v[k].v)} m/s`).join(', ');
+    return `So far: bars ${bars}. ${two ? 'Total momentum' : 'Momentum'} typed: ${typed(v.total)}`;
+  }
+  if (key === 'solve'){
+    const eqs = eqChoices(P), i = eqs.findIndex(e => e.id === v.f);
+    return `So far: equation ${i >= 0 ? LETTERS[i] : '(none picked)'}` + (two ? `, answer typed: ${typed(v.x)}` : `, impulse typed: ${typed(v.dp)}, answer typed: ${typed(v.x)}`);
+  }
+  if (key === 'impulse') return 'So far: ' + (two ? `impulse on Cart A typed: ${typed(v.dpA)}, on Cart B: ${typed(v.dpB)}. ` : '')
+    + cartsOf(P).map(k => `force on ${two ? 'Cart ' + k : 'the cart'} set to ${sgn(v.F[k])} N`).join(', ');
+  return 'So far: see the sketch above.';
+}
+// a step counts as worked on once it is done, checked, or changed from its starting value
+function worked(P, key){
+  const s = SS(P.id, key);
+  return s.done || s.tries > 0 || (goodVal(P, key, s.val) && JSON.stringify(s.val) !== JSON.stringify(defaultVal(P, key)));
+}
+async function buildPdfSpec(){
+  const name = ST.name.trim();
+  const date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
+  const finished = PROBS.filter(P => probState(P) === 'done').length;
+  const qs = PROBS.map(P => ST.probs[P.id] && ST.probs[P.id].q).filter(Boolean), qRight = PROBS.filter(P => { const q = ST.probs[P.id] && ST.probs[P.id].q; return q && q.choice === P.q.ans; }).length;
+  const shownAll = PROBS.reduce((n, P) => n + workOf(P).filter(k => SS(P.id, k).done && SS(P.id, k).shown).length, 0);
+  const B = [];
+  B.push({ t:'title', text:'Momentum Problem Practice', sub:'Student work: momentum bar graphs, impulse, force–time and motion graphs, and questions' });
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true],
+    ['Problems finished', `${finished} of ${PROBS.length}`],
+    ['Questions', `${qs.length} answered, ${qRight} correct`],
+    ['Answers shown', shownAll ? `${shownAll} ${shownAll === 1 ? 'step' : 'steps'} (the student asked to see the answer)` : 'none']] });
+  B.push({ t:'table', head:['Problem', 'Steps', 'Question'], cols:[0.46, 0.32, 0.22],
+    rows:PROBS.map(P => [`${P.n}. ${P.label} (${P.kind === 'two' ? 'two carts' : 'one cart'})`, probSummary(P), qSummary(P)]) });
+  const started = PROBS.filter(P => probState(P) !== '');
+  if (!started.length) B.push({ t:'p', text:'No problems started yet.', color:'ink2' });
+  for (const P of started){
+    await new Promise(r => setTimeout(r, 0));                    // let the page breathe between problems
+    const two = P.kind === 'two', cs = cartsOf(P), names = namesOf(P);
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Problem ${P.n} · ${two ? 'Two carts' : 'One cart'}`, text:P.label }, { t:'p', text:P.text, after:6 });
+    B.push(Object.assign({ t:'img', label:'The problem' }, snapshot(w => { const cv = document.createElement('canvas'); drawScene(cv, cv.getContext('2d'), w, P, false); return { cv }; }, PIC_W, PIC_K)));
+    const bars = key => {
+      const s = SS(P.id, key), val = clone(s.val);
+      const pic = snapshot(w => { const b = makeBars({ carts:cs, names, mMax:two ? 8 : 5, val, fixedW:w }); b.setEnabled(false); b.setShowP(true); return { cv:wcv(b), dispose:b.dispose }; }, 520, PIC_K);
+      B.push(Object.assign({ t:'img', label:`Step ${stepNo(P, key)} · ${stepTitle(P, key)}`, note:stepNote(s) }, pic));
+      if (!s.done){ const d = draftLine(P, key); if (d) B.push({ t:'p', text:d, size:9.5, color:'ink2', after:6 }); }
+    };
+    const sketch = (key, q, field, label) => {
+      const s = SS(P.id, key), val = clone(s.val[field]);
+      const pic = snapshot(w => { const k = makeSketch({ P, q, carts:cs, names, val, total:q === 'p' && two, fixedW:w }); k.setEnabled(false); return { cv:wcv(k), dispose:k.dispose }; }, PIC_W, PIC_K);
+      B.push(Object.assign({ t:'img', label, note:stepNote(s) }, pic));
+    };
+    if (worked(P, 'before')) bars('before');
+    if (worked(P, 'solve')){
+      const s = SS(P.id, 'solve');
+      B.push({ t:'keep', h:70 }, { t:'p', text:`Step 2 · ${stepTitle(P, 'solve')}`, bold:true, after:2 },
+        { t:'p', text:s.done ? stepAnswer(P, 'solve').replace(/^[^:]*:\s*/, '') : draftLine(P, 'solve'), after:2 },
+        { t:'p', text:stepNote(s), size:9.5, color:'ink2', after:10 });
+    }
+    if (worked(P, 'after')) bars('after');
+    if (worked(P, 'impulse')){
+      const s = SS(P.id, 'impulse'), val = clone(s.val.F);
+      const pic = snapshot(w => { const f = makeFT({ P, carts:cs, names, val, editable:false, fixedW:w }); return { cv:wcv(f), dispose:f.dispose }; }, PIC_W, PIC_K);
+      B.push(Object.assign({ t:'img', label:`Step 4 · ${stepTitle(P, 'impulse')}`, note:stepNote(s) }, pic));
+      if (!s.done){ const d = draftLine(P, 'impulse'); if (d) B.push({ t:'p', text:d, size:9.5, color:'ink2', after:6 }); }
+    }
+    if (worked(P, 'motion')){
+      sketch('motion', 'x', 'x', 'Step 5 · Position–time sketch');
+      sketch('motion', 'v', 'v', 'Step 5 · Velocity–time sketch');
+    }
+    if (two && worked(P, 'mom')) sketch('mom', 'p', 'p', 'Step 6 · Momentum–time sketch');
+    const q = ST.probs[P.id].q;
+    B.push({ t:'keep', h:110 }, { t:'p', text:`Step ${stepNo(P, 'q')} · Question`, bold:true, after:2 }, { t:'p', text:P.q.text, after:4 });
+    if (q){
+      B.push({ t:'p', text:`Chose ${LETTERS[q.choice]}: ${P.q.opts[q.choice]}`, bold:true, after:2 },
+        { t:'p', text:q.choice === P.q.ans ? 'Correct.' : `Not correct. The answer is ${LETTERS[P.q.ans]}: ${P.q.opts[P.q.ans]}`, color:q.choice === P.q.ans ? 'accent' : 'warn', after:4 },
+        { t:'p', text:'Explanation: ' + (String(q.explain || '').trim() || '(none)'), after:10 });
+    } else {
+      const v = SS(P.id, 'q').val || {};
+      B.push({ t:'p', text:'Not submitted yet.' + (v.choice != null ? ` Picked so far: ${LETTERS[v.choice]}.` : '') + ((v.explain || '').trim() ? ` Explanation so far: ${v.explain.trim()}` : ''), color:'ink2', after:10 });
+    }
+    B.push({ t:'p', text:'The values behind the pictures', size:9, bold:true, color:'ink2', after:2 });
+    for (const key of workOf(P)){
+      B.push({ t:'p', text:stepAnswer(P, key), size:9, color:'ink2', after:1 });
+      if (!SS(P.id, key).done && worked(P, key)){ const d = draftLine(P, key); if (d) B.push({ t:'p', text:d, size:9, color:'ink2', indent:14, after:1 }); }
+    }
+  }
+  return { footer:`Momentum Problem Practice  ·  ${name}`, blocks:B };
+}
+PDFX.wire({ button:$('#pdfBtn'), note:$('#pdfNote'), title:'Momentum Problem Practice', key:'momentum-practice', getName:() => ST.name, nameField:$('#nameIn'),
+  nameMsg:'Type your name at the top of the page first, so your teacher knows whose work this is.',
+  fallback:'Use “Show all my answers” and copy them instead.', make:buildPdfSpec });
+const buildPdfBlob = async () => PDFX.build(await buildPdfSpec());
+
+/* ================= start ================= */
+loadLocal();
+$('#nameIn').value = ST.name;
+{
+  const m = location.hash.match(/^#p(\d+)$/);
+  if (m && +m[1] >= 1 && +m[1] <= PROBS.length) ST.cur = +m[1] - 1;
+}
+selectProblem(ST.cur, true);
+window.__mp = { buildPdfBlob, get ST(){ return ST; }, PROBS, selectProblem, sketchIssues, sketchAnswer, barAnswer, answerText, get CUR(){ return CUR; } };
+
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+
+
+</body></html>

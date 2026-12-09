@@ -1,0 +1,1844 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Energy Bar Graph Challenge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+/* Layout: event + system pickers across the top; the animated event (left) beside the LOL energy bar graph (right);
+   how-to and "your work" below. Same family as Collision Carts: sage paper, teal accent, Atkinson Hyperlegible.
+   Energy colors follow Universe & More: KE green, GPE blue, EPE yellow, internal energy coral, work purple. */
+:root{
+  --font:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif;
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D;
+  --line:#C5D3C9; --grid:#D3DFD6; --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1; --focus:#D18F00;
+  --event:#C4523A; --event-ink:#FFFFFF; --system:#157A95; --system-ink:#FFFFFF;
+  --ke:#8CC79B; --ke-s:#3B7F4E; --gpe:#62C4DD; --gpe-s:#1A7489; --epe:#F2D766; --epe-s:#8F740C;
+  --du:#EE8466; --du-s:#A9432A; --work:#A47AD8; --work-s:#663D9E;
+  --good:#2C7A4B; --good-soft:#DCEFE2; --bad:#B0412B; --bad-soft:#F8E1DA; --hint-soft:#ECE6F6;
+  --track-bg:#C9D7CD;
+  --sky-1:#CFE4EC; --sky-2:#EEF4EF; --ground:#A9C29A; --ground-2:#7E9C70; --cliff:#B9A68E; --cliff-2:#8F7C66;
+  --wood:#9A6B3F; --metal:#7F8C91; --water:#86BCD6; --fig:#3B4B57; --fig-2:#6E7E8A; --shirt:#1E7A6E;
+  --cart:#C42E3A; --wheel:#2D3835; --rail:#AAB5B1; --track:#5E6B67; --warm:#E26A22; --gel:#F0C676; --gel-2:#C99A45;
+  --brass:#C9A23A; --dirt:#CDA77E; --dirt-2:#A47C53; --mat:#3E6FB8; --chalk:#FFFFFF; --cloud:#FFFFFF; --leaf:#4E8A4A;
+  --vine:#5E7A3A; --canopy:#E2543F; --band:#7A3B2E; --rockc:#80878B; --ball:#D2453A; --carbody:#2F6FB0; --wall:#E4EBE6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+    --line:#31423B; --grid:#2A3832; --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --focus:#F2B544;
+    --event:#E2775E; --event-ink:#1A0E0A; --system:#4FB8D3; --system-ink:#07191F;
+    --ke:#5FA872; --ke-s:#A6DDB4; --gpe:#2E98B3; --gpe-s:#93DEF0; --epe:#C2A63A; --epe-s:#F5E08A;
+    --du:#C6614A; --du-s:#F6AE98; --work:#8059B6; --work-s:#CDAEF5;
+    --good:#76D39E; --good-soft:#1C3527; --bad:#F2917A; --bad-soft:#3A221C; --hint-soft:#2A2338;
+    --track-bg:#34463E;
+    --sky-1:#1A2A32; --sky-2:#21302B; --ground:#4D6346; --ground-2:#3A4D35; --cliff:#6E604F; --cliff-2:#54493C;
+    --wood:#8A6140; --metal:#8B989D; --water:#356E89; --fig:#D5DEE4; --fig-2:#93A2AD; --shirt:#3DB3A1;
+    --cart:#F2646F; --wheel:#C7D2CD; --rail:#56635E; --track:#9AA7A2; --warm:#F59A55; --gel:#B98E45; --gel-2:#E2BE7A;
+    --brass:#D9B451; --dirt:#8A6B4C; --dirt-2:#6E5238; --mat:#4A7FCC; --chalk:#E8EEF0; --cloud:#3A4A50; --leaf:#3F6E3C;
+    --vine:#9DBA6A; --canopy:#E86A55; --band:#C27A64; --rockc:#AEB4B8; --ball:#F06A5E; --carbody:#5C95DD; --wall:#1E2925;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+  --line:#31423B; --grid:#2A3832; --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --focus:#F2B544;
+  --event:#E2775E; --event-ink:#1A0E0A; --system:#4FB8D3; --system-ink:#07191F;
+  --ke:#5FA872; --ke-s:#A6DDB4; --gpe:#2E98B3; --gpe-s:#93DEF0; --epe:#C2A63A; --epe-s:#F5E08A;
+  --du:#C6614A; --du-s:#F6AE98; --work:#8059B6; --work-s:#CDAEF5;
+  --good:#76D39E; --good-soft:#1C3527; --bad:#F2917A; --bad-soft:#3A221C; --hint-soft:#2A2338;
+  --track-bg:#34463E;
+  --sky-1:#1A2A32; --sky-2:#21302B; --ground:#4D6346; --ground-2:#3A4D35; --cliff:#6E604F; --cliff-2:#54493C;
+  --wood:#8A6140; --metal:#8B989D; --water:#356E89; --fig:#D5DEE4; --fig-2:#93A2AD; --shirt:#3DB3A1;
+  --cart:#F2646F; --wheel:#C7D2CD; --rail:#56635E; --track:#9AA7A2; --warm:#F59A55; --gel:#B98E45; --gel-2:#E2BE7A;
+  --brass:#D9B451; --dirt:#8A6B4C; --dirt-2:#6E5238; --mat:#4A7FCC; --chalk:#E8EEF0; --cloud:#3A4A50; --leaf:#3F6E3C;
+  --vine:#9DBA6A; --canopy:#E86A55; --band:#C27A64; --rockc:#AEB4B8; --ball:#F06A5E; --carbody:#5C95DD; --wall:#1E2925;
+  color-scheme:dark;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%; }
+.wrap{ max-width:1380px; margin:0 auto; padding-block:20px 84px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+header h1{ font-size:clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem); line-height:1.08; margin:0 0 6px; letter-spacing:-0.012em; text-wrap:balance; }
+header p{ margin:0; color:var(--ink-2); max-width:76ch; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* picker bar */
+.bar{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 26px; margin-top:16px; }
+.pick{ display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
+.pill-wrap{ position:relative; display:inline-flex; min-width:0; max-width:100%; }
+.pill-wrap::after{ content:""; position:absolute; right:19px; top:50%; width:8px; height:8px; border-right:2.5px solid currentColor; border-bottom:2.5px solid currentColor; transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+.pill{ appearance:none; -webkit-appearance:none; font:inherit; font-weight:700; font-size:1.06rem; border:0; border-radius:999px; padding:10px 46px 10px 20px; cursor:pointer; max-width:100%; min-height:46px; text-overflow:ellipsis; }
+.pill-wrap.ev{ color:var(--event-ink); } .pill.ev{ background:var(--event); color:var(--event-ink); }
+.pill-wrap.sys{ color:var(--system-ink); } .pill.sys{ background:var(--system); color:var(--system-ink); }
+.pill option{ background:var(--panel); color:var(--ink); }
+.tally{ display:inline-flex; align-items:center; gap:6px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tally svg{ width:20px; height:20px; flex:none; }
+.score{ margin-left:auto; display:inline-flex; align-items:baseline; gap:8px; padding:6px 14px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.score b{ font-size:1.25rem; }
+
+/* stage */
+.stage{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:18px; margin-top:16px; align-items:start; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.scene-card{ padding:14px; display:grid; gap:10px; }
+.desc{ margin:0; padding:10px 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--line); font-size:1.02rem; }
+.desc b{ font-weight:700; }
+#sceneCv{ display:block; width:100%; aspect-ratio:16/9; max-width:100%; border-radius:10px; background:var(--panel-2); }
+.timeline{ display:flex; align-items:flex-end; gap:12px; }
+.btn{ font:inherit; font-weight:700; border-radius:10px; padding:8px 16px; cursor:pointer; border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px; }
+.btn.primary{ background:var(--accent); color:var(--accent-ink); }
+.btn.go{ background:var(--good); border-color:var(--good); color:var(--panel); min-width:104px; }
+.btn:hover:not(:disabled){ filter:brightness(1.06); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+.btn.play{ min-width:92px; }
+.tl{ position:relative; flex:1 1 auto; min-width:0; padding-top:28px; }
+.tl input[type=range]{ -webkit-appearance:none; appearance:none; display:block; width:100%; height:26px; background:transparent; margin:0; cursor:pointer; }
+.tl input[type=range]::-webkit-slider-runnable-track{ height:10px; border-radius:5px; background:var(--track-bg); }
+.tl input[type=range]::-moz-range-track{ height:10px; border-radius:5px; background:var(--track-bg); }
+.tl input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--panel); border:3px solid var(--accent); margin-top:-5px; }
+.tl input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:var(--panel); border:3px solid var(--accent); }
+.mark{ position:absolute; top:0; transform:translateX(-50%); width:26px; height:26px; border-radius:50%; border:2px solid var(--accent); background:var(--accent-soft); color:var(--ink); font:inherit; font-weight:700; font-size:.95rem; line-height:1; padding:0; cursor:pointer; display:grid; place-items:center; }
+.mark::after{ content:""; position:absolute; left:50%; top:100%; width:2px; height:9px; background:var(--accent); transform:translateX(-50%); }
+.scene-opts{ display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; }
+.check{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:.95rem; user-select:none; }
+.check input{ width:18px; height:18px; accent-color:var(--accent); margin:0; cursor:pointer; }
+.assume{ margin:0; padding:0 0 0 1.15em; color:var(--ink-2); font-size:.95rem; }
+.assume li{ margin:1px 0; }
+
+.chart-card{ padding:14px 14px 16px; display:grid; gap:10px; }
+.chart-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+.chart-head h2{ font-size:1.2rem; margin:0; }
+.chart-head .sub{ color:var(--ink-2); font-size:.95rem; }
+.palette{ display:flex; flex-wrap:wrap; gap:8px; }
+.pal{ font:inherit; font-size:.95rem; display:inline-flex; align-items:center; gap:8px; padding:7px 12px 7px 9px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer; min-height:42px; }
+.pal .sw{ width:18px; height:18px; border-radius:5px; border:2px solid; flex:none; display:grid; place-items:center; font-size:12px; font-weight:700; line-height:1; }
+.pal .sw.ke{ background:var(--ke); border-color:var(--ke-s); } .pal .sw.gpe{ background:var(--gpe); border-color:var(--gpe-s); }
+.pal .sw.epe{ background:var(--epe); border-color:var(--epe-s); } .pal .sw.du{ background:var(--du); border-color:var(--du-s); }
+.pal[aria-pressed="true"]{ border-color:var(--ink); background:var(--panel); font-weight:700; }
+.pal[aria-pressed="true"] .sw::after{ content:"✓"; color:var(--ink); }
+.pal .nm{ white-space:nowrap; }
+.svg-wrap{ overflow-x:auto; overflow-y:hidden; border-radius:10px; }
+.lol{ display:block; width:100%; height:auto; min-width:540px; user-select:none; -webkit-user-select:none; }
+.lol .col{ touch-action:none; cursor:ns-resize; outline:none; }
+.lol .pn{ fill:var(--panel); stroke:var(--line); stroke-width:1.2; }
+.lol .pm{ fill:var(--panel-2); stroke:var(--line); stroke-width:1.2; }
+.lol .pm.hl{ stroke:var(--bad); stroke-width:2.5; stroke-dasharray:6 4; }
+.lol .pt{ fill:var(--ink); font-family:var(--font); font-weight:700; font-size:15px; text-anchor:middle; }
+.lol .gl{ stroke:var(--grid); stroke-width:1; stroke-dasharray:2 3; }
+.lol .zl{ stroke:var(--ink-2); stroke-width:1.8; }
+.lol .lane{ fill:var(--panel-2); stroke:none; }
+.lol .col:focus-visible .lane, .lol .col.drag .lane{ stroke:var(--focus); stroke-width:2.5; }
+.lol .lane.hl{ stroke:var(--bad); stroke-width:2.5; stroke-dasharray:5 3; }
+.lol .ch{ font-family:var(--font); font-weight:700; font-size:14px; text-anchor:middle; }
+.lol .ch.ke{ fill:var(--ke-s); } .lol .ch.gpe{ fill:var(--gpe-s); } .lol .ch.epe{ fill:var(--epe-s); } .lol .ch.du{ fill:var(--du-s); }
+.lol .blk{ stroke-width:1.5; }
+.lol .blk.ke{ fill:var(--ke); stroke:var(--ke-s); } .lol .blk.gpe{ fill:var(--gpe); stroke:var(--gpe-s); }
+.lol .blk.epe{ fill:var(--epe); stroke:var(--epe-s); } .lol .blk.du{ fill:var(--du); stroke:var(--du-s); }
+.lol .blk.w{ fill:var(--work); stroke:var(--work-s); }
+.lol .ah{ fill:var(--work); stroke:var(--work-s); stroke-width:1.5; stroke-linejoin:round; }
+.lol .vl{ fill:var(--ink); font-family:var(--font); font-weight:700; font-size:13px; text-anchor:middle; }
+.lol .hit{ fill:transparent; }
+.lol .empty{ fill:var(--ink-2); font-family:var(--font); font-size:14px; text-anchor:middle; }
+.lol .w0{ fill:var(--ink-2); font-family:var(--font); font-weight:700; font-size:14px; text-anchor:middle; }
+.lol .w0s{ fill:var(--ink-2); font-family:var(--font); font-size:12px; text-anchor:middle; }
+.lol .wl{ fill:var(--work-s); font-family:var(--font); font-weight:700; font-size:13px; text-anchor:end; }
+.lol .chip{ fill:var(--panel); stroke:var(--work-s); stroke-width:1.6; }
+.lol .chip.empty-chip{ stroke-dasharray:4 3; }
+.lol .chipt{ fill:var(--work-s); font-family:var(--font); font-weight:700; font-size:12.5px; text-anchor:middle; }
+.lol .conn{ stroke:var(--work-s); stroke-width:1.4; stroke-dasharray:3 3; }
+.lol .sc{ fill:var(--panel); stroke:var(--ink); stroke-width:2.2; }
+.lol .sn{ fill:var(--ink); font-family:var(--font); font-weight:700; text-anchor:middle; }
+.lol .ot{ fill:var(--ink-2); font-family:var(--font); font-size:11.5px; text-anchor:middle; }
+.chart-note{ margin:0; color:var(--ink-2); font-size:.92rem; }
+.swipe{ display:none; }
+@media (max-width:600px){ .swipe{ display:inline; } }
+
+.work-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.lbl{ font-weight:700; }
+.stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.stepper button{ font:inherit; font-size:1.2rem; font-weight:700; width:40px; height:40px; border:0; background:transparent; color:var(--work-s); cursor:pointer; }
+.stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+.stepper output{ min-width:70px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; color:var(--work-s); border-left:1px solid var(--line); border-right:1px solid var(--line); height:40px; display:grid; place-items:center; background:var(--panel); padding:0 6px; }
+.select{ font:inherit; font-size:.98rem; min-height:42px; padding:8px 36px 8px 12px; border-radius:10px; border:1.5px solid var(--line); background-color:var(--panel-2); color:var(--ink); cursor:pointer; appearance:none; -webkit-appearance:none; max-width:100%;
+  background-image:linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position:calc(100% - 18px) 52%, calc(100% - 12px) 52%; background-size:6px 6px, 6px 6px; background-repeat:no-repeat; }
+.select:disabled{ opacity:.5; cursor:not-allowed; }
+.inline{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.eq{ padding:10px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); display:grid; gap:2px; overflow-x:auto; }
+.eq .sym{ font-size:1.08rem; white-space:nowrap; }
+.eq .num{ font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink-2); }
+.eq .bal{ font-size:.92rem; font-weight:700; }
+.eq .bal.ok{ color:var(--good); } .eq .bal.no{ color:var(--ink-2); }
+.eq sub{ font-size:.7em; }
+.actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.actions .spacer{ flex:1 1 auto; }
+.btn.ghost{ border-color:var(--line); color:var(--ink-2); }
+.feedback{ min-height:1.4em; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); }
+.feedback:empty{ display:none; }
+.feedback.good{ background:var(--good-soft); border-color:var(--good); }
+.feedback.bad{ background:var(--bad-soft); border-color:var(--bad); }
+.feedback.hint{ background:var(--hint-soft); border-color:var(--work-s); }
+.feedback p{ margin:0; max-width:80ch; }
+.feedback p + p{ margin-top:6px; }
+.feedback .more{ color:var(--ink-2); font-size:.92rem; }
+.feedback strong{ font-weight:700; }
+
+/* help + your work */
+.lower{ display:grid; grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); gap:18px; margin-top:18px; align-items:start; }
+details.help{ padding:0; }
+details.help > summary{ cursor:pointer; list-style:none; padding:14px 18px; font-weight:700; font-size:1.1rem; display:flex; align-items:center; gap:10px; }
+details.help > summary::-webkit-details-marker{ display:none; }
+details.help > summary::before{ content:""; width:8px; height:8px; border-right:2.5px solid var(--ink); border-bottom:2.5px solid var(--ink); transform:rotate(-45deg); transition:transform .15s; }
+details.help[open] > summary::before{ transform:rotate(45deg); }
+.help-body{ padding:0 18px 18px; display:grid; gap:12px; }
+.help-body ol{ margin:0; padding-left:1.3em; }
+.help-body li{ margin:3px 0; max-width:78ch; }
+.key{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:6px 12px; align-items:start; }
+.key .sw{ width:20px; height:20px; border-radius:5px; border:2px solid; margin-top:2px; }
+.key .sw.ke{ background:var(--ke); border-color:var(--ke-s); } .key .sw.gpe{ background:var(--gpe); border-color:var(--gpe-s); }
+.key .sw.epe{ background:var(--epe); border-color:var(--epe-s); } .key .sw.du{ background:var(--du); border-color:var(--du-s); }
+.key .sw.w{ background:var(--work); border-color:var(--work-s); }
+.key p{ margin:0; max-width:76ch; }
+.bigeq{ padding:10px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); overflow-x:auto; white-space:nowrap; }
+.bigeq sub{ font-size:.7em; }
+.yourwork{ padding:16px 18px 18px; display:grid; gap:10px; }
+.yourwork h2{ font-size:1.15rem; margin:0; }
+.yourwork p{ margin:0; color:var(--ink-2); font-size:.95rem; }
+.redo{ display:grid; gap:8px; padding:12px 14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--panel); }
+.redo h3{ margin:0; font-size:1rem; }
+.redo .big{ font-weight:700; color:var(--ink); }
+.text-in{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); width:min(100%, 320px); }
+#pdfNote{ font-size:.92rem; color:var(--ink-2); }
+.tally-list{ font-variant-numeric:tabular-nums; }
+
+@media (max-width:1100px){ .stage{ grid-template-columns:minmax(0, 1fr); } .lower{ grid-template-columns:minmax(0, 1fr); } }
+@media (max-width:620px){
+  .score{ margin-left:0; }
+  .scene-card, .chart-card{ padding:10px; }
+  .pill{ font-size:1rem; padding:9px 42px 9px 16px; }
+  .pal .nm .long{ display:none; }
+}
+@media (prefers-reduced-motion: reduce){ details.help > summary::before{ transition:none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Energy Bar Graph Challenge</h1>
+    <p>Pick an event and a system. Watch the motion, then build the energy bar graph for the initial (i) and final (f) moments. Press Check when you’re ready.</p>
+  </header>
+
+  <div class="bar">
+    <div class="pick">
+      <label class="sr-only" for="evSel">Event</label>
+      <span class="pill-wrap ev"><select id="evSel" class="pill ev"></select></span>
+      <span class="tally" title="Events finished (every system correct)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z" fill="var(--event)"/></svg>
+        <span id="evTally">0 / 20</span>
+      </span>
+    </div>
+    <div class="pick">
+      <label class="sr-only" for="sysSel">System</label>
+      <span class="pill-wrap sys"><select id="sysSel" class="pill sys"></select></span>
+      <span class="tally" title="Systems correct in this event">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="var(--system)"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="var(--system-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="sysTally">0 / 2</span>
+      </span>
+    </div>
+    <div class="score" aria-live="polite">Points <b id="points">0</b> <span>/ <span id="pointsMax">0</span></span></div>
+  </div>
+
+  <div class="stage">
+    <section class="card scene-card" aria-label="Event">
+      <p class="desc" id="evDesc"></p>
+      <canvas id="sceneCv" role="img" aria-label="Animation of the event"></canvas>
+      <div class="timeline">
+        <button type="button" class="btn primary play" id="playBtn">Play</button>
+        <div class="tl" id="tlBox">
+          <input type="range" id="tl" min="0" max="1000" step="1" value="0" aria-label="Time in the animation">
+          <button type="button" class="mark" id="markI" aria-label="Jump to the initial moment">i</button>
+          <button type="button" class="mark" id="markF" aria-label="Jump to the final moment">f</button>
+        </div>
+      </div>
+      <div class="scene-opts">
+        <label class="check"><input type="checkbox" id="ghostChk" checked> Show the i and f snapshots</label>
+      </div>
+      <ul class="assume" id="assume"></ul>
+    </section>
+
+    <section class="card chart-card" aria-label="Energy bar graph">
+      <div class="chart-head">
+        <h2>Energy bar graph</h2>
+        <span class="sub" id="sysName"></span>
+      </div>
+      <div class="palette" id="palette" role="group" aria-label="Kinds of energy">
+        <button type="button" class="pal" data-type="k" aria-pressed="false"><span class="sw ke"></span><span class="nm">KE<span class="long"> · kinetic</span></span></button>
+        <button type="button" class="pal" data-type="g" aria-pressed="false"><span class="sw gpe"></span><span class="nm">GPE<span class="long"> · gravitational</span></span></button>
+        <button type="button" class="pal" data-type="s" aria-pressed="false"><span class="sw epe"></span><span class="nm">EPE<span class="long"> · elastic</span></span></button>
+        <button type="button" class="pal" data-type="u" aria-pressed="false"><span class="sw du"></span><span class="nm">ΔU<sub>int</sub><span class="long"> · internal (final only)</span></span></button>
+      </div>
+      <div class="svg-wrap"><svg id="chart" class="lol" viewBox="0 0 640 356" aria-label="Energy bar graph: initial bars, the system circle with any work, and final bars"></svg></div>
+      <div class="work-row">
+        <span class="inline"><span class="lbl" id="wLbl">Work W</span>
+          <span class="stepper" role="group" aria-labelledby="wLbl">
+            <button type="button" id="wMinus" aria-label="Less work (toward negative)">−</button>
+            <output id="wOut" aria-live="polite">0</output>
+            <button type="button" id="wPlus" aria-label="More work (toward positive)">+</button>
+          </span>
+        </span>
+        <span class="inline"><label class="lbl" for="bySel">Work done by</label><select id="bySel" class="select"></select></span>
+      </div>
+      <div class="eq" id="eq" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" class="btn go" id="checkBtn">Check</button>
+        <button type="button" class="btn" id="hintBtn">Hint</button>
+        <button type="button" class="btn" id="showBtn" disabled title="Available after 3 checks">Show answer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="clearBtn">Clear chart</button>
+      </div>
+      <div class="feedback" id="feedback" role="status"></div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <details class="card help" id="help">
+      <summary>How to draw an energy bar graph</summary>
+      <div class="help-body">
+        <ol>
+          <li><b>Look at the system.</b> The circle (the “O”) lists the objects inside the system. Everything else is outside.</li>
+          <li><b>Initial moment (i).</b> Which kinds of energy does the system have? Add them and drag each bar to some number of blocks.</li>
+          <li><b>Final moment (f).</b> Do the same for the final bars.</li>
+          <li><b>Work.</b> Does an object <i>outside</i> the system push or pull on something inside while it moves? Then energy crosses the boundary as work. Energy going in is positive work (+). Energy going out is negative work (−). Pick which object does it.</li>
+          <li><b>Count the blocks.</b> Initial blocks + work = final blocks. The bars don’t have to be exact, but the totals must match.</li>
+        </ol>
+        <div class="bigeq">KE<sub>i</sub> + GPE<sub>i</sub> + EPE<sub>i</sub> + W = KE<sub>f</sub> + GPE<sub>f</sub> + EPE<sub>f</sub> + ΔU<sub>int</sub></div>
+        <div class="key">
+          <span class="sw ke"></span><p><b>KE, kinetic energy:</b> an object in the system is moving.</p>
+          <span class="sw gpe"></span><p><b>GPE, gravitational potential energy:</b> an object is above the dashed GPE = 0 line (or, for the satellite, farther from Earth than the GPE = 0 point) <i>and</i> Earth is in the system.</p>
+          <span class="sw epe"></span><p><b>EPE, elastic potential energy:</b> something stretched or squashed (spring, cord, bow, pole, trampoline) is in the system.</p>
+          <span class="sw du"></span><p><b>ΔU<sub>int</sub>, internal energy change</b> (final side only): positive when objects in the system warm up from rubbing, scraping or squashing (both rubbing objects must be inside). Negative when the system uses up chemical energy (fuel, or food in muscles).</p>
+          <span class="sw w"></span><p><b>W, work:</b> energy carried into or out of the system by an outside object pushing or pulling while something moves.</p>
+        </div>
+      </div>
+    </details>
+
+    <section class="card yourwork" aria-labelledby="ywH">
+      <h2 id="ywH">Your work</h2>
+      <p>Your charts are saved in this browser. When you’re done, download your work as a PDF and turn it in.</p>
+      <div class="redo" id="redoBox" aria-labelledby="redoH">
+        <h3 id="redoH">Finished? Redo the ones you missed</h3>
+        <p class="big" id="redoScore" aria-live="polite"></p>
+        <p id="redoInfo"></p>
+        <div class="actions"><button type="button" class="btn go" id="redoBtn">Redo the ones I missed</button></div>
+      </div>
+      <label class="lbl" for="nameIn">Your name</label>
+      <input id="nameIn" class="text-in" type="text" placeholder="First and last name" autocomplete="name" maxlength="80">
+      <div class="actions">
+        <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+        <button type="button" class="btn ghost" id="resetBtn">Start over</button>
+      </div>
+      <span id="pdfNote" role="status"></span>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI*2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a)*t;
+const ease = t => { t = clamp(t, 0, 1); return t*t*(3 - 2*t); };
+const FONT = "'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif";
+const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e){ return false; } })();
+
+/* ================= colors for the canvas ================= */
+const C = {};
+const TOK = { ink:'--ink', ink2:'--ink-2', panel:'--panel', panel2:'--panel-2', line:'--line', accent:'--accent', sky1:'--sky-1', sky2:'--sky-2',
+  ground:'--ground', ground2:'--ground-2', cliff:'--cliff', cliff2:'--cliff-2', wood:'--wood', metal:'--metal', water:'--water', fig:'--fig', fig2:'--fig-2',
+  shirt:'--shirt', cart:'--cart', wheel:'--wheel', rail:'--rail', track:'--track', warm:'--warm', gel:'--gel', gel2:'--gel-2', brass:'--brass', dirt:'--dirt',
+  dirt2:'--dirt-2', mat:'--mat', chalk:'--chalk', cloud:'--cloud', leaf:'--leaf', vine:'--vine', canopy:'--canopy', band:'--band', rockc:'--rockc', ball:'--ball',
+  carbody:'--carbody', wall:'--wall' };
+function readColors(){ const cs = getComputedStyle(document.documentElement); for (const k in TOK) C[k] = cs.getPropertyValue(TOK[k]).trim(); }
+
+/* ================= drawing helpers ================= */
+function rr(c, x, y, w, h, r){ r = Math.max(0, Math.min(r, w/2, h/2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function seg(c, x1, y1, x2, y2, col, w){ c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+function disc(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function poly(c, pts, fill, stroke, lw){ c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill){ c.fillStyle = fill; c.fill(); } if (stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); } }
+function txt(c, s, x, y, o){ o = o || {}; c.font = `${o.bold ? 700 : 400} ${o.size || 12}px ${FONT}`; c.textAlign = o.align || 'left'; c.textBaseline = 'alphabetic';
+  if (o.halo){ c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = o.halo; c.strokeText(s, x, y); } c.fillStyle = o.col || C.ink; c.fillText(s, x, y); }
+function skyFill(c){ const g = c.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, C.sky1); g.addColorStop(1, C.sky2); c.fillStyle = g; c.fillRect(0, 0, 640, 360); }
+function wallFill(c){ c.fillStyle = C.wall; c.fillRect(0, 0, 640, 360); }
+function coil(c, x1, y1, x2, y2, coils, amp, col, lw){ const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, nx = -uy, ny = ux, n = coils*2;
+  c.strokeStyle = col; c.lineWidth = lw || 2; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1);
+  for (let i = 1; i < n; i++){ const s = (i/n)*L, a = (i % 2 ? 1 : -1)*amp; c.lineTo(x1 + ux*s + nx*a, y1 + uy*s + ny*a); } c.lineTo(x2, y2); c.stroke(); }
+function cloud(c, x, y, s){ c.fillStyle = C.cloud; c.beginPath(); c.arc(x, y, 13*s, 0, TAU); c.moveTo(x + 32*s, y - 8*s); c.arc(x + 16*s, y - 8*s, 16*s, 0, TAU); c.moveTo(x + 47*s, y); c.arc(x + 34*s, y, 13*s, 0, TAU); c.rect(x, y - 2*s, 34*s, 15*s); c.fill(); }
+function ik2(S, Tg, a, b, fw, fwd){
+  let dx = Tg[0] - S[0], dy = Tg[1] - S[1], d = Math.hypot(dx, dy); const m = a + b - 0.4;
+  if (d > m){ dx *= m/d; dy *= m/d; d = m; } if (d < 1) d = 1;
+  const th = Math.atan2(dy, dx), al = Math.acos(clamp((a*a + d*d - b*b)/(2*a*d), -1, 1));
+  const J1 = [S[0] + a*Math.cos(th + al), S[1] + a*Math.sin(th + al)], J2 = [S[0] + a*Math.cos(th - al), S[1] + a*Math.sin(th - al)];
+  const d1 = (J1[0] - S[0])*fw[0] + (J1[1] - S[1])*fw[1], d2 = (J2[0] - S[0])*fw[0] + (J2[1] - S[1])*fw[1];
+  return [(fwd ? d1 >= d2 : d1 < d2) ? J1 : J2, [S[0] + dx, S[1] + dy]];
+}
+/* A side-view figure. hip = [x, y]; lean tilts the body (0 = upright, + leans the head toward +x).
+   hands / feet are target points (two-bone IK); missing ones hang naturally. */
+function person(c, o){
+  const k = o.k || 1, T = 30*k, R = 8.5*k, UA = 17*k, FA = 16*k, TH = 21*k, SN = 21*k, face = o.face || 1;
+  const L = o.lean || 0, u = [Math.sin(L), -Math.cos(L)], fw = [Math.cos(L)*face, Math.sin(L)*face], dn = [-u[0], -u[1]];
+  const hip = o.hip, sh = [hip[0] + u[0]*(T - 3*k), hip[1] + u[1]*(T - 3*k)], head = [hip[0] + u[0]*(T + R + 1.5*k), hip[1] + u[1]*(T + R + 1.5*k)];
+  const H = o.hands || [], F = o.feet || [], hr = UA + FA - 4*k, lr = TH + SN - k;
+  const hands = [H[0] || [sh[0] + dn[0]*hr + fw[0]*4*k, sh[1] + dn[1]*hr + fw[1]*4*k], H[1] || [sh[0] + dn[0]*hr - fw[0]*3*k, sh[1] + dn[1]*hr - fw[1]*3*k]];
+  const feet = [F[0] || [hip[0] + dn[0]*lr + fw[0]*3*k, hip[1] + dn[1]*lr + fw[1]*3*k], F[1] || [hip[0] + dn[0]*lr - fw[0]*2*k, hip[1] + dn[1]*lr - fw[1]*2*k]];
+  const lw = 5.5*k;
+  const limb = (S, a, b, Tg, fwd, col) => { const [J, E] = ik2(S, Tg, a, b, fw, fwd); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(S[0], S[1]); c.lineTo(J[0], J[1]); c.lineTo(E[0], E[1]); c.stroke(); return E; };
+  limb(hip, TH, SN, feet[1], true, C.fig2);
+  limb(sh, UA, FA, hands[1], !!o.elbowFwd, C.fig2);
+  c.strokeStyle = o.shirt || C.shirt; c.lineWidth = 10*k; c.lineCap = 'round'; c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(sh[0], sh[1]); c.stroke();
+  disc(c, head[0], head[1], R, C.fig);
+  limb(hip, TH, SN, feet[0], true, C.fig);
+  limb(sh, UA, FA, hands[0], !!o.elbowFwd, C.fig);
+  return { sh, head };
+}
+// Collision-Carts style lab cart; origin at the track under the cart's middle, up is -y
+function labCart(c, w, bh, wr, col){
+  const by = -wr*1.45 - bh;
+  for (const fx of [-0.29, 0.29]){ disc(c, fx*w, -wr, wr, C.wheel); disc(c, fx*w, -wr, wr*0.36, C.rail); }
+  c.fillStyle = col; rr(c, -w/2, by, w, bh, 4); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-w/2 + 3, by + 2, w - 6, 2);
+}
+function rec(dt){
+  const F = [];
+  return { F, dt, push(o){ F.push(o); }, get T(){ return (F.length - 1)*dt; },
+    at(t){ if (!F.length) return {}; const x = clamp(t/dt, 0, F.length - 1), i0 = Math.floor(x), i1 = Math.min(i0 + 1, F.length - 1), f = x - i0, a = F[i0], b = F[i1], o = {};
+      for (const key in a) o[key] = (typeof a[key] === 'number' && typeof b[key] === 'number') ? a[key] + (b[key] - a[key])*f : a[key]; return o; } };
+}
+
+/* ================= the 20 animated events =================
+   Each returns { T, ti, tf, st(t), bg(c), fg(c, s, ghost), track(s), zero:{ y, text, right } }.
+   Canvas units: 640 x 360. ghost = true draws only the moving object, for the faint i and f snapshots. */
+const SCF = {
+hill(){
+  const x0 = 70, x1 = 410, yT = 112, yB = 292, g = 330;
+  const yAt = x => x <= x0 ? yT : x >= x1 ? yB : yT + (yB - yT)*(1 - Math.cos(Math.PI*(x - x0)/(x1 - x0)))/2;
+  const dy = x => (x <= x0 || x >= x1) ? 0 : (yB - yT)*Math.PI/(2*(x1 - x0))*Math.sin(Math.PI*(x - x0)/(x1 - x0));
+  const R = rec(1/240); let x = x0 + 2, tf = 0;
+  for (let t = 0; t < 0.6; t += R.dt) R.push({ x });
+  while (x < 720){ const s = dy(x), v = Math.sqrt(2*g*Math.max(0, yAt(x) - yT)) + 12; x += v/Math.sqrt(1 + s*s)*R.dt; if (!tf && x >= x1){ tf = R.F.length*R.dt; x = x1; } R.push({ x }); }
+  const ctr = s => { const a = Math.atan(dy(s.x)); return [s.x + 19*Math.sin(a), yAt(s.x) - 19*Math.cos(a)]; };
+  return { T:R.T, ti:0.3, tf, st:t => R.at(t),
+    bg(c){ skyFill(c); cloud(c, 470, 70, 1.1); c.beginPath(); c.moveTo(0, yT); for (let xx = 0; xx <= 640; xx += 6) c.lineTo(xx, yAt(xx)); c.lineTo(640, 360); c.lineTo(0, 360); c.closePath(); c.fillStyle = C.ground; c.fill();
+      c.strokeStyle = C.track; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); for (let xx = 0; xx <= 640; xx += 4){ if (xx) c.lineTo(xx, yAt(xx) + 1.5); else c.moveTo(0, yAt(0) + 1.5); } c.stroke(); },
+    fg(c, s){ const a = Math.atan(dy(s.x)); c.save(); c.translate(s.x, yAt(s.x) - 1); c.rotate(a); labCart(c, 58, 18, 7, C.cart); c.restore(); },
+    track:ctr, zero:{ y:yB - 19, text:'GPE = 0 (bottom of the hill)', right:true } };
+},
+tarzan(){
+  const P = [320, 24], Lv = 200, th0 = -Math.PI/3, thf = Math.acos(0.75), g = 430, REACH = 58, stand = [532, 221];
+  const R = rec(1/240); let th = th0, w = 0, m = 0;
+  for (let t = 0; t < 0.6; t += R.dt) R.push({ th, m:0, land:0 });
+  while (th < thf){ w += -(g/Lv)*Math.sin(th)*R.dt; th += w*R.dt; m += R.dt; R.push({ th:Math.min(th, thf), m, land:0 }); }
+  const tf = (R.F.length - 1)*R.dt;
+  for (let t = R.dt; t <= 1.0; t += R.dt) R.push({ th:thf, m:m + t, land:Math.min(1, t/0.5) });
+  const pose = s => {
+    const hands = [P[0] + Lv*Math.sin(s.th), P[1] + Lv*Math.cos(s.th)];
+    let lean = -s.th*ease(s.m/0.35); const u = [Math.sin(lean), -Math.cos(lean)];
+    let hip = [hands[0] - u[0]*REACH, hands[1] - u[1]*REACH], vine = hands, hold = hands;
+    if (s.land > 0){ const q = ease(s.land); hip = [lerp(hip[0], stand[0], q), lerp(hip[1], stand[1], q)]; lean = lerp(lean, 0, q);
+      const va = lerp(thf, 0.28, q); vine = [P[0] + Lv*Math.sin(va), P[1] + Lv*Math.cos(va)]; hold = q < 0.3 ? vine : null; }
+    return { hip, lean, vine, hold };
+  };
+  return { T:R.T, ti:0.3, tf, st:t => R.at(t),
+    bg(c){ skyFill(c);
+      c.fillStyle = C.water; c.fillRect(0, 334, 640, 26);
+      poly(c, [[0, 224], [160, 224], [178, 300], [172, 360], [0, 360]], C.cliff); seg(c, 0, 225, 160, 225, C.leaf, 5);
+      poly(c, [[500, 262], [640, 262], [640, 360], [486, 360], [494, 310]], C.cliff); seg(c, 500, 263, 640, 263, C.leaf, 5);
+      seg(c, 170, 22, 480, 20, C.wood, 9);
+      for (const [x, y, r] of [[200, 14, 18], [236, 8, 16], [420, 10, 18], [458, 16, 16], [300, 8, 14], [350, 10, 15]]) disc(c, x, y, r, C.leaf); },
+    fg(c, s){ const p = pose(s); seg(c, P[0], P[1], p.vine[0], p.vine[1], C.vine, 3);
+      person(c, { hip:p.hip, lean:p.lean, hands:p.hold ? [p.hold, [p.hold[0] - 2, p.hold[1] + 7]] : null }); },
+    track:s => pose(s).hip, zero:{ y:282, text:'GPE = 0 (lowest point of the swing)', right:false } };
+},
+loop(){
+  const yR = 300, wallX = 24, cx = 372, Rl = 95, g = 250, comp = 60;
+  const xC = wallX + 32 + 25, v0 = Math.sqrt(4*g*Rl/0.6), sA = cx - xC, sL = TAU*Rl;
+  const speed = s => { if (s < comp){ const q = (comp - s)/comp; return Math.max(16, v0*Math.sqrt(Math.max(0, 1 - q*q))); } if (s < sA || s > sA + sL) return v0;
+    const th = (s - sA)/Rl; return Math.sqrt(Math.max(900, v0*v0 - 2*g*Rl*(1 - Math.cos(th)))); };
+  const R = rec(1/240); let s = 0, tf = 0;
+  for (let t = 0; t < 0.6; t += R.dt) R.push({ s:0 });
+  while (s < sA + sL + 320){ s += speed(s)*R.dt; if (!tf && s >= sA + Math.PI*Rl){ s = sA + Math.PI*Rl; tf = R.F.length*R.dt; } R.push({ s }); }
+  const pose = st => { const s = st.s; if (s < sA) return { x:xC + s, y:yR, a:0 }; if (s <= sA + sL){ const th = (s - sA)/Rl; return { x:cx + Rl*Math.sin(th), y:yR - Rl + Rl*Math.cos(th), a:-th }; } return { x:cx + (s - sA - sL), y:yR, a:0 }; };
+  const ctr = st => { const p = pose(st); return [p.x + 14*Math.sin(p.a), p.y - 14*Math.cos(p.a)]; };
+  return { T:R.T, ti:0.3, tf, st:t => R.at(t),
+    bg(c){ skyFill(c); cloud(c, 520, 60, 1); c.fillStyle = C.ground; c.fillRect(0, 312, 640, 48);
+      for (const px of [cx - Rl, cx + Rl]) seg(c, px, yR - Rl, px, 312, C.metal, 4);
+      c.fillStyle = C.metal; rr(c, 8, 258, 16, 46, 2); c.fill();
+      c.strokeStyle = C.track; c.lineWidth = 5; c.beginPath(); c.arc(cx, yR - Rl, Rl + 2.5, 0, TAU); c.stroke();
+      seg(c, wallX, yR + 2.5, 640, yR + 2.5, C.track, 5); },
+    fg(c, st, ghost){ const p = pose(st);
+      if (!ghost){ const back = st.s < comp ? xC + st.s - 25 : wallX + 92; coil(c, wallX, yR - 13, back, yR - 13, 6, 8, C.ink2, 2.2); c.fillStyle = C.metal; rr(c, back - 3, yR - 25, 4, 24, 1); c.fill(); }
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+      disc(c, -15, -5, 5, C.wheel); disc(c, 15, -5, 5, C.wheel);
+      c.fillStyle = C.cart; rr(c, -25, -25, 50, 16, 5); c.fill(); rr(c, -25, -37, 8, 14, 3); c.fill();
+      disc(c, -5, -33, 6.5, C.fig); seg(c, -2, -28, 9, -44, C.fig, 3.2);
+      c.restore(); },
+    track:ctr, zero:{ y:yR - 14, text:'GPE = 0 (bottom of the track)', right:true } };
+},
+bumper(){
+  const yR = 272, wallX = 612, L0 = 118, free = wallX - L0, hw = 38, v = 230, A = 72, om = v/A, x0 = 90, xHit = free - hw;
+  const R = rec(1/240); let x = x0, tf = 0;
+  while (x < xHit){ R.push({ x, d:0 }); x += v*R.dt; }
+  const Tc = Math.PI/om;
+  for (let tau = 0; tau <= Tc; tau += R.dt){ let d = A*Math.sin(om*tau); if (!tf && tau >= Tc/2){ tf = R.F.length*R.dt; d = A; } R.push({ x:xHit + d, d }); }
+  x = xHit; while (x > x0){ x -= v*R.dt; R.push({ x, d:0 }); }
+  const cy = yR - 8*1.45 - 13;
+  return { T:R.T, ti:(240 - x0)/v, tf, st:t => R.at(t),
+    bg(c){ wallFill(c); c.fillStyle = C.wood; c.fillRect(0, yR + 9, 640, 360); c.fillStyle = C.rail; rr(c, 16, yR, wallX - 16, 9, 3); c.fill();
+      c.fillStyle = C.metal; rr(c, wallX, yR - 74, 20, 83, 3); c.fill(); rr(c, 8, yR - 16, 8, 25, 2); c.fill(); },
+    fg(c, s, ghost){ if (!ghost){ const fx = free + s.d; coil(c, fx, yR - 22, wallX, yR - 22, 7, 9, C.ink2, 2.2); c.fillStyle = C.metal; rr(c, fx - 4, yR - 36, 4, 28, 1); c.fill(); }
+      c.save(); c.translate(s.x, yR); labCart(c, 76, 26, 8, C.cart); c.restore(); },
+    track:s => [s.x, cy], zero:{ y:cy, text:'GPE = 0 (level track)', right:false } };
+},
+tramp(){
+  const bed = 250, low = 290, top = 104, g = 650, cxT = 320;
+  const vL = Math.sqrt(2*g*(bed - top)), om = vL/(low - bed), tUp = vL/g;
+  const R = rec(1/240); let tf = 0;
+  for (let t = 0; t < 0.6; t += R.dt) R.push({ y:low });
+  for (let tau = 0; tau < Math.PI/(2*om); tau += R.dt) R.push({ y:bed + (low - bed)*Math.cos(om*tau) });
+  for (let tau = 0; tau < tUp; tau += R.dt) R.push({ y:bed - (vL*tau - 0.5*g*tau*tau) });
+  tf = R.F.length*R.dt; R.push({ y:top });
+  for (let tau = R.dt; tau < tUp; tau += R.dt) R.push({ y:top + 0.5*g*tau*tau });
+  for (let tau = 0; tau <= Math.PI/(2*om); tau += R.dt) R.push({ y:bed + (low - bed)*Math.sin(om*tau) });
+  for (let t = 0; t < 0.4; t += R.dt) R.push({ y:low });
+  const hipOf = y => [cxT, y - 41 + 4*clamp((y - bed)/(low - bed), 0, 1)];
+  return { T:R.T, ti:0.3, tf, st:t => R.at(t),
+    bg(c){ wallFill(c); c.fillStyle = C.wood; c.fillRect(0, 330, 640, 30);
+      seg(c, 222, bed + 4, 204, 330, C.metal, 5); seg(c, 418, bed + 4, 436, 330, C.metal, 5);
+      c.fillStyle = C.metal; rr(c, 208, bed - 4, 22, 9, 3); c.fill(); rr(c, 410, bed - 4, 22, 9, 3); c.fill(); },
+    fg(c, s, ghost){ const y = s.y, hip = hipOf(y), a = clamp((bed - y)/70, 0, 1), sh = [hip[0], hip[1] - 27];
+      if (!ghost){ c.strokeStyle = C.ink; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); c.moveTo(230, bed); if (y > bed + 0.5){ c.lineTo(cxT - 16, y); c.lineTo(cxT + 16, y); } c.lineTo(410, bed); c.stroke(); }
+      person(c, { hip, lean:0, hands:[[sh[0] + 6, lerp(sh[1] + 30, sh[1] - 30, a)], [sh[0] - 3, lerp(sh[1] + 30, sh[1] - 30, a)]], feet:[[cxT + 4, y], [cxT - 4, y]] }); },
+    track:s => hipOf(s.y), zero:{ y:low, text:'GPE = 0 (her lowest point)', right:true } };
+},
+bungee(){
+  const deck = 80, k = 0.78, hip0 = deck - 41*k, ax = 300, ay = 84, L0 = 118, g = 520, low = 300, x0 = 284;
+  const kk = 2*g*(low - hip0)/Math.pow(low - (ay + L0), 2);
+  const R = rec(1/240); let tf = 0, y = hip0, v = 0, tau = 0, down = true, tfTau = 0;
+  for (let t = 0; t < 0.6; t += R.dt) R.push({ x:x0, y, f:0 });
+  for (;;){ const ext = Math.max(0, y - ay - L0); v += (g - kk*ext)*R.dt; y += v*R.dt; tau += R.dt; const x = x0 + 34*ease(tau/0.4), f = Math.min(1, tau/0.3);
+    if (down && v <= 0 && tau > 0.3){ down = false; tf = R.F.length*R.dt; tfTau = tau; y = low; v = 0; R.push({ x, y, f }); continue; }
+    R.push({ x, y, f }); if (!down && tau > tfTau + 1.0) break; }
+  return { T:R.T, ti:0.3, tf, st:t => R.at(t),
+    bg(c){ skyFill(c); cloud(c, 470, 50, 1); c.fillStyle = C.water; c.fillRect(0, 338, 640, 22); poly(c, [[520, 338], [640, 300], [640, 360], [520, 360]], C.ground);
+      c.fillStyle = C.cliff2; c.fillRect(150, deck + 14, 28, 270); c.fillStyle = C.cliff; c.fillRect(0, deck, 300, 14);
+      c.strokeStyle = C.metal; c.lineWidth = 2.5; for (let px = 10; px <= 262; px += 28){ c.beginPath(); c.moveTo(px, deck); c.lineTo(px, deck - 22); c.stroke(); } seg(c, 6, deck - 22, 266, deck - 22, C.metal, 3); },
+    fg(c, s, ghost){ const hip = [s.x, s.y], sh = [hip[0], hip[1] - 27*k];
+      if (!ghost){ const hx = hip[0], hy = hip[1] - 2, d = Math.hypot(hx - ax, hy - ay); c.strokeStyle = C.band; c.lineCap = 'round';
+        if (d < L0){ const sag = 0.5*Math.sqrt(L0*L0 - d*d); c.lineWidth = 3; c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo((ax + hx)/2 - 0.25*sag, (ay + hy)/2 + sag, hx, hy); c.stroke(); }
+        else { c.lineWidth = clamp(3 - (d - L0)/60, 1.6, 3); c.beginPath(); c.moveTo(ax, ay); c.lineTo(hx, hy); c.stroke(); } }
+      const f = s.f; person(c, { k, hip, lean:0, hands:[[sh[0] + lerp(3, 14, f), sh[1] + lerp(22, -20, f)], [sh[0] - lerp(2, 13, f), sh[1] + lerp(22, -20, f)]] }); },
+    track:s => [s.x, s.y], zero:{ y:low, text:'GPE = 0 (her lowest point)', right:true } };
+},
+vspring(){
+  const top = 36, L0 = 110, H = 36, W = 50, cx = 320, d = 70, om = Math.PI, hold = 0.6;
+  const yTop = top + L0 + H/2, yMid = yTop + d, yBot = yTop + 2*d;
+  const yC = t => yMid - d*Math.cos(om*Math.max(0, t - hold));   // mass centre: released from rest at the top (spring unstretched)
+  return { T:hold + 2.2, ti:hold + 0.5, tf:hold + 1.0, st:t => ({ y:yC(t) }),
+    bg(c){ wallFill(c); c.fillStyle = C.wood; c.fillRect(0, 346, 640, 14); seg(c, 232, 26, 232, 342, C.metal, 6); c.fillStyle = C.metal; rr(c, 200, 338, 80, 9, 2); c.fill();
+      c.fillStyle = C.wood; rr(c, 222, 18, 196, 14, 3); c.fill();
+      for (const [y, lab] of [[yTop, 'top (released here): not stretched'], [yMid, 'middle (equilibrium): stretched x'], [yBot, 'bottom: stretched 2x']]){ c.save(); c.setLineDash([3, 3]); seg(c, 356, y, 380, y, C.ink2, 1.4); c.restore(); txt(c, lab, 386, y - 4, { size:12, col:C.ink2, halo:C.wall }); } },
+    fg(c, s, ghost){ const mt = s.y - H/2;
+      if (!ghost){ seg(c, cx, 32, cx, 40, C.ink2, 2.2); coil(c, cx, 40, cx, mt - 6, 11, 11, C.ink2, 2.2); seg(c, cx, mt - 6, cx, mt, C.ink2, 2.2); }
+      c.fillStyle = C.cart; rr(c, cx - W/2, mt, W, H, 5); c.fill(); txt(c, 'm', cx, mt + H/2 + 6, { size:17, bold:true, col:'#FFFFFF', align:'center' }); },
+    track:s => [cx, s.y], tagOff:[-50, 4], zero:{ y:yBot, text:'GPE = 0 (bottom point)', right:false } };
+},
+arrow(){
+  const cliff = 162, edge = 196, gy = 330, ay = 98, nock = 146, Lr = 54, v0 = 360, g = 360, launchD = 16, c0 = nock + Lr/2, acc = v0*v0/(2*launchD);
+  const R = rec(1/240); let tf = 0, tau = 0, x = c0, y = ay, vy = 0;
+  for (let t = 0; t < 0.7; t += R.dt) R.push({ x, y, a:0, rel:0, stuck:0 });
+  while (x - c0 < launchD){ tau += R.dt; x = c0 + 0.5*acc*tau*tau; R.push({ x:Math.min(x, c0 + launchD), y, a:0, rel:tau, stuck:0 }); }
+  x = c0 + launchD;
+  for (;;){ const nvy = vy + g*R.dt, ny = y + nvy*R.dt, na = Math.atan2(nvy, v0); if (ny + (Lr/2)*Math.sin(na) >= gy - 2) break; x += v0*R.dt; vy = nvy; y = ny; tau += R.dt; R.push({ x, y, a:na, rel:tau, stuck:0 }); }
+  tf = (R.F.length - 1)*R.dt;
+  const aL = Math.atan2(vy, v0), yf = y;
+  for (let t = R.dt; t < 0.8; t += R.dt){ const q = Math.min(1, t/0.06); R.push({ x:x + 14*q*Math.cos(aL), y:y + 14*q*Math.sin(aL), a:aL, rel:tau + t, stuck:1 }); }
+  const tipT = [168, 66], tipB = [168, 130];
+  const drawArrow = (c, s) => { c.save(); if (s.stuck > 0.5){ c.beginPath(); c.rect(0, 0, 640, gy); c.clip(); } c.translate(s.x, s.y); c.rotate(s.a);
+    seg(c, -Lr/2, 0, Lr/2 - 6, 0, C.wood, 3); poly(c, [[Lr/2, 0], [Lr/2 - 9, -4.5], [Lr/2 - 9, 4.5]], C.metal);
+    seg(c, -Lr/2, 0, -Lr/2 - 6, -5, C.cart, 2.5); seg(c, -Lr/2, 0, -Lr/2 - 6, 5, C.cart, 2.5); c.restore(); };
+  return { T:R.T, ti:0.35, tf, st:t => R.at(t),
+    bg(c){ skyFill(c); cloud(c, 420, 60, 1); c.fillStyle = C.ground; c.fillRect(edge - 10, gy, 660, 30);
+      poly(c, [[0, cliff], [edge, cliff], [edge + 12, 230], [edge + 4, gy + 30], [0, 360]], C.cliff); seg(c, 0, cliff + 1, edge, cliff + 1, C.leaf, 5); },
+    fg(c, s, ghost){ if (!ghost){
+        const rel = s.rel, nockX = rel > 0 ? Math.min(168, s.x - Lr/2) : nock, vib = rel > 0.04 ? 3*Math.exp(-rel*6)*Math.sin(rel*70) : 0;
+        person(c, { hip:[150, cliff - 41], lean:0.04, hands:[[179, 98], [nock, 98]] });
+        c.strokeStyle = C.wood; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(tipT[0], tipT[1]); c.quadraticCurveTo(190, 98, tipB[0], tipB[1]); c.stroke();
+        c.strokeStyle = C.ink2; c.lineWidth = 1.3; c.beginPath(); c.moveTo(tipT[0], tipT[1]);
+        if (rel === 0 || nockX < 168) c.lineTo(nockX, 98); else c.lineTo(168 + vib, 98); c.lineTo(tipB[0], tipB[1]); c.stroke(); }
+      drawArrow(c, s); },
+    track:s => [s.x, s.y], tagOff:[30, -22], zero:{ y:yf, text:'GPE = 0 (just above the ground)', right:true } };
+},
+sling(){
+  const gy = 322, rest = [80, 240], tipL = [66, 234], tipR = [94, 234], th = Math.atan(Math.sqrt(1.5)), pull = 58, rad = 7, g = 500;
+  const P0 = [rest[0] - pull*Math.cos(th), rest[1] + pull*Math.sin(th)], dir = [Math.cos(th), -Math.sin(th)];
+  const vy0 = Math.sqrt(2*g*150), vx0 = vy0/Math.tan(th), v0 = Math.hypot(vx0, vy0), om = v0/pull;
+  const R = rec(1/240); let tf = 0, ts = 0;
+  for (let t = 0; t < 0.7; t += R.dt) R.push({ x:P0[0], y:P0[1], ph:0, ts:0 });
+  for (let tau = R.dt; tau < Math.PI/(2*om); tau += R.dt){ const d = pull*(1 - Math.cos(om*tau)); R.push({ x:P0[0] + d*dir[0], y:P0[1] + d*dir[1], ph:1, ts:0 }); }
+  let x = rest[0], y = rest[1], vy = -vy0;
+  while (y < gy - rad){ x += vx0*R.dt; vy += g*R.dt; y += vy*R.dt; ts += R.dt; if (!tf && vy >= 0) tf = R.F.length*R.dt; R.push({ x, y:Math.min(y, gy - rad), ph:2, ts }); }
+  for (let t = R.dt; t < 0.7; t += R.dt) R.push({ x:x + 34*(1 - Math.exp(-6*t)), y:gy - rad, ph:3, ts:ts + t });
+  return { T:R.T, ti:0.35, tf, st:t => R.at(t),
+    bg(c){ skyFill(c); cloud(c, 470, 64, 1.1); c.fillStyle = C.ground; c.fillRect(0, gy, 640, 40);
+      seg(c, 80, gy + 2, 80, 272, C.wood, 8); seg(c, 80, 274, tipL[0], tipL[1], C.wood, 7); seg(c, 80, 274, tipR[0], tipR[1], C.wood, 7); },
+    fg(c, s, ghost){ if (!ghost){
+        let pouch; if (s.ph < 1.5) pouch = [s.x - 5*dir[0], s.y - 5*dir[1]]; else { const d = 9*Math.exp(-6*s.ts)*Math.cos(28*s.ts); pouch = [rest[0] - d*dir[0], rest[1] - d*dir[1]]; }
+        c.strokeStyle = C.band; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(tipL[0], tipL[1]); c.lineTo(pouch[0], pouch[1]); c.lineTo(tipR[0], tipR[1]); c.stroke();
+        const fist = [P0[0] - 9, P0[1] + 4]; seg(c, -14, 356, fist[0], fist[1], C.fig, 9); disc(c, fist[0], fist[1], 7, C.fig); }
+      disc(c, s.x, s.y, rad, C.rockc); c.strokeStyle = C.ink2; c.lineWidth = 1.2; c.beginPath(); c.arc(s.x, s.y, rad, 0, TAU); c.stroke(); },
+    track:s => [s.x, s.y], zero:{ y:P0[1], text:'GPE = 0 (rock’s starting height)', right:true } };
+},
+moto(){
+  const gy = 310, yT = 150, x0 = 40, x1 = 200, rx0 = 300, th = Math.asin(Math.sqrt(46/110)), tn = Math.tan(th), rx1 = rx0 + 50/tn, lipY = gy - 50, g = 600, CO = 18;
+  const LX = 570, LY = 262, LS = 48/70;   // landing ramp
+  const yAt = x => x <= x0 ? yT : x <= x1 ? yT + (gy - yT)*(1 - Math.cos(Math.PI*(x - x0)/(x1 - x0)))/2 : x <= rx0 ? gy : x <= rx1 ? gy - (x - rx0)*tn : gy;
+  const dy = x => x <= x0 ? 0 : x <= x1 ? (gy - yT)*Math.PI/(2*(x1 - x0))*Math.sin(Math.PI*(x - x0)/(x1 - x0)) : (x > rx0 && x <= rx1) ? -tn : 0;
+  const landY = x => x < LX ? gy : Math.min(gy, LY + (x - LX)*LS);
+  const R = rec(1/240); let x = 34, y = yT, tf = 0;
+  for (let t = 0; t < 0.6; t += R.dt) R.push({ x, y, a:0 });
+  while (x < rx1){ const s = dy(x), v = Math.sqrt(2*g*Math.max(0, yAt(x) - yT)) + 28; x = Math.min(rx1, x + v/Math.sqrt(1 + s*s)*R.dt); R.push({ x, y:yAt(x), a:Math.atan(dy(x)) }); }
+  const vL = Math.sqrt(2*g*(lipY - yT)); let vx = vL*Math.cos(th), vy = -vL*Math.sin(th); y = lipY;
+  for (;;){ x += vx*R.dt; vy += g*R.dt; y += vy*R.dt; if (y >= landY(x)){ y = landY(x); break; } if (!tf && vy >= 0) tf = R.F.length*R.dt; R.push({ x, y, a:Math.atan2(vy, vx) }); }
+  while (x < 700){ x += vx*R.dt; R.push({ x, y:landY(x), a:x < LX + 48/LS ? Math.atan(LS) : 0 }); }
+  const ctr = s => [s.x + CO*Math.sin(s.a), s.y - CO*Math.cos(s.a)], yPeak = gy - 96 - CO;
+  const car = (c, cx, col) => { c.fillStyle = col; rr(c, cx - 26, gy - 22, 52, 16, 5); c.fill(); poly(c, [[cx - 15, gy - 21], [cx - 9, gy - 33], [cx + 10, gy - 33], [cx + 17, gy - 21]], col);
+    poly(c, [[cx - 11, gy - 23], [cx - 7, gy - 31], [cx, gy - 31], [cx, gy - 23]], C.sky1); poly(c, [[cx + 3, gy - 23], [cx + 3, gy - 31], [cx + 9, gy - 31], [cx + 13, gy - 23]], C.sky1);
+    disc(c, cx - 16, gy - 5, 5.5, C.wheel); disc(c, cx + 16, gy - 5, 5.5, C.wheel); };
+  return { T:R.T, ti:0.3, tf, st:t => R.at(t),
+    bg(c){ skyFill(c); cloud(c, 300, 56, 1); cloud(c, 520, 90, 0.8);
+      c.beginPath(); c.moveTo(0, yT); for (let xx = 0; xx <= x1; xx += 5) c.lineTo(xx, yAt(xx)); c.lineTo(640, gy); c.lineTo(640, 360); c.lineTo(0, 360); c.closePath(); c.fillStyle = C.ground; c.fill();
+      c.strokeStyle = C.ground2; c.lineWidth = 3; c.beginPath(); c.moveTo(0, yT); for (let xx = 0; xx <= x1; xx += 5) c.lineTo(xx, yAt(xx)); c.lineTo(640, gy); c.stroke();
+      poly(c, [[rx0, gy], [rx1, lipY], [rx1, gy]], C.wood); poly(c, [[LX, LY], [LX + 48/LS, gy], [LX, gy]], C.wood);
+      car(c, 413, C.carbody); car(c, 470, C.brass); car(c, 527, C.canopy);
+      c.save(); c.setLineDash([4, 5]); seg(c, 0, yT - CO, 640, yT - CO, C.ink2, 1.2); seg(c, 380, yPeak, 640, yPeak, C.ink2, 1.2); c.restore();
+      txt(c, 'starting height', 632, yT - CO - 6, { size:12, bold:true, col:C.ink2, halo:C.panel, align:'right' });
+      txt(c, 'top of the jump', 632, yPeak - 6, { size:12, bold:true, col:C.ink2, halo:C.panel, align:'right' }); },
+    fg(c, s){ c.save(); c.translate(s.x, s.y); c.rotate(s.a);
+      for (const wx of [-20, 20]){ disc(c, wx, -10, 10, C.wheel); disc(c, wx, -10, 4, C.rail); }
+      seg(c, 20, -10, 13, -34, C.metal, 3);
+      poly(c, [[-20, -10], [-8, -24], [12, -26], [16, -20], [4, -12]], C.cart);
+      c.fillStyle = C.wheel; rr(c, -18, -28, 18, 5, 2); c.fill(); seg(c, 9, -35, 17, -36, C.wheel, 3);
+      const P = person(c, { k:0.75, hip:[-8, -30], lean:0.75, hands:[[16, -35], [14, -34]], feet:[[2, -14], [0, -14]] });
+      disc(c, P.head[0], P.head[1], 7.5, C.cart);
+      c.restore(); },
+    track:ctr, zero:{ y:gy - CO, text:'GPE = 0 (ground level)', right:false } };
+},
+vault(){
+  const box = [380, 300], Lp = 200, tp = 0.75, runY = 258;
+  const K = [[0, 200, 150, 201, 258, 0.1], [0.30, 160, 133, 262, 226, -0.6], [0.55, 150, 118, 318, 172, -1.6], [0.80, 168, 104, 372, 124, -2.5],
+    [1.00, 200, 96, 412, 104, -2.0], [1.25, 200, 96, 440, 100, -1.6], [1.80, 200, 96, 505, 268, -1.45], [2.20, 200, 96, 505, 268, -1.45]];
+  const cr = (p0, p1, p2, p3, u) => 0.5*((2*p1) + (-p0 + p2)*u + (2*p0 - 5*p1 + 4*p2 - p3)*u*u + (-p0 + 3*p1 - 3*p2 + p3)*u*u*u);
+  const kf = tau => { const n = K.length; if (tau <= 0) return K[0].slice(1); if (tau >= K[n - 1][0]) return K[n - 1].slice(1); let i = 0; while (K[i + 1][0] < tau) i++;
+    const a = K[Math.max(0, i - 1)], b = K[i], c2 = K[i + 1], d = K[Math.min(n - 1, i + 2)], u = (tau - b[0])/(c2[0] - b[0]); const out = []; for (let j = 1; j < 6; j++) out.push(cr(a[j], b[j], c2[j], d[j], u)); return out; };
+  const topP = [box[0] + Lp*Math.cos(150*Math.PI/180), box[1] - Lp*Math.sin(150*Math.PI/180)];
+  function pose(t){
+    if (t < tp){ const p = t*TAU*2.8, hip = [6 + 260*t, runY + 3*Math.abs(Math.sin(p))];
+      const feet = [[hip[0] + 18*Math.sin(p), hip[1] + 41 - 12*Math.max(0, Math.cos(p))], [hip[0] - 18*Math.sin(p), hip[1] + 41 - 12*Math.max(0, -Math.cos(p))]];
+      const hc = [hip[0] + 14, hip[1] - 36], dir = [Math.cos(0.22), Math.sin(0.22)], q = ease((t - 0.45)/(tp - 0.45));
+      const tip = [lerp(hc[0] + 150*dir[0], box[0], q), lerp(hc[1] + 150*dir[1], box[1], q)], top = [lerp(hc[0] - 50*dir[0], topP[0], q), lerp(hc[1] - 50*dir[1], topP[1], q)];
+      const hand = [lerp(hc[0], topP[0], q), lerp(hc[1], topP[1], q)];
+      return { hip, lean:lerp(0.18, 0.1, q), feet, hands:[hand, [hand[0] - 10 + 6*q, hand[1] + 6 + 6*q]], pole:{ a:tip, b:top, bend:0 } }; }
+    const tau = t - tp, [c, al, hx, hy, lean] = kf(tau), A = al*Math.PI/180;
+    if (tau <= 1.0){ const top = [box[0] + c*Math.cos(A), box[1] - c*Math.sin(A)], dc = [Math.cos(A), -Math.sin(A)];
+      return { hip:[hx, hy], lean, hands:[top, [top[0] - 10*dc[0], top[1] - 10*dc[1]]], pole:{ a:box, b:top, bend:0.75*Math.sqrt(Math.max(0, 3*c*(Lp - c)/8)), n:[Math.sin(A), Math.cos(A)] } }; }
+    const Af = (96 + 70*ease((tau - 1.0)/0.7))*Math.PI/180;
+    return { hip:[hx, hy], lean, hands:null, pole:{ a:box, b:[box[0] + Lp*Math.cos(Af), box[1] - Lp*Math.sin(Af)], bend:0 } };
+  }
+  return { T:tp + 2.2, ti:0.32, tf:tp + 1.25, st:t => ({ t }),
+    bg(c){ skyFill(c); cloud(c, 120, 60, 1); c.fillStyle = C.ground; c.fillRect(0, 300, 640, 60); c.fillStyle = C.dirt2; c.fillRect(0, 300, 384, 6);
+      c.fillStyle = C.wheel; poly(c, [[370, 300], [390, 300], [386, 307], [374, 307]], C.wheel);
+      c.fillStyle = C.mat; rr(c, 456, 266, 178, 34, 6); c.fill(); seg(c, 446, 300, 446, 116, C.metal, 4); seg(c, 434, 124, 458, 124, C.cart, 4); disc(c, 446, 124, 4.5, C.chalk); },
+    fg(c, s, ghost){ const p = pose(s.t);
+      if (!ghost){ c.strokeStyle = C.wood; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.pole.a[0], p.pole.a[1]);
+        if (p.pole.bend > 0.5){ const mx = (p.pole.a[0] + p.pole.b[0])/2 + p.pole.n[0]*2*p.pole.bend, my = (p.pole.a[1] + p.pole.b[1])/2 + p.pole.n[1]*2*p.pole.bend; c.quadraticCurveTo(mx, my, p.pole.b[0], p.pole.b[1]); }
+        else c.lineTo(p.pole.b[0], p.pole.b[1]); c.stroke(); }
+      person(c, { hip:p.hip, lean:p.lean, hands:p.hands, feet:p.feet }); },
+    track:s => pose(s.t).hip, zero:{ y:runY, text:'GPE = 0 (running height)', right:true } };
+},
+diver(){
+  const x = 320, y0 = 128, y1 = 292, v = 46, T = (y1 - y0)/v;
+  return { T, ti:(140 - y0)/v, tf:(280 - y0)/v, st:t => ({ y:y0 + v*clamp(t, 0, T), t }),
+    bg(c){ skyFill(c); cloud(c, 90, 80, 1.2); cloud(c, 500, 150, 0.9); c.fillStyle = C.ground; c.fillRect(0, 332, 640, 28);
+      c.fillStyle = C.ground2; for (let i = 0; i < 8; i++) c.fillRect(i*84, 340, 50, 6); },
+    fg(c, s, ghost){ const hip = [x, s.y], cy = s.y - 100;
+      c.strokeStyle = C.ink2; c.lineWidth = 1; for (const ex of [-66, -30, 30, 66]){ c.beginPath(); c.moveTo(x + ex, cy + 18); c.lineTo(x + Math.sign(ex)*8, s.y - 60); c.stroke(); }
+      c.fillStyle = C.canopy; c.beginPath(); c.moveTo(x - 72, cy + 20); c.quadraticCurveTo(x, cy - 44, x + 72, cy + 20); c.quadraticCurveTo(x, cy + 4, x - 72, cy + 20); c.fill();
+      person(c, { k:0.9, hip, lean:0, hands:[[x + 8, s.y - 62], [x - 8, s.y - 62]], feet:[[x + 3, s.y + 37], [x - 3, s.y + 37]] });
+      if (!ghost){ c.strokeStyle = C.ink2; c.lineWidth = 1.4; c.lineCap = 'round';
+        for (let i = 0; i < 5; i++){ const ph = (s.t*70 + i*19) % 40, ox = [-54, -26, 0, 26, 54][i]; c.globalAlpha = 0.55*(1 - ph/40); c.beginPath(); c.moveTo(x + ox, cy - 22 - ph); c.lineTo(x + ox, cy - 32 - ph); c.stroke(); }
+        c.globalAlpha = 1; } },
+    track:s => [x, s.y], zero:{ y:280, text:'GPE = 0 (final height)', right:false } };
+},
+baseball(){
+  const gy = 300, baseX = 540, v0 = 300, xs = 150, xStop = 462, a = v0*v0/(2*(xStop - xs)), slideT = v0/a, trT = 0.12, runT = (xs - 36 - 10)/v0;
+  const t0 = runT + trT, T = t0 + slideT + 0.6;
+  function pose(t){
+    if (t < runT){ const p = t*TAU*3, hip = [10 + v0*t, gy - 41 + 2*Math.abs(Math.sin(p))];
+      return { hip, lean:0.25, feet:[[hip[0] + 18*Math.sin(p), hip[1] + 41 - 12*Math.max(0, Math.cos(p))], [hip[0] - 18*Math.sin(p), hip[1] + 41 - 12*Math.max(0, -Math.cos(p))]], hands:null }; }
+    let x, q = 1; if (t < t0){ q = ease((t - runT)/trT); x = xs - 36 + v0*(t - runT); } else { const tau = Math.min(t - t0, slideT); x = xs + v0*tau - 0.5*a*tau*tau; }
+    const hy = lerp(gy - 41, gy - 14, q), lean = lerp(0.25, -1.2, q), u = [Math.sin(lean), -Math.cos(lean)], sh = [x + u[0]*27, hy + u[1]*27];
+    return { hip:[x, hy], lean, feet:[[x + lerp(14, 42, q), gy - 2], [x + lerp(-6, 20, q), gy - 3]], hands:[[sh[0] - 4, sh[1] - 26], [sh[0] - 12, lerp(sh[1] + 28, gy - 2, q)]] };
+  }
+  const xAt = t => t < t0 ? null : xs + v0*Math.min(t - t0, slideT) - 0.5*a*Math.min(t - t0, slideT)**2;
+  return { T, ti:t0 + 0.05, tf:t0 + slideT + 0.05, st:t => ({ t }),
+    bg(c){ skyFill(c); c.fillStyle = C.ground; c.fillRect(0, 220, 640, 80); c.fillStyle = C.ground2; c.fillRect(0, 214, 640, 8);
+      c.fillStyle = C.dirt; c.fillRect(0, gy, 640, 60); c.fillStyle = C.chalk; c.strokeStyle = C.ink2; c.lineWidth = 1; rr(c, baseX - 18, gy - 7, 36, 8, 2); c.fill(); c.stroke(); },
+    fg(c, s, ghost){ const p = pose(s.t);
+      if (!ghost && s.t > t0){ c.fillStyle = C.dirt2; for (let j = 0; j < 14; j++){ const te = t0 + j*0.12, age = s.t - te; if (age < 0 || age > 0.7 || te > t0 + slideT) continue;
+          const xe = xAt(te) + 34; c.globalAlpha = 0.5*(1 - age/0.7); c.beginPath(); c.arc(xe - 30*age, gy - 6 - 26*age, 4 + 12*age, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+      person(c, { hip:p.hip, lean:p.lean, feet:p.feet, hands:p.hands }); },
+    track:s => pose(s.t).hip, zero:{ y:gy - 14, text:'GPE = 0 (sliding height)', right:true } };
+},
+playslide(){
+  const P0 = [158, 112], P1 = [430, 300], gy = 330, g = 420, dx = P1[0] - P0[0], dy = P1[1] - P0[1], Ls = Math.hypot(dx, dy), ct = dx/Ls, sn = dy/Ls;
+  const mu = 0.5*sn/ct, a1 = g*(sn - mu*ct), t1 = Math.sqrt(2*Ls/a1), vB = a1*t1, dFlat = 104, a2 = vB*vB/(2*dFlat), t2 = vB/a2, hold = 0.6, nrm = [sn, -ct];
+  function pose(t){ let p, tang, sliding = false;
+    if (t < hold){ p = P0; tang = [ct, sn]; }
+    else if (t < hold + t1){ const s = 0.5*a1*(t - hold)**2; p = [P0[0] + ct*s, P0[1] + sn*s]; tang = [ct, sn]; sliding = true; }
+    else { const tau = Math.min(t - hold - t1, t2), s = vB*tau - 0.5*a2*tau*tau; p = [P1[0] + s, P1[1]]; tang = [1, 0]; sliding = tau < t2; }
+    const n = tang[1] === 0 ? [0, -1] : nrm; return { p, tang, n, sliding, hip:[p[0] + n[0]*9, p[1] + n[1]*9] }; }
+  return { T:hold + t1 + t2 + 0.5, ti:0.3, tf:hold + t1, st:t => ({ t }),
+    bg(c){ skyFill(c); cloud(c, 470, 60, 1); c.fillStyle = C.ground; c.fillRect(0, gy, 640, 30);
+      seg(c, 112, gy, 118, 108, C.metal, 4); seg(c, 140, gy, 146, 108, C.metal, 4); for (let y = 130; y < gy; y += 26) seg(c, 114, y, 143, y, C.metal, 3);
+      c.fillStyle = C.metal; c.fillRect(108, 106, 54, 6); seg(c, 300, 200, 300, gy, C.metal, 4); seg(c, 520, 304, 520, gy, C.metal, 4);
+      poly(c, [[P0[0], P0[1]], [P1[0], P1[1]], [548, P1[1]], [548, P1[1] + 8], [P1[0] - 3, P1[1] + 8], [P0[0] - 2, P0[1] + 8]], C.mat); },
+    fg(c, s, ghost){ const p = pose(s.t);
+      if (!ghost && p.sliding){ c.strokeStyle = C.warm; c.lineWidth = 2; c.lineCap = 'round'; for (let j = 1; j <= 3; j++){ const bx = p.p[0] - p.tang[0]*(6 + j*13), by = p.p[1] - p.tang[1]*(6 + j*13) - 3; c.globalAlpha = 0.85 - j*0.22; c.beginPath(); c.moveTo(bx - 3, by); c.quadraticCurveTo(bx, by - 6, bx + 3, by - 9); c.stroke(); } c.globalAlpha = 1; }
+      const sh = [p.hip[0] + 1.5, p.hip[1] - 24*0.8 + 1];
+      person(c, { k:0.8, hip:p.hip, lean:0.12, feet:[[p.hip[0] + p.tang[0]*31 + p.n[0]*2, p.hip[1] + p.tang[1]*31 + p.n[1]*2], [p.hip[0] + p.tang[0]*29, p.hip[1] + p.tang[1]*29]], hands:[[sh[0] + 12, sh[1] - 20], [sh[0] + 4, sh[1] - 22]], shirt:C.canopy }); },
+    track:s => pose(s.t).hip, zero:{ y:P1[1] - 9, text:'GPE = 0 (bottom of the slide)', right:true } };
+},
+gel(){
+  const y = 196, gx0 = 300, gx1 = 420, v1 = 360, v2 = v1*Math.sqrt(0.4), a = (v1*v1 - v2*v2)/(2*(gx1 - gx0)), xs = 40, tA = (gx0 - xs)/v1, tB = tA + (v1 - v2)/a;
+  const pos = t => t < tA ? xs + v1*t : t < tB ? gx0 + v1*(t - tA) - 0.5*a*(t - tA)**2 : gx1 + v2*(t - tB);
+  return { T:tB + (660 - gx1)/v2, ti:(170 - xs)/v1, tf:tB + (452 - gx1)/v2, slow:true, st:t => ({ t, x:pos(t) }),
+    bg(c){ wallFill(c); c.fillStyle = C.metal; c.fillRect(0, 286, 640, 74); c.fillStyle = C.wheel; rr(c, 286, 272, 148, 10, 2); c.fill(); seg(c, 296, 272, 296, 250, C.wheel, 4); seg(c, 424, 272, 424, 250, C.wheel, 4); },
+    fg(c, s, ghost){ if (!ghost){ const age = s.t - tA, wob = age > 0 ? 3*Math.exp(-age*3)*Math.sin(age*30) : 0;
+        c.fillStyle = C.gel; c.globalAlpha = 0.9; rr(c, gx0 - wob, 128 + wob*0.5, gx1 - gx0 + 2*wob, 140 - wob, 8); c.fill(); c.globalAlpha = 1;
+        c.strokeStyle = C.gel2; c.lineWidth = 1.5; rr(c, gx0 - wob, 128 + wob*0.5, gx1 - gx0 + 2*wob, 140 - wob, 8); c.stroke();
+        if (age > 0){ const xe = Math.min(s.x, gx1), fade = s.t > tB ? Math.exp(-(s.t - tB)*1.5) : 1; c.globalAlpha = 0.65*fade; seg(c, gx0, y, xe, y, C.panel, 6); c.globalAlpha = 1; } }
+      c.save(); c.translate(s.x, y); c.fillStyle = C.brass; rr(c, -12, -4, 16, 8, 1.5); c.fill(); c.beginPath(); c.moveTo(4, -4); c.quadraticCurveTo(13, 0, 4, 4); c.closePath(); c.fill(); c.restore(); },
+    track:s => [s.x, y], zero:{ y, text:'GPE = 0 (level path)', right:false } };
+},
+bounce(){
+  const r = 18, fy = 320, cy = fy - r, x = 320, y0 = 96, g = 700, e2 = 0.6, sq = 0.07, hold = 0.6;
+  const h1 = cy - y0, t1 = Math.sqrt(2*h1/g), h2 = h1*e2, vU = Math.sqrt(2*g*h2), tU = vU/g, vU2 = Math.sqrt(2*g*h2*e2), tU2 = vU2/g, tHit1 = hold + t1, tHit2 = hold + t1 + sq + 2*tU;
+  function st(t){ let tt = t; if (tt < hold) return { y:y0, sq:0, t, rel:0 }; tt -= hold;
+    if (tt < t1) return { y:y0 + 0.5*g*tt*tt, sq:0, t, rel:tt }; tt -= t1;
+    if (tt < sq) return { y:cy, sq:Math.sin(Math.PI*tt/sq), t, rel:1 }; tt -= sq;
+    if (tt < tU) return { y:cy - (vU*tt - 0.5*g*tt*tt), sq:0, t, rel:1 }; tt -= tU;
+    if (tt < tU) return { y:cy - h2 + 0.5*g*tt*tt, sq:0, t, rel:1 }; tt -= tU;
+    if (tt < sq) return { y:cy, sq:0.7*Math.sin(Math.PI*tt/sq), t, rel:1 }; tt -= sq;
+    tt = Math.min(tt, tU2); return { y:cy - (vU2*tt - 0.5*g*tt*tt), sq:0, t, rel:1 }; }
+  return { T:hold + t1 + 2*sq + 2*tU + tU2 + 0.3, ti:0.3, tf:hold + t1 + sq + tU, st,
+    bg(c){ wallFill(c); c.fillStyle = C.wood; c.fillRect(0, fy, 640, 40); c.strokeStyle = C.dirt2; c.lineWidth = 1; for (let px = 40; px < 640; px += 90){ c.beginPath(); c.moveTo(px, fy); c.lineTo(px, 360); c.stroke(); } },
+    fg(c, s, ghost){ if (!ghost){ const hy = y0 - r - 6 - (s.rel > 0 ? 26*ease(s.rel/0.25) : 0); seg(c, x + 34, -10, x + 6, hy - 6, C.fig, 9); c.fillStyle = C.fig; rr(c, x - 15, hy - 9, 30, 11, 5); c.fill();
+        for (const th of [tHit1, tHit2]){ const age = s.t - th; if (age > 0 && age < 0.45){ c.strokeStyle = C.warm; c.lineWidth = 2; c.globalAlpha = 1 - age/0.45; for (const dx of [-26, -12, 12, 26]){ c.beginPath(); c.moveTo(x + dx, fy - 3); c.lineTo(x + dx*1.4, fy - 12 - age*14); c.stroke(); } c.globalAlpha = 1; } } }
+      const rx = r*(1 + 0.25*s.sq), ry = r*(1 - 0.25*s.sq), yy = s.sq > 0 ? fy - ry : s.y; c.fillStyle = C.ball; c.beginPath(); c.ellipse(x, yy, rx, ry, 0, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(x - 5, yy - 5, r*0.55, Math.PI*1.05, Math.PI*1.55); c.stroke(); },
+    track:s => [x, s.y], zero:{ y:cy, text:'GPE = 0 (ball touching the floor)', right:true } };
+},
+car(){
+  const yF = 310, tanA = 0.268, acc = 55, x0 = 90, hold = 0.5;
+  const ru = u => u > 20 ? u : u < -20 ? 0 : (u + 20)*(u + 20)/80;
+  const yAt = x => yF - tanA*ru(x - 150), dydx = x => { const u = x - 150; return -tanA*(u > 20 ? 1 : u < -20 ? 0 : (u + 20)/40); };
+  const xAt = t => t < hold ? x0 : Math.min(600, x0 + 0.5*acc*(t - hold)**2);
+  const ctr = x => { const a = Math.atan(dydx(x)); return [x + 22*Math.sin(a), yAt(x) - 22*Math.cos(a)]; };
+  const tail = x => { const a = Math.atan(dydx(x)), ca = Math.cos(a), sa = Math.sin(a); return [x - 47*ca + 12*sa, yAt(x) - 47*sa - 12*ca]; };
+  return { T:hold + Math.sqrt(2*(600 - x0)/acc) + 0.25, ti:0.25, tf:hold + Math.sqrt(2*(470 - x0)/acc), st:t => ({ t, x:xAt(t) }),
+    bg(c){ skyFill(c); cloud(c, 120, 70, 1); c.beginPath(); c.moveTo(0, yF); for (let xx = 0; xx <= 640; xx += 8) c.lineTo(xx, yAt(xx)); c.lineTo(640, 360); c.lineTo(0, 360); c.closePath(); c.fillStyle = C.ground; c.fill();
+      c.strokeStyle = C.track; c.lineWidth = 7; c.beginPath(); for (let xx = 0; xx <= 640; xx += 8){ if (xx) c.lineTo(xx, yAt(xx) + 3); else c.moveTo(0, yAt(0) + 3); } c.stroke(); },
+    fg(c, s, ghost){ const x = s.x, a = Math.atan(dydx(x));
+      if (!ghost && s.t > hold){ const n = Math.floor((s.t - hold)/0.22); for (let k = n; k >= Math.max(0, n - 6); k--){ const te = hold + k*0.22, age = s.t - te; if (age > 1.2) continue;
+          const p = tail(xAt(te)); c.globalAlpha = 0.4*(1 - age/1.2); disc(c, p[0] - 18*age, p[1] - 12*age, 3 + 8*age, C.metal); } c.globalAlpha = 1; }
+      c.save(); c.translate(x, yAt(x)); c.rotate(a); const spin = (x - x0)/11;
+      for (const wx of [-30, 30]){ disc(c, wx, -11, 11, C.wheel); c.strokeStyle = C.rail; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 3; i++){ const an = spin + i*TAU/3; c.moveTo(wx, -11); c.lineTo(wx + 8*Math.cos(an), -11 + 8*Math.sin(an)); } c.stroke(); }
+      c.fillStyle = C.carbody; rr(c, -47, -32, 94, 21, 7); c.fill(); poly(c, [[-26, -31], [-15, -47], [17, -47], [30, -31]], C.carbody);
+      c.fillStyle = C.sky1; poly(c, [[-20, -33], [-12, -44], [-1, -44], [-1, -33]], C.sky1); poly(c, [[3, -33], [3, -44], [15, -44], [24, -33]], C.sky1);
+      c.restore(); },
+    track:s => ctr(s.x), zero:{ y:yF - 22, text:'GPE = 0 (starting height)', right:true } };
+},
+lift(){
+  const cx = 320, y0 = 226, y1 = 174, hold = 0.6, pr = 1.1;
+  const front = (c, barY) => { const hipY = 274, shY = 226, headY = 202, fy = 330;
+    seg(c, cx - 13, hipY, cx - 22, fy - 2, C.fig2, 10); seg(c, cx + 13, hipY, cx + 22, fy - 2, C.fig2, 10);
+    poly(c, [[cx - 28, shY - 2], [cx + 28, shY - 2], [cx + 17, hipY + 4], [cx - 17, hipY + 4]], C.shirt);
+    seg(c, cx, shY - 4, cx, headY + 10, C.fig, 8); disc(c, cx, headY, 14, C.fig);
+    for (const sg of [-1, 1]){ const S = [cx + sg*26, shY + 2], [J, E] = ik2(S, [cx + sg*46, barY], 29, 28, [sg*0.5, 0.87], true);
+      c.strokeStyle = C.fig; c.lineWidth = 8; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(S[0], S[1]); c.lineTo(J[0], J[1]); c.lineTo(E[0], E[1]); c.stroke(); disc(c, E[0], E[1], 5, C.fig); } };
+  const barbell = (c, y) => { seg(c, cx - 156, y, cx + 156, y, C.metal, 5); for (const sg of [-1, 1]){ c.fillStyle = C.wheel; rr(c, cx + sg*116 - 7, y - 36, 14, 72, 3); c.fill(); rr(c, cx + sg*100 - 5, y - 26, 10, 52, 3); c.fill(); c.fillStyle = C.metal; rr(c, cx + sg*128 - 3, y - 7, 6, 14, 2); c.fill(); } };
+  return { T:hold + pr + 0.9, ti:0.3, tf:hold + pr + 0.3, st:t => ({ by:lerp(y0, y1, ease((t - hold)/pr)) }),
+    bg(c){ wallFill(c); c.fillStyle = C.wood; c.fillRect(0, 330, 640, 30); c.fillStyle = C.cliff2; c.fillRect(150, 326, 340, 6); },
+    fg(c, s, ghost){ if (!ghost) front(c, s.by); barbell(c, s.by); },
+    track:s => [cx, s.by], tagOff:[178, -16], zero:{ y:y0, text:'GPE = 0 (bar’s starting height)', right:false } };
+},
+turn(){
+  // A car on a flat circular track, seen from a raised front-quarter view so the circle shows as an ellipse.
+  const cx0 = 320, cy0 = 204, Rc = 225, LW = 26, SN = 0.5, CS = 0.866, om = 1.0, ti = 0.3, tf = ti + Math.PI/2/om, T = ti + TAU/om;
+  const proj = (x, z, y) => [cx0 + x, cy0 + z*SN - y*CS];
+  const ring = (c, r) => { c.beginPath(); c.ellipse(cx0, cy0, r, r*SN, 0, 0, TAU); };
+  const pos = t => { const ph = om*(t - ti); return { ph, x:Rc*Math.cos(ph), z:Rc*Math.sin(ph) }; };
+  const mono = col => ({ top:col, front:col, rear:col, side:col });
+  return { T, ti, tf, st:t => ({ t }),
+    bg(c){ c.fillStyle = C.ground; c.fillRect(0, 0, 640, 360);
+      ring(c, Rc + LW); c.fillStyle = C.rail; c.fill();
+      ring(c, Rc - LW); c.fillStyle = C.ground2; c.fill();
+      c.strokeStyle = C.chalk; c.lineWidth = 2; ring(c, Rc + LW); c.stroke(); ring(c, Rc - LW); c.stroke();
+      c.save(); c.setLineDash([12, 10]); c.lineWidth = 2; c.globalAlpha = 0.85; ring(c, Rc); c.stroke(); c.restore();
+      txt(c, 'GPE = 0 at road level (the track is flat)', 8, 350, { size:12, bold:true, col:C.ink2, halo:C.panel }); },
+    fg(c, s, ghost){
+      const p = pos(s.t), hx = -Math.sin(p.ph), hz = Math.cos(p.ph), g0 = proj(p.x, p.z, 0), L = [];
+      // a box in the car's own frame: a runs forward, b runs sideways, y is up; every visible face goes in L with a depth for sorting
+      const mk = (aOff, bOff, bias) => (pts, col, shade) => {
+        let d = bias;
+        const q = pts.map(([a, b, y]) => { const wx = p.x + (a + aOff)*hx - (b + bOff)*hz, wz = p.z + (a + aOff)*hz + (b + bOff)*hx; d += (y*SN + wz*CS)/pts.length; return proj(wx, wz, y); });
+        L.push({ q, col, shade, d }); };
+      const box = (A, B, y0, y1, aOff, bOff, cols, bias) => { const add = mk(aOff, bOff, bias || 0);
+        add([[-A, -B, y1], [A, -B, y1], [A, B, y1], [-A, B, y1]], cols.top, 0);
+        if (hz > 0.02) add([[A, -B, y0], [A, B, y0], [A, B, y1], [A, -B, y1]], cols.front, 0.14);
+        if (hz < -0.02) add([[-A, -B, y0], [-A, B, y0], [-A, B, y1], [-A, -B, y1]], cols.rear, 0.14);
+        if (hx > 0.02) add([[-A, B, y0], [A, B, y0], [A, B, y1], [-A, B, y1]], cols.side, 0.24);
+        if (hx < -0.02) add([[-A, -B, y0], [A, -B, y0], [A, -B, y1], [-A, -B, y1]], cols.side, 0.24); };
+      // wheels: round discs with a thin tread, a hub cap on the side that faces us
+      const wheel = (ao, bo) => {
+        const r = 8.5, N = 22, hw = 2.5, zOff = ao*hz + bo*hx;
+        const ring = (b, rad) => { const out = []; for (let k = 0; k < N; k++){ const th = k/N*TAU, a = ao + rad*Math.cos(th), y = r + rad*Math.sin(th); out.push(proj(p.x + a*hx - b*hz, p.z + a*hz + b*hx, y)); } return out; };
+        L.push({ d:r*SN + (p.z + zOff)*CS + (zOff > 0 ? 100 : -100), fn(){
+          const far = hx >= 0 ? bo - hw : bo + hw, near = hx >= 0 ? bo + hw : bo - hw, F = ring(far, r), Nr = ring(near, r);
+          const fillPoly = (pts, fill, edge) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = edge; c.lineWidth = 1.1; c.stroke(); };
+          fillPoly(F, C.wheel, 'rgba(0,0,0,.45)');
+          for (let k = 0; k < N; k++){ const k2 = (k + 1) % N; fillPoly([F[k], F[k2], Nr[k2], Nr[k]], C.wheel, C.wheel); }
+          fillPoly(Nr, C.wheel, 'rgba(0,0,0,.45)');
+          if (Math.abs(hx) > 0.02) fillPoly(ring(near, r*0.5), C.rail, 'rgba(0,0,0,.4)'); } });
+      };
+      for (const ao of [-17, 17]) for (const bo of [-13.5, 13.5]) wheel(ao, bo);
+      box(28, 13, 9, 21, 0, 0, mono(C.cart));
+      box(14, 11.5, 21, 32, -3, 0, { top:C.cart, front:C.sky1, rear:C.sky1, side:C.sky1 });
+      const lamp = mk(0, 0, 0);
+      if (hz > 0.02) for (const sg of [-1, 1]) lamp([[28.15, sg*9 - 3.5, 13], [28.15, sg*9 + 3.5, 13], [28.15, sg*9 + 3.5, 18], [28.15, sg*9 - 3.5, 18]], '#FFF1A8', 0);
+      if (hz < -0.02) for (const sg of [-1, 1]) lamp([[-28.15, sg*9 - 3.5, 13], [-28.15, sg*9 + 3.5, 13], [-28.15, sg*9 + 3.5, 18], [-28.15, sg*9 - 3.5, 18]], '#D63A2F', 0);
+      L.sort((u, v) => u.d - v.d);
+      if (!ghost){ c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(g0[0], g0[1], 36, 15, 0, 0, TAU); c.fill(); }
+      c.lineJoin = 'round';
+      for (const f of L){ if (f.fn){ f.fn(); continue; } c.beginPath(); f.q.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
+        c.fillStyle = f.col; c.fill(); if (f.shade){ c.fillStyle = `rgba(0,0,0,${f.shade})`; c.fill(); }
+        c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke(); }
+      if (!ghost){ c.font = `700 12px ${FONT}`; const w = c.measureText('Constant speed').width + 18;
+        c.fillStyle = C.panel; rr(c, 8, 8, w, 22, 11); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1; c.stroke();
+        txt(c, 'Constant speed', 8 + w/2, 23, { size:12, bold:true, align:'center' }); } },
+    track:s => { const p = pos(s.t), q = proj(p.x, p.z, 0); return [q[0], q[1] - 20]; }, tagOff:[0, -34] };
+},
+orbit(){
+  // Earth sits at one focus of an ellipse. The satellite moves by Kepler's law, so it is slowest far away and fastest up close.
+  const cx0 = 290, cy0 = 180, a = 215, b = 150, e = Math.sqrt(1 - (b/a)*(b/a)), fx = cx0 + a*e, rE = 30, n = Math.PI/3.5, ti = 0.4, tf = ti + 3.5;
+  const kep = M => { let E = M; for (let k = 0; k < 40; k++){ const d = (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); E -= d; if (Math.abs(d) < 1e-9) break; } return E; };
+  const R = rec(1/240);
+  for (let t = 0; t <= tf + 2.0; t += R.dt) R.push({ E:kep(n*(t - ti)), t });
+  const pos = E => [cx0 + a*Math.cos(E), cy0 - b*Math.sin(E)];
+  let sd = 11; const rnd = () => (sd = sd*16807 % 2147483647)/2147483647;
+  const stars = Array.from({ length:55 }, () => [rnd()*640, rnd()*360, 0.6 + rnd()*1.1, 0.35 + rnd()*0.55]);
+  return { T:R.T, ti, tf, st:t => R.at(t),
+    bg(c){ c.fillStyle = '#0F1826'; c.fillRect(0, 0, 640, 360);
+      for (const [x, y, r, al] of stars){ c.globalAlpha = al; disc(c, x, y, r, '#FFFFFF'); } c.globalAlpha = 1;
+      c.save(); c.setLineDash([6, 7]); c.strokeStyle = 'rgba(220,230,240,.5)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(cx0, cy0, a, b, 0, 0, TAU); c.stroke(); c.restore();
+      const g = c.createRadialGradient(fx - 10, cy0 - 10, 3, fx, cy0, rE); g.addColorStop(0, '#7CC3E6'); g.addColorStop(1, '#2A6A98');
+      c.fillStyle = g; c.beginPath(); c.arc(fx, cy0, rE, 0, TAU); c.fill();
+      c.save(); c.beginPath(); c.arc(fx, cy0, rE, 0, TAU); c.clip(); c.fillStyle = '#5BAA5E';
+      for (const [dx, dy, rx, ry, rot] of [[-9, -6, 12, 8, 0.5], [11, 9, 10, 7, -0.4], [4, -19, 8, 4, 0], [-16, 14, 6, 4, 0.3]]){ c.beginPath(); c.ellipse(fx + dx, cy0 + dy, rx, ry, rot, 0, TAU); c.fill(); }
+      c.restore();
+      c.strokeStyle = 'rgba(150,210,255,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(fx, cy0, rE + 2, 0, TAU); c.stroke();
+      txt(c, 'Earth', fx, cy0 + rE + 20, { size:12, bold:true, col:'#DCE6EE', align:'center' });
+      txt(c, 'GPE = 0 at the closest point to Earth', 8, 350, { size:12, bold:true, col:'#DCE6EE' }); },
+    fg(c, s, ghost){ const p = pos(s.E);
+      if (!ghost){ for (let k = 6; k >= 1; k--){ const q = pos(R.at(s.t - k*0.14).E); c.globalAlpha = 0.5*(1 - k/7); disc(c, q[0], q[1], 2.6, '#DCE6EE'); } c.globalAlpha = 1; }
+      c.save(); c.translate(p[0], p[1]); c.rotate(-0.35);
+      c.fillStyle = C.mat; c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1;
+      rr(c, -23, -4, 15, 8, 1.5); c.fill(); c.stroke(); rr(c, 8, -4, 15, 8, 1.5); c.fill(); c.stroke();
+      c.fillStyle = C.brass; rr(c, -8, -6.5, 16, 13, 2); c.fill(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke();
+      c.restore(); },
+    track:s => pos(s.E), tagOff:[14, -32] };
+}
+};
+const SCN_CACHE = {};
+const sceneOf = id => SCN_CACHE[id] || (SCN_CACHE[id] = SCF[id]());
+
+/* ================= events and systems =================
+   ans: one correct chart (blocks). ki gi si = initial KE GPE EPE; w = work; kf gf sf = final; du = internal energy change.
+   The check accepts any chart with the same bars present (and signs), the same work direction and agent,
+   the listed comparisons (rel), and balanced totals. The first system of every event is "Everything". */
+const EVENTS = [
+{ id:'hill', scene:'hill', title:'Cart rolls down a hill',
+  desc:'A cart starts from rest at the top of a hill and rolls down to the bottom.',
+  assume:['No friction or air resistance.', 'GPE = 0 at the bottom of the hill.'],
+  objects:{ cart:'Cart', track:'Track', earth:'Earth' },
+  byTips:{ track:'The track pushes at right angles to the cart’s motion, so it does no work.' },
+  systems:[
+    { inside:['cart', 'track', 'earth'], ans:{ gi:4, kf:4 },
+      hints:['Everything is inside the system, so nothing outside can do work. Earth is inside, so the system can store GPE.', 'At i the cart is at rest at the top. At f it is moving fast at the bottom. All of the GPE becomes KE.'],
+      why:'With everything in the system, no work crosses the boundary. The GPE at the top turns into KE at the bottom.' },
+    { inside:['cart'], ans:{ w:4, kf:4 }, by:'earth',
+      hints:['Earth is outside the system now. Can the cart store GPE by itself?', 'Earth pulls down on the cart while the cart moves down. That pull carries energy into the system: positive work.'],
+      why:'Without Earth in the system there is no GPE. Earth’s pull does positive work on the cart as it rolls down, and that energy shows up as KE.' } ] },
+{ id:'tarzan', scene:'tarzan', title:'Tarzan swings across',
+  desc:'Tarzan steps off a high ledge holding a vine, swings across, and reaches a lower ledge while still moving.',
+  assume:['No air resistance.', 'GPE = 0 at the lowest point of the swing.'],
+  objects:{ tarzan:'Tarzan', vine:'Vine', earth:'Earth' },
+  byTips:{ vine:'The vine pulls at right angles to Tarzan’s motion, so it does no work.' },
+  systems:[
+    { inside:['tarzan', 'vine', 'earth'], ans:{ gi:4, gf:2, kf:2 }, rel:[['gf', '<', 'gi', 'Tarzan ends on a lower ledge than he started, so his final GPE should be smaller than his initial GPE.']],
+      tips:{ kf:'Tarzan is still moving when he reaches the lower ledge, so there is KE at f.', gf:'The lower ledge is still above the dashed GPE = 0 line, so there is some GPE left at f.' },
+      hints:['Compare Tarzan’s height at i and at f with the dashed GPE = 0 line. Is he moving at i? At f?', 'Some GPE is still left at f because the ledge is above the lowest point. The GPE he lost became KE.'],
+      why:'Tarzan loses some GPE (the new ledge is lower), and exactly that much becomes KE. Nothing outside the system does work.' },
+    { inside:['tarzan'], ans:{ w:2, kf:2 }, by:'earth',
+      hints:['Earth is outside, so there is no GPE. Overall, does Tarzan end up higher or lower than he started?', 'He ends up lower, so overall Earth’s pull does positive work. That energy is his KE at f.'],
+      why:'Tarzan ends lower than he started, so overall Earth’s pull does positive work on him, and that energy shows up as KE. The vine pulls at right angles to his motion, so it does no work.' } ] },
+{ id:'loop', scene:'loop', title:'Roller coaster loop',
+  desc:'A huge spring launches a roller coaster car from rest. The car coasts around a loop. <b>Final:</b> the car at the very top of the loop.',
+  assume:['No friction or air resistance.', 'GPE = 0 at the bottom of the track.'],
+  objects:{ car:'Car', spring:'Spring', track:'Track', earth:'Earth' }, elastic:'spring',
+  byTips:{ track:'The track pushes at right angles to the car’s motion, so it does no work.' },
+  systems:[
+    { inside:['car', 'spring', 'track', 'earth'], ans:{ si:5, gf:3, kf:2 },
+      tips:{ kf:'The car is still moving at the top of the loop. If it stopped there, it would fall off the track!', sf:'By the final moment the spring is back to its normal length, so it stores no elastic energy.' },
+      hints:['At i the spring is squashed and the car is at rest. At f the car is high up and still moving.', 'The spring’s elastic energy becomes GPE and KE. Nothing outside does work.'],
+      why:'The squashed spring’s elastic energy becomes the car’s GPE and KE at the top of the loop. Everything is in the system, so there is no work.' },
+    { inside:['car', 'earth'], ans:{ w:5, gf:3, kf:2 }, by:'spring',
+      tips:{ si:'The spring is outside the system, so its elastic energy isn’t counted. The spring’s push on the car is work instead.' },
+      hints:['The spring is outside the system. What does the spring do to the car during the launch?', 'The spring pushes the car forward as the car moves forward: positive work. That energy becomes GPE and KE.'],
+      why:'With the spring outside, its push during the launch is positive work. That energy ends up as the car’s GPE and KE at the top of the loop.' },
+    { inside:['car', 'spring'], ans:{ si:5, w:-3, kf:2 }, by:'earth',
+      tips:{ kf:'The car is still moving at the top of the loop, so there is KE at f.' },
+      hints:['Earth is outside the system, so there is no GPE. As the car climbs to the top of the loop, which way does Earth pull on it?', 'Earth pulls down while the car moves up: negative work. The spring’s energy minus what Earth takes away is the car’s KE at the top.'],
+      why:'With Earth outside, Earth’s pull does negative work as the car climbs. What is left of the spring’s energy is the car’s KE at the top.' } ] },
+{ id:'bumper', scene:'bumper', title:'Cart hits a spring bumper',
+  desc:'A cart rolls along a level track and squashes a spring bumper until the cart stops for an instant.',
+  assume:['No friction.', 'The track is level, so the cart’s height doesn’t change.'],
+  objects:{ cart:'Cart', spring:'Spring', track:'Track', earth:'Earth' }, elastic:'spring',
+  byTips:{ track:'The track pushes at right angles to the cart’s motion, so it does no work.', earth:'The track is level, so Earth pulls at right angles to the cart’s motion and does no work.' },
+  systems:[
+    { inside:['cart', 'spring', 'track', 'earth'], ans:{ ki:4, sf:4 },
+      tips:{ kf:'At the final moment the cart is stopped for an instant, so KE = 0.' },
+      hints:['At i the cart is moving and the spring isn’t squashed yet. At f the cart is stopped and the spring is squashed the most.', 'All of the cart’s KE is stored in the squashed spring.'],
+      why:'The cart’s KE is stored as elastic energy in the squashed spring. Nothing outside does work, so the totals match.' },
+    { inside:['cart'], ans:{ ki:4, w:-4 }, by:'spring',
+      hints:['The spring is outside the system. Which way does it push on the cart, compared with the way the cart moves?', 'The spring pushes against the cart’s motion, so it does negative work: energy leaves the system.'],
+      why:'With the spring outside, it pushes against the cart’s motion and does negative work. All of the cart’s KE leaves the system.' } ] },
+{ id:'tramp', scene:'tramp', title:'Trampoline bounce',
+  desc:'A gymnast is at the bottom of a bounce: the trampoline is stretched and she is at rest for an instant. She springs up to the top of her bounce.',
+  assume:['No air resistance, and no energy lost in the trampoline.', 'GPE = 0 at the gymnast’s lowest point.'],
+  objects:{ gym:'Gymnast', tramp:'Trampoline', earth:'Earth' }, elastic:'tramp',
+  systems:[
+    { inside:['gym', 'tramp', 'earth'], ans:{ si:4, gf:4 },
+      tips:{ kf:'At the very top of the bounce she stops for an instant, so KE = 0.', ki:'At the lowest point she is at rest for an instant, so KE = 0.' },
+      hints:['At i the trampoline is stretched and she is at rest. At f she is at the top, at rest for an instant.', 'All of the trampoline’s elastic energy becomes GPE.'],
+      why:'The stretched trampoline’s elastic energy becomes her GPE at the top. Nothing outside the system does work.' },
+    { inside:['gym', 'earth'], ans:{ w:4, gf:4 }, by:'tramp',
+      tips:{ kf:'At the very top of the bounce she stops for an instant, so KE = 0.' },
+      hints:['The trampoline is outside the system. What does it do to the gymnast as she starts to rise?', 'The trampoline pushes her up while she moves up: positive work. That energy becomes GPE.'],
+      why:'With the trampoline outside, its upward push on her is positive work, and that energy is her GPE at the top.' },
+    { inside:['gym', 'tramp'], ans:{ si:4, w:-4 }, by:'earth',
+      tips:{ kf:'At the very top of the bounce she stops for an instant, so KE = 0.' },
+      hints:['Earth is outside the system, so there is no GPE. As she rises, which way does Earth pull on her?', 'Earth pulls down while she moves up: negative work. All of the trampoline’s energy leaves the system.'],
+      why:'With Earth outside, Earth’s pull does negative work as she rises. All of the trampoline’s elastic energy leaves the system.' } ] },
+{ id:'bungee', scene:'bungee', title:'Bungee jump',
+  desc:'A bungee jumper steps off a bridge from rest. She falls until the cord is stretched the most and she stops for an instant.',
+  assume:['No air resistance.', 'GPE = 0 at the jumper’s lowest point.'],
+  objects:{ jumper:'Jumper', cord:'Bungee cord', earth:'Earth' }, elastic:'cord',
+  systems:[
+    { inside:['jumper', 'cord', 'earth'], ans:{ gi:5, sf:5 },
+      tips:{ si:'At the start the cord hangs loose. It isn’t stretched, so it stores no elastic energy yet.', kf:'At the lowest point she stops for an instant, so KE = 0.' },
+      hints:['At i she is high up and at rest, and the cord is loose. At f she is at the lowest point, at rest, and the cord is stretched.', 'All of her GPE ends up stored in the stretched cord.'],
+      why:'Her GPE at the top ends up as elastic energy in the stretched cord. Nothing outside does work.' },
+    { inside:['jumper', 'earth'], ans:{ gi:5, w:-5 }, by:'cord',
+      tips:{ kf:'At the lowest point she stops for an instant, so KE = 0.' },
+      hints:['The cord is outside the system. As she falls the last part of the way, which way does the cord pull on her?', 'The cord pulls up while she moves down, so it does negative work: energy leaves the system.'],
+      why:'With the cord outside, it pulls up while she moves down, doing negative work. All of her GPE leaves the system.' },
+    { inside:['jumper', 'cord'], ans:{ w:5, sf:5 }, by:'earth',
+      tips:{ si:'At the start the cord hangs loose. It isn’t stretched, so it stores no elastic energy yet.', kf:'At the lowest point she stops for an instant, so KE = 0.' },
+      hints:['Earth is outside the system, so there is no GPE. As she falls, which way does Earth pull on her?', 'Earth pulls down while she moves down: positive work. That energy ends up stored in the stretched cord.'],
+      why:'With Earth outside, Earth’s pull does positive work as she falls, and that energy ends up as elastic energy in the stretched cord.' } ] },
+{ id:'vspring', scene:'vspring', title:'Mass on a vertical spring',
+  desc:'A mass hangs on a vertical spring. It is released from rest at the top, where the spring is unstretched, and bounces up and down. <b>Initial:</b> the mass passing the middle (equilibrium) point on the way down. <b>Final:</b> the bottom point, where it stops for an instant.',
+  assume:['No air resistance or friction.', 'GPE = 0 at the bottom point.'],
+  objects:{ mass:'Mass', spring:'Spring', support:'Support', earth:'Earth' }, elastic:'spring',
+  byTips:{ support:'The support holds the top of the spring still. Nothing it touches moves, so it does no work.' },
+  systems:[
+    { inside:['mass', 'spring', 'support', 'earth'], ans:{ ki:1, gi:2, si:1, sf:4 }, rel:[['sf', '*', 'si', 'At the bottom the spring is stretched twice as far as at the middle. Elastic energy grows with the square of the stretch (EPE = ½kx²), so twice the stretch means 2 × 2 = 4 times the elastic energy. Make the final EPE bar 4 times as tall as the initial EPE bar.', 4]],
+      tips:{ ki:'The mass moves fastest as it passes the middle (equilibrium) point, so there is KE at i.', si:'At the middle point the spring is already stretched (it is holding the mass up), so it stores some elastic energy at i.', gi:'At the middle point the mass is above the dashed GPE = 0 line at the bottom, so there is GPE at i.', kf:'At the bottom point the mass stops for an instant, so KE = 0.' },
+      hints:['At i the mass is passing the middle point: it is moving, it is above the bottom, and the spring is already stretched. At f it is at the bottom, stopped for an instant, with the spring stretched the most.', 'Compare the stretch on the ruler: at the middle the spring is stretched x, and at the bottom it is stretched 2x. Since EPE = ½kx², twice the stretch gives 4 times the elastic energy, so the final EPE bar is 4 times the initial EPE bar.', 'All three kinds of energy at the middle end up stored in the spring at the bottom. The EPE bar at f equals KE + GPE + EPE at i.'],
+      why:'At the middle point the energy is shared among KE, GPE and EPE. At the bottom it is all elastic energy in the spring, and since the spring is stretched twice as far, it stores 4 times the elastic energy it had at the middle. (For a mass released where the spring is unstretched, the middle point splits as GPE 2 : EPE 1 : KE 1.)' },
+    { inside:['mass', 'earth'], ans:{ ki:1, gi:2, w:-3 }, by:'spring',
+      tips:{ ki:'The mass moves fastest as it passes the middle (equilibrium) point, so there is KE at i.', gi:'At the middle point the mass is above the dashed GPE = 0 line at the bottom, so there is GPE at i.', kf:'At the bottom point the mass stops for an instant, so KE = 0.' },
+      hints:['The spring is outside the system, so there is no EPE. As the mass moves from the middle down to the bottom, which way does the spring pull on it?', 'The spring pulls up while the mass moves down: negative work. It takes away all of the KE and GPE.'],
+      why:'With the spring outside, it pulls up while the mass moves down, doing negative work that takes away all of the mass’s KE and GPE.' },
+    { inside:['mass', 'spring'], ans:{ ki:1, si:1, w:2, sf:4 }, by:'earth', rel:[['sf', '*', 'si', 'At the bottom the spring is stretched twice as far as at the middle. Elastic energy grows with the square of the stretch (EPE = ½kx²), so twice the stretch means 2 × 2 = 4 times the elastic energy. Make the final EPE bar 4 times as tall as the initial EPE bar.', 4]],
+      tips:{ ki:'The mass moves fastest as it passes the middle (equilibrium) point, so there is KE at i.', si:'At the middle point the spring is already stretched (it is holding the mass up), so it stores some elastic energy at i.', kf:'At the bottom point the mass stops for an instant, so KE = 0.' },
+      hints:['Earth is outside the system, so there is no GPE. As the mass moves from the middle down to the bottom, what does Earth’s pull do?', 'Earth pulls down while the mass moves down: positive work. That energy, plus the KE and EPE at the middle, ends up as EPE at the bottom.', 'Compare the stretch on the ruler: at the middle the spring is stretched x, and at the bottom it is stretched 2x. Since EPE = ½kx², twice the stretch gives 4 times the elastic energy, so the final EPE bar is 4 times the initial EPE bar.'],
+      why:'With Earth outside, Earth’s pull does positive work as the mass drops. That energy plus the KE and EPE at the middle all ends up stored in the spring, which now holds 4 times the elastic energy it had at the middle (twice the stretch).' } ] },
+{ id:'arrow', scene:'arrow', title:'Arrow shot off a cliff',
+  desc:'An archer at the top of a cliff pulls the bowstring back and lets go. The arrow flies off the cliff. <b>Final:</b> just before the arrow hits the ground below.',
+  assume:['No air resistance.', 'GPE = 0 just above the ground below the cliff.'],
+  objects:{ arrow:'Arrow', bow:'Bow', archer:'Archer', earth:'Earth' }, elastic:'bow',
+  byTips:{ archer:'The archer pulled the string back before the initial moment. Between i and f, the archer doesn’t push the arrow.' },
+  systems:[
+    { inside:['arrow', 'bow', 'archer', 'earth'], ans:{ si:3, gi:2, kf:5 },
+      tips:{ gi:'The arrow starts at the top of the cliff, high above the dashed GPE = 0 line.', w:'Everything is in the system, so nothing outside can do work. (The archer pulled the string back before the initial moment.)' },
+      hints:['At i the bow is bent and the arrow is at rest high on the cliff. At f the arrow is moving fast at the bottom.', 'Two kinds of stored energy (EPE and GPE) both end up as KE.'],
+      why:'Both the bow’s elastic energy and the arrow’s GPE turn into KE just before the arrow lands.' },
+    { inside:['arrow', 'earth'], ans:{ gi:2, w:3, kf:5 }, by:'bow',
+      tips:{ si:'The bow is outside the system, so its elastic energy isn’t counted. The bow’s push on the arrow is work instead.', gi:'The arrow starts at the top of the cliff, high above the dashed GPE = 0 line.' },
+      hints:['The bow is outside the system. What does the bowstring do to the arrow as it lets go?', 'The string pushes the arrow forward as it moves forward: positive work. That energy and the GPE both become KE.'],
+      why:'With the bow outside, the string’s push is positive work. That energy plus the arrow’s GPE becomes KE.' },
+    { inside:['arrow', 'bow'], ans:{ si:3, w:2, kf:5 }, by:'earth',
+      hints:['Earth is outside the system, so there is no GPE. The arrow falls down past the cliff. What does Earth’s pull do?', 'Earth pulls down while the arrow moves down: positive work. That energy and the bow’s elastic energy both become KE.'],
+      why:'With Earth outside, Earth’s pull does positive work as the arrow falls. That energy plus the bow’s elastic energy becomes KE.' } ] },
+{ id:'sling', scene:'sling', title:'Slingshot launch',
+  desc:'A slingshot fires a rock from the ground at an angle. <b>Initial:</b> the band is pulled back and the rock is at rest. <b>Final:</b> the rock at the top of its path.',
+  assume:['No air resistance.', 'GPE = 0 at the rock’s starting height.'],
+  objects:{ rock:'Rock', sling:'Slingshot', hand:'Hand', earth:'Earth' }, elastic:'sling',
+  byTips:{ hand:'The hand lets go at the initial moment. After that, the hand doesn’t touch the rock.' },
+  systems:[
+    { inside:['rock', 'sling', 'hand', 'earth'], ans:{ si:5, gf:3, kf:2 },
+      tips:{ kf:'At the top of its path the rock is still moving sideways, so it still has KE.', sf:'By the final moment the band has snapped back, so it stores no elastic energy.' },
+      hints:['At i the band is stretched and the rock is at rest. At f the rock is high up. Is it stopped, or still moving sideways?', 'The band’s elastic energy becomes GPE and KE. The rock still moves sideways at the top, so some KE is left.'],
+      why:'The stretched band’s elastic energy becomes the rock’s GPE and KE. The rock still moves sideways at the top, so its KE isn’t zero.' },
+    { inside:['rock', 'sling'], ans:{ si:5, w:-3, kf:2 }, by:'earth',
+      tips:{ kf:'At the top of its path the rock is still moving sideways, so it still has KE.', sf:'By the final moment the band has snapped back, so it stores no elastic energy.' },
+      hints:['Earth is outside the system, so there is no GPE. As the rock rises, which way does Earth pull on it?', 'Earth pulls down while the rock moves up: negative work. The band’s energy minus what Earth takes away is the rock’s KE at the top.'],
+      why:'With Earth outside, Earth’s pull does negative work as the rock rises. What is left of the band’s elastic energy is the rock’s KE at the top.' },
+    { inside:['rock', 'earth'], ans:{ w:5, gf:3, kf:2 }, by:'sling',
+      tips:{ kf:'At the top of its path the rock is still moving sideways, so it still has KE.', si:'The slingshot is outside the system, so its elastic energy isn’t counted. Its push on the rock is work instead.' },
+      hints:['The slingshot is outside the system. What does the band do to the rock as it snaps forward?', 'The band pushes the rock forward as it moves: positive work. That energy becomes GPE and KE.'],
+      why:'With the slingshot outside, the band’s push is positive work. That energy becomes the rock’s GPE and KE at the top.' } ] },
+{ id:'moto', scene:'moto', title:'Motorcycle jump',
+  desc:'A daredevil sits at rest on a motorcycle at the top of a hill with the engine off. The motorcycle rolls down the hill and up a ramp, then jumps over a row of cars. <b>Initial:</b> at rest at the top of the hill. <b>Final:</b> the top of the jump.',
+  assume:['Engine off. No friction or air resistance.', 'The rider counts as part of the motorcycle.', 'GPE = 0 at ground level.'],
+  objects:{ bike:'Motorcycle', hill:'Hill', ramp:'Ramp', cars:'Cars', earth:'Earth' },
+  byTips:{ hill:'The hill pushes at right angles to the motorcycle’s motion, so it does no work.', ramp:'The ramp pushes at right angles to the motorcycle’s motion, so it does no work.', cars:'The motorcycle never touches the cars, so they do no work on it.' },
+  systems:[
+    { inside:['bike', 'hill', 'ramp', 'cars', 'earth'], ans:{ gi:5, gf:3, kf:2 }, rel:[['gf', '<', 'gi', 'The top of the jump is lower than the starting height, so the final GPE should be smaller than the initial GPE.']],
+      tips:{ kf:'At the top of the jump the motorcycle is still moving forward (it has to be, to clear the cars), so there is KE at f.', gf:'The top of the jump is still above the ground, so there is some GPE at f.', ki:'At the start the motorcycle is at rest at the top of the hill, so KE = 0.' },
+      hints:['Compare the starting height with the top of the jump. Is the motorcycle moving at i? At the top of the jump?', 'At the top of the jump it is still moving forward, so some of the energy is still KE. That is why the jump can’t get as high as the starting point.'],
+      why:'The motorcycle starts with only GPE. At the top of the jump it is still moving forward, so part of the energy is KE, and that is why the top of the jump is lower than the starting height. Nothing outside the system does work.' },
+    { inside:['bike'], ans:{ w:2, kf:2 }, by:'earth',
+      tips:{ kf:'At the top of the jump the motorcycle is still moving forward, so there is KE at f.', ki:'At the start the motorcycle is at rest at the top of the hill, so KE = 0.' },
+      hints:['Earth is outside the system, so there is no GPE. Overall, does the motorcycle end up higher or lower than it started?', 'It ends up lower, so overall Earth’s pull does positive work. That energy is the KE it still has at the top of the jump.'],
+      why:'The top of the jump is lower than the start, so overall Earth’s pull does positive work. That energy is the KE the motorcycle still has at the top of the jump. The hill and ramp push at right angles to the motion, so they do no work.' } ] },
+{ id:'vault', scene:'vault', title:'Pole vault',
+  desc:'A pole vaulter sprints down the runway, plants the pole, bends it, and rises over the bar. <b>Initial:</b> running at top speed, just before the pole is planted. <b>Final:</b> at the top, clearing the bar while still moving slowly forward.',
+  assume:['Ignore air resistance and the work done by the vaulter’s muscles.', 'GPE = 0 at the vaulter’s height while running.'],
+  objects:{ vaulter:'Vaulter', pole:'Pole', earth:'Earth' }, elastic:'pole',
+  systems:[
+    { inside:['vaulter', 'pole', 'earth'], ans:{ ki:5, gf:4, kf:1 }, rel:[['kf', '<', 'gf', 'At the top the vaulter moves only slowly, so most of the energy is GPE: make the final KE bar shorter than the final GPE bar.']],
+      tips:{ sf:'By the final moment the pole has sprung back straight and the vaulter has let go, so it stores no elastic energy. The pole stored energy in between, but not at i or f.', si:'At the initial moment the pole hasn’t been planted yet, so it isn’t bent.', kf:'The vaulter is still moving forward slowly over the bar, so there is a little KE at f.' },
+      hints:['At i: fast, low, pole straight. At f: high, slow, pole straight again.', 'The pole bends in between, but it is straight at both i and f, so EPE is zero at both moments. Most of the KE becomes GPE.'],
+      why:'Most of the running KE ends up as GPE at the top, and a little KE is left. The pole stores elastic energy only in between, not at i or f.' },
+    { inside:['vaulter', 'pole'], ans:{ ki:5, w:-4, kf:1 }, by:'earth', rel:[['kf', '<', 'ki', 'The vaulter is moving much more slowly at the top, so the final KE should be smaller than the initial KE.']],
+      tips:{ sf:'By the final moment the pole has sprung back straight, so it stores no elastic energy.', si:'At the initial moment the pole hasn’t been planted yet, so it isn’t bent.', kf:'The vaulter is still moving forward slowly over the bar, so there is a little KE at f.' },
+      hints:['Earth is outside the system, so there is no GPE. As the vaulter rises, which way does Earth pull on him?', 'Earth pulls down while he moves up: negative work takes energy out. Only a little KE is left at the top.'],
+      why:'With Earth outside, Earth’s pull does negative work as the vaulter rises, so most of his KE leaves the system. A little KE is left at the top.' },
+    { inside:['vaulter', 'earth'], ans:{ ki:5, gf:4, kf:1 }, rel:[['kf', '<', 'gf', 'At the top the vaulter moves only slowly, so most of the energy is GPE: make the final KE bar shorter than the final GPE bar.']],
+      tips:{ w:'The pole is outside the system. While it bends it takes energy from the vaulter (negative work), and while it straightens it gives the same energy back (positive work). From i to f these cancel, so the total work is zero.', kf:'The vaulter is still moving forward slowly over the bar, so there is a little KE at f.' },
+      hints:['The pole is outside the system. It is straight at i and straight again at f. Think about what it does in between.', 'The pole takes energy while it bends and gives it all back as it straightens, so its total work from i to f is zero.'],
+      why:'The pole takes energy while it bends and gives it all back as it straightens, so its total work from i to f is zero. Most of the KE becomes GPE.' } ] },
+{ id:'diver', scene:'diver', title:'Skydiver at a steady speed',
+  desc:'A skydiver with an open parachute falls at a steady (constant) speed.',
+  assume:['Air resistance is NOT ignored here.', 'GPE = 0 at the final height.'],
+  objects:{ diver:'Skydiver', air:'Air', earth:'Earth' }, rub:'air',
+  systems:[
+    { inside:['diver', 'air', 'earth'], ans:{ ki:2, gi:3, kf:2, du:3 }, rel:[['kf', '=', 'ki', 'Her speed stays the same, so the KE bars at i and f should be the same height.']],
+      tips:{ du:'The air rubs against the parachute, and the air is inside the system, so the air and the chute warm up: ΔU int is positive.' },
+      hints:['Is the skydiver speeding up? Watch the motion: her speed stays the same.', 'KE stays the same, so where does the lost GPE go? The rubbing air and parachute warm up.'],
+      why:'KE stays the same because the speed is constant. The GPE becomes internal energy: the air and parachute warm up a tiny bit.' },
+    { inside:['diver', 'earth'], ans:{ ki:2, gi:3, w:-3, kf:2 }, by:'air', rel:[['kf', '=', 'ki', 'Her speed stays the same, so the KE bars at i and f should be the same height.']],
+      tips:{ du:'The air is outside the system, so its drag shows up as negative work instead of internal energy.' },
+      hints:['The air is outside the system. Which way does the air push on the skydiver?', 'The air pushes up while she moves down: negative work. It takes away exactly the GPE she loses.'],
+      why:'With the air outside, its upward push does negative work, taking away all the GPE she loses. Her KE stays the same.' },
+    { inside:['diver', 'air'], ans:{ ki:2, w:3, kf:2, du:3 }, by:'earth', rel:[['kf', '=', 'ki', 'Her speed stays the same, so the KE bars at i and f should be the same height.']],
+      tips:{ du:'The air rubs against the parachute, and the air is inside the system, so ΔU int is positive.' },
+      hints:['Earth is outside the system, so there is no GPE. As she falls, what does Earth’s pull do?', 'Earth pulls down while she moves down: positive work. Her KE stays the same, so that energy warms the air and parachute.'],
+      why:'With Earth outside, Earth’s pull does positive work. Her KE stays the same, so all of that energy becomes internal energy of the air and parachute.' } ] },
+{ id:'baseball', scene:'baseball', title:'Sliding into base',
+  desc:'A baseball player slides along the dirt and comes to a stop at the base.',
+  assume:['The field is level, so the player’s height doesn’t change during the slide.', 'Ignore air resistance.'],
+  objects:{ player:'Player', dirt:'Dirt', earth:'Earth' }, rub:'dirt',
+  byTips:{ earth:'The field is level, so Earth pulls at right angles to the slide and does no work.' },
+  systems:[
+    { inside:['player', 'dirt', 'earth'], ans:{ ki:4, du:4 },
+      tips:{ du:'The player and the dirt rub against each other, and both are in the system, so they warm up: ΔU int is positive.' },
+      hints:['At i the player is sliding fast. At f the player is stopped. Where did the KE go?', 'Rubbing warms the player and the dirt. Both are in the system, so the KE becomes internal energy.'],
+      why:'All of the KE becomes internal energy: the player’s clothes and the dirt warm up from rubbing.' },
+    { inside:['player'], ans:{ ki:4, w:-4 }, by:'dirt',
+      tips:{ du:'The dirt is outside the system, so we show its friction as negative work instead of internal energy.' },
+      hints:['The dirt is outside the system. Which way does the dirt’s friction push on the player?', 'Friction pushes backward while the player slides forward: negative work.'],
+      why:'With the dirt outside, its friction pushes against the slide and does negative work. All of the KE leaves the system.' } ] },
+{ id:'playslide', scene:'playslide', title:'Playground slide',
+  desc:'A child starts from rest at the top of a slide and reaches the bottom moving, but slower than she would on a slide with no friction.',
+  assume:['There is friction between the child and the slide.', 'GPE = 0 at the bottom of the slide.'],
+  objects:{ child:'Child', slide:'Slide', earth:'Earth' }, rub:'slide',
+  systems:[
+    { inside:['child', 'slide', 'earth'], ans:{ gi:4, kf:2, du:2 },
+      tips:{ du:'The child rubs against the slide and both are in the system, so they warm up: ΔU int is positive.' },
+      hints:['At i the child is high and at rest. At f she is at the bottom and moving, but not as fast as with no friction.', 'Part of the GPE becomes KE, and part becomes internal energy from rubbing.'],
+      why:'Part of the GPE becomes KE and part becomes internal energy, because the child and the slide warm up from rubbing.' },
+    { inside:['child', 'earth'], ans:{ gi:4, w:-2, kf:2 }, by:'slide',
+      tips:{ du:'The slide is outside the system, so we show its friction as negative work instead of internal energy.' },
+      hints:['The slide is outside the system. Which way does its friction push on the child?', 'Friction pushes up the slide while she moves down: negative work takes some energy out.'],
+      why:'With the slide outside, its friction does negative work. The GPE minus what friction takes away is her KE at the bottom.' },
+    { inside:['child', 'slide'], ans:{ w:4, kf:2, du:2 }, by:'earth',
+      tips:{ du:'The child rubs against the slide and both are in the system, so they warm up: ΔU int is positive.' },
+      hints:['Earth is outside the system, so there is no GPE. As she slides down, what does Earth’s pull do?', 'Earth pulls down while she moves down: positive work. Part becomes KE and part warms the child and slide.'],
+      why:'With Earth outside, Earth’s pull does positive work. Part of that energy becomes KE and part becomes internal energy from rubbing.' } ] },
+{ id:'gel', scene:'gel', title:'Bullet through ballistic gel',
+  desc:'A bullet passes straight through a block of ballistic gel and comes out the other side, slower. (Shown in slow motion.)',
+  assume:['The bullet’s path is level. Ignore gravity’s tiny effect.', 'The gel block is clamped, so it doesn’t move.'],
+  objects:{ bullet:'Bullet', gel:'Gel block', earth:'Earth' }, rub:'gel',
+  byTips:{ earth:'The bullet’s path is level, so Earth pulls at right angles to its motion and does no work.' },
+  systems:[
+    { inside:['bullet', 'gel', 'earth'], ans:{ ki:5, kf:2, du:3 }, rel:[['kf', '<', 'ki', 'The bullet comes out slower, so its final KE should be smaller than its initial KE.']],
+      tips:{ du:'The bullet tears through the gel and both are in the system, so they warm up: ΔU int is positive.', kf:'The bullet is still moving after it comes out, so there is KE at f.' },
+      hints:['At i the bullet moves fast. At f it is still moving, but slower.', 'The KE the bullet loses becomes internal energy of the bullet and the gel.'],
+      why:'The bullet keeps some KE, and the KE it loses becomes internal energy as the bullet and the gel heat up.' },
+    { inside:['bullet'], ans:{ ki:5, w:-3, kf:2 }, by:'gel', rel:[['kf', '<', 'ki', 'The bullet comes out slower, so its final KE should be smaller than its initial KE.']],
+      tips:{ du:'The gel is outside the system, so its push on the bullet shows up as negative work instead of internal energy.', kf:'The bullet is still moving after it comes out, so there is KE at f.' },
+      hints:['The gel is outside the system. Which way does the gel push on the bullet?', 'The gel pushes backward while the bullet moves forward: negative work.'],
+      why:'With the gel outside, it pushes against the bullet’s motion and does negative work. The bullet keeps the rest as KE.' } ] },
+{ id:'bounce', scene:'bounce', title:'Dropped ball bounces',
+  desc:'A ball is held at rest and then dropped. It bounces off the floor and rises to a lower height, where it stops for an instant.',
+  assume:['No air resistance.', 'GPE = 0 when the ball is touching the floor.'],
+  objects:{ ball:'Ball', floor:'Floor', hand:'Hand', earth:'Earth' }, rub:'floor',
+  byTips:{ hand:'The hand lets go at the initial moment and doesn’t touch the ball after that.' },
+  systems:[
+    { inside:['ball', 'floor', 'hand', 'earth'], ans:{ gi:5, gf:3, du:2 }, rel:[['gf', '<', 'gi', 'The ball doesn’t bounce back as high as it started, so its final GPE should be smaller than its initial GPE.']],
+      tips:{ du:'When the ball squashes against the floor, some energy warms the ball and the floor. Both are in the system: ΔU int is positive.', kf:'At the top of the bounce the ball stops for an instant, so KE = 0.' },
+      hints:['Compare the heights at i and f. The ball is at rest at both moments.', 'The ball doesn’t get back to its starting height. The missing GPE warmed the ball and the floor.'],
+      why:'The ball ends lower, so it has less GPE. The missing energy warmed the ball and the floor during the bounce.' },
+    { inside:['ball', 'floor'], ans:{ w:2, du:2 }, by:'earth',
+      tips:{ du:'When the ball squashes against the floor, some energy warms the ball and the floor. Both are in the system: ΔU int is positive.', kf:'At the top of the bounce the ball stops for an instant, so KE = 0.' },
+      hints:['Earth is outside the system, so there is no GPE. Earth pulls down as the ball falls (energy in) and as it rises (energy out).', 'The ball falls farther than it rises, so overall Earth’s pull does positive work. That energy warms the ball and the floor.'],
+      why:'The ball falls farther than it rises, so overall Earth’s pull does positive work. That energy ends up as internal energy of the ball and the floor.' } ] },
+{ id:'car', scene:'car', title:'Car speeds up a hill',
+  desc:'A car starts from rest and speeds up as it drives up a hill. Its fuel counts as part of the car.',
+  assume:['Ignore air resistance and friction losses.', 'GPE = 0 at the car’s starting height.'],
+  objects:{ car:'Car', road:'Road', earth:'Earth' }, fuel:true,
+  byTips:{ road:'The road pushes on the tires, but the tires don’t slide on the road, so the road does no work.' },
+  systems:[
+    { inside:['car', 'road', 'earth'], ans:{ kf:2, gf:3, du:-5 },
+      tips:{ du:'The car burns fuel, so the chemical energy stored in the system goes DOWN. ΔU int is negative (drag it below the zero line).' },
+      hints:['At i the car is at rest at the bottom. At f it is moving and higher up. Where did that energy come from?', 'Burning fuel uses up internal (chemical) energy, so ΔU int is negative. It supplies both the KE and the GPE.'],
+      why:'The fuel’s chemical energy goes down (ΔU int is negative), and that energy becomes the car’s KE and GPE.' },
+    { inside:['car'], ans:{ w:-3, kf:2, du:-5 }, by:'earth',
+      tips:{ du:'The car burns fuel, so the chemical energy stored in the system goes DOWN. ΔU int is negative (drag it below the zero line).' },
+      hints:['Earth is outside the system, so there is no GPE. The car moves up while Earth pulls down. What kind of work is that?', 'Earth does negative work. The fuel’s energy drop (negative ΔU int) supplies the KE and also the energy Earth’s pull takes away.'],
+      why:'With Earth outside, Earth’s pull does negative work as the car climbs. The fuel’s energy drop covers that and the car’s KE.' } ] },
+{ id:'lift', scene:'lift', title:'Weightlifter press',
+  desc:'A weightlifter holds a barbell at rest on her shoulders, then pushes it up and holds it at rest overhead.',
+  assume:['GPE = 0 at the barbell’s starting height (her shoulders).', 'Her body stays at the same height.'],
+  objects:{ bar:'Barbell', lifter:'Lifter', earth:'Earth' }, fuel:true,
+  systems:[
+    { inside:['bar', 'lifter', 'earth'], ans:{ gf:4, du:-4 },
+      tips:{ du:'Her muscles use up chemical energy (from food), so internal energy goes DOWN: ΔU int is negative (drag it below the zero line).', kf:'She holds the bar still overhead at f, so KE = 0.' },
+      hints:['Everything is inside the system, so no work comes from outside. Where does the barbell’s GPE come from?', 'Her muscles use chemical energy, so ΔU int is negative, and that energy becomes GPE.'],
+      why:'Her muscles use up chemical energy (ΔU int is negative), and that energy becomes the barbell’s GPE.' },
+    { inside:['bar', 'earth'], ans:{ w:4, gf:4 }, by:'lifter',
+      tips:{ du:'The lifter is outside the system, so her muscles’ energy isn’t counted here. Her push on the bar is work instead.', kf:'She holds the bar still overhead at f, so KE = 0.' },
+      hints:['The lifter is outside the system. What does she do to the barbell?', 'She pushes up while the bar moves up: positive work. That energy becomes GPE.'],
+      why:'The lifter is outside, and her upward push on the rising bar is positive work. That energy becomes the bar’s GPE.' },
+    { inside:['bar', 'lifter'], ans:{ w:-4, du:-4 }, by:'earth',
+      tips:{ du:'Her muscles use up chemical energy, so internal energy goes DOWN: ΔU int is negative (drag it below the zero line).', kf:'She holds the bar still overhead at f, so KE = 0.' },
+      hints:['Earth is outside, so there is no GPE. The lifter is inside, so her muscles’ energy counts. Which way does Earth pull while the bar rises?', 'Earth pulls down while the bar moves up: negative work. Her muscles’ chemical energy (negative ΔU int) supplies the energy Earth’s pull takes away.'],
+      why:'Her muscles use up chemical energy (ΔU int is negative), and Earth’s pull takes that energy out of the system as negative work while the bar rises.' } ] },
+{ id:'turn', scene:'turn', title:'Car around a circular track',
+  desc:'A car drives around a flat circular track at a constant speed. <b>Initial:</b> the car on the right side of the track, heading toward you. <b>Final:</b> a quarter of a lap later, at the bottom of the track, heading to the left.',
+  assume:['The track is flat, so the car’s height doesn’t change.', 'Ignore air resistance and rolling resistance. The car’s speed stays constant.', 'GPE = 0 at road level.'],
+  objects:{ car:'Car', road:'Road', earth:'Earth' },
+  byTips:{ road:'The road’s friction pushes the car toward the center of the circle, at right angles to the car’s motion, so it does no work.', earth:'Earth pulls straight down, at right angles to the car’s motion on a flat track, so it does no work.' },
+  systems:[
+    { inside:['car', 'road', 'earth'], ans:{ ki:3, kf:3 }, rel:[['kf', '=', 'ki', 'The car’s speed is constant, so the KE bars at i and f should be the same height.']],
+      tips:{ gi:'The car stays at road level the whole way around, so its height doesn’t change and GPE = 0 at both moments.', gf:'The car stays at road level the whole way around, so its height doesn’t change and GPE = 0 at both moments.',
+        du:'The tires don’t slide on the road, and air resistance and rolling resistance are ignored, so nothing warms up. Internal energy doesn’t change.' },
+      hints:['Compare the car at i and at f. Is its speed different? Is its height different?', 'Same speed means the same KE. Same height means no change in GPE. Everything is in the system, so nothing outside does work.'],
+      why:'The car’s speed and height don’t change, so its KE stays the same and there is no GPE. Everything is in the system, so no work crosses the boundary.' },
+    { inside:['car'], ans:{ ki:3, kf:3 }, rel:[['kf', '=', 'ki', 'The car’s speed is constant, so the KE bars at i and f should be the same height.']],
+      tips:{ w:'The road’s friction points toward the center of the circle and Earth pulls straight down. Both are at right angles to the car’s motion, so neither one does work. (A push at right angles to the motion changes the direction, not the speed.)',
+        du:'The tires don’t slide on the road, and air resistance and rolling resistance are ignored, so nothing warms up. Internal energy doesn’t change.' },
+      hints:['The road and Earth are outside the system. Compare the direction of each push or pull with the direction the car is moving.', 'The road pushes the car toward the center of the circle, and Earth pulls straight down. The car moves along the circle. These are all at right angles to each other, so W = 0.'],
+      why:'The road’s sideways friction (which makes the car turn) and Earth’s pull are both at right angles to the car’s motion, so neither one does work. The speed doesn’t change, so the KE doesn’t change.' },
+    { inside:['car', 'earth'], ans:{ ki:3, kf:3 }, rel:[['kf', '=', 'ki', 'The car’s speed is constant, so the KE bars at i and f should be the same height.']],
+      tips:{ gi:'The car stays at road level the whole way around, so its height doesn’t change and GPE = 0 at both moments. (Earth is in the system, but there is no GPE at road level.)', gf:'The car stays at road level the whole way around, so its height doesn’t change and GPE = 0 at both moments. (Earth is in the system, but there is no GPE at road level.)',
+        w:'The road is outside the system. Its friction pushes the car toward the center of the circle, at right angles to the car’s motion, so it does no work. Earth is inside the system, so its pull isn’t work.',
+        du:'The tires don’t slide on the road, and air resistance and rolling resistance are ignored, so nothing warms up. Internal energy doesn’t change.' },
+      hints:['The road is outside the system. Which way does it push on the car, compared with the way the car is moving?', 'The road’s friction points toward the center of the circle while the car moves along the circle, at right angles. A force at right angles to the motion does no work, so W = 0.'],
+      why:'The road’s friction points toward the center of the circle, at right angles to the car’s motion, so it does no work. The speed and the height stay the same, so there is no change in KE or GPE.' } ] },
+{ id:'orbit', scene:'orbit', title:'Satellite in an elliptical orbit',
+  desc:'A satellite orbits Earth along an elongated (elliptical) path with its engines off. <b>Initial:</b> the satellite at its closest point to Earth. <b>Final:</b> half an orbit later, at its farthest point from Earth.',
+  assume:['No air resistance. The satellite’s engines are off.', 'GPE = 0 at the satellite’s closest point to Earth. Farther away than that, the system has GPE.'],
+  objects:{ sat:'Satellite', earth:'Earth' },
+  systems:[
+    { inside:['sat', 'earth'], ans:{ ki:4, kf:1, gf:3 }, rel:[['kf', '<', 'ki', 'The satellite moves much more slowly at its farthest point, so the final KE should be smaller than the initial KE.']],
+      tips:{ kf:'The satellite is still moving at its farthest point (it is slowest there, but it is not stopped), so there is some KE at f.', gf:'At its farthest point the satellite is far from Earth, which counts as “higher” than the GPE = 0 point at its closest approach, so there is GPE at f.', gi:'At its closest point the satellite is at the GPE = 0 point, so GPE = 0 at i.' },
+      hints:['At i the satellite is close to Earth and moving fast. At f it is far from Earth and moving slowly. Where is the GPE = 0 point?', 'The satellite gains GPE as it moves away from Earth and slows down. Both objects are in the system, so nothing outside does work: the KE it loses becomes the GPE it gains.'],
+      why:'The satellite gains GPE as it moves away from Earth, and exactly that much comes from its KE, so it slows down. Both objects are in the system, so no work crosses the boundary.' },
+    { inside:['sat'], ans:{ ki:4, w:-3, kf:1 }, by:'earth', rel:[['kf', '<', 'ki', 'The satellite moves much more slowly at its farthest point, so the final KE should be smaller than the initial KE.']],
+      tips:{ kf:'The satellite is still moving at its farthest point (it is slowest there, but it is not stopped), so there is some KE at f.' },
+      hints:['Earth is outside the system, so there is no GPE. As the satellite moves away from Earth, how does Earth’s pull compare with the way the satellite is moving?', 'Earth’s pull has a part pointing against the satellite’s motion as it moves outward: negative work. That work is the decrease in KE.'],
+      why:'With Earth outside, its pull does negative work as the satellite moves away, taking energy out of the system, so the satellite slows down. It still has some KE at the farthest point.' } ] }
+];
+const VKEYS = ['ki', 'gi', 'si', 'kf', 'gf', 'sf', 'du'];
+const PROPER = new Set(['earth', 'tarzan']);
+const lowerName = (ev, id) => PROPER.has(id) ? ev.objects[id] : ev.objects[id].toLowerCase();
+const theName = (ev, id) => PROPER.has(id) ? ev.objects[id] : 'the ' + ev.objects[id].toLowerCase();
+function listNames(ev, ids){ const n = ids.map((id, i) => i === 0 ? ev.objects[id] : lowerName(ev, id)); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }
+function sysLabel(ev, sys){ const all = Object.keys(ev.objects); if (sys.inside.length === all.length) return 'Everything: ' + all.map(id => lowerName(ev, id)).join(', ').replace(/, ([^,]*)$/, ' & $1');
+  return sys.inside.length === 1 ? ev.objects[sys.inside[0]] + ' only' : listNames(ev, sys.inside); }
+function pattern(sys){ const p = {}; for (const k of [...VKEYS, 'w']){ const v = sys.ans[k] || 0; p[k] = v > 0 ? '+' : v < 0 ? '-' : '0'; } return p; }
+const TOTAL = EVENTS.reduce((n, e) => n + e.systems.length, 0);
+
+/* ================= checking ================= */
+function vals(st){ const v = {}; for (const k of VKEYS){ const t = k === 'du' ? 'u' : k[0]; v[k] = st.cols[t] ? (st.v[k] || 0) : 0; } v.w = st.w || 0; return v; }
+function barMsg(k, want, x, ev, sys){
+  if (sys.tips && sys.tips[k]) return sys.tips[k];
+  const M = k === 'du' ? 'final' : k[1] === 'i' ? 'initial' : 'final', t = k === 'du' ? 'u' : k[0], earthIn = sys.inside.includes('earth');
+  if (t === 'k') return want === '+' ? `At the ${M} moment something in the system is moving, so the system has kinetic energy.` : `At the ${M} moment nothing in the system is moving (it is at rest, at least for an instant), so KE = 0.`;
+  if (t === 'g'){
+    if (want === '0' && !earthIn) return 'GPE is stored between an object and Earth, so Earth must be in the system. Earth is outside this system, so its pull shows up as work instead.';
+    if (want === '0') return `At the ${M} moment the object is on the dashed GPE = 0 line, so GPE = 0.`;
+    return `At the ${M} moment the object is above the dashed GPE = 0 line, and Earth is in the system, so the system has GPE.`;
+  }
+  if (t === 's'){
+    const E = ev.elastic, en = E ? lowerName(ev, E) : '';
+    if (want === '0'){ if (!E) return 'Nothing in this event stretches or squashes like a spring, so there is no elastic energy.';
+      if (!sys.inside.includes(E)) return `Elastic energy is stored in a stretched or squashed object, and that object has to be inside the system. The ${en} is outside this system.`;
+      return `At the ${M} moment the ${en} isn’t stretched or squashed, so it stores no elastic energy.`; }
+    return `At the ${M} moment the ${en} is stretched or squashed, and it is inside the system, so the system has elastic energy.`;
+  }
+  const Rb = ev.rub;
+  if (want === '0'){
+    if (x > 0 && Rb && !sys.inside.includes(Rb)) return `The ${lowerName(ev, Rb)} is outside the system, so its rubbing shows up as negative work instead of internal energy.`;
+    if (x > 0) return 'Nothing in the system rubs, scrapes or gets squashed, so its internal energy doesn’t change. (Friction and air resistance are ignored here.)';
+    return 'Nothing in the system uses up fuel or food energy, so ΔU int isn’t negative.';
+  }
+  if (want === '+') return x < 0 ? 'Rubbing and squashing warm things up, so internal energy goes UP: ΔU int should be positive (above the zero line).' : 'Objects in the system rub or get squashed, so they warm up: ΔU int is positive (above the zero line).';
+  return x > 0 ? 'Using fuel or muscle energy uses up chemical energy, so internal energy goes DOWN: ΔU int should be negative (below the zero line).' : 'The system uses up chemical energy (fuel or food), so its internal energy goes down: ΔU int is negative (below the zero line).';
+}
+function evaluate(ev, sys, st){
+  const v = vals(st), want = pattern(sys), issues = [], outside = Object.keys(ev.objects).filter(o => !sys.inside.includes(o));
+  const tip = k => sys.tips && sys.tips[k];
+  // bars first (they show how the system was read), then work, then comparisons, then the block count
+  for (const k of VKEYS){ const w = want[k], x = v[k], ok = w === '+' ? x > 0 : w === '-' ? x < 0 : x === 0; if (!ok) issues.push({ key:k, msg:barMsg(k, w, x, ev, sys) }); }
+  if (want.w === '0' && v.w !== 0) issues.push({ key:'w', msg:tip('w') || (outside.length ? (st.by && ev.byTips && ev.byTips[st.by]) || 'Nothing outside the system pushes or pulls on it while it moves, so no energy crosses the boundary: no work.' : 'Every object in this event is inside the system, so nothing outside can do work on it.') });
+  else if (want.w !== '0' && v.w === 0) issues.push({ key:'w', msg:'Something outside the system pushes or pulls on an object inside while it moves. That carries energy across the boundary, so add work.' });
+  else if (want.w === '+' && v.w < 0) issues.push({ key:'w', msg:'Check the direction of the work. The outside push or pull is in the same direction as the motion, so energy goes INTO the system: the work is positive.' });
+  else if (want.w === '-' && v.w > 0) issues.push({ key:'w', msg:'Check the direction of the work. The outside push or pull is against the motion, so energy goes OUT of the system: the work is negative.' });
+  else if (want.w !== '0'){
+    if (!st.by) issues.push({ key:'by', msg:'Pick which outside object does the work in “Work done by”.' });
+    else if (st.by !== sys.by) issues.push({ key:'by', msg:(ev.byTips && ev.byTips[st.by]) || `${theName(ev, st.by).replace(/^t/, 'T')} isn’t the outside object doing the work here. Which outside object pushes or pulls on the system while it moves?` });
+  }
+  for (const [a, op, b, msg, k] of sys.rel || []){ const A = v[a], B = v[b], ok = op === '<' ? A < B : op === '>' ? A > B : op === '*' ? A === k*B : A === B; if (!ok) issues.push({ key:a, msg }); }
+  const L = v.ki + v.gi + v.si, R = v.kf + v.gf + v.sf + v.du;
+  if (L + v.w !== R) issues.push({ key:'bal', msg:v.w ? `Count the blocks. Initial (${L}) + work (${fmtN(v.w)}) should equal final (${R}). Right now ${L} + ${par(v.w)} = ${L + v.w}, not ${R}.` : `Count the blocks. With no work, the initial total (${L}) should equal the final total (${R}).` });
+  return issues;
+}
+const fmtN = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
+const par = n => n < 0 ? '(−' + Math.abs(n) + ')' : String(n);
+
+/* ================= saved state ================= */
+const STORE = 'hsi-energy-bar-charts-v1';
+let S = { ev:0, sys:{}, charts:{}, status:{}, name:'' };
+try { const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && typeof j === 'object' && j.charts) S = Object.assign(S, j); } catch (e){}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e){} }
+const blank = () => ({ cols:{ k:false, g:false, s:false, u:false }, v:{ ki:0, gi:0, si:0, kf:0, gf:0, sf:0, du:0 }, w:0, by:'' });
+const keyOf = (e, s) => EVENTS[e].id + ':' + s;
+function chartOf(e, s){ const k = keyOf(e, s); if (!S.charts[k]) S.charts[k] = blank(); return S.charts[k]; }
+function statusOf(e, s){ const k = keyOf(e, s); if (!S.status[k]) S.status[k] = { done:null, checks:0, hints:0, at:0, redone:false, half:false, first:'' }; return S.status[k]; }
+/* ---- redo for half credit ----
+   A system counts as missed when the student checked it or looked at the answer but never got it right, and it hasn't been redone yet.
+   Redo wipes that system (chart, checks, hints) and marks it redone. Getting it right on the redo is worth half a point. A system can be redone once. */
+let redoArmed = 0;
+const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+const ptsOf = stt => stt.done === 'correct' ? (stt.half ? 0.5 : 1) : 0;
+const isMissed = stt => stt.done !== 'correct' && !stt.redone && (stt.done === 'shown' || stt.checks > 0);
+function missedList(){ const out = []; EVENTS.forEach((e, i) => e.systems.forEach((_, j) => { if (isMissed(statusOf(i, j))) out.push([i, j]); })); return out; }
+function answerChart(sys){ const st = blank(); for (const k of VKEYS){ const v = sys.ans[k] || 0; if (v){ st.v[k] = v; st.cols[k === 'du' ? 'u' : k[0]] = true; } } st.w = sys.ans.w || 0; st.by = st.w ? sys.by : ''; return st; }
+
+/* ================= chart (LOL diagram) ================= */
+const NS = 'http://www.w3.org/2000/svg', VBW = 640, VBH = 356, BK = 22, NUP = 6, NDN = 6, YT = 58, Y0 = YT + NUP*BK, YB = Y0 + NDN*BK;
+const PNL = { i:{ x:4, w:230 }, m:{ x:240, w:160 }, f:{ x:406, w:230 } }, CW = 42, CG = 12, MX = 320, CIR = { y:86, r:46 }, CHY = 286;
+const TYPE = { k:{ s:'KE', cls:'ke', name:'kinetic energy' }, g:{ s:'GPE', cls:'gpe', name:'gravitational potential energy' }, s:{ s:'EPE', cls:'epe', name:'elastic potential energy' }, u:{ s:'ΔU', cls:'du', name:'internal energy change' } };
+const vKey = (t, side) => t === 'u' ? 'du' : t + side;
+const rangeOf = key => (key === 'du' || key === 'w') ? [-NDN, NUP] : [0, NUP];
+function el(tag, attrs, parent, text){ const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+function layoutCols(st){
+  const L = ['k', 'g', 's'].filter(t => st.cols[t]), R = ['k', 'g', 's', 'u'].filter(t => st.cols[t]);
+  const place = (list, P, side) => { const n = list.length, w = n*CW + (n - 1)*CG, x0 = P.x + (P.w - w)/2; return list.map((t, i) => ({ t, side, key:vKey(t, side), x:x0 + i*(CW + CG) })); };
+  return [...place(L, PNL.i, 'i'), ...place(R, PNL.f, 'f')];
+}
+function wrapText(s, maxCh){ const words = s.split(' '), lines = []; let cur = ''; for (const w of words){ if ((cur + ' ' + w).trim().length > maxCh && cur){ lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) lines.push(cur); return lines; }
+function renderChart(svg, st, ev, sys, o){
+  o = o || {};
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
+  for (const side of ['i', 'f']){ const P = PNL[side];
+    el('rect', { x:P.x, y:28, width:P.w, height:YB - 28 + 28, rx:10, class:'pn' }, svg);
+    el('text', { x:P.x + P.w/2, y:19, class:'pt' }, svg, side === 'i' ? 'Initial' : 'Final');
+    for (let j = -NDN; j <= NUP; j++){ if (!j) continue; const y = Y0 - j*BK; el('line', { x1:P.x + 8, x2:P.x + P.w - 8, y1:y, y2:y, class:'gl' }, svg); } }
+  const cols = layoutCols(st);
+  if (!cols.length) el('text', { x:PNL.i.x + PNL.i.w/2, y:Y0 - 40, class:'empty' }, svg, 'Add a kind of energy');
+  for (const col of cols){
+    const T = TYPE[col.t], v = st.v[col.key] || 0, [mn, mx] = rangeOf(col.key);
+    const g = el('g', { class:'col', 'data-key':col.key }, svg);
+    if (o.interactive){ g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', `${col.side === 'i' ? 'Initial' : 'Final'} ${T.name}, in blocks`); g.setAttribute('aria-valuemin', mn); g.setAttribute('aria-valuemax', mx); g.setAttribute('aria-valuenow', v); }
+    const laneTop = YT - 4, laneBot = col.t === 'u' ? YB + 4 : Y0;
+    el('rect', { x:col.x, y:laneTop, width:CW, height:laneBot - laneTop, rx:5, class:'lane' + (o.hl === col.key ? ' hl' : '') }, g);
+    const h = el('text', { x:col.x + CW/2, y:46, class:'ch ' + T.cls }, g, T.s);
+    if (col.t === 'u') el('tspan', { dy:'3', 'font-size':'10' }, h, 'int'); else el('tspan', { dy:'3', 'font-size':'10' }, h, col.side);
+    for (let i = 0; i < Math.abs(v); i++){ const y = v > 0 ? Y0 - (i + 1)*BK + 1.5 : Y0 + i*BK + 1.5; el('rect', { x:col.x + 4, y, width:CW - 8, height:BK - 3, rx:3, class:'blk ' + T.cls }, g); }
+    el('text', { x:col.x + CW/2, y:v > 0 ? Y0 - v*BK - 6 : v < 0 ? Y0 + Math.abs(v)*BK + 16 : Y0 - 6, class:'vl' }, g, v < 0 ? '−' + Math.abs(v) : String(v));
+    el('rect', { x:col.x - 4, y:laneTop - 18, width:CW + 8, height:laneBot - laneTop + 36, class:'hit' }, g);
+  }
+  for (const side of ['i', 'f']){ const P = PNL[side]; el('line', { x1:P.x + 6, x2:P.x + P.w - 6, y1:Y0, y2:Y0, class:'zl' }, svg); }
+  // middle: the system "O" on top, the work arrow underneath (up into the circle = +, down out of it = -), the outside object at the bottom
+  el('rect', { x:PNL.m.x, y:28, width:PNL.m.w, height:YB - 28 + 28, rx:10, class:'pm' + (o.hl === 'w' || o.hl === 'by' ? ' hl' : '') }, svg);
+  el('text', { x:MX, y:19, class:'pt' }, svg, 'System');
+  el('circle', { cx:MX, cy:CIR.y, r:CIR.r, class:'sc' }, svg);
+  const names = sys.inside.map(id => ev.objects[id]), fs = names.length > 4 ? 10.5 : names.length > 3 ? 11.5 : 12.5, sp = names.length > 4 ? 12 : names.length > 3 ? 13 : 15;
+  names.forEach((nm, i) => el('text', { x:MX, y:CIR.y + (i - (names.length - 1)/2)*sp + fs*0.36, class:'sn', 'font-size':fs }, svg, nm));
+  const cb = CIR.y + CIR.r, n = Math.abs(st.w || 0);
+  if (n){
+    const label = st.by ? ev.objects[st.by] : 'Who does it?', cw = Math.max(70, label.length*7.4 + 22);
+    let farY, midY;
+    if (st.w > 0){ el('polygon', { points:`${MX - 21},${cb + 14} ${MX + 21},${cb + 14} ${MX},${cb + 1}`, class:'ah' }, svg);
+      for (let i = 0; i < n; i++) el('rect', { x:MX - 15, y:cb + 14 + i*BK + 1.5, width:30, height:BK - 3, rx:3, class:'blk w' }, svg);
+      farY = cb + 14 + n*BK; midY = cb + 14 + n*BK/2; }
+    else { for (let i = 0; i < n; i++) el('rect', { x:MX - 15, y:cb + 1 + i*BK + 1.5, width:30, height:BK - 3, rx:3, class:'blk w' }, svg);
+      const hb = cb + 1 + n*BK; el('polygon', { points:`${MX - 21},${hb} ${MX + 21},${hb} ${MX},${hb + 14}`, class:'ah' }, svg);
+      farY = hb + 14; midY = cb + 1 + n*BK/2; }
+    if (farY < CHY - 3) el('line', { x1:MX, x2:MX, y1:farY + 1, y2:CHY - 1, class:'conn' }, svg);
+    el('rect', { x:MX - cw/2, y:CHY, width:cw, height:22, rx:11, class:'chip' + (st.by ? '' : ' empty-chip') }, svg);
+    el('text', { x:MX, y:CHY + 15.5, class:'chipt' }, svg, label);
+    el('text', { x:MX - 22, y:midY + 4, class:'wl' }, svg, 'W = ' + fmtN(st.w));
+  } else { el('text', { x:MX, y:196, class:'w0' }, svg, 'W = 0'); el('text', { x:MX, y:214, class:'w0s' }, svg, 'no work'); }
+  const out = Object.keys(ev.objects).filter(id => !sys.inside.includes(id)).map(id => ev.objects[id]);
+  const lines = wrapText(out.length ? 'Outside: ' + out.join(', ') : 'Nothing is outside', 26);
+  lines.slice(0, 2).forEach((ln, i) => el('text', { x:MX, y:CHY + 40 + i*13, class:'ot' }, svg, ln));
+}
+
+/* ================= page state + UI ================= */
+let EI = clamp(S.ev | 0, 0, EVENTS.length - 1), SI = 0, SC = null, tNow = 0, playing = false, lastTs = 0, hl = null, dragKey = null, focusKey = null;
+const fbMem = {};
+const ev = () => EVENTS[EI], sys = () => ev().systems[SI], chart = () => chartOf(EI, SI), status = () => statusOf(EI, SI);
+const cv = $('sceneCv'), cx = cv.getContext('2d'), svg = $('chart');
+let cssW = 640, dpr = 1;
+
+function sizeCanvas(){ const w = cv.clientWidth || 640; dpr = Math.min(3, window.devicePixelRatio || 1); cssW = w; cv.width = Math.round(w*dpr); cv.height = Math.round(w*9/16*dpr); drawScene(); }
+function paintScene(c, sc, t, w, scale, opts){
+  const k = w/640; c.setTransform(scale*k, 0, 0, scale*k, 0, 0); c.clearRect(0, 0, 640, 360);
+  sc.bg(c);
+  if (sc.zero){ c.save(); c.setLineDash([7, 6]); seg(c, 0, sc.zero.y, 640, sc.zero.y, C.ink2, 1.4); c.restore();
+    txt(c, sc.zero.text, sc.zero.right ? 632 : 8, sc.zero.y - 6, { size:12, bold:true, col:C.ink2, halo:C.panel, align:sc.zero.right ? 'right' : 'left' }); }
+  if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ const s = sc.st(tt); c.save(); c.globalAlpha = 0.28; sc.fg(c, s, true); c.restore(); } }
+  sc.fg(c, sc.st(t), false);
+  if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ const p = sc.track(sc.st(tt)), off = sc.tagOff || [-20, -30], x = clamp(p[0] + off[0], 12, 628), y = clamp(p[1] + off[1], 12, 348);
+    disc(c, x, y, 10, C.panel); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 10, 0, TAU); c.stroke(); txt(c, L, x, y + 4.5, { size:13, bold:true, align:'center' }); } }
+  let chipTxt = '';
+  if (Math.abs(t - sc.ti) < 0.02) chipTxt = 'Initial moment (i)'; else if (Math.abs(t - sc.tf) < 0.02) chipTxt = 'Final moment (f)'; else if (sc.slow) chipTxt = 'Slow motion';
+  if (chipTxt){ c.font = `700 12px ${FONT}`; const w2 = c.measureText(chipTxt).width + 18; c.fillStyle = C.panel; rr(c, 640 - w2 - 8, 8, w2, 22, 11); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1; c.stroke(); txt(c, chipTxt, 640 - w2/2 - 8, 23, { size:12, bold:true, align:'center' }); }
+}
+function drawScene(){ if (!SC) return; paintScene(cx, SC, tNow, cssW, dpr, { ghosts:$('ghostChk').checked }); }
+function setTime(t){ tNow = clamp(t, 0, SC.T); $('tl').value = Math.round(tNow/SC.T*1000); drawScene(); }
+function placeMarks(){ for (const [id, t] of [['markI', SC.ti], ['markF', SC.tf]]){ const f = t/SC.T; $(id).style.left = `calc(10px + (100% - 20px) * ${f.toFixed(4)})`; } }
+function play(){ if (!SC) return; if (tNow >= SC.T - 1e-3) tNow = 0; playing = true; lastTs = 0; $('playBtn').textContent = 'Pause'; requestAnimationFrame(tick); }
+function pause(){ playing = false; $('playBtn').textContent = 'Play'; }
+function tick(ts){ if (!playing) return; if (lastTs) tNow += Math.min(0.05, (ts - lastTs)/1000); lastTs = ts;
+  if (tNow >= SC.T){ tNow = SC.T; setTime(tNow); pause(); return; } setTime(tNow); requestAnimationFrame(tick); }
+
+function fillEventSelect(){
+  const sel = $('evSel'); sel.innerHTML = '';
+  EVENTS.forEach((e, i) => { const done = e.systems.filter((_, j) => statusOf(i, j).done === 'correct').length, n = e.systems.length;
+    const o = document.createElement('option'); o.value = i; o.textContent = `${i + 1}. ${e.title}${done === n ? '  ★' : done ? `  (${done}/${n})` : ''}`; sel.appendChild(o); });
+  sel.value = EI;
+}
+function fillSystemSelect(){
+  const sel = $('sysSel'); sel.innerHTML = '';
+  ev().systems.forEach((s, j) => { const d = statusOf(EI, j).done, o = document.createElement('option'); o.value = j; o.textContent = sysLabel(ev(), s) + (d === 'correct' ? (statusOf(EI, j).half ? '  ✓ (½)' : '  ✓') : d === 'shown' ? '  (shown)' : statusOf(EI, j).redone ? '  ↻ redo' : ''); sel.appendChild(o); });
+  sel.value = SI;
+}
+function selectEvent(i, auto){
+  EI = clamp(i, 0, EVENTS.length - 1); S.ev = EI; SI = clamp(S.sys[ev().id] | 0, 0, ev().systems.length - 1); hl = null; save();
+  SC = sceneOf(ev().scene); pause();
+  $('evDesc').innerHTML = `<b>${EI + 1}.</b> ${ev().desc}`; cv.setAttribute('aria-label', 'Animation: ' + ev().desc.replace(/<[^>]+>/g, ''));
+  $('assume').innerHTML = ev().assume.map(a => `<li>${a}</li>`).join('');
+  fillEventSelect(); fillSystemSelect(); placeMarks(); setTime(0); renderAll();
+  if (auto && !REDUCE) play(); else setTime(SC.ti);
+}
+function selectSystem(j){ SI = clamp(j, 0, ev().systems.length - 1); S.sys[ev().id] = SI; hl = null; save(); fillSystemSelect(); renderAll(); }
+
+function eqParts(st){
+  const v = vals(st), Ls = [], Ln = [], Rs = [], Rn = [];
+  for (const [k, s] of [['ki', 'KE<sub>i</sub>'], ['gi', 'GPE<sub>i</sub>'], ['si', 'EPE<sub>i</sub>']]) if (v[k]){ Ls.push(s); Ln.push(v[k]); }
+  if (v.w){ Ls.push('W'); Ln.push(v.w); }
+  for (const [k, s] of [['kf', 'KE<sub>f</sub>'], ['gf', 'GPE<sub>f</sub>'], ['sf', 'EPE<sub>f</sub>'], ['du', 'ΔU<sub>int</sub>']]) if (v[k]){ Rs.push(s); Rn.push(v[k]); }
+  const L = v.ki + v.gi + v.si + v.w, R = v.kf + v.gf + v.sf + v.du;
+  return { Ls, Ln, Rs, Rn, L, R };
+}
+function renderEq(){
+  const p = eqParts(chart()), num = a => a.length ? a.map((n, i) => i ? par(n) : (n < 0 ? '−' + Math.abs(n) : n)).join(' + ') : '0';
+  const ok = p.L === p.R, any = p.Ls.length || p.Rs.length;
+  if (!any){ $('eq').innerHTML = '<div class="bal no">Your energy equation appears here as you build the chart.</div>'; return; }
+  $('eq').innerHTML = `<div class="sym">${p.Ls.length ? p.Ls.join(' + ') : '0'} = ${p.Rs.length ? p.Rs.join(' + ') : '0'}</div>` +
+    `<div class="num">${num(p.Ln)} = ${num(p.Rn)}</div>` +
+    `<div class="bal ${ok ? 'ok' : 'no'}">${ok ? `Totals match: ${p.L} = ${p.R}` : `Totals don’t match yet: ${p.L} ≠ ${p.R}`}</div>`;
+}
+function renderWork(){
+  const st = chart(), out = Object.keys(ev().objects).filter(id => !sys().inside.includes(id));
+  $('wOut').textContent = 'W = ' + fmtN(st.w); $('wMinus').disabled = st.w <= -NDN; $('wPlus').disabled = st.w >= NUP;
+  const sel = $('bySel'); sel.innerHTML = '';
+  const first = document.createElement('option'); first.value = ''; first.textContent = out.length ? (st.w ? 'Choose…' : 'Add work first') : 'Nothing is outside'; sel.appendChild(first);
+  for (const id of out){ const o = document.createElement('option'); o.value = id; o.textContent = ev().objects[id]; sel.appendChild(o); }
+  if (st.by && !out.includes(st.by)) st.by = '';
+  sel.value = st.by || ''; sel.disabled = !st.w || !out.length;
+}
+function renderFeedback(){
+  const k = keyOf(EI, SI), f = fbMem[k], box = $('feedback'), stt = status();
+  box.className = 'feedback'; box.innerHTML = '';
+  if (f){ box.classList.add(f.kind); box.innerHTML = f.html; return; }
+  if (stt.done === 'correct'){ box.classList.add('good'); box.innerHTML = `<p><strong>Correct!</strong> ${sys().why}</p>`; }
+  else if (stt.done === 'shown'){ box.classList.add('hint'); box.innerHTML = `<p><strong>Answer shown.</strong> ${sys().why}</p>`; }
+}
+function renderButtons(){
+  const stt = status(), hs = sys().hints || [];
+  $('hintBtn').textContent = stt.hints >= hs.length ? 'Show hints' : stt.hints ? 'Another hint' : 'Hint';
+  $('showBtn').disabled = !(stt.checks >= 3 && stt.done !== 'correct');
+  $('showBtn').title = stt.done === 'correct' ? 'You already got this one' : stt.checks >= 3 ? 'Show one correct chart (no point)' : `Available after 3 checks (${stt.checks} so far)`;
+}
+function renderTallies(){
+  let pts = 0, stars = 0; EVENTS.forEach((e, i) => { let all = true; e.systems.forEach((_, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done !== 'correct') all = false; }); if (all) stars++; });
+  $('points').textContent = fmtPts(pts); $('pointsMax').textContent = TOTAL; $('evTally').textContent = `${stars} / ${EVENTS.length}`;
+  const here = ev().systems.filter((_, j) => statusOf(EI, j).done === 'correct').length; $('sysTally').textContent = `${here} / ${ev().systems.length}`;
+  const miss = missedList(), redoing = [].concat(...EVENTS.map((e, i) => e.systems.map((_, j) => statusOf(i, j)))).filter(x => x.redone && x.done !== 'correct' && x.done !== 'shown').length;
+  $('redoScore').textContent = `Your score: ${fmtPts(pts)} of ${TOTAL} points`;
+  $('redoInfo').textContent = miss.length ? `You checked ${miss.length} system${miss.length === 1 ? '' : 's'} but didn’t get ${miss.length === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${miss.length === 1 ? 'it' : 'them'} from a clean chart and earn half a point for each one you get right. You can redo each system once.`
+    : redoing ? `${redoing} system${redoing === 1 ? ' is' : 's are'} waiting for your redo. Pick ${redoing === 1 ? 'it' : 'one'} from the lists at the top (marked ↻ redo). Each correct redo is worth half a point.`
+    : 'Nothing to redo right now. Systems you haven’t tried yet are still worth a full point.';
+  $('redoBtn').disabled = !miss.length; if (!redoArmed) $('redoBtn').textContent = 'Redo the ones I missed';
+}
+function renderPalette(){ const st = chart(); document.querySelectorAll('.pal').forEach(b => b.setAttribute('aria-pressed', st.cols[b.dataset.type] ? 'true' : 'false')); }
+function renderAll(){
+  const st = chart();
+  renderChart(svg, st, ev(), sys(), { interactive:true, hl });
+  $('sysName').textContent = 'System: ' + sysLabel(ev(), sys());
+  renderPalette(); renderWork(); renderEq(); renderButtons(); renderFeedback(); renderTallies();
+  if (focusKey){ const g = svg.querySelector(`[data-key="${focusKey}"]`); if (g) try { g.focus({ preventScroll:true }); } catch (e){} }
+  if (dragKey){ const g = svg.querySelector(`[data-key="${dragKey}"]`); if (g) g.classList.add('drag'); }
+}
+function changed(){ delete fbMem[keyOf(EI, SI)]; hl = null; save(); renderAll(); }
+
+/* chart interaction */
+function svgY(e){ const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()).y : 0; }
+function valueAt(y, key){ const x = (Y0 - y)/BK, v = x > 0 ? Math.ceil(x - 0.25) : x < 0 ? -Math.ceil(-x - 0.25) : 0, [mn, mx] = rangeOf(key); return clamp(v, mn, mx); }
+function setVal(key, v){ const st = chart(); if (st.v[key] === v) return false; st.v[key] = v; return true; }
+svg.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('[data-key]'); if (!g) return; e.preventDefault(); dragKey = g.dataset.key; focusKey = dragKey;
+  try { svg.setPointerCapture(e.pointerId); } catch (err){} setVal(dragKey, valueAt(svgY(e), dragKey)); changed(); });
+svg.addEventListener('pointermove', e => { if (!dragKey) return; if (setVal(dragKey, valueAt(svgY(e), dragKey))) changed(); });
+const endDrag = e => { if (!dragKey) return; dragKey = null; try { svg.releasePointerCapture(e.pointerId); } catch (err){} renderAll(); };
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+svg.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-key]'); if (!g) return; const key = g.dataset.key, st = chart(), [mn, mx] = rangeOf(key); let v = st.v[key] || 0;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') v++; else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') v--; else if (e.key === 'Home') v = 0; else if (e.key === 'PageUp') v = mx; else if (e.key === 'PageDown') v = mn; else return;
+  e.preventDefault(); focusKey = key; if (setVal(key, clamp(v, mn, mx))) changed(); });
+svg.addEventListener('focusin', e => { const g = e.target.closest && e.target.closest('[data-key]'); focusKey = g ? g.dataset.key : null; });
+svg.addEventListener('focusout', () => { setTimeout(() => { if (!svg.contains(document.activeElement)) focusKey = null; }, 0); });
+
+document.querySelectorAll('.pal').forEach(b => b.addEventListener('click', () => { const t = b.dataset.type, st = chart(); st.cols[t] = !st.cols[t];
+  if (!st.cols[t]){ if (t === 'u') st.v.du = 0; else { st.v[t + 'i'] = 0; st.v[t + 'f'] = 0; } } changed(); }));
+$('wMinus').addEventListener('click', () => { const st = chart(); st.w = clamp(st.w - 1, -NDN, NUP); if (!st.w) st.by = ''; changed(); });
+$('wPlus').addEventListener('click', () => { const st = chart(); st.w = clamp(st.w + 1, -NDN, NUP); if (!st.w) st.by = ''; changed(); });
+$('bySel').addEventListener('change', e => { chart().by = e.target.value; changed(); });
+$('clearBtn').addEventListener('click', () => { S.charts[keyOf(EI, SI)] = blank(); changed(); });
+$('checkBtn').addEventListener('click', () => {
+  const stt = status(), issues = evaluate(ev(), sys(), chart()), k = keyOf(EI, SI); stt.checks++;
+  if (!issues.length){ const first = stt.done !== 'correct' && stt.done !== 'shown'; if (first){ stt.done = 'correct'; stt.at = stt.checks; stt.half = !!stt.redone; }
+    fbMem[k] = { kind:'good', html:`<p><strong>Correct!${first ? (stt.half ? ' +½ point (redo).' : ' +1 point.') : ''}</strong> ${sys().why}</p>` }; hl = null; }
+  else { fbMem[k] = { kind:'bad', html:`<p><strong>Not yet.</strong> ${issues[0].msg}</p>${issues.length > 1 ? '<p class="more">Fix this first. There is more to check after it.</p>' : ''}${stt.checks >= 3 && stt.done !== 'correct' ? '<p class="more">Stuck? You can use a hint, or “Show answer” (no point).</p>' : ''}` };
+    hl = stt.checks >= 2 ? (issues[0].key === 'bal' ? null : issues[0].key) : null; }
+  save(); fillEventSelect(); fillSystemSelect(); renderAll();
+});
+$('hintBtn').addEventListener('click', () => { const stt = status(), hs = sys().hints || []; if (stt.hints < hs.length) stt.hints++;
+  fbMem[keyOf(EI, SI)] = { kind:'hint', html:hs.slice(0, stt.hints).map((h, i) => `<p><strong>Hint ${i + 1}.</strong> ${h}</p>`).join('') }; save(); renderAll(); });
+$('showBtn').addEventListener('click', () => { const stt = status(); if (stt.done !== 'correct') stt.done = 'shown'; S.charts[keyOf(EI, SI)] = answerChart(sys());
+  fbMem[keyOf(EI, SI)] = { kind:'hint', html:`<p><strong>Here is one correct chart.</strong> ${sys().why}</p><p class="more">Other block sizes can also be right, as long as the same bars are there and the totals match.</p>` }; hl = null; save(); fillEventSelect(); fillSystemSelect(); renderAll(); });
+
+$('evSel').addEventListener('change', e => selectEvent(+e.target.value, true));
+$('sysSel').addEventListener('change', e => selectSystem(+e.target.value));
+$('playBtn').addEventListener('click', () => playing ? pause() : play());
+$('tl').addEventListener('input', e => { pause(); setTime(+e.target.value/1000*SC.T); });
+$('markI').addEventListener('click', () => { pause(); setTime(SC.ti); });
+$('markF').addEventListener('click', () => { pause(); setTime(SC.tf); });
+$('ghostChk').addEventListener('change', drawScene);
+
+/* redo the missed ones */
+$('redoBtn').addEventListener('click', () => { const b = $('redoBtn'), miss = missedList(); if (!miss.length) return;
+  if (!redoArmed){ redoArmed = 1; b.textContent = `Click again to reset ${miss.length} system${miss.length === 1 ? '' : 's'}`; setTimeout(() => { redoArmed = 0; renderTallies(); }, 5000); return; }
+  redoArmed = 0;
+  for (const [i, j] of miss){ const k = keyOf(i, j), old = S.status[k]; S.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' }; S.charts[k] = blank(); delete fbMem[k]; }
+  save(); fillEventSelect(); fillSystemSelect(); renderAll();
+  $('redoInfo').textContent = `${miss.length} system${miss.length === 1 ? ' was' : 's were'} reset. They are marked ↻ redo in the system list.`; });
+
+/* name, reset */
+const nameIn = $('nameIn'); nameIn.value = S.name || '';
+nameIn.addEventListener('input', () => { S.name = nameIn.value; save(); });
+let resetArmed = 0;
+$('resetBtn').addEventListener('click', () => { const b = $('resetBtn');
+  if (Date.now() - resetArmed > 4000){ resetArmed = Date.now(); b.textContent = 'Click again to erase everything'; setTimeout(() => { if (Date.now() - resetArmed >= 3900) b.textContent = 'Start over'; }, 4000); return; }
+  resetArmed = 0; b.textContent = 'Start over'; S.charts = {}; S.status = {}; S.sys = {}; for (const k in fbMem) delete fbMem[k]; save(); PDFX.newSession(STORE); fillEventSelect(); selectEvent(EI, false); $('pdfNote').textContent = 'All charts erased.'; });
+
+/* theme changes */
+function retheme(){ readColors(); drawScene(); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme); } catch (e){}
+new MutationObserver(retheme).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+let rq = 0; new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; sizeCanvas(); }); }).observe(cv);
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', '≠':'is not', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•', '★':'*' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* pictures for the PDF: the event (with its i and f snapshots) and each chart, in the light theme */
+function scenePic(e){
+  const sc = sceneOf(EVENTS[e].scene), w = 640, h = 360, c2 = document.createElement('canvas'); c2.width = w*2; c2.height = h*2;
+  const ctx = c2.getContext('2d');
+  try { PDFX.light(() => { readColors(); paintScene(ctx, sc, sc.tf, w, 2, { ghosts:true }); }); return PDFX.canvasPic(c2, 2); }
+  finally { readColors(); drawScene(); }
+}
+async function chartPic(e, s){
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-10000px;top:0;width:640px;';
+  const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'lol'); box.appendChild(sv); document.body.appendChild(box);
+  try { renderChart(sv, chartOf(e, s), EVENTS[e], EVENTS[e].systems[s], {}); return await PDFX.svgPic(sv, { width:VBW, height:VBH }); }
+  finally { box.remove(); }
+}
+function eqText(st){ const p = eqParts(st), strip = a => a.map(s => s.replace(/<sub>(.*?)<\/sub>/g, '$1')), num = a => a.length ? a.map((n, i) => i ? par(n) : n).join(' + ') : '0';
+  return `${p.Ls.length ? strip(p.Ls).join(' + ') : '0'} = ${p.Rs.length ? strip(p.Rs).join(' + ') : '0'}     (${num(p.Ln)} = ${num(p.Rn)})`; }
+function started(e, s){ const st = S.charts[keyOf(e, s)], stt = S.status[keyOf(e, s)]; return !!((stt && (stt.checks || stt.done || stt.hints)) || (st && (st.w || Object.values(st.cols).some(Boolean)))); }
+function resultText(e, s){ const stt = statusOf(e, s); if (stt.done === 'correct') return stt.half ? `Correct on redo, half credit (check ${stt.at})` : `Correct (check ${stt.at})`; if (stt.done === 'shown') return stt.redone ? 'Answer shown again on redo' : 'Answer shown'; if (stt.redone && !stt.checks) return `Reset for redo (was: ${stt.first})`; if (stt.checks) return `Not yet correct`; return started(e, s) ? 'Started, not checked' : 'Not started'; }
+async function buildPdfSpec(){
+  const name = nameIn.value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
+  let pts = 0, stars = 0, shown = 0, hints = 0, checks = 0, redone = 0; const rows = [];
+  EVENTS.forEach((e, i) => { let all = true; e.systems.forEach((sy, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done === 'correct') { if (stt.half) redone++; } else all = false; if (stt.done === 'shown') shown++; hints += stt.hints; checks += stt.checks;
+    rows.push([`${i + 1}. ${e.title}`, sysLabel(e, sy), resultText(i, j), String(stt.checks), String(stt.hints)]); }); if (all) stars++; });
+  const B = [];
+  B.push({ t:'title', text:'Energy Bar Graph Challenge', sub:`Energy bar graphs (LOL diagrams) for ${EVENTS.length} events and their systems` });
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true], ['Points', `${fmtPts(pts)} of ${TOTAL}` + (redone ? ` (includes ${redone} redone for half credit)` : '')], ['Events finished', `${stars} of ${EVENTS.length} (every system correct)`],
+    ['Answers shown', String(shown)], ['Hints used', String(hints)], ['Checks', String(checks)]] });
+  B.push({ t:'table', head:['Event', 'System', 'Result', 'Checks', 'Hints'], cols:[0.3, 0.34, 0.2, 0.08, 0.08], rows });
+  B.push({ t:'p', text:'Each event the student worked on follows on its own page, with the event picture (faint i and f snapshots) and the student’s chart for each system.', size:9.5, color:'ink2' });
+  for (let i = 0; i < EVENTS.length; i++){
+    const e = EVENTS[i]; if (!e.systems.some((_, j) => started(i, j))) continue;
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Event ${i + 1} of ${EVENTS.length}`, text:e.title }, { t:'p', text:e.desc.replace(/<[^>]+>/g, ''), bold:true, after:3 }, { t:'p', text:e.assume.join(' '), size:9.5, color:'ink2', after:6 });
+    const sp = scenePic(i); B.push({ t:'img', url:sp.url, w:420, h:420*sp.h/sp.w, label:'The event', note:'faint copies show the i and f moments' });
+    for (let j = 0; j < e.systems.length; j++){
+      const sy = e.systems[j]; B.push({ t:'keep', h:250 }, { t:'p', text:`System ${j + 1}: ${sysLabel(e, sy)}`, bold:true, after:2 });
+      if (!started(i, j)){ B.push({ t:'p', text:'(blank)', color:'ink2', after:8 }); continue; }
+      const cp = await chartPic(i, j), st = chartOf(i, j);
+      B.push({ t:'img', url:cp.url, w:600, h:600*cp.h/cp.w, label:'Student chart', note:resultText(i, j) });
+      B.push({ t:'p', text:'Equation: ' + eqText(st) + (st.w ? `   Work done by: ${st.by ? e.objects[st.by] : '(not chosen)'}` : ''), size:9.5, after:10 });
+    }
+  }
+  return { footer:`Energy Bar Graph Challenge  ·  ${name}`, blocks:B };
+}
+PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Energy Bar Graph Challenge', key:STORE, getName:() => nameIn.value, nameField:nameIn,
+  nameMsg:'Type your name in the box above first, so your teacher knows whose work this is.', fallback:'Try again in a moment.', make:buildPdfSpec });
+
+window.__lab = { EVENTS, evaluate, answerChart, sysLabel, buildPdfSpec, sceneOf, TOTAL,
+  setChart(e, s, st){ S.charts[keyOf(e, s)] = JSON.parse(JSON.stringify(st)); save(); if (e === EI && s === SI) renderAll(); },
+  go(e, s){ selectEvent(e, false); if (s != null) selectSystem(s); }, check(){ $('checkBtn').click(); }, state:() => S };
+
+readColors(); sizeCanvas(); selectEvent(EI, true);
+})();
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+
+</body></html>

@@ -1,0 +1,1354 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Momentum Challenge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+/* Momentum bar graphs in the same style as the Rotational Motion Lab's angular momentum tab: each object is a rectangle
+   (width = mass, height = velocity, area = momentum), with the system circle and any impulse from outside in the middle.
+   Same family as Collision Carts: sage paper, teal accent, Atkinson Hyperlegible. */
+:root{
+  --font:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif;
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D;
+  --line:#C5D3C9; --grid:#D9E4DC; --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1; --focus:#D18F00;
+  --event:#C4523A; --event-ink:#FFFFFF; --system:#157A95; --system-ink:#FFFFFF; --hint-b:#663D9E;
+  --obj-a:#C42E3A; --obj-a-fill:rgba(196,46,58,.24); --obj-b:#1F5FB4; --obj-b-fill:rgba(31,95,180,.22);
+  --imp:#A86A00; --imp-fill:rgba(222,150,20,.30);
+  --good:#2C7A4B; --good-soft:#DCEFE2; --bad:#B0412B; --bad-soft:#F8E1DA; --hint-soft:#ECE6F6;
+  --track-bg:#C9D7CD;
+  --wall:#E4EBE6; --wall-2:#D3DDD6; --floor:#C9D3CC; --metal:#7F8C91; --metal-2:#B5C0C4; --fig:#3B4B57; --fig-2:#6E7E8A; --shirt:#1E7A6E;
+  --rail:#AAB5B1; --wheel:#2D3835; --carpet:#B4776A; --carpet-2:#8F5246; --air:#5F9CB3; --brick:#C98F78; --brick-2:#A86F5A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+    --line:#31423B; --grid:#26342E; --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --focus:#F2B544;
+    --event:#E2775E; --event-ink:#1A0E0A; --system:#4FB8D3; --system-ink:#07191F; --hint-b:#CDAEF5;
+    --obj-a:#F2646F; --obj-a-fill:rgba(242,100,111,.27); --obj-b:#6CA5F6; --obj-b-fill:rgba(108,165,246,.25);
+    --imp:#F2B544; --imp-fill:rgba(242,181,68,.27);
+    --good:#76D39E; --good-soft:#1C3527; --bad:#F2917A; --bad-soft:#3A221C; --hint-soft:#2A2338;
+    --track-bg:#34463E;
+    --wall:#1E2925; --wall-2:#27342F; --floor:#27342F; --metal:#8B989D; --metal-2:#5E6A6E; --fig:#D5DEE4; --fig-2:#93A2AD; --shirt:#3DB3A1;
+    --rail:#56635E; --wheel:#C7D2CD; --carpet:#8A5448; --carpet-2:#C08474; --air:#7FC0D6; --brick:#7A5546; --brick-2:#9C6E5C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+  --line:#31423B; --grid:#26342E; --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --focus:#F2B544;
+  --event:#E2775E; --event-ink:#1A0E0A; --system:#4FB8D3; --system-ink:#07191F; --hint-b:#CDAEF5;
+  --obj-a:#F2646F; --obj-a-fill:rgba(242,100,111,.27); --obj-b:#6CA5F6; --obj-b-fill:rgba(108,165,246,.25);
+  --imp:#F2B544; --imp-fill:rgba(242,181,68,.27);
+  --good:#76D39E; --good-soft:#1C3527; --bad:#F2917A; --bad-soft:#3A221C; --hint-soft:#2A2338;
+  --track-bg:#34463E;
+  --wall:#1E2925; --wall-2:#27342F; --floor:#27342F; --metal:#8B989D; --metal-2:#5E6A6E; --fig:#D5DEE4; --fig-2:#93A2AD; --shirt:#3DB3A1;
+  --rail:#56635E; --wheel:#C7D2CD; --carpet:#8A5448; --carpet-2:#C08474; --air:#7FC0D6; --brick:#7A5546; --brick-2:#9C6E5C;
+  color-scheme:dark;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%; }
+.wrap{ max-width:1400px; margin:0 auto; padding-block:20px 90px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+.top{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 24px; }
+.top > div:first-child{ flex:1 1 520px; min-width:0; }
+.top h1{ font-size:clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem); line-height:1.08; margin:0 0 6px; letter-spacing:-0.012em; text-wrap:balance; }
+.top p{ margin:0; color:var(--ink-2); max-width:84ch; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.score{ display:inline-flex; align-items:baseline; gap:8px; padding:7px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.score b{ font-size:1.3rem; }
+
+/* picker bar */
+.bar{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 26px; margin-top:18px; padding-top:16px; border-top:1.5px solid var(--line); }
+.pick{ display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
+.pill-wrap{ position:relative; display:inline-flex; min-width:0; max-width:100%; }
+.pill-wrap::after{ content:""; position:absolute; right:19px; top:50%; width:8px; height:8px; border-right:2.5px solid currentColor; border-bottom:2.5px solid currentColor; transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+.pill{ appearance:none; -webkit-appearance:none; font:inherit; font-weight:700; font-size:1.06rem; border:0; border-radius:999px; padding:10px 46px 10px 20px; cursor:pointer; max-width:100%; min-height:46px; text-overflow:ellipsis; }
+.pill:disabled{ cursor:default; }
+.pill-wrap.ev{ color:var(--event-ink); } .pill.ev{ background:var(--event); color:var(--event-ink); }
+.pill-wrap.sys{ color:var(--system-ink); } .pill.sys{ background:var(--system); color:var(--system-ink); }
+.pill-wrap.sys.one::after{ display:none; } .pill-wrap.sys.one .pill{ padding-right:20px; }
+.pill option{ background:var(--panel); color:var(--ink); }
+.tally{ display:inline-flex; align-items:center; gap:6px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tally svg{ width:20px; height:20px; flex:none; }
+
+/* stage */
+.stage{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:18px; margin-top:16px; align-items:start; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.scene-card{ padding:14px; display:grid; gap:10px; }
+.desc{ margin:0; padding:10px 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--line); font-size:1.02rem; }
+canvas.scene{ display:block; width:100%; aspect-ratio:16/9; max-width:100%; border-radius:10px; background:var(--panel-2); }
+.timeline{ display:flex; align-items:flex-end; gap:12px; }
+.btn{ font:inherit; font-weight:700; border-radius:10px; padding:8px 16px; cursor:pointer; border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px; }
+.btn.primary{ background:var(--accent); color:var(--accent-ink); }
+.btn.go{ background:var(--good); border-color:var(--good); color:var(--panel); min-width:104px; }
+.btn.ghost{ border-color:var(--line); color:var(--ink-2); }
+.btn:hover:not(:disabled){ filter:brightness(1.06); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+.btn.play{ min-width:92px; }
+.tl{ position:relative; flex:1 1 auto; min-width:0; padding-top:28px; }
+.tl input[type=range]{ -webkit-appearance:none; appearance:none; display:block; width:100%; height:26px; background:transparent; margin:0; cursor:pointer; }
+.tl input[type=range]::-webkit-slider-runnable-track{ height:10px; border-radius:5px; background:var(--track-bg); }
+.tl input[type=range]::-moz-range-track{ height:10px; border-radius:5px; background:var(--track-bg); }
+.tl input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--panel); border:3px solid var(--accent); margin-top:-5px; }
+.tl input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:var(--panel); border:3px solid var(--accent); }
+.mark{ position:absolute; top:0; transform:translateX(-50%); width:26px; height:26px; border-radius:50%; border:2px solid var(--accent); background:var(--accent-soft); color:var(--ink); font:inherit; font-weight:700; font-size:.95rem; line-height:1; padding:0; cursor:pointer; display:grid; place-items:center; }
+.mark::after{ content:""; position:absolute; left:50%; top:100%; width:2px; height:9px; background:var(--accent); transform:translateX(-50%); }
+.assume{ margin:0; padding:0 0 0 1.15em; color:var(--ink-2); font-size:.95rem; }
+.assume li{ margin:1px 0; }
+
+.work-card{ padding:14px 14px 16px; display:grid; gap:10px; }
+.work-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+.work-head h2{ font-size:1.2rem; margin:0; }
+.work-head .sub{ color:var(--ink-2); font-size:.95rem; }
+.svg-wrap{ overflow-x:auto; overflow-y:hidden; border-radius:10px; }
+.lbl{ font-weight:700; }
+.inline{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.stepper button{ font:inherit; font-size:1.15rem; font-weight:700; width:36px; height:38px; border:0; background:transparent; color:var(--accent); cursor:pointer; }
+.stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+.stepper output{ min-width:54px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; border-left:1px solid var(--line); border-right:1px solid var(--line); height:38px; display:grid; place-items:center; background:var(--panel); padding:0 6px; white-space:nowrap; }
+.stepper.imp button, .stepper.imp output{ color:var(--imp); }
+.stepper.sm button{ width:30px; height:32px; font-size:1.05rem; }
+.stepper.sm output{ min-width:40px; height:32px; }
+.select{ font:inherit; font-size:.98rem; min-height:42px; padding:8px 36px 8px 12px; border-radius:10px; border:1.5px solid var(--line); background-color:var(--panel-2); color:var(--ink); cursor:pointer; appearance:none; -webkit-appearance:none; max-width:100%;
+  background-image:linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position:calc(100% - 18px) 52%, calc(100% - 12px) 52%; background-size:6px 6px, 6px 6px; background-repeat:no-repeat; }
+.select:disabled{ opacity:.5; cursor:not-allowed; }
+.select.hl{ border-color:var(--bad); box-shadow:0 0 0 2px var(--bad-soft); }
+.eq{ padding:10px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); display:grid; gap:2px; overflow-x:auto; }
+.eq .sym{ font-size:1.08rem; white-space:nowrap; }
+.eq .num{ font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink-2); }
+.eq .bal{ font-size:.92rem; font-weight:700; }
+.eq .bal.ok{ color:var(--good); } .eq .bal.no{ color:var(--ink-2); }
+.eq sub{ font-size:.7em; }
+.actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.actions .spacer{ flex:1 1 auto; }
+.feedback{ min-height:1.4em; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); }
+.feedback:empty{ display:none; }
+.feedback.good{ background:var(--good-soft); border-color:var(--good); }
+.feedback.bad{ background:var(--bad-soft); border-color:var(--bad); }
+.feedback.hint{ background:var(--hint-soft); border-color:var(--hint-b); }
+.feedback p{ margin:0; max-width:80ch; }
+.feedback p + p{ margin-top:6px; }
+.feedback .more{ color:var(--ink-2); font-size:.92rem; }
+.work-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); }
+.work-row.hl{ border-color:var(--bad); box-shadow:0 0 0 2px var(--bad-soft); }
+
+/* given table */
+.given{ display:grid; gap:6px; }
+.given table{ border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.95rem; }
+.given th, .given td{ padding:5px 12px; border-bottom:1px solid var(--line); text-align:center; white-space:nowrap; }
+.given th:first-child, .given td:first-child{ text-align:left; }
+.given thead th{ font-size:.85rem; color:var(--ink-2); font-weight:700; }
+.given td.q{ color:var(--bad); font-weight:700; font-size:1.05rem; }
+.given td small{ color:var(--ink-2); }
+.given .tw{ overflow-x:auto; }
+.given-note{ margin:0; font-size:.95rem; padding:6px 10px; border-radius:8px; background:var(--panel-2); border-left:4px solid var(--imp); }
+.dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:middle; position:relative; top:-1px; }
+.dot.a{ background:var(--obj-a); } .dot.b{ background:var(--obj-b); }
+
+/* the bar graph */
+.mbc{ display:block; width:100%; height:auto; min-width:560px; user-select:none; -webkit-user-select:none; touch-action:pan-x pan-y pinch-zoom; }
+.mbc text{ font-family:var(--font); }
+.mbc .pn{ fill:var(--panel); stroke:var(--line); stroke-width:1.2; }
+.mbc .pm{ fill:var(--panel-2); stroke:var(--line); stroke-width:1.2; }
+.mbc .pm.hl, .mbc .pn.hl{ stroke:var(--bad); stroke-width:2.5; stroke-dasharray:6 4; }
+.mbc .pt{ fill:var(--ink); font-weight:700; font-size:15px; text-anchor:middle; }
+.mbc .gl{ stroke:var(--grid); stroke-width:1; }
+.mbc .ax{ stroke:var(--ink-2); stroke-width:1.8; }
+.mbc .axt{ fill:var(--ink-2); font-size:12px; }
+.mbc .tick{ fill:var(--ink-2); font-size:10.5px; text-anchor:middle; }
+.mbc .ra{ fill:var(--obj-a-fill); stroke:var(--obj-a); stroke-width:2.2; }
+.mbc .rb{ fill:var(--obj-b-fill); stroke:var(--obj-b); stroke-width:2.2; }
+.mbc .ri{ fill:var(--imp-fill); stroke:var(--imp); stroke-width:2.2; }
+.mbc .rt{ font-size:12.5px; font-weight:700; text-anchor:middle; paint-order:stroke; stroke:var(--panel); stroke-width:3px; stroke-linejoin:round; }
+.mbc .rt.a{ fill:var(--obj-a); } .mbc .rt.b{ fill:var(--obj-b); } .mbc .rt.i{ fill:var(--imp); }
+.mbc .grip{ stroke-width:2; }
+.mbc .grip.a{ fill:var(--panel); stroke:var(--obj-a); } .mbc .grip.b{ fill:var(--panel); stroke:var(--obj-b); }
+.mbc .ghit{ fill:transparent; touch-action:none; }
+.mbc .ghit.h{ cursor:ns-resize; } .mbc .ghit.w{ cursor:ew-resize; }
+.mbc .tot{ fill:var(--ink); font-size:13px; font-weight:700; text-anchor:middle; }
+.mbc .sc{ fill:var(--panel); stroke:var(--ink); stroke-width:2.2; }
+.mbc .sn{ fill:var(--ink); font-weight:700; text-anchor:middle; }
+.mbc .ot{ fill:var(--ink-2); font-size:11.5px; text-anchor:middle; }
+.mbc .chip{ fill:var(--panel); stroke:var(--imp); stroke-width:1.6; }
+.mbc .chip.empty-chip{ stroke-dasharray:4 3; }
+.mbc .chipt{ fill:var(--imp); font-weight:700; font-size:12px; text-anchor:middle; }
+.mbc .w0{ fill:var(--ink-2); font-weight:700; font-size:13px; text-anchor:middle; }
+.mbc .w0s{ fill:var(--ink-2); font-size:11.5px; text-anchor:middle; }
+.mbc .hlr{ fill:none; stroke:var(--bad); stroke-width:2.5; stroke-dasharray:5 3; }
+
+/* one row of steppers per object */
+.vals{ display:grid; gap:6px; }
+.vrow{ display:grid; grid-template-columns:minmax(7em, 1fr) auto auto auto; gap:6px 14px; align-items:center; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); }
+.vrow.hl{ border-color:var(--bad); box-shadow:0 0 0 2px var(--bad-soft); }
+.vrow .who{ font-weight:700; font-size:.95rem; min-width:0; }
+.vrow .ctl{ display:inline-flex; align-items:center; gap:6px; font-size:.9rem; white-space:nowrap; }
+.vrow .ctl small{ color:var(--ink-2); }
+.vrow .ctl.hl .stepper{ border-color:var(--bad); box-shadow:0 0 0 2px var(--bad-soft); }
+.vrow .lv{ grid-column:1 / -1; font-variant-numeric:tabular-nums; font-size:.92rem; color:var(--ink-2); }
+.vrow .lv b{ color:var(--ink); }
+
+/* help + your work */
+.lower{ display:grid; grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); gap:18px; margin-top:18px; align-items:start; }
+details.help{ padding:0; }
+details.help > summary{ cursor:pointer; list-style:none; padding:14px 18px; font-weight:700; font-size:1.1rem; display:flex; align-items:center; gap:10px; }
+details.help > summary::-webkit-details-marker{ display:none; }
+details.help > summary::before{ content:""; width:8px; height:8px; border-right:2.5px solid var(--ink); border-bottom:2.5px solid var(--ink); transform:rotate(-45deg); transition:transform .15s; }
+details.help[open] > summary::before{ transform:rotate(45deg); }
+.help-body{ padding:0 18px 18px; display:grid; gap:12px; }
+.help-body ol{ margin:0; padding-left:1.3em; }
+.help-body li{ margin:3px 0; max-width:78ch; }
+.help-body p{ margin:0; max-width:78ch; }
+.key{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:6px 12px; align-items:start; }
+.key .sw{ width:20px; height:20px; margin-top:2px; border-radius:5px; border:2px solid; }
+.sw.ra{ background:var(--obj-a-fill); border-color:var(--obj-a); } .sw.ri{ background:var(--imp-fill); border-color:var(--imp); }
+.key p{ margin:0; max-width:76ch; }
+.bigeq{ padding:10px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); overflow-x:auto; white-space:nowrap; }
+.bigeq sub{ font-size:.7em; }
+.yourwork{ padding:16px 18px 18px; display:grid; gap:10px; }
+.yourwork h2{ font-size:1.15rem; margin:0; }
+.yourwork p{ margin:0; color:var(--ink-2); font-size:.95rem; }
+.redo{ display:grid; gap:8px; padding:12px 14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--panel); }
+.redo h3{ margin:0; font-size:1rem; }
+.redo p{ margin:0; color:var(--ink-2); font-size:.95rem; }
+.redo .big{ font-weight:700; color:var(--ink); }
+.text-in{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); width:min(100%, 320px); }
+#pdfNote{ font-size:.92rem; color:var(--ink-2); }
+.tabsum{ display:grid; gap:2px; font-variant-numeric:tabular-nums; font-size:.95rem; }
+
+@media (max-width:1120px){ .stage{ grid-template-columns:minmax(0, 1fr); } .lower{ grid-template-columns:minmax(0, 1fr); } }
+@media (max-width:640px){
+  .scene-card, .work-card{ padding:10px; }
+  .pill{ font-size:1rem; padding:9px 42px 9px 16px; }
+  .vrow{ display:flex; flex-wrap:wrap; }
+  .vrow .who, .vrow .lv{ flex-basis:100%; }
+  .given th, .given td{ padding:5px 8px; }
+}
+@media (prefers-reduced-motion: reduce){ details.help > summary::before{ transition:none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Momentum Challenge</h1>
+      <p>Twelve momentum problems, solved with bar graphs. Pick a problem and a system, then draw the chart: each object is a rectangle whose width is its mass and whose height is its velocity, so its area is its momentum. Add any impulse from outside the system, then press Check.</p>
+    </div>
+    <div class="score" aria-live="polite">Points <b id="points">0</b> <span>/ <span id="pointsMax">0</span></span></div>
+  </header>
+
+  <div class="bar">
+    <div class="pick">
+      <label class="sr-only" for="pSel">Problem</label>
+      <span class="pill-wrap ev"><select id="pSel" class="pill ev"></select></span>
+      <span class="tally" title="Problems finished (every system correct)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z" fill="var(--event)"/></svg>
+        <span id="pTally">0 / 12</span>
+      </span>
+    </div>
+    <div class="pick">
+      <label class="sr-only" for="sSel">System</label>
+      <span class="pill-wrap sys" id="sWrap"><select id="sSel" class="pill sys"></select></span>
+      <span class="tally" title="Systems correct in this problem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="var(--system)"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="var(--system-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="sTally">0 / 2</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <section class="card scene-card" aria-label="The problem">
+      <p class="desc" id="pDesc"></p>
+      <canvas id="pCv" class="scene" role="img" aria-label="Animation of the problem"></canvas>
+      <div class="timeline">
+        <button type="button" class="btn primary play" id="pPlay">Play</button>
+        <div class="tl">
+          <input type="range" id="pTl" min="0" max="1000" step="1" value="0" aria-label="Time in the animation">
+          <button type="button" class="mark" id="pMarkI" aria-label="Jump to the initial moment">i</button>
+          <button type="button" class="mark" id="pMarkF" aria-label="Jump to the final moment">f</button>
+        </div>
+      </div>
+      <ul class="assume" id="pAssume"></ul>
+    </section>
+
+    <section class="card work-card" aria-label="Momentum bar graph">
+      <div class="work-head"><h2>Momentum bar graph</h2><span class="sub" id="sName"></span></div>
+      <div class="given" id="pGiven"></div>
+      <div class="svg-wrap"><svg id="mSvg" class="mbc" viewBox="0 0 680 352" aria-label="Initial and final momentum bar graphs with the impulse from outside between them"></svg></div>
+      <div class="vals" id="mVals"></div>
+      <div class="work-row" id="impRow">
+        <span class="inline"><span class="lbl" id="impL">Impulse from outside</span>
+          <span class="stepper imp" role="group" aria-labelledby="impL">
+            <button type="button" id="impMinus" aria-label="Less impulse (toward negative)">−</button>
+            <output id="impOut" aria-live="polite">0</output>
+            <button type="button" id="impPlus" aria-label="More impulse (toward positive)">+</button>
+          </span>
+        </span>
+        <span class="inline"><label class="lbl" for="bySel">Force from</label><select id="bySel" class="select"></select></span>
+      </div>
+      <div class="eq" id="mEq" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" class="btn go" id="mCheck">Check</button>
+        <button type="button" class="btn" id="mHint">Hint</button>
+        <button type="button" class="btn" id="mShow" disabled>Show answer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="mClear">Clear chart</button>
+      </div>
+      <div class="feedback" id="mFb" role="status"></div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <details class="card help" id="help">
+      <summary>How to draw momentum bar graphs</summary>
+      <div class="help-body">
+        <ol>
+          <li><b>Look at the system.</b> The circle in the middle lists the objects inside the system. Everything else is outside.</li>
+          <li><b>Initial moment (i).</b> For each object inside, set its rectangle: width = mass <i>m</i>, height = velocity <i>v</i>. Moving in the + direction (right, or up) goes up; moving the other way goes down. An object at rest has a flat rectangle (<i>v</i> = 0).</li>
+          <li><b>Final moment (f).</b> Same width (the mass doesn’t change), new height. Objects that move together at the end have the same <i>v</i>.</li>
+          <li><b>Impulse.</b> Does an object <i>outside</i> the system push or pull on something inside, along the line of motion, between i and f? Then momentum crosses the boundary: the impulse Δ<i>p</i> = <i>F</i>Δ<i>t</i>. A push in the + direction is positive; in the − direction, negative. If nothing outside pushes along the line of motion, the system’s momentum is conserved.</li>
+          <li><b>Count the squares.</b> Area is momentum. Total area at i + impulse = total area at f.</li>
+        </ol>
+        <div class="bigeq"><i>p</i><sub>i</sub> + Δ<i>p</i> = <i>p</i><sub>f</sub> &nbsp;&nbsp; with &nbsp;&nbsp; <i>p</i> = <i>m</i> × <i>v</i> &nbsp;&nbsp; and &nbsp;&nbsp; Δ<i>p</i> = <i>F</i> × Δ<i>t</i></div>
+        <p><b>Why pushes inside the system don’t count:</b> when two objects in the system push on each other, Newton’s third law says the pushes are equal and opposite, and they last equally long. So the two impulses cancel, and only pushes from outside can change the system’s total momentum.</p>
+        <div class="key">
+          <span class="sw ra"></span><p><b>Object rectangles:</b> one color per object. Area = <i>m</i> × <i>v</i> = <i>p</i>, in kg·m/s.</p>
+          <span class="sw ri"></span><p><b>Impulse Δ<i>p</i>:</b> momentum carried into (+) or out of (−) the system by a push or pull from an outside object. Its rectangle is 2 squares wide, so its area is the impulse.</p>
+        </div>
+      </div>
+    </details>
+
+    <section class="card yourwork" aria-labelledby="ywH">
+      <h2 id="ywH">Your work</h2>
+      <div class="tabsum" id="tabSum"></div>
+      <p>Your work is saved in this browser. When you’re done, download it as a PDF and turn it in.</p>
+      <div class="redo" id="redoBox" aria-labelledby="redoH">
+        <h3 id="redoH">Finished? Redo the ones you missed</h3>
+        <p class="big" id="redoScore" aria-live="polite"></p>
+        <p id="redoInfo"></p>
+        <div class="actions"><button type="button" class="btn go" id="redoBtn">Redo the ones I missed</button></div>
+      </div>
+      <label class="lbl" for="nameIn">Your name</label>
+      <input id="nameIn" class="text-in" type="text" placeholder="First and last name" autocomplete="name" maxlength="80">
+      <div class="actions">
+        <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+        <button type="button" class="btn ghost" id="resetBtn">Start over</button>
+      </div>
+      <span id="pdfNote" role="status"></span>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ================= basics ================= */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI*2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a)*t;
+const ease = t => { t = clamp(t, 0, 1); return t*t*(3 - 2*t); };
+const smooth = (t, a, b) => ease((t - a)/(b - a));
+const FONT = "'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif";
+const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e){ return false; } })();
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text){ const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+const fmtN = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
+const sN = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const par = n => n < 0 ? '(−' + Math.abs(n) + ')' : String(n);
+const strip = s => String(s).replace(/<[^>]+>/g, '');
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[ch]);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ================= colors for the canvas ================= */
+const C = {};
+const TOK = { ink:'--ink', ink2:'--ink-2', panel:'--panel', panel2:'--panel-2', line:'--line', accent:'--accent', wall:'--wall', wall2:'--wall-2', floor:'--floor',
+  metal:'--metal', metal2:'--metal-2', fig:'--fig', fig2:'--fig-2', shirt:'--shirt', rail:'--rail', wheel:'--wheel', carpet:'--carpet', carpet2:'--carpet-2',
+  air:'--air', brick:'--brick', brick2:'--brick-2', objA:'--obj-a', objB:'--obj-b', imp:'--imp' };
+function readColors(){ const cs = getComputedStyle(document.documentElement); for (const k in TOK) C[k] = cs.getPropertyValue(TOK[k]).trim(); }
+
+/* ================= canvas drawing helpers (640 x 360 units) ================= */
+function rr(c, x, y, w, h, r){ r = Math.max(0, Math.min(r, Math.abs(w)/2, Math.abs(h)/2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function seg(c, x1, y1, x2, y2, col, w){ c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+function disc(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.fill(); }
+function ring(c, x, y, r, col, w){ c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); }
+function oval(c, x, y, rx, ry, col){ c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, TAU); c.fill(); }
+function poly(c, pts, fill, stroke, lw){ c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); if (fill){ c.fillStyle = fill; c.fill(); } if (stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.lineJoin = 'round'; c.stroke(); } }
+function txt(c, s, x, y, o){ o = o || {}; c.font = `${o.italic ? 'italic ' : ''}${o.bold ? 700 : 400} ${o.size || 12}px ${FONT}`; c.textAlign = o.align || 'left'; c.textBaseline = 'alphabetic';
+  if (o.halo){ c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = o.halo; c.strokeText(s, x, y); } c.fillStyle = o.col || C.ink; c.fillText(s, x, y); }
+function wallFill(c, col){ c.fillStyle = col || C.wall; c.fillRect(0, 0, 640, 360); }
+function coil(c, x1, y1, x2, y2, coils, amp, col, lw){ const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, nx = -uy, ny = ux, n = coils*2;
+  c.strokeStyle = col; c.lineWidth = lw || 2; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1);
+  for (let i = 1; i < n; i++){ const s = (i/n)*L, a = (i % 2 ? 1 : -1)*amp; c.lineTo(x1 + ux*s + nx*a, y1 + uy*s + ny*a); } c.lineTo(x2, y2); c.stroke(); }
+function arrowLine(c, x1, y1, x2, y2, col, lw){ const a = Math.atan2(y2 - y1, x2 - x1), L = 5 + lw*2.2, W = 3 + lw*1.3; seg(c, x1, y1, x2 - Math.cos(a)*L*0.6, y2 - Math.sin(a)*L*0.6, col, lw);
+  poly(c, [[x2, y2], [x2 - Math.cos(a)*L - Math.sin(a)*W, y2 - Math.sin(a)*L + Math.cos(a)*W], [x2 - Math.cos(a)*L + Math.sin(a)*W, y2 - Math.sin(a)*L - Math.cos(a)*W]], col); }
+function ball(c, x, y, r, ang, col, mark){ disc(c, x, y, r, col); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+  c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.arc(x - r*0.35, y - r*0.4, r*0.55, 0, TAU); c.fill(); c.restore();
+  for (const k of [0, 0.42, -0.42]){ const a = ang + k; disc(c, x + Math.cos(a - Math.PI/2)*r*0.5, y + Math.sin(a - Math.PI/2)*r*0.5, r*0.11, mark || C.wheel); } }
+function ik2(S, Tg, a, b, fw, fwd){
+  let dx = Tg[0] - S[0], dy = Tg[1] - S[1], d = Math.hypot(dx, dy); const m = a + b - 0.4;
+  if (d > m){ dx *= m/d; dy *= m/d; d = m; } if (d < 1) d = 1;
+  const th = Math.atan2(dy, dx), al = Math.acos(clamp((a*a + d*d - b*b)/(2*a*d), -1, 1));
+  const J1 = [S[0] + a*Math.cos(th + al), S[1] + a*Math.sin(th + al)], J2 = [S[0] + a*Math.cos(th - al), S[1] + a*Math.sin(th - al)];
+  const d1 = (J1[0] - S[0])*fw[0] + (J1[1] - S[1])*fw[1], d2 = (J2[0] - S[0])*fw[0] + (J2[1] - S[1])*fw[1];
+  return [(fwd ? d1 >= d2 : d1 < d2) ? J1 : J2, [S[0] + dx, S[1] + dy]];
+}
+/* A side-view figure. hip = [x, y]; lean tilts the body (0 = upright, + leans the head toward +x).
+   hands / feet are target points (two-bone IK); missing ones hang naturally. */
+function person(c, o){
+  const k = o.k || 1, T = 30*k, R = 8.5*k, UA = 17*k, FA = 16*k, TH = 21*k, SN = 21*k, face = o.face || 1;
+  const L = o.lean || 0, u = [Math.sin(L), -Math.cos(L)], fw = [Math.cos(L)*face, Math.sin(L)*face], dn = [-u[0], -u[1]];
+  const hip = o.hip, sh = [hip[0] + u[0]*(T - 3*k), hip[1] + u[1]*(T - 3*k)], head = [hip[0] + u[0]*(T + R + 1.5*k), hip[1] + u[1]*(T + R + 1.5*k)];
+  const H = o.hands || [], F = o.feet || [], hr = UA + FA - 4*k, lr = TH + SN - k;
+  const hands = [H[0] || [sh[0] + dn[0]*hr + fw[0]*4*k, sh[1] + dn[1]*hr + fw[1]*4*k], H[1] || [sh[0] + dn[0]*hr - fw[0]*3*k, sh[1] + dn[1]*hr - fw[1]*3*k]];
+  const feet = [F[0] || [hip[0] + dn[0]*lr + fw[0]*3*k, hip[1] + dn[1]*lr + fw[1]*3*k], F[1] || [hip[0] + dn[0]*lr - fw[0]*2*k, hip[1] + dn[1]*lr - fw[1]*2*k]];
+  const lw = 5.5*k;
+  const limb = (S, a, b, Tg, fwd, col) => { const [J, E] = ik2(S, Tg, a, b, fw, fwd); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(S[0], S[1]); c.lineTo(J[0], J[1]); c.lineTo(E[0], E[1]); c.stroke(); return E; };
+  limb(hip, TH, SN, feet[1], !o.kneeBack, C.fig2);
+  limb(sh, UA, FA, hands[1], !!o.elbowFwd, C.fig2);
+  c.strokeStyle = o.shirt || C.shirt; c.lineWidth = 10*k; c.lineCap = 'round'; c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(sh[0], sh[1]); c.stroke();
+  disc(c, head[0], head[1], R, C.fig);
+  limb(hip, TH, SN, feet[0], !o.kneeBack, C.fig);
+  limb(sh, UA, FA, hands[0], !!o.elbowFwd, C.fig);
+  return { sh, head };
+}
+function labelChip(c, s, x, y, o){ o = o || {}; c.font = `700 ${o.size || 12}px ${FONT}`; const w = c.measureText(s).width + 16, h = (o.size || 12) + 10; c.fillStyle = C.panel; rr(c, x - (o.align === 'left' ? 0 : o.align === 'right' ? w : w/2), y - h + 5, w, h, h/2); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1; c.stroke(); txt(c, s, x + (o.align === 'left' ? w/2 : o.align === 'right' ? -w/2 : 0), y, { size:o.size || 12, bold:true, align:'center', col:o.col }); }
+
+/* ================= scene player (canvas + Play + timeline with i and f marks) ================= */
+/* A scene: { T, ti, tf, bg(c, t), fg(c, t), view }. */
+function paintScene(c, sc, t, w, scale, ox, oy){
+  const k = w/640; c.setTransform(scale*k, 0, 0, scale*k, (ox || 0)*scale, (oy || 0)*scale); c.save(); c.beginPath(); c.rect(0, 0, 640, 360); c.clip(); c.clearRect(0, 0, 640, 360);
+  sc.bg(c, t); sc.fg(c, t);
+  let chip = '';
+  if (Math.abs(t - sc.ti) < 0.02) chip = 'Initial moment (i)'; else if (Math.abs(t - sc.tf) < 0.02) chip = 'Final moment (f)';
+  if (chip) labelChip(c, chip, 632, 25, { align:'right' });
+  if (sc.view) txt(c, sc.view, 632, 352, { size:11.5, bold:true, col:C.ink2, halo:C.panel, align:'right' });
+  c.restore();
+}
+function makePlayer(o){
+  const P = { sc:null, t:0, playing:false, last:0, cssW:640, dpr:1 }, cv = o.cv, cx = cv.getContext('2d');
+  P.size = () => { const w = cv.clientWidth || 640; P.dpr = Math.min(3, window.devicePixelRatio || 1); P.cssW = w; cv.width = Math.round(w*P.dpr); cv.height = Math.round(w*9/16*P.dpr); P.draw(); };
+  P.draw = () => { if (P.sc) paintScene(cx, P.sc, P.t, P.cssW, P.dpr); };
+  P.setT = t => { if (!P.sc) return; P.t = clamp(t, 0, P.sc.T); o.tl.value = Math.round(P.t/P.sc.T*1000); P.draw(); };
+  P.pause = () => { P.playing = false; o.play.textContent = 'Play'; };
+  const tick = ts => { if (!P.playing) return; if (P.last) P.t += Math.min(0.05, (ts - P.last)/1000); P.last = ts;
+    if (P.t >= P.sc.T){ P.setT(P.sc.T); P.pause(); return; } P.setT(P.t); requestAnimationFrame(tick); };
+  P.play = () => { if (!P.sc) return; if (P.t >= P.sc.T - 1e-3) P.t = 0; P.playing = true; P.last = 0; o.play.textContent = 'Pause'; requestAnimationFrame(tick); };
+  P.load = (sc, auto) => {
+    P.pause(); P.sc = sc;
+    for (const [m, t] of [[o.markI, sc.ti], [o.markF, sc.tf]]) m.style.left = `calc(10px + (100% - 20px) * ${(t/sc.T).toFixed(4)})`;
+    P.setT(0);
+    if (auto && !REDUCE) P.play(); else P.setT(sc.ti);
+  };
+  o.play.addEventListener('click', () => P.playing ? P.pause() : P.play());
+  o.tl.addEventListener('input', e => { P.pause(); P.setT(+e.target.value/1000*P.sc.T); });
+  o.markI.addEventListener('click', () => { P.pause(); P.setT(P.sc.ti); });
+  o.markF.addEventListener('click', () => { P.pause(); P.setT(P.sc.tf); });
+  let rq = 0; new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; P.size(); }); }).observe(cv);
+  return P;
+}
+
+/* ================= the scenes (side view of a track; what students watch) =================
+   Every scene works in meters and seconds: each moving thing has a velocity function v(t) in m/s, and its position is
+   that velocity added up over time. fit() picks one scale (pixels per meter) and an offset so the whole motion stays on
+   screen. The animation runs slower than real life; only the motion's shape matters here. */
+const YT = 270, PXV = 15, CH = 40, CTOP = YT - 19 - CH;   // top of the track; velocity arrows are 15 px per m/s; cart body height and top
+// integrate a velocity function (m/s) into a position function (m), zero at time tz
+function integ(vf, T, tz){ const dt = 1/240, A = [0]; let a = 0; for (let t = dt; t <= T + dt; t += dt){ a += vf(t - dt/2)*dt; A.push(a); }
+  const at = t => { const x = clamp(t/dt, 0, A.length - 1), i = Math.floor(x), j = Math.min(i + 1, A.length - 1); return A[i] + (A[j] - A[i])*(x - i); };
+  const z = at(tz || 0); return t => at(t) - z; }
+// paths: [{ rel (px from the event point), w (px), S (m) }] -> { k (px per m), off (px) }
+function fit(paths, T, kMax){
+  let k = kMax || 44, lo = 0, hi = 0;
+  for (let n = 0; n < 40; n++){
+    lo = Infinity; hi = -Infinity;
+    for (const p of paths) for (let i = 0; i <= 80; i++){ const x = p.rel + k*p.S(T*i/80); lo = Math.min(lo, x - p.w/2); hi = Math.max(hi, x + p.w/2); }
+    if (hi - lo <= 596) break; k *= 0.93;
+  }
+  return { k, off:320 - (lo + hi)/2 };
+}
+const still = () => 0;
+function trackBg(c){ wallFill(c, C.wall); c.fillStyle = C.floor; c.fillRect(0, YT + 4, 640, 360 - YT - 4); seg(c, -10, YT + 2, 650, YT + 2, C.rail, 5); }
+function posSign(c, axis){
+  if (axis === 'y'){ arrowLine(c, 20, 66, 20, 16, C.ink2, 2.6); txt(c, '+', 30, 30, { size:16, bold:true, col:C.ink2 }); }
+  else { arrowLine(c, 12, 22, 58, 22, C.ink2, 2.6); txt(c, '+', 64, 28, { size:16, bold:true, col:C.ink2 }); }
+}
+const cartW = m => 52 + 13*m;
+// a cart seen from the side, centered at x, wheels on the track; returns its edges
+function cartBody(c, x, m, col, label, o){
+  o = o || {}; const w = cartW(m), h = CH, top = CTOP;
+  for (const s of [-1, 1]){ disc(c, x + s*w*0.3, YT - 10.5, 10.5, C.wheel); disc(c, x + s*w*0.3, YT - 10.5, 4, C.metal2); }
+  c.fillStyle = col; rr(c, x - w/2, top, w, h, 6); c.fill();
+  txt(c, label, x + (o.dx || 0), top + h/2 + 5.5, { size:14.5, bold:true, align:'center', col:C.panel });
+  const B = { l:x - w/2, r:x + w/2, top, mid:top + h/2, w, x };
+  if (o.handle){ seg(c, B.l + 8, top + 2, B.l - 4, top - 22, C.metal, 4); disc(c, B.l - 4, top - 22, 4.5, C.wheel); B.hand = [B.l - 4, top - 22]; }
+  return B;
+}
+function vArrow(c, x, y, v, col){ if (Math.abs(v) < 0.05) return; const L = v*PXV; arrowLine(c, x - L/2, y, x + L/2, y, col, 3.6); }
+function velcro(c, A, B){ c.fillStyle = C.fig2; c.fillRect(A.r - 2, A.mid - 10, 5, 20); c.fillRect(B.l - 3, B.mid - 10, 5, 20); }
+// a student standing on the floor, pushing (or reaching for) a handle at hand = [x, y] on their right
+function student(c, hand, pushing, label){
+  const k = 1.2, hipX = hand[0] - (pushing ? 36 : 30), hip = [hipX, YT - 46], ph = hipX/15;
+  person(c, { k, hip, lean:pushing ? 0.34 : 0.12, face:1, hands:[hand, [hand[0] - 3, hand[1] + 5]], feet:[[hipX + 6 + 12*Math.sin(ph), YT], [hipX - 4 - 12*Math.sin(ph), YT]] });
+  if (label) txt(c, label, hipX + 6, YT - 132, { size:12.5, bold:true, align:'center', halo:C.wall });
+}
+
+// two carts on a track meeting at time tc (o: masses, velocities before and after, the gap between them at tc, decoration)
+function collide(o){
+  const T = o.T || 3.4, tc = o.tc || 1.5, wA = cartW(o.mA), wB = cartW(o.mB), g = o.gap || 0;
+  const vA = t => t < tc ? o.vAi : o.vAf, vB = t => t < tc ? o.vBi : o.vBf;
+  const SA = integ(vA, T, tc), SB = integ(vB, T, tc), pA = { rel:-wA/2 - g/2, w:wA, S:SA }, pB = { rel:wB/2 + g/2, w:wB, S:SB };
+  const F = fit([pA, pB], T), xA = t => F.off + pA.rel + F.k*SA(t), xB = t => F.off + pB.rel + F.k*SB(t);
+  return { T, ti:o.ti || tc - 0.5, tf:o.tf || Math.min(T - 0.2, tc + 1.1),
+    bg(c){ trackBg(c); posSign(c, 'x'); },
+    fg(c, t){ const A = cartBody(c, xA(t), o.mA, C.objA, `A · ${o.mA} kg`), B = cartBody(c, xB(t), o.mB, C.objB, `B · ${o.mB} kg`);
+      if (o.deco) o.deco(c, A, B, t >= tc);
+      vArrow(c, A.x, A.top - 20, vA(t), C.objA); vArrow(c, B.x, B.top - 20, vB(t), C.objB);
+      if (o.note) o.note(c, A, B, t >= tc); } };
+}
+
+const SCN = {
+p1(){ return collide({ mA:2, mB:1, vAi:3, vAf:2, vBi:0, vBf:2, deco:velcro }); },
+p2(){ return collide({ mA:2, mB:4, vAi:0, vAf:-4, vBi:0, vBf:2, gap:18, tc:1.1, T:3.0, ti:0.7,
+  deco(c, A, B, released){
+    if (!released){ coil(c, A.r, A.mid, B.l, B.mid, 6, 7, C.metal, 2.4); seg(c, A.r, A.mid - 9, A.r, A.mid + 9, C.metal, 3); }
+    else { const L = Math.min(26, B.l - A.r); coil(c, B.l - L, B.mid, B.l, B.mid, 4, 7, C.metal, 2.4); seg(c, B.l - L, B.mid - 9, B.l - L, B.mid + 9, C.metal, 3); } },
+  note(c, A, B, released){ txt(c, released ? '' : 'spring plunger (part of cart B), held by a latch', 320, 96, { size:12.5, bold:true, align:'center', col:C.ink2, halo:C.wall }); } }); },
+p3(){ return collide({ mA:1, mB:3, vAi:4, vAf:-2, vBi:0, vBf:2, gap:18,
+  deco(c, A, B){ coil(c, B.l - 18, B.mid, B.l, B.mid, 3, 7, C.metal, 2.4); seg(c, B.l - 18, B.mid - 10, B.l - 18, B.mid + 10, C.metal, 3); } }); },
+p4(){ // a sandbag dropped straight down into a moving cart
+  const T = 3.0, tc = 1.25, m = 3, w = cartW(m), S = integ(t => t < tc ? 4 : 3, T, tc), F = fit([{ rel:0, w, S }], T), x = t => F.off + F.k*S(t);
+  const xL = x(tc), bw = 32, bh = 26;
+  return { T, ti:tc - 0.22, tf:Math.min(T - 0.2, tc + 1.0),
+    bg(c){ trackBg(c); posSign(c, 'x'); seg(c, xL + 70, 18, xL + 16, 36, C.fig2, 8); disc(c, xL + 14, 38, 8, C.fig); },
+    fg(c, t){ const B = cartBody(c, x(t), m, C.objA, 'Cart · 3 kg');
+      seg(c, B.l + 4, B.top, B.l + 4, B.top - 18, C.objA, 5); seg(c, B.r - 4, B.top, B.r - 4, B.top - 18, C.objA, 5);
+      const rest = B.top - bh/2 - 1; let bx, by;
+      if (t < tc){ const q = t/tc; bx = xL; by = 58 + (rest - 58)*q*q; } else { bx = x(t); by = rest; }
+      c.fillStyle = C.objB; rr(c, bx - bw/2, by - bh/2, bw, bh, 8); c.fill(); seg(c, bx - 5, by - bh/2 - 3, bx + 5, by - bh/2 - 3, C.objB, 4);
+      txt(c, '1 kg', bx, by + 5, { size:11.5, bold:true, align:'center', col:C.panel });
+      if (t < tc) txt(c, 'sandbag', bx + 24, by + 4, { size:12.5, bold:true, halo:C.wall });
+      vArrow(c, x(t), B.top - 42, t < tc ? 4 : 3, C.objA); if (t >= tc) vArrow(c, x(t), B.top - 54, 3, C.objB); } };
+},
+p5(){ return collide({ mA:3, mB:1, vAi:2, vAf:1, vBi:-2, vBf:1, deco:velcro, tc:1.6, T:3.4 }); },
+p6(){ // a cart fires a ball backward from a launcher
+  const T = 3.3, tc = 1.3, w = cartW(4), r = 13, relB = -w/2 + 22;
+  const SC = integ(t => t < tc ? 2 : 3, T, tc), SB = integ(t => t < tc ? 2 : -2, T, tc);
+  const F = fit([{ rel:0, w, S:SC }, { rel:relB, w:2*r, S:SB }], T), XC = t => F.off + F.k*SC(t), XB = t => F.off + relB + F.k*SB(t);
+  const yRest = CTOP - 16 - r + 5;
+  const yBall = t => { const d = t - tc; return d < 0.25 ? yRest : Math.min(YT - r, yRest + 0.5*1100*(d - 0.25)*(d - 0.25)); };
+  return { T, ti:tc - 0.45, tf:Math.min(T - 0.2, tc + 1.2),
+    bg(c){ trackBg(c); posSign(c, 'x'); },
+    fg(c, t){ const B = cartBody(c, XC(t), 4, C.objA, 'Cart · 4 kg', { dx:12 });
+      c.fillStyle = C.metal2; rr(c, B.l + 4, B.top - 16, 48, 16, 4); c.fill(); c.strokeStyle = C.metal; c.lineWidth = 2; c.stroke();
+      const bx = XB(t), by = yBall(t); disc(c, bx, by, r, C.objB);
+      txt(c, 'ball 1 kg', bx - 16, by - 6, { size:12, bold:true, align:'right', halo:C.wall });
+      vArrow(c, B.x + 28, B.top - 30, t < tc ? 2 : 3, C.objA); vArrow(c, bx, by - r - 22, t < tc ? 2 : -2, C.objB);
+      } };
+},
+p7(){ // a student pushes a slow cart forward
+  const T = 3.6, t0 = 1.0, t1 = 2.0, m = 2, w = cartW(m), v = t => t < t0 ? 1 : t < t1 ? 1 + 3*(t - t0)/(t1 - t0) : 4, S = integ(v, T, t0);
+  const stopS = t => t <= t1 ? S(t) : S(t1) + 0.35*(1 - Math.exp(-(t - t1)*3));
+  const F = fit([{ rel:0, w, S }, { rel:-w/2 - 34, w:70, S:stopS }], T), X = s => F.off + F.k*s;
+  return { T, ti:t0 - 0.3, tf:t1 + 0.8,
+    bg(c){ trackBg(c); posSign(c, 'x'); },
+    fg(c, t){ const B = cartBody(c, X(S(t)), m, C.objA, '2 kg', { handle:true }), pushing = t >= t0 && t <= t1;
+      const gap = t < t0 ? 10*(1 - smooth(t, t0 - 0.3, t0)) : 0, hx = t <= t1 ? B.hand[0] - gap : X(stopS(t)) - w/2 - 4 - 14*smooth(t, t1, t1 + 0.4);
+      student(c, [hx, B.hand[1] + (t > t1 ? 10*smooth(t, t1, t1 + 0.4) : 0)], pushing, pushing ? 'pushing' : 'student');
+      vArrow(c, B.x, B.top - 22, v(t), C.objA); } };
+},
+p8(){ // a cart slows down while it crosses a carpet strip
+  const T = 3.4, t0 = 1.0, t1 = 2.2, m = 4, w = cartW(m), v = t => t < t0 ? 3 : t < t1 ? 3 - 2*(t - t0)/(t1 - t0) : 1, S = integ(v, T, t0);
+  const F = fit([{ rel:0, w, S }], T), x = t => F.off + F.k*S(t), s0 = x(t0), s1 = x(t1);
+  return { T, ti:t0 - 0.4, tf:t1 + 0.6,
+    bg(c){ trackBg(c); posSign(c, 'x'); c.fillStyle = C.carpet; c.fillRect(s0, YT - 2, s1 - s0, 9);
+      c.strokeStyle = C.carpet2; c.lineWidth = 1.5; c.beginPath(); for (let x = s0 + 4; x < s1; x += 7){ c.moveTo(x, YT - 2); c.lineTo(x - 4, YT + 7); } c.stroke();
+      txt(c, 'carpet strip', (s0 + s1)/2, YT + 30, { size:12.5, bold:true, align:'center', col:C.ink, halo:C.floor }); },
+    fg(c, t){ const B = cartBody(c, x(t), m, C.objA, '4 kg'); vArrow(c, B.x, B.top - 22, v(t), C.objA); } };
+},
+p9(){ // a heavy ball rolls into a wall and bounces back
+  const T = 3.4, tc = 1.5, r = 22, S = integ(t => t < tc ? 3 : -2, T, tc);
+  const F = fit([{ rel:-r, w:2*r, S }, { rel:16, w:32, S:still }], T), x = t => F.off - r + F.k*S(t), wx = F.off;
+  return { T, ti:tc - 0.5, tf:tc + 1.1,
+    bg(c){ trackBg(c); posSign(c, 'x'); c.fillStyle = C.brick; c.fillRect(wx, 96, 34, YT + 4 - 96); c.save(); c.beginPath(); c.rect(wx, 96, 34, YT + 4 - 96); c.clip(); c.strokeStyle = C.brick2; c.lineWidth = 1.5;
+      for (let y = 96, row = 0; y < YT + 4; y += 16, row++){ c.beginPath(); c.moveTo(wx, y); c.lineTo(wx + 34, y); c.moveTo(wx + (row % 2 ? 17 : 8), y); c.lineTo(wx + (row % 2 ? 17 : 8), y + 16); c.stroke(); } c.restore();
+      txt(c, 'wall', wx + 17, 88, { size:12.5, bold:true, align:'center', halo:C.wall }); },
+    fg(c, t){ const bx = x(t); ball(c, bx, YT - r, r, (bx - wx)/r, C.objA, C.panel); txt(c, '2 kg', bx, YT - r - r - 8, { size:12, bold:true, align:'center', halo:C.wall });
+      vArrow(c, bx, YT - 2*r - 34, t < tc ? 3 : -2, C.objA); } };
+},
+p10(){ // a fan cart speeds up
+  const T = 3.8, t0 = 0.7, t1 = 2.7, m = 2, w = cartW(m), v = t => t < t0 ? 0 : t < t1 ? 3*(t - t0)/(t1 - t0) : 3, S = integ(v, T, t0);
+  const F = fit([{ rel:0, w, S }, { rel:-w/2 - 60, w:120, S }], T), x = t => F.off + F.k*S(t);
+  return { T, ti:0.45, tf:t1 + 0.6,
+    bg(c){ trackBg(c); posSign(c, 'x'); },
+    fg(c, t){ const B = cartBody(c, x(t), m, C.objA, '2 kg', { dx:10 }), on = t >= t0 && t <= t1, fx = B.l + 16, fy = B.top - 26;
+      seg(c, fx, B.top, fx, fy + 12, C.metal, 4); c.fillStyle = C.metal2; rr(c, fx - 7, fy - 20, 14, 40, 5); c.fill(); c.strokeStyle = C.metal; c.lineWidth = 2; c.stroke();
+      const sp = on ? Math.abs(Math.cos(t*38)) : 1; oval(c, fx - 10, fy, 3.5, 4 + 16*sp, C.fig2);
+      if (on){ for (let i = 0; i < 4; i++){ const ph = (t*2.4 + i*0.27) % 1, x1 = fx - 20 - ph*120, yy = fy - 13 + i*9; c.globalAlpha = 1 - ph*0.8; seg(c, x1, yy, x1 - 22, yy, C.air, 2.6); } c.globalAlpha = 1;
+        txt(c, 'fan blows air left', fx - 22, fy - 30, { size:12, bold:true, align:'right', col:C.ink2, halo:C.wall }); }
+      else txt(c, t < t0 ? 'fan off' : 'fan off again', fx, fy - 30, { size:12, bold:true, align:'center', col:C.ink2, halo:C.wall });
+      vArrow(c, B.x + 14, B.top - 22, v(t), C.objA); } };
+},
+p11(){ // a cart rolling left is pushed to the right by a student
+  const T = 4.2, t0 = 1.1, t1 = 3.1, m = 2, w = cartW(m), v = t => t < t0 ? -3 : t < t1 ? -3 + 4*(t - t0)/(t1 - t0) : 1, S = integ(v, T, t0);
+  const held = t => S(clamp(t, t0, t1));
+  const F = fit([{ rel:0, w, S }, { rel:-w/2 - 34, w:70, S:held }], T), X = s => F.off + F.k*s;
+  return { T, ti:t0 - 0.35, tf:t1 + 0.6,
+    bg(c){ trackBg(c); posSign(c, 'x'); },
+    fg(c, t){ const B = cartBody(c, X(S(t)), m, C.objA, '2 kg', { handle:true }), pushing = t >= t0 && t <= t1;
+      const hx = X(held(t)) - w/2 - 4, lift = t > t1 ? 10*smooth(t, t1, t1 + 0.4) : t < t0 ? 6 : 0;
+      student(c, [hx - (t > t1 ? 14*smooth(t, t1, t1 + 0.4) : 0), B.top - 22 + lift], pushing, pushing ? 'pushing' : 'student');
+      vArrow(c, B.x, B.top - 22, v(t), C.objA); } };
+},
+p12(){ // a ball dropped from rest (vertical: up is +)
+  const tr = 0.5, slow = 2.6, ppm = 150, y0 = 84, r = 16, floor = 332, g = 10, hx = 300;
+  const tFloor = Math.sqrt(2*(floor - r - y0)/ppm/g), tau = t => Math.max(0, (t - tr)/slow);
+  const yAt = t => { const q = Math.min(tau(t), tFloor); return y0 + 0.5*g*q*q*ppm; }, vAt = t => tau(t) >= tFloor ? 0 : -g*tau(t);
+  return { T:tr + tFloor*slow + 0.6, ti:tr, tf:tr + 0.4*slow, view:'Slow motion',
+    bg(c){ wallFill(c, C.wall); c.fillStyle = C.floor; c.fillRect(0, floor, 640, 360 - floor); seg(c, 0, floor, 640, floor, C.rail, 3); posSign(c, 'y'); },
+    fg(c, t){ const open = t >= tr;
+      seg(c, 470, 26, hx + 24, y0 - r - 10, C.fig2, 9); disc(c, hx + 18, y0 - r - 8, 9, C.fig);
+      if (!open){ seg(c, hx + 10, y0 - r - 4, hx + 6, y0 - r + 6, C.fig, 4); seg(c, hx + 24, y0 - r - 2, hx + 26, y0 - r + 8, C.fig, 4); }
+      txt(c, open ? 'hand lets go' : 'hand holds the ball', hx + 40, y0 - r - 18, { size:12, bold:true, halo:C.wall });
+      c.globalAlpha = 0.22; for (let q = 0.1; q < Math.min(tau(t), tFloor) - 1e-6; q += 0.1) disc(c, hx, y0 + 0.5*g*q*q*ppm, r, C.objA); c.globalAlpha = 1;
+      const y = yAt(t); ball(c, hx, y, r, 0, C.objA, C.panel); txt(c, '1 kg ball', hx - r - 10, y + 5, { size:12.5, bold:true, align:'right', halo:C.wall });
+      const v = vAt(t); if (Math.abs(v) > 0.05){ const L = -v*PXV; arrowLine(c, hx + 34, y - L/2, hx + 34, y + L/2, C.objA, 3.2); }
+      if (t > tr + 0.05) txt(c, 'faint copies: every 0.1 s', 12, 352, { size:11.5, bold:true, col:C.ink2, halo:C.wall }); } };
+}
+};
+
+/* ================= the twelve problems =================
+   objs: each object's mass m (kg) and velocity v (m/s) at the initial (vi) and final (vf) moments. others: outside
+   objects students can pick in "Force from". Each system: the objects inside, which final velocities the Given table
+   hides ("?"), whether the objects end up moving together, and (for one-object problems) the outside force. */
+const TRACKTIPS = { earth:'Earth pulls straight down. That can’t speed anything up or slow it down along the track, so Earth gives no impulse along it.',
+  track:'The track pushes straight up on the wheels, and its friction is tiny, so it gives no impulse along the track.' };
+const PROBS = [
+{ id:'p1', title:'A 2 kg cart and a 1 kg cart', axis:'x',
+  desc:'Cart A rolls to the right and runs into cart B, which is sitting still. Velcro on their bumpers makes them stick together, and they roll off as one.',
+  assume:['Right (→) is positive.', 'Initial: just before the carts touch. Final: just after they stick.', 'The track is level, and its friction is tiny.'],
+  objs:{ a:{ n:'Cart A', the:'cart A', m:2, vi:3, vf:2 }, b:{ n:'Cart B', the:'cart B', m:1, vi:0, vf:2 } }, others:{ earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a', 'b'], hide:['a', 'b'], together:true,
+      hints:['Nothing outside the system pushes the carts along the track, so the total area (the total momentum) stays the same from i to f.', 'Total at i: 2 × 3 + 1 × 0 = 6. Stuck together, the mass is 2 + 1 = 3 kg, so v = 6 ÷ 3 = +2 m/s for both carts.'],
+      why:'Nothing outside the system pushes along the track, so its momentum stays 6 kg·m/s. After they stick, that momentum is shared by more mass (3 kg instead of 2 kg), so both carts roll more slowly: +2 m/s.' },
+    { inside:['b'], hide:[], by:'a',
+      hints:['Cart A is outside the system now. During the collision, cart A pushes cart B forward.', 'Cart B goes from 1 × 0 = 0 to 1 × 2 = 2, so the impulse from cart A is +2.'],
+      why:'Cart A pushes cart B to the right, carrying +2 kg·m/s of momentum into it. By Newton’s third law, cart B pushes back on cart A just as hard for just as long (−2), so cart A loses exactly what cart B gains (6 → 4).' } ] },
+
+{ id:'p2', title:'A 2 kg cart and a 4 kg cart', axis:'x',
+  desc:'Carts A and B sit together at rest. A compressed spring plunger on cart B is released, and the carts fly apart. Cart A rolls to the left at 4 m/s.',
+  assume:['Right (→) is positive, so moving left is negative.', 'Initial: at rest, before the latch lets go. Final: once the carts have separated.', 'The track is level, and its friction is tiny.'],
+  objs:{ a:{ n:'Cart A', the:'cart A', m:2, vi:0, vf:-4 }, b:{ n:'Cart B', the:'cart B', m:4, vi:0, vf:2 } }, others:{ earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a', 'b'], hide:['b'],
+      hints:['At i nothing moves, so the total momentum is 0. Nothing outside pushes the carts along the track, so the total stays 0.', 'Cart A ends with 2 × (−4) = −8. To keep the total at 0, cart B needs +8: 4 kg × (+2 m/s).'],
+      why:'The spring pushes the carts apart, but it is part of the system, so the total momentum stays 0. Cart A’s −8 and cart B’s +8 cancel. The heavier cart moves away more slowly.' },
+    { inside:['a'], hide:[], by:'b',
+      hints:['Cart B (with its spring plunger) is outside the system now. Which way does it push cart A?', 'Cart A goes from 0 to 2 × (−4) = −8, so the impulse from cart B is −8.'],
+      why:'The plunger on cart B pushes cart A to the left: an impulse of −8. By Newton’s third law, cart A pushes cart B to the right just as hard for just as long (+8). That is why the total for both carts stays 0.' } ] },
+
+{ id:'p3', title:'A 1 kg cart and a 3 kg cart', axis:'x',
+  desc:'Cart A rolls to the right toward cart B, which is at rest. Cart B has a springy bumper. After the collision, cart A rolls back to the left at 2 m/s.',
+  assume:['Right (→) is positive, so moving left is negative.', 'Initial: just before cart A reaches the bumper. Final: once the carts have separated.', 'The track is level, and its friction is tiny.'],
+  objs:{ a:{ n:'Cart A', the:'cart A', m:1, vi:4, vf:-2 }, b:{ n:'Cart B', the:'cart B', m:3, vi:0, vf:2 } }, others:{ earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a', 'b'], hide:['b'],
+      hints:['Nothing outside pushes along the track, so the total area stays the same. Cart A’s final rectangle goes down, because it moves left.', 'Total at i: 1 × 4 = 4. Cart A ends with 1 × (−2) = −2, so cart B needs 4 − (−2) = 6: 3 kg × (+2 m/s).'],
+      why:'The total momentum stays 4. Because cart A bounces back with −2, cart B has to carry away more than the original 4: it gets 6. A bounce gives the struck cart a bigger push than a sticky collision would.' },
+    { inside:['a'], hide:[], by:'b',
+      hints:['Cart B is outside the system now. Cart B’s bumper pushes cart A backward.', 'Cart A goes from 1 × 4 = 4 to 1 × (−2) = −2: a change of −6, so the impulse from cart B is −6.'],
+      why:'Cart B’s bumper pushes cart A to the left: −4 of impulse stops it, and −2 more sends it back, −6 in all. By Newton’s third law, cart A pushes cart B forward with +6, which is exactly cart B’s final momentum.' } ] },
+
+{ id:'p4', title:'A cart and a falling sandbag', axis:'x',
+  desc:'A cart rolls to the right. A sandbag is dropped straight down into it and stays in. Only motion along the track counts here.',
+  assume:['Right (→) is positive. Count only motion along the track (sideways), not up and down.', 'Initial: just before the sandbag lands. Final: once it rides along with the cart.', 'The sandbag falls straight down, so it has no sideways velocity before it lands.'],
+  objs:{ a:{ n:'Cart', the:'the cart', m:3, vi:4, vf:3 }, b:{ n:'Sandbag', the:'the sandbag', m:1, vi:0, vf:3 } }, others:{ earth:'Earth', track:'Track' },
+  byTips:{ earth:'Earth pulls straight down. That changes the sandbag’s up-and-down motion, but not its motion along the track.', track:TRACKTIPS.track },
+  systems:[
+    { inside:['a', 'b'], hide:['a', 'b'], together:true,
+      hints:['Falling straight down, the sandbag isn’t moving along the track: its v at i is 0. Nothing outside pushes the system along the track.', 'Total at i: 3 × 4 = 12. Together the mass is 3 + 1 = 4 kg, so v = 12 ÷ 4 = +3 m/s.'],
+      why:'Nothing outside pushes along the track, so the system’s momentum along the track stays 12. The cart has to share it with the sandbag, so both end up moving at +3 m/s.' },
+    { inside:['b'], hide:[], by:'a',
+      hints:['Only the sandbag is inside. When it lands, the cart drags it along.', 'The sandbag goes from 0 to 1 × 3 = 3, so the impulse from the cart is +3.'],
+      why:'Friction from the cart’s floor drags the sandbag to the right: +3. By Newton’s third law, the sandbag drags the cart backward just as hard for just as long (−3), so the cart’s momentum drops from 12 to 9 and it slows from 4 to 3 m/s.' } ] },
+
+{ id:'p5', title:'Two carts moving toward each other', axis:'x',
+  desc:'Cart A rolls to the right and cart B rolls to the left, toward each other. Velcro on their bumpers makes them stick when they meet.',
+  assume:['Right (→) is positive, so moving left is negative.', 'Initial: just before the carts touch. Final: just after they stick.', 'The track is level, and its friction is tiny.'],
+  objs:{ a:{ n:'Cart A', the:'cart A', m:3, vi:2, vf:1 }, b:{ n:'Cart B', the:'cart B', m:1, vi:-2, vf:1 } }, others:{ earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a', 'b'], hide:['a', 'b'], together:true,
+      hints:['Cart B moves left, so its rectangle at i goes down: 1 × (−2) = −2.', 'Total at i: 3 × 2 + 1 × (−2) = 4. Together the mass is 4 kg, so v = 4 ÷ 4 = +1 m/s.'],
+      why:'Cart B’s leftward momentum cancels part of cart A’s, so the total is only 4. It stays 4 through the collision, and the stuck carts roll right at +1 m/s.' },
+    { inside:['b'], hide:[], by:'a',
+      hints:['Cart A is outside the system now. It stops cart B and then pushes it to the right.', 'Cart B goes from −2 to 1 × 1 = +1: a change of +3, so the impulse from cart A is +3.'],
+      why:'Cart A pushes cart B to the right: +2 of impulse stops its leftward motion, and +1 more sends it right, +3 in all. By Newton’s third law, cart B pushes cart A left with −3, so cart A goes from 6 to 3.' } ] },
+
+{ id:'p6', title:'A cart carrying a ball launcher', axis:'x',
+  desc:'A cart carrying a ball rolls to the right. A spring launcher on the cart shoots the ball backward, and the ball moves to the left at 2 m/s.',
+  assume:['Right (→) is positive, so moving left is negative.', 'Initial: before the launch, with the ball riding on the cart. Final: just after the launch.', 'The launcher is part of the cart. The track’s friction is tiny.'],
+  objs:{ a:{ n:'Cart', the:'the cart', m:4, vi:2, vf:3 }, b:{ n:'Ball', the:'the ball', m:1, vi:2, vf:-2 } }, others:{ earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a', 'b'], hide:['a'],
+      hints:['At i the cart and the ball move together at +2: 4 × 2 + 1 × 2 = 10. Nothing outside pushes along the track, so the total stays 10.', 'The ball ends with 1 × (−2) = −2. The cart needs 10 − (−2) = 12, so v = 12 ÷ 4 = +3 m/s.'],
+      why:'The launcher is part of the cart, so it is inside the system and the total momentum stays 10. Shooting the ball backward gives the ball negative momentum, so the cart must gain: it speeds up from 2 to 3 m/s. Rockets work the same way.' },
+    { inside:['b'], hide:[], by:'a',
+      hints:['The cart (with its launcher) is outside the system now. Which way does the launcher push the ball?', 'The ball goes from 1 × 2 = 2 to 1 × (−2) = −2: a change of −4, so the impulse from the cart is −4.'],
+      why:'The launcher pushes the ball to the left: −4. By Newton’s third law, the ball pushes the launcher (and the cart) to the right with +4, so the cart’s momentum goes from 8 to 12.' } ] },
+
+{ id:'p7', title:'A cart and a student’s push', axis:'x',
+  desc:'A cart rolls slowly to the right. A student pushes its handle forward with an average force of 6 N for 1 s, then lets go.',
+  force:'The student’s hand pushes right (→) with 6 N for 1 s.',
+  assume:['Right (→) is positive.', 'Initial: just before the push. Final: just after the student lets go.', 'The track’s friction is tiny.'],
+  objs:{ a:{ n:'Cart', the:'the cart', m:2, vi:1, vf:4 } }, others:{ hand:'Student’s hand', earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a'], hide:['a'], by:'hand', jGiven:'6 N × 1 s',
+      hints:['The student’s hand is outside the system and pushes the cart forward, so there is an impulse: Δp = F × Δt.', 'Δp = 6 N × 1 s = +6. Final momentum = 2 × 1 + 6 = 8, so v = 8 ÷ 2 = +4 m/s.'],
+      why:'The hand’s push (6 N for 1 s) carries +6 kg·m/s of momentum into the cart. The cart’s momentum grows from 2 to 8, so its velocity goes from 1 to 4 m/s.' } ] },
+
+{ id:'p8', title:'A cart crosses a carpet strip', axis:'x',
+  desc:'A cart rolls to the right across a strip of carpet on the track. It comes off the carpet moving more slowly.',
+  assume:['Right (→) is positive.', 'Initial: just before the carpet. Final: just after the carpet.', 'Off the carpet, the track’s friction is tiny.'],
+  objs:{ a:{ n:'Cart', the:'the cart', m:4, vi:3, vf:1 } }, others:{ carpet:'Carpet strip', earth:'Earth' }, byTips:{ earth:TRACKTIPS.earth },
+  systems:[
+    { inside:['a'], hide:[], by:'carpet',
+      hints:['The carpet is outside the system. It rubs on the wheels and pushes the cart backward (left) while the cart crosses it.', 'p at i = 4 × 3 = 12, p at f = 4 × 1 = 4. The impulse is 4 − 12 = −8.'],
+      why:'Friction from the carpet pushes left on the cart while it crosses the strip: an impulse of −8 that carries momentum out of the cart, from 12 down to 4.' } ] },
+
+{ id:'p9', title:'A heavy ball and a wall', axis:'x',
+  desc:'A heavy rubber ball rolls to the right, hits a wall, and rolls back to the left more slowly.',
+  assume:['Right (→) is positive, so moving left is negative.', 'Initial: just before the ball touches the wall. Final: just after it leaves the wall.', 'The floor’s friction is tiny.'],
+  objs:{ a:{ n:'Ball', the:'the ball', m:2, vi:3, vf:-2 } }, others:{ wall:'Wall', earth:'Earth', floor:'Floor' },
+  byTips:{ earth:TRACKTIPS.earth, floor:'The floor pushes straight up on the ball, and its friction is tiny, so it gives no impulse along the floor.' },
+  systems:[
+    { inside:['a'], hide:[], by:'wall',
+      hints:['The wall is outside the system and pushes the ball to the left. Moving left, the ball’s final rectangle goes down.', 'p at i = 2 × 3 = 6, p at f = 2 × (−2) = −4. The impulse is −4 − 6 = −10.'],
+      why:'The wall pushes the ball to the left: −6 of impulse stops it, and −4 more sends it back, −10 in all. That is more than the −6 it would take just to stop the ball, so a bounce means a bigger push. By Newton’s third law, the ball pushes the wall with +10, but the wall is fixed to the whole Earth, so it doesn’t move noticeably.' } ] },
+
+{ id:'p10', title:'A fan cart', axis:'x',
+  desc:'A fan cart sits at rest. Its fan switches on for 2 s and blows air to the left. The air pushes back on the fan with 3 N to the right.',
+  force:'The air pushes right (→) on the fan with 3 N for 2 s.',
+  assume:['Right (→) is positive.', 'Initial: at rest, before the fan starts. Final: just after the fan stops.', 'The fan is part of the cart. The track’s friction is tiny.'],
+  objs:{ a:{ n:'Fan cart', the:'the fan cart', m:2, vi:0, vf:3 } }, others:{ air:'Air (blown by the fan)', earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a'], hide:['a'], by:'air', jGiven:'3 N × 2 s',
+      hints:['The fan is part of the cart, but the air it blows is outside. The fan pushes the air left, so by Newton’s third law the air pushes the fan right.', 'Δp = 3 N × 2 s = +6. Final momentum = 0 + 6 = 6, so v = 6 ÷ 2 = +3 m/s.'],
+      why:'The fan pushes the air to the left, and by Newton’s third law the air pushes the fan (and the cart) to the right: 3 N for 2 s, an impulse of +6. The cart’s momentum goes from 0 to 6, so it ends at +3 m/s.' } ] },
+
+{ id:'p11', title:'A cart rolling toward a student', axis:'x',
+  desc:'A cart rolls to the left toward a student. The student pushes its handle to the right with an average force of 4 N for 2 s, then lets go.',
+  force:'The student’s hand pushes right (→) with 4 N for 2 s.',
+  assume:['Right (→) is positive, so moving left is negative.', 'Initial: just before the push. Final: just after the student lets go.', 'The track’s friction is tiny.'],
+  objs:{ a:{ n:'Cart', the:'the cart', m:2, vi:-3, vf:1 } }, others:{ hand:'Student’s hand', earth:'Earth', track:'Track' }, byTips:TRACKTIPS,
+  systems:[
+    { inside:['a'], hide:['a'], by:'hand', jGiven:'4 N × 2 s',
+      hints:['The cart moves left, so its rectangle at i goes down: 2 × (−3) = −6. The push is to the right, so the impulse is positive.', 'Δp = 4 N × 2 s = +8. Final momentum = −6 + 8 = +2, so v = 2 ÷ 2 = +1 m/s: it ends up moving right.'],
+      why:'The push carries +8 into the cart. The first 6 of it stops the cart’s leftward motion; the other 2 sends it to the right at +1 m/s.' } ] },
+
+{ id:'p12', title:'A dropped ball', axis:'y',
+  desc:'A student holds a 1 kg ball still and lets go. It falls for 0.4 s. Earth pulls down on it with 10 N the whole time.',
+  force:'Earth pulls down (↓) with 10 N for 0.4 s.',
+  assume:['Up (↑) is positive, so moving down is negative.', 'Initial: the moment the hand lets go. Final: 0.4 s later.', 'Air resistance on the ball is too small to matter.'],
+  objs:{ a:{ n:'Ball', the:'the ball', m:1, vi:0, vf:-4 } }, others:{ earth:'Earth', hand:'Student’s hand', air:'Air' },
+  byTips:{ hand:'The hand lets go at the initial moment, so it doesn’t push the ball between i and f.', air:'Air resistance on a small, heavy ball is too small to matter here.' },
+  systems:[
+    { inside:['a'], hide:['a'], by:'earth', jGiven:'−10 N × 0.4 s',
+      hints:['Earth is outside the system and pulls the ball down the whole time, so there is an impulse. Down is negative.', 'Δp = −10 N × 0.4 s = −4. Final momentum = 0 + (−4) = −4, so v = −4 ÷ 1 = −4 m/s (4 m/s downward).'],
+      why:'Earth’s pull comes from outside the system, so the falling ball’s momentum is not conserved: in 0.4 s Earth’s pull carries −4 of momentum into it. By Newton’s third law the ball pulls Earth up with +4, but Earth is so massive that its velocity barely changes.' } ] }
+];
+PROBS.forEach(P => { P.keys = Object.keys(P.objs); P.systems.forEach(sy => {
+  let pi = 0, pf = 0; sy.inside.forEach(k => { const o = P.objs[k]; pi += o.m*o.vi; pf += o.m*o.vf; }); sy.pi = pi; sy.pf = pf; sy.imp = pf - pi;
+}); });
+const TOTAL = PROBS.reduce((n, P) => n + P.systems.length, 0);
+const allObjs = P => Object.assign({}, Object.fromEntries(Object.entries(P.objs).map(([k, o]) => [k, o.n])), P.others || {});
+function sysLabel(P, sy){ const n = sy.inside.map(k => P.objs[k].n), all = P.keys.length === sy.inside.length;
+  return (all && n.length > 1 ? 'Both: ' : '') + n.join(' & ') + (all ? '' : ' only'); }
+const DIR = { x:{ pos:'to the right', neg:'to the left', ar:['→', '←'], along:' along the track', posW:'right', negW:'left' }, y:{ pos:'up', neg:'down', ar:['↑', '↓'], along:'', posW:'up', negW:'down' } };
+const vTxt = (v, axis) => v > 0 ? '+' + v + ' ' + DIR[axis].ar[0] : v < 0 ? '−' + Math.abs(v) + ' ' + DIR[axis].ar[1] : '0';
+const OCLS = ['a', 'b'];
+const clsOf = (P, k) => OCLS[P.keys.indexOf(k)] || 'a';
+
+/* ================= checking ================= */
+function blankOf(sy){ const r = {}; sy.inside.forEach(k => r[k] = { m:1, vi:0, vf:0 }); return { r, imp:0, by:'' }; }
+function answerOf(P, sy){ const r = {}; sy.inside.forEach(k => { const o = P.objs[k]; r[k] = { m:o.m, vi:o.vi, vf:o.vf }; }); return { r, imp:sy.imp, by:sy.imp ? sy.by : '' }; }
+const pSum = (st, sy, side) => sy.inside.reduce((n, k) => n + st.r[k].m*st.r[k]['v' + side], 0);
+function evaluate(P, sy, st){
+  const M = { i:'initial', f:'final' }, D = DIR[P.axis], the = k => P.objs[k].the;
+  for (const k of sy.inside){ const want = P.objs[k].m; if (st.r[k].m !== want) return [{ key:`m:${k}`, msg:`Check the mass of ${the(k)}. The Given table says <i>m</i> = ${want} kg, so its rectangles should be ${want} square${want === 1 ? '' : 's'} wide, at i and at f.` }]; }
+  const vMsg = (k, side) => { const want = P.objs[k]['v' + side], got = st.r[k]['v' + side];
+    if (got === want) return null;
+    if (want === 0) return `${cap(the(k))} isn’t moving${D.along} at the ${M[side]} moment, so <i>v</i> = 0: a flat rectangle.`;
+    if (Math.sign(got) !== Math.sign(want)) return `${cap(the(k))} is moving ${want > 0 ? D.pos : D.neg} at the ${M[side]} moment, so its rectangle goes ${want > 0 ? 'up (+)' : 'down (−)'} from the axis.`;
+    return `Check ${the(k)}’s velocity at the ${M[side]} moment in the Given table: <i>v</i> = ${vTxt(want, P.axis)} m/s.`; };
+  for (const k of sy.inside){ const m = vMsg(k, 'i'); if (m) return [{ key:`v:${k}:i`, msg:m }]; }
+  for (const k of sy.inside) if (!sy.hide.includes(k)){ const m = vMsg(k, 'f'); if (m) return [{ key:`v:${k}:f`, msg:m }]; }
+  const outside = Object.keys(allObjs(P)).filter(k => !sy.inside.includes(k)), alongW = P.axis === 'y' ? ' up or down' : ' along the track';
+  if (sy.imp === 0 && st.imp !== 0) return [{ key:'imp', msg:(st.by && P.byTips && P.byTips[st.by]) || (outside.length ? `Nothing outside the system pushes or pulls it${alongW} between i and f, so no momentum crosses the boundary: the impulse is 0.` : 'Everything is inside this system, so nothing outside can push it: the impulse is 0.') }];
+  if (sy.imp !== 0 && st.imp === 0) return [{ key:'imp', msg:'Something outside the system pushes or pulls on an object inside it, so momentum crosses the boundary: there is an impulse. Which outside object pushes or pulls on it?' }];
+  if (sy.imp !== 0 && Math.sign(st.imp) !== Math.sign(sy.imp)) return [{ key:'imp', msg:`Check the sign of the impulse. Which way does the outside object push or pull the system: ${D.pos} (+) or ${D.neg} (−)?` }];
+  if (sy.imp !== 0){ if (!st.by) return [{ key:'by', msg:'Pick the outside object that pushes or pulls the system in “Force from”.' }];
+    if (st.by !== sy.by) return [{ key:'by', msg:(P.byTips && P.byTips[st.by]) || `${cap(allObjs(P)[st.by])} isn’t the outside object that pushes or pulls this system between i and f.` }]; }
+  if (sy.jGiven && st.imp !== sy.imp) return [{ key:'imp', msg:`The problem gives the outside force and how long it acts: Δ<i>p</i> = <i>F</i> × Δ<i>t</i> = ${sy.jGiven} = ${fmtN(sy.imp)} kg·m/s.` }];
+  const pi = pSum(st, sy, 'i'), pf = pSum(st, sy, 'f');
+  if (pi + st.imp !== pf) return [{ key:'bal', msg:st.imp ? `Count the squares. Initial total (${fmtN(pi)}) + impulse (${fmtN(st.imp)}) should equal the final total (${fmtN(pf)}). Right now ${sN(pi)} + ${par(st.imp)} = ${sN(pi + st.imp)}, not ${sN(pf)}.` : `Count the squares. With no impulse, the total area at i (${fmtN(pi)}) must equal the total area at f (${fmtN(pf)}).` }];
+  if (sy.together && sy.inside.length > 1){ const w = sy.inside.map(k => st.r[k].vf); if (w.some(x => x !== w[0])) return [{ key:`v:${sy.inside[1]}:f`, msg:`${sy.inside.map(k => P.objs[k].n).join(' and ')} move together at the end, so they have the same <i>v</i> at f.` }]; }
+  for (const k of sy.inside) if (st.r[k].vf !== P.objs[k].vf) return [{ key:`v:${k}:f`, msg:`Check ${the(k)}’s final velocity. Use <i>p</i><sub>i</sub> + Δ<i>p</i> = <i>p</i><sub>f</sub> to find it.` }];
+  return [];
+}
+
+/* ================= the chart (SVG) ================= */
+const VBW = 680, VBH = 352, SQ = 26, YTOP = 44, Y0 = YTOP + 5*SQ, YBOT = YTOP + 10*SQ, MMAX = 8, VMAX = 5, JMAX = 10;
+const PN = { i:{ x:4, w:270 }, m:{ x:280, w:120 }, f:{ x:406, w:270 } }, MX = 340, CIR = { y:76, r:40 }, CHY = 280;
+function wrapText(s, maxCh){ const words = s.split(' '), lines = []; let cur = ''; for (const w of words){ if ((cur + ' ' + w).trim().length > maxCh && cur){ lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) lines.push(cur); return lines; }
+function renderChart(svg, P, sy, st, o){
+  o = o || {};
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
+  const objs = sy.inside, vLab = P.axis === 'y' ? 'v (↑ +)' : 'v (→ +)';
+  for (const side of ['i', 'f']){
+    const Pn = PN[side], ox = Pn.x + 32;
+    el('rect', { x:Pn.x, y:28, width:Pn.w, height:VBH - 34, rx:10, class:'pn' + (o.hl === 'bal' ? ' hl' : '') }, svg);
+    el('text', { x:Pn.x + Pn.w/2, y:20, class:'pt' }, svg, side === 'i' ? 'Initial' : 'Final');
+    for (let j = -VMAX; j <= VMAX; j++){ const y = Y0 - j*SQ; el('line', { x1:ox, x2:ox + MMAX*SQ, y1:y, y2:y, class:'gl' }, svg); el('text', { x:ox - 8, y:y + 4, class:'tick', 'text-anchor':'end' }, svg, j > 0 ? '+' + j : j < 0 ? '−' + (-j) : '0'); }
+    for (let i = 0; i <= MMAX; i++){ el('line', { x1:ox + i*SQ, x2:ox + i*SQ, y1:YTOP, y2:YBOT, class:'gl' }, svg); if (i) el('text', { x:ox + i*SQ, y:YBOT + 14, class:'tick' }, svg, i); }
+    el('line', { x1:ox, x2:ox + MMAX*SQ + 6, y1:Y0, y2:Y0, class:'ax' }, svg); el('line', { x1:ox, x2:ox, y1:YTOP - 4, y2:YBOT, class:'ax' }, svg);
+    el('text', { x:ox, y:YTOP - 8, class:'axt', 'text-anchor':'middle' }, svg, vLab); el('text', { x:ox + MMAX*SQ + 10, y:Y0 + 4, class:'axt' }, svg, 'm');
+    let cum = 0, total = 0;
+    objs.forEach(k => {
+      const v = st.r[k], m = v.m, w = v['v' + side], cls = clsOf(P, k), x0 = ox + cum*SQ, x1 = ox + (cum + m)*SQ, yTop = Y0 - w*SQ;
+      el('rect', { x:x0, y:Math.min(yTop, Y0), width:Math.max(0, x1 - x0), height:Math.max(1.5, Math.abs(w)*SQ), class:'r' + cls }, svg);
+      const p = m*w; total += p;
+      el('text', { x:(x0 + x1)/2, y:w === 0 ? Y0 - 14 : w > 0 ? yTop - 11 : yTop + 20, class:'rt ' + cls }, svg, (x1 - x0 >= 44 ? 'p = ' : '') + sN(p));
+      if (o.interactive){
+        el('rect', { x:x0, y:yTop - 9, width:Math.max(18, x1 - x0), height:18, class:'ghit h', 'data-g':`h:${k}:${side}` }, svg);
+        el('rect', { x:x1 - 9, y:YTOP, width:18, height:YBOT - YTOP, class:'ghit w', 'data-g':`w:${k}:${side}` }, svg);
+        el('circle', { cx:(x0 + x1)/2, cy:yTop, r:7, class:'grip ' + cls, 'pointer-events':'none' }, svg);
+        el('rect', { x:x1 - 5, y:Y0 - 9, width:10, height:18, rx:3, class:'grip ' + cls, 'pointer-events':'none' }, svg);
+      }
+      if (o.hl === `v:${k}:${side}` || o.hl === `m:${k}`) el('rect', { x:x0 - 4, y:Math.min(yTop, Y0) - 4, width:Math.max(8, x1 - x0 + 8), height:Math.max(8, Math.abs(w)*SQ + 8), class:'hlr' }, svg);
+      cum += m;
+    });
+    el('text', { x:Pn.x + Pn.w/2, y:YBOT + 34, class:'tot' }, svg, `Total p = ${sN(total)}`);
+  }
+  // middle: the system on top, the impulse underneath (up into the circle = +, down out of it = −), the outside object at the bottom
+  el('rect', { x:PN.m.x, y:28, width:PN.m.w, height:VBH - 34, rx:10, class:'pm' + (o.hl === 'imp' || o.hl === 'by' ? ' hl' : '') }, svg);
+  el('text', { x:MX, y:20, class:'pt' }, svg, 'System');
+  el('circle', { cx:MX, cy:CIR.y, r:CIR.r, class:'sc' }, svg);
+  const names = objs.map(k => P.objs[k].n), fs = names.some(n => n.length > 9) ? 11 : 12.5, words = names.flatMap(n => { if (n.length <= 9) return [n]; const i = n.lastIndexOf(' '); return i > 0 ? [n.slice(0, i), n.slice(i + 1)] : [n]; });
+  words.forEach((nm, i) => el('text', { x:MX, y:CIR.y + (i - (words.length - 1)/2)*(fs + 2) + fs*0.36, class:'sn', 'font-size':fs }, svg, nm));
+  const cb = CIR.y + CIR.r, n = Math.abs(st.imp || 0), hgt = n/2*SQ, cw = 2*SQ;
+  if (n){
+    const label = st.by ? allObjs(P)[st.by].replace(/ \(.*\)$/, '') : 'From what?', chw = Math.max(70, label.length*7 + 22);
+    let farY, midY;
+    if (st.imp > 0){ el('polygon', { points:`${MX - 24},${cb + 14} ${MX + 24},${cb + 14} ${MX},${cb + 1}`, class:'ri' }, svg); el('rect', { x:MX - cw/2, y:cb + 14, width:cw, height:hgt, class:'ri' }, svg); farY = cb + 14 + hgt; midY = cb + 14 + hgt/2; }
+    else { el('rect', { x:MX - cw/2, y:cb + 1, width:cw, height:hgt, class:'ri' }, svg); const hb = cb + 1 + hgt; el('polygon', { points:`${MX - 24},${hb} ${MX + 24},${hb} ${MX},${hb + 14}`, class:'ri' }, svg); farY = hb + 14; midY = cb + 1 + hgt/2; }
+    if (farY < CHY - 3) el('line', { x1:MX, x2:MX, y1:farY + 1, y2:CHY - 1, stroke:'var(--imp)', 'stroke-width':1.4, 'stroke-dasharray':'3 3' }, svg);
+    el('text', { x:MX, y:midY + 4, class:'rt i' }, svg, 'Δp = ' + (st.imp > 0 ? '+' : '−') + n);
+    el('rect', { x:MX - chw/2, y:CHY, width:chw, height:22, rx:11, class:'chip' + (st.by ? '' : ' empty-chip') }, svg);
+    el('text', { x:MX, y:CHY + 15.5, class:'chipt' }, svg, label);
+  } else { el('text', { x:MX, y:186, class:'w0' }, svg, 'Δp = 0'); el('text', { x:MX, y:203, class:'w0s' }, svg, 'no impulse'); }
+  const out = Object.entries(allObjs(P)).filter(([k]) => !objs.includes(k)).map(([, v]) => v.replace(/ \(.*\)$/, ''));
+  wrapText(out.length ? 'Outside: ' + out.join(', ') : 'Nothing is outside', 20).slice(0, 3).forEach((ln, i) => el('text', { x:MX, y:CHY + 38 + i*13, class:'ot' }, svg, ln));
+}
+
+/* ================= saved state ================= */
+const STORE = 'hsi-momentum-bar-chart-practice-v1';
+let S = { name:'', i:0, sys:{}, st:{}, status:{} };
+try { const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && typeof j === 'object' && j.st && j.status) S = Object.assign(S, j); } catch (e){}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e){} }
+const fbMem = {};
+const feedbackHtml = (kind, html) => ({ kind, html });
+function showFeedback(box, f, stt, why){
+  box.className = 'feedback'; box.innerHTML = '';
+  if (f){ box.classList.add(f.kind); box.innerHTML = f.html; return; }
+  if (stt.done === 'correct'){ box.classList.add('good'); box.innerHTML = `<p><strong>Correct!</strong> ${why}</p>`; }
+  else if (stt.done === 'shown'){ box.classList.add('hint'); box.innerHTML = `<p><strong>Answer shown.</strong> ${why}</p>`; }
+}
+function failHtml(issues, stt){
+  return `<p><strong>Not yet.</strong> ${issues[0].msg}</p>${issues.length > 1 ? '<p class="more">Fix this first. There is more to check after it.</p>' : ''}${stt.checks >= 3 && stt.done !== 'correct' ? '<p class="more">Stuck? You can use a hint, or “Show answer” (no point).</p>' : ''}`;
+}
+const hintHtml = (hs, n) => hs.slice(0, n).map((h, i) => `<p><strong>Hint ${i + 1}.</strong> ${h}</p>`).join('');
+const STAR = ' ★';
+
+/* ================= page wiring ================= */
+const MB = (() => {
+  const svg = $('mSvg');
+  let I = clamp(S.i | 0, 0, PROBS.length - 1), J = 0, hl = null, drag = null;
+  const P = () => PROBS[I], sy = () => P().systems[J], k2 = (i, j) => PROBS[i].id + ':' + j;
+  const stOf = (i, j) => { const k = k2(i, j); if (!S.st[k]) S.st[k] = blankOf(PROBS[i].systems[j]); return S.st[k]; };
+  const st = () => stOf(I, J), status = (i, j) => { const k = k2(i == null ? I : i, j == null ? J : j); return S.status[k] || (S.status[k] = { done:null, checks:0, hints:0, at:0, redone:false, half:false, first:'' }); };
+  /* ---- redo for half credit: a system is missed when it was checked (or its answer shown) but never got right, and hasn't been redone. Redo wipes it; a correct redo is worth half a point; each system can be redone once. ---- */
+  const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+  const ptsOf = t => t.done === 'correct' ? (t.half ? 0.5 : 1) : 0;
+  const isMissed = t => t.done !== 'correct' && !t.redone && (t.done === 'shown' || t.checks > 0);
+  const missedList = () => { const out = []; PROBS.forEach((x, i) => x.systems.forEach((_, j) => { if (isMissed(status(i, j))) out.push([i, j]); })); return out; };
+  const waitingCount = () => { let n = 0; PROBS.forEach((x, i) => x.systems.forEach((_, j) => { const t = status(i, j); if (t.redone && !t.done) n++; })); return n; };
+  function redoAll(){ const miss = missedList(); for (const [i, j] of miss){ const k = k2(i, j), old = status(i, j); S.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' }; S.st[k] = blankOf(PROBS[i].systems[j]); delete fbMem[k]; } save(); fill(); render(); return miss.length; }
+  const player = makePlayer({ cv:$('pCv'), play:$('pPlay'), tl:$('pTl'), markI:$('pMarkI'), markF:$('pMarkF') });
+  const scenes = {}, sceneFor = i => scenes[i] || (scenes[i] = SCN[PROBS[i].id]());
+  function fill(){
+    const s = $('pSel'); s.innerHTML = '';
+    PROBS.forEach((x, i) => { const done = x.systems.filter((_, j) => status(i, j).done === 'correct').length, n = x.systems.length, o = document.createElement('option');
+      o.value = i; o.textContent = `${i + 1}. ${x.title}${done === n ? STAR : done ? `  (${done}/${n})` : ''}`; s.appendChild(o); });
+    s.value = I;
+    const t = $('sSel'); t.innerHTML = '';
+    P().systems.forEach((y, j) => { const d = status(I, j).done, o = document.createElement('option'); o.value = j; o.textContent = 'System: ' + sysLabel(P(), y) + (d === 'correct' ? (status(I, j).half ? '  ✓ (½)' : '  ✓') : d === 'shown' ? '  (shown)' : status(I, j).redone ? '  ↻ redo' : ''); t.appendChild(o); });
+    t.value = J; const one = P().systems.length < 2; t.disabled = one; $('sWrap').classList.toggle('one', one);
+  }
+  function select(i, auto){ I = clamp(i, 0, PROBS.length - 1); S.i = I; J = clamp((S.sys[P().id] | 0), 0, P().systems.length - 1); hl = null; save();
+    $('pDesc').innerHTML = `<b>${I + 1}.</b> ${P().desc}`; $('pAssume').innerHTML = P().assume.map(a => `<li>${a}</li>`).join(''); $('pCv').setAttribute('aria-label', 'Animation: ' + strip(P().desc));
+    fill(); player.load(sceneFor(I), auto); render(); }
+  function selectSys(j){ J = clamp(j, 0, P().systems.length - 1); S.sys[P().id] = J; hl = null; save(); fill(); render(); }
+  function renderGiven(){
+    const y = sy(), X = P(), rows = X.keys.map(k => { const o = X.objs[k], hid = y.hide.includes(k) && y.inside.includes(k);
+      return `<tr><td><span class="dot ${clsOf(X, k)}"></span>${esc(o.n)}${y.inside.includes(k) ? '' : ' <small>(outside)</small>'}</td><td>${o.m}</td><td>${vTxt(o.vi, X.axis)}</td>${hid ? '<td class="q">?</td>' : `<td>${vTxt(o.vf, X.axis)}</td>`}</tr>`; }).join('');
+    $('pGiven').innerHTML = `<div class="tw"><table><thead><tr><th>Given</th><th><i>m</i> (kg)</th><th><i>v</i> at i (m/s)</th><th><i>v</i> at f (m/s)</th></tr></thead><tbody>${rows}</tbody></table></div>${X.force ? `<p class="given-note"><b>Outside force:</b> ${X.force}</p>` : ''}`;
+  }
+  const mMax = k => MMAX - sy().inside.filter(x => x !== k).reduce((n, x) => n + st().r[x].m, 0);
+  function renderVals(){
+    const y = sy(), s = st();
+    $('mVals').innerHTML = y.inside.map(k => { const v = s.r[k], cls = clsOf(P(), k), hm = hl === `m:${k}`;
+      const step = (q, val, lo, hi, txt, aria) => `<span class="ctl${hl === (q === 'm' ? `m:${k}` : `v:${k}:${q.slice(1)}`) ? ' hl' : ''}">${txt}<span class="stepper sm"><button type="button" data-a="${q}:${k}:-1" aria-label="${aria[0]}" ${val <= lo ? 'disabled' : ''}>−</button><output>${q === 'm' ? val : fmtN(val)}</output><button type="button" data-a="${q}:${k}:1" aria-label="${aria[1]}" ${val >= hi ? 'disabled' : ''}>+</button></span>${q === 'm' ? '<small>kg</small>' : ''}</span>`;
+      const nm = esc(P().objs[k].n);
+      return `<div class="vrow${hm || hl === `v:${k}:i` || hl === `v:${k}:f` ? ' hl' : ''}"><span class="who"><span class="dot ${cls}"></span>${nm}</span>
+        ${step('m', v.m, 1, mMax(k), '<i>m</i>', [`${nm}: less mass`, `${nm}: more mass`])}
+        ${step('vi', v.vi, -VMAX, VMAX, '<span><i>v</i> at i</span>', [`${nm}: initial velocity down (toward −)`, `${nm}: initial velocity up (toward +)`])}
+        ${step('vf', v.vf, -VMAX, VMAX, '<span><i>v</i> at f</span>', [`${nm}: final velocity down (toward −)`, `${nm}: final velocity up (toward +)`])}
+        <span class="lv"><i>p</i> at i = ${v.m} × ${par(v.vi)} = <b>${sN(v.m*v.vi)}</b> &nbsp;·&nbsp; <i>p</i> at f = ${v.m} × ${par(v.vf)} = <b>${sN(v.m*v.vf)}</b> kg·m/s</span></div>`; }).join('');
+  }
+  $('mVals').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; const [q, k, d] = b.dataset.a.split(':'), v = st().r[k];
+    if (q === 'm') v.m = clamp(v.m + (+d), 1, mMax(k)); else v[q] = clamp(v[q] + (+d), -VMAX, VMAX);
+    changed(); const again = $('mVals').querySelector(`button[data-a="${b.dataset.a}"]`); if (again && !again.disabled) again.focus(); });
+  function renderImp(){
+    const s = st(), out = Object.keys(allObjs(P())).filter(k => !sy().inside.includes(k));
+    $('impOut').textContent = 'Δp = ' + fmtN(s.imp); $('impMinus').disabled = s.imp <= -JMAX; $('impPlus').disabled = s.imp >= JMAX;
+    const sel = $('bySel'); sel.innerHTML = '';
+    const first = document.createElement('option'); first.value = ''; first.textContent = out.length ? (s.imp ? 'Choose…' : 'Add an impulse first') : 'Nothing is outside'; sel.appendChild(first);
+    for (const k of out){ const o = document.createElement('option'); o.value = k; o.textContent = allObjs(P())[k]; sel.appendChild(o); }
+    if (s.by && !out.includes(s.by)) s.by = ''; sel.value = s.by || ''; sel.disabled = !s.imp || !out.length;
+    $('impRow').classList.toggle('hl', hl === 'imp' || hl === 'by'); sel.classList.toggle('hl', hl === 'by');
+  }
+  function renderEq(){
+    const s = st(), y = sy(), pi = pSum(s, y, 'i'), pf = pSum(s, y, 'f'), ok = pi + s.imp === pf;
+    $('mEq').innerHTML = `<div class="sym"><i>p</i><sub>i</sub> + Δ<i>p</i> = <i>p</i><sub>f</sub></div><div class="num">${sN(pi)} + ${par(s.imp)} = ${sN(pf)}</div><div class="bal ${ok ? 'ok' : 'no'}">${ok ? `Totals match: ${sN(pi + s.imp)} = ${sN(pf)}` : `Totals don’t match yet: ${sN(pi + s.imp)} ≠ ${sN(pf)}`}</div>`;
+  }
+  function setButtons(stt, hs){
+    $('mHint').textContent = stt.hints >= hs.length ? 'Show hints' : stt.hints ? 'Another hint' : 'Hint';
+    const sb = $('mShow'); sb.disabled = !(stt.checks >= 3 && stt.done !== 'correct');
+    sb.title = stt.done === 'correct' ? 'You already got this one' : stt.checks >= 3 ? 'Show one correct answer (no point)' : `Available after 3 checks (${stt.checks} so far)`;
+  }
+  function render(){
+    renderChart(svg, P(), sy(), st(), { interactive:true, hl });
+    $('sName').textContent = 'System: ' + sysLabel(P(), sy());
+    renderGiven(); renderVals(); renderImp(); renderEq();
+    setButtons(status(), sy().hints); showFeedback($('mFb'), fbMem[k2(I, J)], status(), sy().why); tallies();
+  }
+  function changed(){ delete fbMem[k2(I, J)]; hl = null; save(); render(); }
+  function svgPt(e){ const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : { x:0, y:0 }; }
+  function applyDrag(p){ const [q, k, side] = drag.split(':'), v = st().r[k], ox = PN[side].x + 32;
+    if (q === 'h'){ const w = clamp(Math.round((Y0 - p.y)/SQ), -VMAX, VMAX); if (w === v['v' + side]) return false; v['v' + side] = w; return true; }
+    let cum = 0; for (const kk of sy().inside){ if (kk === k) break; cum += st().r[kk].m; }
+    const m = clamp(Math.round((p.x - ox)/SQ - cum), 1, mMax(k)); if (m === v.m) return false; v.m = m; return true; }
+  svg.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('[data-g]'); if (!g) return; e.preventDefault(); drag = g.dataset.g; try { svg.setPointerCapture(e.pointerId); } catch (err){} if (applyDrag(svgPt(e))) changed(); });
+  svg.addEventListener('pointermove', e => { if (!drag) return; if (applyDrag(svgPt(e))) changed(); });
+  const endDrag = e => { if (!drag) return; drag = null; try { svg.releasePointerCapture(e.pointerId); } catch (err){} render(); };
+  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+  // On a phone the graph is wider than the screen and scrolls sideways. A touch that starts on a handle drags that
+  // handle, so it must not scroll; a touch anywhere else scrolls the graph (or the page) as usual.
+  svg.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('[data-g]')) e.preventDefault(); }, { passive:false });
+  svg.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive:false });
+  $('impMinus').addEventListener('click', () => { const s = st(); s.imp = clamp(s.imp - 1, -JMAX, JMAX); if (!s.imp) s.by = ''; changed(); });
+  $('impPlus').addEventListener('click', () => { const s = st(); s.imp = clamp(s.imp + 1, -JMAX, JMAX); if (!s.imp) s.by = ''; changed(); });
+  $('bySel').addEventListener('change', e => { st().by = e.target.value; changed(); });
+  $('mClear').addEventListener('click', () => { S.st[k2(I, J)] = blankOf(sy()); changed(); });
+  $('mCheck').addEventListener('click', () => { const stt = status(), issues = evaluate(P(), sy(), st()), k = k2(I, J); stt.checks++;
+    if (!issues.length){ const first = stt.done !== 'correct' && stt.done !== 'shown'; if (first){ stt.done = 'correct'; stt.at = stt.checks; stt.half = !!stt.redone; } fbMem[k] = feedbackHtml('good', `<p><strong>Correct!${first ? (stt.half ? ' +½ point (redo).' : ' +1 point.') : ''}</strong> ${sy().why}</p>`); hl = null; }
+    else { fbMem[k] = feedbackHtml('bad', failHtml(issues, stt)); hl = stt.checks >= 2 ? issues[0].key : null; }
+    save(); fill(); render(); });
+  $('mHint').addEventListener('click', () => { const stt = status(), hs = sy().hints; if (stt.hints < hs.length) stt.hints++; fbMem[k2(I, J)] = feedbackHtml('hint', hintHtml(hs, stt.hints)); save(); render(); });
+  $('mShow').addEventListener('click', () => { const stt = status(); if (stt.done !== 'correct') stt.done = 'shown'; S.st[k2(I, J)] = answerOf(P(), sy());
+    fbMem[k2(I, J)] = feedbackHtml('hint', `<p><strong>Here is the correct chart.</strong> ${sy().why}</p>`); hl = null; save(); fill(); render(); });
+  $('pSel').addEventListener('change', e => select(+e.target.value, true));
+  $('sSel').addEventListener('change', e => selectSys(+e.target.value));
+  const points = () => PROBS.reduce((n, x, i) => n + x.systems.reduce((m, _, j) => m + ptsOf(status(i, j)), 0), 0);
+  const finished = () => PROBS.filter((x, i) => x.systems.every((_, j) => status(i, j).done === 'correct')).length;
+  function tallies(){ $('pTally').textContent = `${finished()} / ${PROBS.length}`; $('sTally').textContent = `${P().systems.filter((_, j) => status(I, j).done === 'correct').length} / ${P().systems.length}`; refreshScore(); }
+  return { select, render, fill, points, finished, max:TOTAL, fmtPts, missedList, waitingCount, redoAll, player, stOf, status, sceneFor, get I(){ return I; },
+    started:(i, j) => { const s = S.st[k2(i, j)], t = S.status[k2(i, j)]; if (t && (t.checks || t.done || t.hints)) return true; if (!s) return false; return JSON.stringify(s) !== JSON.stringify(blankOf(PROBS[i].systems[j])); },
+    go(i, j){ select(i, false); if (j != null) selectSys(j); } };
+})();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '↺':'CCW', '↻':'CW', 'ω':'omega', 'τ':'tau', '⊕':'(+)', '★':'*', '≠':'!=', '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* ================= the PDF of the student's work ================= */
+function scenePair(sc){
+  const w = 340, h = w*9/16, gap = 16, cv = document.createElement('canvas'); cv.width = (2*w + gap)*2; cv.height = (h + 22)*2;
+  const c = cv.getContext('2d');
+  try { PDFX.light(() => { readColors(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height);
+      paintScene(c, sc, sc.ti, w, 2, 0, 22); paintScene(c, sc, sc.tf, w, 2, w + gap, 22);
+      c.setTransform(2, 0, 0, 2, 0, 0); txt(c, 'Initial moment (i)', w/2, 15, { size:13, bold:true, align:'center' }); txt(c, 'Final moment (f)', w + gap + w/2, 15, { size:13, bold:true, align:'center' }); });
+    return PDFX.canvasPic(cv, 2); }
+  finally { readColors(); }
+}
+async function svgOff(draw, w, h){
+  const box = document.createElement('div'); box.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}px;`;
+  const sv = document.createElementNS(NS, 'svg'); box.appendChild(sv); document.body.appendChild(box);
+  try { draw(sv); return await PDFX.svgPic(sv, { width:w, height:h }); } finally { box.remove(); }
+}
+const resText = stt => stt.done === 'correct' ? (stt.half ? `Correct on redo, half credit (check ${stt.at})` : `Correct (check ${stt.at})`) : stt.done === 'shown' ? (stt.redone ? 'Answer shown again on redo' : 'Answer shown') : (stt.redone && !stt.checks) ? `Reset for redo (was: ${stt.first})` : stt.checks ? 'Not yet correct' : 'Started, not checked';
+async function buildPdfSpec(){
+  const name = $('nameIn').value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
+  let shown = 0, hints = 0, checks = 0, nRedone = 0; const rows = [];
+  PROBS.forEach((P, i) => P.systems.forEach((y, j) => { const stt = MB.status(i, j); if (stt.done === 'shown') shown++; if (stt.half) nRedone++; hints += stt.hints; checks += stt.checks;
+    rows.push([`${i + 1}. ${P.title}`, sysLabel(P, y), MB.started(i, j) ? resText(stt) : 'Not started', String(stt.checks), String(stt.hints)]); }));
+  const B = [];
+  B.push({ t:'title', text:'Momentum Challenge', sub:'Momentum bar graphs with a chosen system and the impulse from outside it' });
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true], ['Points', `${MB.fmtPts(MB.points())} of ${MB.max}` + (nRedone ? ` (includes ${nRedone} redone for half credit)` : '')],
+    ['Problems finished', `${MB.finished()} of ${PROBS.length}`], ['Answers shown', String(shown)], ['Hints used', String(hints)], ['Checks', String(checks)]] });
+  B.push({ t:'table', head:['Problem', 'System', 'Result', 'Checks', 'Hints'], cols:[0.36, 0.28, 0.2, 0.08, 0.08], rows });
+  B.push({ t:'p', text:'Each problem the student worked on follows on its own page, with the problem picture, the Given table and the student’s bar graphs.', size:9.5, color:'ink2' });
+  for (let i = 0; i < PROBS.length; i++){
+    const P = PROBS[i]; if (!P.systems.some((_, j) => MB.started(i, j))) continue;
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Problem ${i + 1} of ${PROBS.length}`, text:P.title }, { t:'p', text:strip(P.desc), bold:true, after:3 }, { t:'p', text:P.assume.join(' '), size:9.5, color:'ink2', after:6 });
+    const sp = scenePair(MB.sceneFor(i)); B.push({ t:'img', url:sp.url, w:560, h:560*sp.h/sp.w, label:'The problem' });
+    const hid = P.systems[0].hide;
+    B.push({ t:'table', head:['Given', 'm (kg)', 'v at i (m/s)', 'v at f (m/s)'], cols:[0.4, 0.2, 0.2, 0.2], rows:P.keys.map(k => { const o = P.objs[k]; return [o.n, String(o.m), String(o.vi), hid.includes(k) ? '?' : String(o.vf)]; }) });
+    if (P.force) B.push({ t:'p', text:'Outside force: ' + P.force, size:9.5, after:8 });
+    for (let j = 0; j < P.systems.length; j++){
+      const sy = P.systems[j]; B.push({ t:'keep', h:MB.started(i, j) ? 270 : 40 }, { t:'p', text:`System ${j + 1}: ${sysLabel(P, sy)}`, bold:true, after:2 });
+      if (!MB.started(i, j)){ B.push({ t:'p', text:'(blank)', color:'ink2', after:8 }); continue; }
+      const st = MB.stOf(i, j), cp = await svgOff(sv => { sv.setAttribute('class', 'mbc'); renderChart(sv, P, sy, st, {}); }, VBW, VBH);
+      B.push({ t:'img', url:cp.url, w:600, h:600*cp.h/cp.w, label:'Student chart', note:resText(MB.status(i, j)) });
+      const pi = pSum(st, sy, 'i'), pf = pSum(st, sy, 'f');
+      B.push({ t:'p', text:`p_i + Δp = p_f:   ${pi} + (${st.imp}) = ${pf}` + (st.imp ? `     Force from: ${st.by ? allObjs(P)[st.by] : '(not chosen)'}` : ''), size:9.5, after:10 });
+    }
+  }
+  return { footer:`Momentum Challenge  ·  ${name}`, blocks:B };
+}
+
+/* ================= score, name, start over ================= */
+let redoArmed = 0;
+$('redoBtn').addEventListener('click', () => { const b = $('redoBtn'), n = MB.missedList().length; if (!n) return;
+  if (!redoArmed){ redoArmed = 1; b.textContent = `Click again to reset ${n} system${n === 1 ? '' : 's'}`; setTimeout(() => { redoArmed = 0; refreshScore(); }, 5000); return; }
+  redoArmed = 0; MB.redoAll(); $('redoInfo').textContent = `${n} system${n === 1 ? ' was' : 's were'} reset. They are marked ↻ redo in the system list.`; });
+function refreshScore(){
+  const a = MB.points();
+  $('points').textContent = MB.fmtPts(a); $('pointsMax').textContent = MB.max;
+  const miss = MB.missedList().length, wait = MB.waitingCount();
+  $('redoScore').textContent = `Your score: ${MB.fmtPts(a)} of ${MB.max} points`;
+  $('redoInfo').textContent = miss ? `You checked ${miss} system${miss === 1 ? '' : 's'} but didn’t get ${miss === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${miss === 1 ? 'it' : 'them'} from a clean chart and earn half a point for each one you get right. You can redo each system once.`
+    : wait ? `${wait} system${wait === 1 ? ' is' : 's are'} waiting for your redo. Pick ${wait === 1 ? 'it' : 'one'} from the lists at the top (marked ↻ redo). Each correct redo is worth half a point.`
+    : 'Nothing to redo right now. Systems you haven’t tried yet are still worth a full point.';
+  $('redoBtn').disabled = !miss; if (!redoArmed) $('redoBtn').textContent = 'Redo the ones I missed';
+  $('tabSum').innerHTML = `<span>Points: <b>${MB.fmtPts(a)}</b> of ${MB.max}</span><span>Problems finished: <b>${MB.finished()}</b> of ${PROBS.length}</span>`;
+}
+const nameIn = $('nameIn'); nameIn.value = S.name || '';
+nameIn.addEventListener('input', () => { S.name = nameIn.value; save(); });
+let resetArmed = 0;
+$('resetBtn').addEventListener('click', () => { const b = $('resetBtn');
+  if (Date.now() - resetArmed > 4000){ resetArmed = Date.now(); b.textContent = 'Click again to erase everything'; setTimeout(() => { if (Date.now() - resetArmed >= 3900) b.textContent = 'Start over'; }, 4000); return; }
+  resetArmed = 0; b.textContent = 'Start over';
+  S.st = {}; S.status = {}; S.sys = {};
+  for (const k in fbMem) delete fbMem[k]; save(); PDFX.newSession(STORE);
+  MB.select(MB.I, false); $('pdfNote').textContent = 'All your work was erased.'; });
+
+PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Momentum Challenge', key:STORE, getName:() => nameIn.value, nameField:nameIn,
+  nameMsg:'Type your name in the box above first, so your teacher knows whose work this is.', fallback:'Try again in a moment.', make:buildPdfSpec });
+
+function retheme(){ readColors(); MB.player.draw(); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme); } catch (e){}
+new MutationObserver(retheme).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+
+window.__mb = { PROBS, SCN, evaluate, answerOf, blankOf, buildPdfSpec, MB, state:() => S,
+  set(i, j, st){ S.st[PROBS[i].id + ':' + j] = JSON.parse(JSON.stringify(st)); save(); } };
+
+readColors();
+MB.select(MB.I, true);
+
+})();
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+
+
+</body></html>
