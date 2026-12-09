@@ -1,0 +1,1847 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head><body>
+<title>Driving Around Curves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,600&display=swap">
+<style>
+/* Same lab-bench look as Circular Motion: Horizontal Circles. The driving view is the stage; readings and settings sit at its right. */
+:root{
+  color-scheme:light;
+  --bg:#ECEFEA;--surface:#FAFBF8;--surface-2:#F1F4EF;--ink:#17201B;--muted:#5A665F;--rule:#CFD7D1;
+  --accent:#3949A8;--accent-ink:#FFFFFF;--accent-soft:#DFE3F6;
+  --ok:#1F7A4D;--ok-soft:#DCEFE3;--no:#B3392B;--no-soft:#F6E0DB;--half:#A86400;--half-soft:#F7E9CF;
+  --f-g:#7449B4;--f-n:#8A5E00;--f-f:#C93A28;--f-ink:#FFFFFF;
+  --halo:#FFFFFF;--dot:#17201B;--shadow:rgba(20,34,22,.22);
+  --font-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --radius:10px;--theme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;--theme:dark;
+    --bg:#111714;--surface:#19211D;--surface-2:#202A25;--ink:#E3EAE5;--muted:#9BA8A0;--rule:#303B35;
+    --accent:#8E9BF0;--accent-ink:#10142E;--accent-soft:#252A4D;
+    --ok:#5CCB8F;--ok-soft:#173324;--no:#FF8271;--no-soft:#3B1E1A;--half:#F0B44C;--half-soft:#3A2D14;
+    --f-g:#B791F0;--f-n:#E4B24D;--f-f:#FF7A66;--f-ink:#0B1712;
+    --halo:#0C1310;--dot:#F2F6F3;--shadow:rgba(0,0,0,.38);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;--theme:dark;
+  --bg:#111714;--surface:#19211D;--surface-2:#202A25;--ink:#E3EAE5;--muted:#9BA8A0;--rule:#303B35;
+  --accent:#8E9BF0;--accent-ink:#10142E;--accent-soft:#252A4D;
+  --ok:#5CCB8F;--ok-soft:#173324;--no:#FF8271;--no-soft:#3B1E1A;--half:#F0B44C;--half-soft:#3A2D14;
+  --f-g:#B791F0;--f-n:#E4B24D;--f-f:#FF7A66;--f-ink:#0B1712;
+  --halo:#0C1310;--dot:#F2F6F3;--shadow:rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+p{margin:0}
+button{font-family:inherit}
+button:focus-visible,.stage:focus-visible,.wheel:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:1380px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 24px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:16px;min-width:0}
+h1{margin:0;font-family:var(--font-display);font-weight:700;font-size:46px;line-height:1;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:20px;line-height:1.1;letter-spacing:.03em;text-transform:uppercase}
+.eyebrow{margin:0 0 2px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:12.5px;line-height:1.45;color:var(--muted)}
+kbd{font:600 11.5px var(--font-mono);border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface);color:var(--ink);white-space:nowrap}
+
+/* Masthead */
+.masthead{display:flex;flex-direction:column;gap:14px}
+.lede{font-size:15px;max-width:78ch;color:var(--muted);margin-top:6px}
+.procedure{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:step}
+.procedure li{counter-increment:step;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;font-size:13px;line-height:1.4;color:var(--muted)}
+.procedure li::before{content:counter(step);font-family:var(--font-display);font-weight:700;font-size:22px;line-height:1;color:var(--accent);min-width:14px}
+.procedure b{color:var(--ink);font-weight:600}
+
+/* Bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:'stage side' 'laps side';grid-template-rows:auto 1fr;gap:14px;align-items:start}
+.stage-panel{grid-area:stage}.side{grid-area:side}.lappanel{grid-area:laps}
+.stage-panel{display:flex;flex-direction:column;gap:12px}
+.stage{position:relative;border-radius:8px;overflow:hidden;background:var(--surface-2);height:clamp(300px,58vh,560px);user-select:none;-webkit-user-select:none;cursor:pointer}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.ov.tl{top:10px;left:10px;flex-direction:column;align-items:stretch}.ov.tr{top:10px;right:10px}
+.ov.tc{top:58px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);justify-content:center}
+.ov.br{right:10px;bottom:10px}
+.minibox{padding:5px;line-height:0}
+.stage .minimap{position:static;display:block;width:106px;height:auto}
+.chipbox{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--rule);border-radius:8px;padding:5px 10px;box-shadow:0 1px 2px var(--shadow);color:var(--ink)}
+.speed{display:grid;grid-template-columns:auto auto;gap:1px 10px;align-items:baseline;min-width:150px}
+.speed .l{font:600 11px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.speed .v{font:600 20px/1.15 var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
+.speed .v small{font-size:12px;color:var(--muted);font-weight:500}
+.speed .mph{grid-column:1/-1;font:500 11.5px var(--font-mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.speed .bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin:3px 0 1px}
+.speed .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
+.speed .mph.warn{color:var(--no);font-weight:600}
+.ov .btns{display:flex;gap:6px}
+.iconbtn[aria-pressed="false"]{color:var(--muted)}
+.iconbtn{pointer-events:auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--rule);background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 1px 2px var(--shadow)}
+.alert{font-size:13.5px;font-weight:600;line-height:1.3;padding:7px 12px;text-align:center}
+.alert.slide{background:var(--no-soft);border-color:var(--no);color:var(--ink)}
+.alert.off{background:var(--half-soft);border-color:var(--half);color:var(--ink)}
+.alert.go{background:var(--accent-soft);border-color:var(--accent)}
+.alert.pause{background:var(--surface)}
+.alert.best{background:var(--ok-soft);border-color:var(--ok)}
+.lapchip .st{grid-column:1/-1;font:500 11.5px var(--font-body);color:var(--muted);text-align:right;white-space:nowrap}
+.lapchip .st.warn{color:var(--no);font-weight:600}
+
+/* Lap times */
+.lappanel{display:flex;flex-direction:column;gap:12px}
+.laphead{display:flex;flex-direction:column;gap:4px}
+.laphead .hint{max-width:110ch}
+.lapgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px 24px}
+.lapcol{display:flex;flex-direction:column;gap:7px;min-width:0}
+.lab{font-size:13px;font-weight:600}
+.txt{font:500 15px var(--font-body);padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.bests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bests div{border:1px solid var(--rule);border-radius:8px;padding:5px 8px;background:var(--surface-2);display:grid;gap:1px;min-width:0}
+.bests div.cur{border-color:var(--accent);background:var(--accent-soft)}
+.bests span{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.bests b{font:600 15px var(--font-mono);font-variant-numeric:tabular-nums}
+.laplist{list-style:none;margin:0;padding:0;display:grid;max-height:216px;overflow-y:auto}
+.laplist li{display:grid;grid-template-columns:3.4em auto minmax(0,1fr);gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--rule);font-size:13px}
+.laplist li:first-child{border-top:0}
+.laplist .n{color:var(--muted)}
+.laplist .t{font:600 14px var(--font-mono);font-variant-numeric:tabular-nums}
+.laplist .tag{justify-self:end;font-size:12px;color:var(--muted);text-align:right}
+.laplist .tag.best{color:var(--ok);font-weight:600}
+.laplist .tag.no{color:var(--no)}
+.laplist li.empty{display:block;color:var(--muted)}
+.report{font:500 12.5px/1.5 var(--font-mono);background:var(--surface-2);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;min-height:2.6em}
+.report.empty{-webkit-user-select:auto;user-select:auto;font-family:var(--font-body);color:var(--muted)}
+.row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.quiet{background:none;border-color:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:4px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+details.check summary{cursor:pointer;font-size:13px;color:var(--accent)}
+details.check .in{display:flex;flex-direction:column;gap:6px;padding-top:8px}
+.ok-t{color:var(--ok);font-weight:600}.no-t{color:var(--no);font-weight:600}
+
+/* Driving controls */
+.controls{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.cgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gripcol{display:flex;flex-direction:column;gap:6px;min-width:230px}
+.gripcol .row{gap:8px;flex-wrap:nowrap}
+.gripcol .grip{gap:3px}
+body.lab #resetBtn{display:none}
+.pad{display:grid;place-items:center;min-width:52px;height:52px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--surface-2);color:var(--ink);font:600 14.5px var(--font-body);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad:hover{border-color:var(--accent)}
+.pad.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pad svg{width:22px;height:22px}
+.pad.small{height:40px;font-size:13px;font-weight:500}
+.pedal{min-width:84px}
+.pedal.gas.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pedal.brake.on{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.wheel{width:72px;height:72px;flex:none;border-radius:50%;cursor:grab;touch-action:none;color:var(--ink)}
+.wheel:active{cursor:grabbing}
+.wheel svg{width:100%;height:100%;display:block;overflow:visible}
+.wheelwrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wheelwrap .wl{font:600 11px var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.explain{font-size:14.5px;line-height:1.5;min-height:3em;max-width:92ch}
+.explain b{font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px}
+
+/* Side panel */
+.side{display:flex;flex-direction:column;gap:16px}
+.side section{display:flex;flex-direction:column;gap:9px}
+.meters{margin:0;display:grid;gap:0}
+.meters>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--rule)}
+.meters>div:first-child{border-top:0}
+.meters dt{font-size:13.5px;color:var(--muted)}
+.meters dd{margin:0;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.meters dd b{font:600 17px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.meters dd small{display:block;font-size:12px}
+.meters .fnet dt{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:600}
+.sym{display:inline-flex;align-items:baseline;justify-content:center;padding:2px 7px 3px;border-radius:999px;background:var(--fc);color:var(--f-ink);font:italic 600 13px/1.1 var(--font-body);white-space:nowrap}
+.sym sub{font-style:normal;font-size:.7em;line-height:0;margin-left:1px;position:relative;top:.3em;vertical-align:baseline}
+[data-f="f"]{--fc:var(--f-f)}[data-f="g"]{--fc:var(--f-g)}[data-f="n"]{--fc:var(--f-n)}
+.grip{display:grid;gap:4px}
+.grip .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.grip .top b{font:600 13px var(--font-mono);font-variant-numeric:tabular-nums}
+.gbar{position:relative;height:10px;border-radius:5px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden}
+.gbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);border-radius:5px}
+.gbar i.warn{background:var(--half)}.gbar i.max{background:var(--no)}
+.eq{font:500 12.5px/1.5 var(--font-mono);color:var(--muted);background:var(--surface-2);border-radius:8px;padding:8px 10px;min-height:3.2em;font-variant-numeric:tabular-nums}
+.eq b{color:var(--ink);font-weight:600}
+.map{width:100%;height:auto;display:block;border-radius:8px;background:var(--surface-2)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{flex:1 1 0;font:500 13px var(--font-body);color:var(--ink);background:var(--surface);border:0;border-right:1px solid var(--rule);padding:7px 8px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.set{display:grid;gap:5px}
+.set .lab{font-size:13px;font-weight:600}
+.check{display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.btn{font:500 14px var(--font-body);color:var(--ink);background:var(--surface-2);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:var(--accent)}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);overflow-x:auto}
+.tab{font:600 15.5px var(--font-body);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px 9px;margin-bottom:-1px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .cnt{font:600 11.5px var(--font-mono);border:1px solid var(--rule);border-radius:999px;padding:0 7px;color:var(--muted);background:var(--surface)}
+.tab:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Lab Questions */
+.labview{display:flex;flex-direction:column;gap:14px}
+.qbar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.qbar .lab{font-size:14px}
+.qsel{font:500 15px var(--font-body);padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);flex:1 1 300px;min-width:0;max-width:600px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:'stage qtop' 'stage qbot';grid-template-rows:auto 1fr;gap:14px;align-items:start}
+.qtop{grid-area:qtop;display:flex;flex-direction:column;gap:10px}
+.qbot{grid-area:qbot;display:flex;flex-direction:column;gap:9px}
+.qtext{font:600 18px/1.4 var(--font-body);text-wrap:pretty}
+.setup{font-size:14px;line-height:1.5;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;font:500 13.5px var(--font-body);padding:7px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{flex:1 1 auto;min-width:0;accent-color:var(--accent)}
+.slider b{font:600 15px var(--font-mono);min-width:6.5ch;text-align:right;font-variant-numeric:tabular-nums}
+.runstate{font-size:13px;color:var(--muted);min-height:1.4em}
+.tblwrap{overflow-x:auto}
+.res{width:100%;border-collapse:collapse;font-size:13px}
+.res th{font-weight:600;font-size:12px;line-height:1.25;color:var(--muted);text-align:left;vertical-align:bottom;padding:4px 6px;border-bottom:1px solid var(--rule)}
+.res td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.res td.num{font:600 13px var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.res td.none{color:var(--muted)}
+#resNote summary{cursor:pointer;color:var(--accent);font-weight:600}
+#resNote ol{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
+.res .sw{margin-right:6px;vertical-align:baseline}
+.trail{width:100%;height:auto;aspect-ratio:16/10;display:block;border-radius:8px;background:var(--surface-2)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c)}
+.ans{font:400 14.5px/1.5 var(--font-body);padding:9px 11px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;min-height:92px;resize:vertical}
+.ansout{font:500 12px/1.5 var(--font-mono);min-height:140px}
+body.lab .lapchip{display:none}
+
+@media (max-width:1080px){
+  .bench{grid-template-columns:minmax(0,1fr);grid-template-areas:'stage' 'laps' 'side';grid-template-rows:auto}
+  .labgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:'qtop' 'stage' 'qbot';grid-template-rows:auto}
+  .lapgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lapgrid .lapcol.rep{grid-column:1/-1}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+  .side .mapsec{grid-row:span 2}
+}
+@media (max-width:760px){
+  h1{font-size:38px}
+  .procedure{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stage{height:clamp(280px,92vw,420px)}
+  .panel{padding:12px}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .side .mapsec{grid-row:auto}
+  .lapgrid{grid-template-columns:minmax(0,1fr)}
+  .ov.tc{top:auto;bottom:10px;left:10px;transform:none;max-width:calc(100% - 112px);justify-content:flex-start}
+  .stage .minimap{width:79px}
+}
+@media (max-width:460px){
+  .ov.tr{flex-direction:column-reverse;align-items:flex-end}
+  .lapchip{min-width:120px}
+  .stage .minimap{width:68px}
+  .ov.tc{max-width:calc(100% - 100px)}
+  .procedure{grid-template-columns:minmax(0,1fr)}
+  .pad{min-width:46px;height:50px;padding:0 9px}
+  .pedal{min-width:72px}
+  .wheel{width:60px;height:60px}
+  .controls{justify-content:center}
+  .speed{min-width:120px}.speed .v{font-size:17px}
+}
+@media (max-width:520px){.masthead{padding-top:28px}}
+</style>
+
+<div class="app">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Circular motion · Driving lab</p>
+      <h1>Driving Around Curves</h1>
+      <p class="lede">Drive a car or a pickup truck around a track with straight roads and curves of different sizes. The arrow on the vehicle is the net force. On a flat road, that force comes from friction between the tires and the road. A lap timer lets you race for the best time, and the Lab Questions tab sets up a short run for each question.</p>
+    </div>
+    <ol class="procedure">
+      <li><span><b>Drive.</b> Gas speeds you up and Brake slows you down. Let go of both to hold a steady speed.</span></li>
+      <li><span><b>Steer.</b> Turn the wheel a little at a time. It stays where you leave it until you turn it back or straighten it.</span></li>
+      <li><span><b>Watch the arrow.</b> Its length shows how much friction the road gives to push the car toward the center of the turn.</span></li>
+      <li><span><b>Watch the driver.</b> Look through the back window. Which way does the driver lean, and how far?</span></li>
+    </ol>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button type="button" class="tab" role="tab" id="tabSim" aria-controls="simView" aria-selected="true">Simulation</button>
+    <button type="button" class="tab" role="tab" id="tabLab" aria-controls="labView" aria-selected="false" tabindex="-1">Lab Questions <span class="cnt">8</span></button>
+  </div>
+
+  <div class="bench" id="simView" role="tabpanel" aria-labelledby="tabSim">
+    <section class="panel stage-panel" aria-label="Driving view">
+      <div class="stage" id="stage" tabindex="0" aria-label="Driving view from behind the car. Use the arrow keys to drive.">
+        <canvas id="scene" role="img" aria-label="A red car seen from behind on a road with curves. An arrow on the car shows the net force."></canvas>
+        <div class="ov tl"><div class="chipbox speed" aria-hidden="true">
+          <span class="l">Speed</span><span class="v"><span id="spV">0.0</span> <small>m/s</small></span>
+          <span class="bar"><i id="spBar"></i></span>
+          <span class="mph" id="spMph">0 mph</span>
+        </div><div class="chipbox speed" aria-hidden="true">
+          <span class="l">Turn radius</span><span class="v"><span id="raV">—</span> <small id="raU" hidden>m</small></span>
+          <span class="mph" id="raS">not moving</span>
+        </div></div>
+        <div class="ov tr"><div class="chipbox speed lapchip" aria-hidden="true">
+          <span class="l" id="lapL">Lap</span><span class="v" id="lapV">0:00.0</span>
+          <span class="mph" id="lapB">Best —</span>
+          <span class="st" id="lapS">Cross the line to start</span>
+        </div><div class="btns"><button type="button" class="iconbtn" id="soundBtn" aria-label="Sound" aria-pressed="true"></button><button type="button" class="iconbtn" id="pauseBtn" aria-label="Pause"></button></div></div>
+        <div class="ov tc"><div class="chipbox alert go" id="alert">Click here, then press <kbd>↑</kbd> or Gas to drive</div></div>
+        <div class="ov br"><div class="chipbox minibox" aria-hidden="true"><canvas class="minimap" id="mini"></canvas></div></div>
+      </div>
+
+      <div class="controls">
+        <div class="cgroup" role="group" aria-label="Steering">
+          <button type="button" class="pad" id="leftBtn" aria-label="Turn the wheel left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="wheelwrap">
+            <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Steering wheel. Drag to turn it." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+              <svg viewBox="-40 -40 80 80" aria-hidden="true"><g id="wheelG">
+                <circle r="33" fill="none" stroke="currentColor" stroke-width="7"/>
+                <path d="M-31 2 L-9 6 M31 2 L9 6 M0 11 L0 31" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                <circle r="11" fill="currentColor"/>
+                <rect x="-3" y="-39" width="6" height="9" rx="2" fill="var(--f-f)"/>
+              </g></svg>
+            </div>
+            <span class="wl" id="wheelLab">0°</span>
+          </div>
+          <button type="button" class="pad" id="rightBtn" aria-label="Turn the wheel right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="gripcol">
+            <div class="grip">
+              <div class="top"><span>Grip used</span><b id="gTxt">0%</b></div>
+              <div class="gbar"><i id="gBar"></i></div>
+            </div>
+            <div class="row"><button type="button" class="pad small" id="centerBtn">Straighten</button><button type="button" class="pad small" id="resetBtn">Back to the start line</button></div>
+          </div>
+        </div>
+        <div class="cgroup" role="group" aria-label="Pedals">
+          <button type="button" class="pad pedal brake" id="brakeBtn">Brake</button>
+          <button type="button" class="pad pedal gas" id="gasBtn">Gas</button>
+        </div>
+      </div>
+      <p class="explain" id="explain"></p>
+      <p class="hint keys"><span><kbd>↑</kbd> or <kbd>W</kbd> gas</span><span><kbd>↓</kbd> or <kbd>S</kbd> brake</span><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel</span><span><kbd>Space</kbd> straighten</span><span>Click the road first so the keys work.</span></p>
+    </section>
+
+    <aside class="panel side" aria-label="Readings and settings">
+      <section>
+        <h2>Readings</h2>
+        <dl class="meters">
+          <div><dt>Speed, <i>v</i></dt><dd><b id="rV">0.0</b> m/s<small id="rMph">0 mph</small></dd></div>
+          <div><dt>Turn radius, <i>r</i></dt><dd><b id="rR">straight</b><small id="rRs">no turn</small></dd></div>
+          <div class="fnet"><dt><span class="sym" data-f="f">F<sub>net</sub></span>Net force</dt><dd><b id="rF">0</b> N<small id="rFd">balanced</small></dd></div>
+          <div><dt>Driver leans</dt><dd><b id="rL">upright</b><small id="rLd">no turn</small></dd></div>
+        </dl>
+        <p class="hint" id="gMax">Most friction a dry road can give this car: 9,408 N.</p>
+        <p class="eq" id="eq"></p>
+      </section>
+      <section class="mapsec">
+        <h2>Track map</h2>
+        <canvas class="map" id="map" role="img" aria-label="Map of the track. Each curve is labeled with its radius."></canvas>
+        <p class="hint">Each curve is labeled with its radius. Yellow signs on the road show the same radius before each curve.</p>
+      </section>
+      <section>
+        <h2>Settings</h2>
+        <div class="set"><span class="lab" id="surfL">Road surface</span>
+          <div class="seg" role="group" aria-labelledby="surfL" id="surfSeg">
+            <button type="button" data-v="dry" aria-pressed="true">Dry</button><button type="button" data-v="wet" aria-pressed="false">Wet</button><button type="button" data-v="icy" aria-pressed="false">Icy</button>
+          </div></div>
+        <div class="set"><span class="lab" id="vehL">Vehicle</span>
+          <div class="seg" role="group" aria-labelledby="vehL" id="vehSeg">
+            <button type="button" data-v="car" aria-pressed="true">Car · 1,200 kg</button><button type="button" data-v="truck" aria-pressed="false">Pickup · 2,400 kg</button>
+          </div>
+          <p class="hint">Force arrows are drawn to scale with each vehicle’s weight, so compare the newtons.</p></div>
+        <div class="set"><span class="lab" id="steerL">Steering</span>
+          <div class="seg" role="group" aria-labelledby="steerL" id="steerSeg">
+            <button type="button" data-v="manual" aria-pressed="true">I steer</button><button type="button" data-v="auto" aria-pressed="false">Auto-steer</button>
+          </div>
+          <p class="hint">Auto-steer follows the road so you can control only the speed.</p></div>
+        <label class="check"><input type="checkbox" id="allF"> Also show gravity and the normal force</label>
+      </section>
+    </aside>
+    <section class="panel lappanel" aria-label="Lap times">
+      <div class="laphead">
+        <h2>Lap times</h2>
+        <p class="hint">The clock starts when you cross the checkered start line and stops each time you cross it again. A lap counts when you go all the way around, steer it yourself (no auto-steer) and keep the same road surface. Pausing stops the clock. Best laps are kept for each road surface, in this browser only.</p>
+      </div>
+      <div class="lapgrid">
+        <div class="lapcol">
+          <span class="lab">Your best laps</span>
+          <div class="bests" id="bests"></div>
+          <div class="row"><button type="button" class="btn quiet" id="clearBtn">Clear my lap times</button><span class="row" id="clearAsk" hidden><span class="hint">Clear all your lap times?</span><button type="button" class="btn quiet" id="clearYes">Yes, clear</button><button type="button" class="btn quiet" id="clearNo">Keep them</button></span></div>
+        </div>
+        <div class="lapcol">
+          <span class="lab">Recent laps</span>
+          <ol class="laplist" id="lapList"></ol>
+        </div>
+        <div class="lapcol rep">
+          <span class="lab">Report your best lap</span>
+          <label class="hint" for="nameIn">Your name</label>
+          <input type="text" id="nameIn" class="txt" maxlength="40" autocomplete="name" placeholder="First and last name">
+          <p class="report empty" id="reportTxt"></p>
+          <div class="row"><button type="button" class="btn primary" id="copyBtn">Copy</button><span class="hint" id="copyMsg" aria-live="polite"></span></div>
+          <div class="row"><button type="button" class="btn" id="pdfBtn2">Download my work (PDF)</button><span class="hint" id="pdfNote2" role="status"></span></div>
+          <details class="check"><summary>For teachers: check a reported time</summary>
+            <div class="in"><label class="lab" for="checkIn">Paste a student’s line</label>
+            <input type="text" id="checkIn" class="txt" placeholder="Driving Around Curves | Name | Dry road | best lap …">
+            <p class="hint" id="checkOut" aria-live="polite">The code at the end changes if the name, road or time is edited.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="labview" id="labView" role="tabpanel" aria-labelledby="tabLab" hidden>
+    <div class="panel qbar">
+      <label class="lab" for="qSel">Question</label>
+      <select id="qSel" class="qsel"></select>
+      <button type="button" class="btn" id="qPrev">Previous</button>
+      <button type="button" class="btn" id="qNext">Next</button>
+    </div>
+    <div class="labgrid" id="labGrid">
+      <section class="panel qtop" aria-label="Question">
+        <p class="eyebrow" id="qNum">Question 1 of 8</p>
+        <p class="qtext" id="qText"></p>
+        <p class="setup" id="qSetup"></p>
+        <div class="set" id="vehSet" hidden><span class="lab" id="vehCL">Vehicle</span>
+          <div class="chips" id="vehChips" role="group" aria-labelledby="vehCL"><button type="button" class="chip" data-v="car" aria-pressed="true">Car, 1,200 kg</button><button type="button" class="chip" data-v="truck" aria-pressed="false">Pickup truck, 2,400 kg</button></div></div>
+        <div class="set"><span class="lab" id="runL">Run</span>
+          <div class="chips" id="runChips" role="group" aria-labelledby="runL"></div>
+          <div class="slider" id="runSlider" hidden><input type="range" id="speedR" min="4" max="14" step="0.5" value="7" aria-label="Speed in meters per second"><b id="speedRV">7.0 m/s</b></div>
+        </div>
+        <div class="row"><button type="button" class="btn" id="runAgain">Restart this run</button><label class="check"><input type="checkbox" id="slowmo"> Slow motion</label></div>
+        <p class="runstate" id="runState" aria-live="polite"></p>
+      </section>
+      <section class="panel qbot" aria-label="Results and your answer">
+        <span class="lab">Results</span>
+        <div class="tblwrap"><table class="res" id="resTable"></table></div>
+        <div class="hint" id="resNote"></div>
+        <span class="lab">Top view</span>
+        <canvas class="trail" id="trail" role="img" aria-label="Top view of the road and the path the car took"></canvas>
+        <div class="legend" id="legend"></div>
+        <label class="lab" for="ansIn">Your answer</label>
+        <textarea id="ansIn" class="ans" placeholder="Answer in a sentence or two. Use numbers from the results."></textarea>
+        <label class="hint" for="labName">Your name</label>
+        <input type="text" id="labName" class="txt" maxlength="40" autocomplete="name" placeholder="First and last name">
+        <div class="row"><button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button><span class="hint" id="pdfNote" role="status"></span></div>
+        <div class="row"><button type="button" class="btn" id="copyAns">Copy all my answers</button><span class="hint" id="ansMsg" aria-live="polite"></span></div>
+        <textarea id="ansOut" class="ans ansout" readonly hidden aria-label="All your answers, ready to copy"></textarea>
+        <p class="hint">Answers are saved in this browser. Download your work as a PDF (answers, results, paths and lap times) and turn it in.</p>
+      </section>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const TAU = Math.PI * 2, RAD = Math.PI / 180;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const mod = (a, n) => ((a % n) + n) % n;
+const hsh = (i, s) => { const x = Math.sin(i * 127.1 + (s || 0) * 311.7) * 43758.5453; return x - Math.floor(x); };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+}
+
+/* ---------- Scene palettes: day for the light theme, dusk for the dark theme (same as the Horizontal Circles scenes) ---------- */
+const PAL = {
+  light: { skyTop:'#9FD0EE', skyBot:'#E6F3FA', cloud:'#FFFFFF', far:'#B7CADB', far2:'#A6BDD1', hill:'#A3CDA4', hill2:'#8CBE90',
+    pine:'#3F7D5C', pine2:'#346B4E', trunk:'#7B5B3F', leaf:'#63A66C', leaf2:'#519461', grass:'#8FC384', grass2:'#85BA79',
+    snow:'#F6FAFD', snow2:'#E6EFF6', road:'#606873', roadWet:'#4A515B', roadIce:'#AFC3D2', iceSheen:'#D9E8F2', mark:'#F2F0E6', verge:'#A99A7A',
+    metal:'#A2ACB6', metal3:'#58626C', glass:'#CBE4F1', glassTop:'#E4F2F9', seat:'#3C4249', shirt:'#2F6FC2', skin:'#C99272', hair:'#33261F',
+    white:'#FFFFFF', black:'#22282E', tire:'#2A3037', red:'#D2483C', truck:'#2E6C8E', yellow:'#EBB534', signY:'#F2C230', signInk:'#1D1F21',
+    brakeOn:'#FF3B2F', brakeOff:'#9C2F28', shadow:'rgba(20,34,42,.22)', smoke:'#EEF1F3', dust:'#C9B48C', haze:'rgba(230,243,250,0)' },
+  dark: { skyTop:'#0E1A2B', skyBot:'#26394F', cloud:'#3A4D66', far:'#2A3C52', far2:'#243449', hill:'#2D4B3B', hill2:'#274334',
+    pine:'#244838', pine2:'#1D3B2E', trunk:'#4A3828', leaf:'#2F5C3E', leaf2:'#285036', grass:'#2F5B39', grass2:'#2B5434',
+    snow:'#B6C5D5', snow2:'#A6B7C9', road:'#353C45', roadWet:'#2A3038', roadIce:'#7D94A6', iceSheen:'#9DB3C4', mark:'#B9B7AD', verge:'#5A5040',
+    metal:'#6F7A86', metal3:'#434C56', glass:'#5C7A90', glassTop:'#7894A8', seat:'#1E2328', shirt:'#4F8AD8', skin:'#B07D5E', hair:'#1C1512',
+    white:'#DDE4EA', black:'#11161B', tire:'#14181D', red:'#D85A4E', truck:'#4A92B6', yellow:'#E3B341', signY:'#D9AE33', signInk:'#15171A',
+    brakeOn:'#FF4A3D', brakeOff:'#7E2A25', shadow:'rgba(0,0,0,.35)', smoke:'#7A8590', dust:'#7D6E52', haze:'rgba(38,57,79,0)' }
+};
+let ctx = null, C = PAL.light, E = { W: 800, hw: 400, hh: 210, t: 0 };
+let TOK = {};
+const root = document.documentElement;
+function readTheme() {
+  const cs = getComputedStyle(root), g = n => cs.getPropertyValue(n).trim();
+  const dark = g('--theme') === 'dark';
+  C = dark ? PAL.dark : PAL.light;
+  TOK = { f: g('--f-f'), g: g('--f-g'), n: g('--f-n'), ink: g('--f-ink'), halo: g('--halo'), dot: g('--dot'), rule: g('--rule'), muted: g('--muted'), text: g('--ink'), accent: g('--accent'), surf2: g('--surface-2'), surf: g('--surface'), no: g('--no'), ok: g('--ok'), half: g('--half') };
+  mapDirty = true;
+}
+
+/* ---------- Drawing primitives ---------- */
+const PC = new Map();
+const P2 = d => { let p = PC.get(d); if (!p) { p = new Path2D(d); PC.set(d, p); } return p; };
+function path(d, c) { ctx.fillStyle = c; ctx.fill(P2(d)); }
+function rect(x, y, w, h, c, r) { ctx.fillStyle = c; if (r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); } else ctx.fillRect(x, y, w, h); }
+function disc(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function oval(x, y, rx, ry, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill(); }
+function poly(p, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); ctx.fill(); }
+function line(p, w, c, cp) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = cp || 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.stroke(); }
+function alpha(a, fn) { const g = ctx.globalAlpha; ctx.globalAlpha = g * a; fn(); ctx.globalAlpha = g; }
+function cloud(x, y, s) { ctx.fillStyle = C.cloud; ctx.beginPath(); ctx.roundRect(x - 34 * s, y - 8 * s, 68 * s, 16 * s, 8 * s); ctx.fill(); disc(x - 9 * s, y - 9 * s, 15 * s, C.cloud); disc(x + 14 * s, y - 6 * s, 11 * s, C.cloud); }
+function pine(x, y, s) { rect(x - 2.5 * s, y - 10 * s, 5 * s, 14 * s, C.trunk); for (const [t, b, w] of [[-40, -8, 20], [-54, -24, 16], [-66, -40, 12]]) { poly([x, y + t * s, x + w * s, y + b * s, x - w * s, y + b * s], C.pine); poly([x, y + t * s, x + w * s, y + b * s, x, y + b * s], C.pine2); } }
+function tree(x, y, s) { rect(x - 3 * s, y - 30 * s, 6 * s, 34 * s, C.trunk); disc(x, y - 46 * s, 22 * s, C.leaf); disc(x + 13 * s, y - 36 * s, 15 * s, C.leaf2); disc(x - 13 * s, y - 34 * s, 14 * s, C.leaf); }
+
+/* ---------- Camera and car ---------- */
+const F = 300;            // focal length: picture units per meter at 1 m away
+let HC = 2.0;             // camera height above the road, m
+let ZR = 3.2;             // distance from the camera to the back of the vehicle, m
+let DC = ZR + 2.2;        // distance from the camera to the middle of the vehicle, m
+const HZ = -70;           // horizon height in the picture
+const NEAR = .6, ZFAR = 900;
+let KCAR = (1.8 * F / ZR) / 140;   // the car drawing is 140 units wide; a real car is 1.8 m wide
+let CARY = HZ + F * HC / ZR;       // where the back tires touch the road in the picture
+const ROT = F;                       // background pan per radian of turning: things far away slide F units per radian
+const PANO = TAU * ROT;              // the backdrop repeats once per full turn
+
+/* ---------- Physics constants ---------- */
+let M = 1200;
+const G = 9.8, RMIN = 10, VMAX = 40, LANE = 2, HALF = 4, MU = { dry: .8, wet: .5, icy: .15 }, MU_GRASS = .45;
+let AS = 150 / (M * G);              // arrow length per newton: each vehicle's weight is drawn 150 units long
+const LEAN_K = 3.4 * RAD, LEAN_MAX = 30 * RAD;
+
+/* ---------- Track: straights and curves. Two straights (null) are solved so the loop closes exactly. ---------- */
+const PIECES = [['S', null], ['L', 50, 90], ['S', 140], ['R', 30, 90], ['S', 30], ['L', 25, 180], ['S', 80], ['L', 120, 90], ['S', null], ['R', 60, 45], ['S', 20], ['L', 35, 135]];
+(function closeLoop(P) {
+  const end = Q => { let x = 0, y = 0, h = 0; for (const p of Q) { if (p[0] === 'S') { const L = p[1] || 0; x += L * Math.cos(h); y += L * Math.sin(h); } else { const s = p[0] === 'L' ? 1 : -1, r = p[1], a = p[2] * RAD, cx = x - s * r * Math.sin(h), cy = y + s * r * Math.cos(h); h += s * a; x = cx + s * r * Math.sin(h); y = cy - s * r * Math.cos(h); } } return [x, y]; };
+  const idx = [], hs = []; let h = 0;
+  P.forEach((p, i) => { if (p[0] === 'S' && p[1] === null) { idx.push(i); hs.push(h); } if (p[0] !== 'S') h += (p[0] === 'L' ? 1 : -1) * p[2] * RAD; });
+  const [ex, ey] = end(P), a = hs[0], b = hs[1], det = Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b), rx = -ex, ry = -ey;
+  P[idx[0]][1] = (rx * Math.sin(b) - ry * Math.cos(b)) / det; P[idx[1]][1] = (Math.cos(a) * ry - Math.sin(a) * rx) / det;
+})(PIECES);
+const TX = [], TY = [], TH = [], TK = [], TS = [], TP = [], CURVES = [];
+(function sample() {
+  let x = 0, y = 0, h = 0, s = 0;
+  const push = (px, py, ph, pk, ps, pi) => { TX.push(px); TY.push(py); TH.push(ph); TK.push(pk); TS.push(ps); TP.push(pi); };
+  PIECES.forEach((p, pi) => {
+    if (p[0] === 'S') { const n = Math.max(1, Math.round(p[1] / 2)), d = p[1] / n; for (let j = 0; j < n; j++) push(x + Math.cos(h) * d * j, y + Math.sin(h) * d * j, h, 0, s + d * j, pi); x += Math.cos(h) * p[1]; y += Math.sin(h) * p[1]; s += p[1]; }
+    else { const sg = p[0] === 'L' ? 1 : -1, r = p[1], a = p[2] * RAD, L = r * a, n = Math.max(1, Math.round(L / 2)), cx = x - sg * r * Math.sin(h), cy = y + sg * r * Math.cos(h);
+      CURVES.push({ pi, dir: sg, r, s0: s, len: L, i0: TX.length, n });
+      for (let j = 0; j < n; j++) { const hh = h + sg * a * j / n; push(cx + sg * r * Math.sin(hh), cy - sg * r * Math.cos(hh), hh, sg / r, s + L * j / n, pi); }
+      h += sg * a; x = cx + sg * r * Math.sin(h); y = cy - sg * r * Math.cos(h); s += L; }
+  });
+})();
+const N = TX.length, LEN = TS[N - 1] + Math.hypot(TX[0] - TX[N - 1], TY[0] - TY[N - 1]);
+const ptAt = (i, o) => [TX[i] + o * Math.sin(TH[i]), TY[i] - o * Math.cos(TH[i])];   // o > 0 is to the right of the road
+function nearest(px, py, i0, back, fwd) { let best = i0, bd = Infinity; for (let k = -back; k <= fwd; k++) { const i = mod(i0 + k, N), dx = TX[i] - px, dy = TY[i] - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } } return best; }
+
+/* ---------- Roadside things: trees, posts, curve signs, chevrons ---------- */
+const SPR = [];
+(function scenery() {
+  const clearOfRoad = (x, y, m) => { for (let i = 0; i < N; i += 2) { const dx = TX[i] - x, dy = TY[i] - y; if (dx * dx + dy * dy < m * m) return false; } return true; };
+  CURVES.forEach((c, k) => {
+    const back = Math.round(50 / 2), si = mod(c.i0 - back, N), [x, y] = ptAt(si, 5.8);
+    SPR.push({ x, y, t: 'sign', dir: c.dir, r: c.r });
+    if (c.r <= 60) { const step = Math.max(4, Math.round(Math.min(14, c.r * .3) / 2)); for (let j = 2; j < c.n - 1; j += step) { const [cx, cy] = ptAt(c.i0 + j, c.dir * 5.6); SPR.push({ x: cx, y: cy, t: 'chev', dir: c.dir }); } }
+  });
+  for (let i = 0; i < N; i += 12) for (const sd of [-1, 1]) { if (TK[i] !== 0 && TK[i] * -sd < 0 && Math.abs(1 / TK[i]) <= 60) continue; const [x, y] = ptAt(i, sd * 5.3); SPR.push({ x, y, t: 'post' }); }
+  let seed = 1;
+  for (const sd of [-1, 1]) for (let s = 4; s < LEN; s += 7 + hsh(seed, 3) * 13) {
+    seed++; const i = Math.min(N - 1, Math.round(s / LEN * N)), o = sd * (15 + hsh(seed, 5) * 38), [x, y] = ptAt(i, o);
+    if (!clearOfRoad(x, y, 13)) continue;
+    SPR.push({ x, y, t: 'tree', kind: hsh(seed, 6) > .45 ? 1 : 0, h: 6 + hsh(seed, 7) * 6 });
+  }
+})();
+
+/* ---------- Lap timer: a checkered line on the first straight; checkpoints make sure a lap goes all the way around ---------- */
+const LINE_S = 35, START_S = 8, CPS = [.2, .4, .6, .8].map(f => f * LEN);
+const sIdx = v => { let i = 0; while (i < N - 1 && TS[i + 1] <= v) i++; return i; };
+const START_I = sIdx(START_S), LINE_I = sIdx(LINE_S), LH = TH[LINE_I], LX = TX[LINE_I] + Math.cos(LH) * (LINE_S - TS[LINE_I]), LY = TY[LINE_I] + Math.sin(LH) * (LINE_S - TS[LINE_I]);
+const linePt = (a, o) => [LX + Math.cos(LH) * a + o * Math.sin(LH), LY + Math.sin(LH) * a - o * Math.cos(LH)];
+SPR.push({ x: LX, y: LY, t: 'gantry' });
+const SURF_NAME = { dry: 'Dry', wet: 'Wet', icy: 'Icy' };
+const lap = { clock: 0, start: null, prevU: null, cp: 0, auto: false, surf: 'dry', bad: false, n: 0, last: null };
+let store = { name: '', best: {}, recent: [] }, lapsDirty = true;
+try { const o = JSON.parse(localStorage.getItem('dac-laps-v2') || 'null'); if (o && typeof o === 'object') store = { name: String(o.name || '').replace(/\|/g, '').slice(0, 40), best: o.best && typeof o.best === 'object' ? o.best : {}, recent: Array.isArray(o.recent) ? o.recent.slice(0, 12) : [] }; } catch (_) {}
+function saveStore() { try { localStorage.setItem('dac-laps-v2', JSON.stringify(store)); } catch (_) {} }
+const pad2 = n => String(n).padStart(2, '0');
+const fmtCs = cs => `${Math.floor(cs / 6000)}:${pad2(Math.floor(cs / 100) % 60)}.${pad2(cs % 100)}`;
+const fmtRun = sec => { const d = Math.floor(sec * 10); return `${Math.floor(d / 600)}:${pad2(Math.floor(d / 10) % 60)}.${d % 10}`; };
+function resetLap() { lap.start = null; lap.prevU = null; lap.cp = 0; lap.bad = false; lap.auto = false; }
+function alongU() { const i = car.idx, t = (car.x - TX[i]) * Math.cos(TH[i]) + (car.y - TY[i]) * Math.sin(TH[i]); return mod(TS[i] + t - LINE_S, LEN); }
+function lapStep(dt) {
+  const t0 = lap.clock; lap.clock += dt;
+  const u = alongU(), p = lap.prevU; lap.prevU = u;
+  if (p === null) return;
+  if (p > LEN - 40 && u < 40) {            // crossed the line going forward: finish the lap and start the next
+    const tc = t0 + dt * (LEN - p) / (LEN - p + u);
+    if (lap.start !== null) finishLap(tc - lap.start);
+    lap.start = tc; lap.cp = 0; lap.bad = false; lap.auto = autoSteer; lap.surf = surface; lap.n++;
+  } else if (p < 40 && u > LEN - 40 && lap.start !== null) { resetLap(); lap.prevU = u; toast('Wrong way: this lap won’t count'); }
+  if (lap.start === null) return;
+  if (lap.cp < CPS.length && u >= CPS[lap.cp] && u < CPS[lap.cp] + 120) lap.cp++;
+  if (autoSteer) lap.auto = true;
+  if (surface !== lap.surf) lap.bad = true;
+}
+function finishLap(sec) {
+  const cs = Math.round(sec * 100), full = lap.cp >= CPS.length, ok = full && !lap.bad && !lap.auto;
+  const why = !full ? 'not a full lap' : lap.bad ? 'road surface changed' : lap.auto ? 'auto-steer' : '';
+  const rec = { cs, surf: lap.surf, n: lap.n, ok, why, best: false };
+  if (ok) { const b = store.best[lap.surf]; if (!b || cs < b) { store.best[lap.surf] = cs; rec.best = true; } }
+  lap.last = rec; store.recent.unshift(rec); store.recent = store.recent.slice(0, 12); saveStore(); lapsDirty = true;
+  if (rec.best) { toast('New best lap! ' + fmtCs(cs), 'best'); chime(); } else if (ok) toast(`Lap ${lap.n}: ${fmtCs(cs)}`, 'go'); else toast(`${fmtCs(cs)} doesn’t count: ${why}`, 'off');
+}
+function codeFor(name, surf, cs) {
+  const t = 'dac2|' + name.trim().toLowerCase().replace(/\s+/g, ' ') + '|' + surf + '|' + cs;
+  let a = 0x811c9dc5, b = 0x9747b28c;
+  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 0x5bd1e995); b ^= b >>> 15; }
+  const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let out = '';
+  for (let k = 0; k < 3; k++) out += A[(a >>> (k * 5)) & 31] + A[(b >>> (k * 5)) & 31];
+  return out;
+}
+const reportLine = (name, surf, cs) => `Driving Around Curves | ${name.trim()} | ${SURF_NAME[surf]} road | best lap ${fmtCs(cs)} | code ${codeFor(name, surf, cs)}`;
+function checkLine(str) {
+  const parts = str.split('|').map(q => q.trim()); if (parts.length < 5) return null;
+  const sm = /^(dry|wet|icy) road$/i.exec(parts[2]), tm = /(\d+):(\d{2})\.(\d{2})/.exec(parts[3]), cm = /code\s+([A-Z0-9]{6})/i.exec(parts[4]);
+  if (!parts[1] || !sm || !tm || !cm) return null;
+  const surf = sm[1].toLowerCase(), cs = (+tm[1] * 60 + +tm[2]) * 100 + +tm[3];
+  return { ok: codeFor(parts[1], surf, cs) === cm[1].toUpperCase(), name: parts[1], surf, cs };
+}
+
+/* ---------- Car state ---------- */
+const car = { x: 0, y: 0, psi: 0, v: 0, s: 0, idx: 0, lat: LANE, k: 0, kd: 0, F: 0, Fneed: 0, Fmax: 0, slide: false, off: false, lean: 0, leanV: 0, roll: 0, a: 0, gas: false, brake: false, driven: false };
+function placeAt(i, o, v) { const [x, y] = ptAt(i, o); car.x = x; car.y = y; car.psi = TH[i]; car.v = v; car.s = 0; car.idx = i; car.lat = o; car.k = car.kd = 0; car.F = car.Fneed = 0; car.slide = false; car.off = false; car.leanV = 0; }
+placeAt(START_I, LANE, 0);
+let surface = 'dry', autoSteer = false, showAll = false, paused = false, toastT = 0, toastMsg = '', toastCls = 'off';
+const keys = { up: false, down: false, left: false, right: false }, btn = { up: false, down: false, left: false, right: false };
+let centering = false, simT = 0, mode = 'sim', laneTarget = LANE, veil = 0;
+
+/* ---------- Physics, 120 steps per second ---------- */
+function step(dt) {
+  const gas = keys.up || btn.up, brake = keys.down || btn.down, L = keys.left || btn.left, Rr = keys.right || btn.right;
+  if ((gas || brake) && !car.driven) car.driven = true;
+  if ((L || Rr) && autoSteer) setSteer('manual');
+  // steering wheel
+  if (autoSteer && mode === 'lab') {
+    // lab runs: follow the road's own curvature, with small corrections, so the turn radius matches the curve's label
+    const i = car.idx, k0 = TK[i], ct = Math.cos(TH[i]), sn = Math.sin(TH[i]), dx = car.x - TX[i], dy = car.y - TY[i], t = dx * ct + dy * sn;
+    const lat = dx * sn - dy * ct + k0 * t * t / 2, eh = mod(car.psi - (TH[i] + k0 * t) + Math.PI, TAU) - Math.PI, kap = k0 + .02 * (lat - laneTarget) - .23 * eh;
+    car.s = Math.sign(kap) * Math.sqrt(Math.min(1, Math.abs(kap) * RMIN));
+  } else if (autoSteer) {
+    const Ld = clamp(5 + .55 * car.v, 7, 26), j = mod(car.idx + Math.round(Ld / 2), N), [tx, ty] = ptAt(j, laneTarget), dx = tx - car.x, dy = ty - car.y,
+      cs = Math.cos(car.psi), sn = Math.sin(car.psi), fw = dx * cs + dy * sn, lf = -dx * sn + dy * cs, kap = 2 * lf / Math.max(1, fw * fw + lf * lf),
+      st = Math.sign(kap) * Math.sqrt(Math.min(1, Math.abs(kap) * RMIN));
+    car.s += clamp(st - car.s, -2.5 * dt, 2.5 * dt);
+  } else {
+    const rate = .55;
+    if (L || Rr) centering = false;
+    if (L) car.s += rate * dt;
+    if (Rr) car.s -= rate * dt;
+    if (centering) { car.s -= clamp(car.s, -2.4 * dt, 2.4 * dt); if (Math.abs(car.s) < 1e-4) { car.s = 0; centering = false; } }
+  }
+  car.s = clamp(car.s, -1, 1);
+  // grip and speed
+  const mu = car.off ? MU_GRASS : MU[surface];
+  let a = 0;
+  if (gas && car.v < VMAX) a += Math.min(3.2 * (1 - .55 * (car.v / VMAX) ** 2), mu * G * .9);
+  if (brake) a -= Math.min(7, mu * G * .95);
+  if (car.off && car.v > 0) a -= 2.2;
+  car.v = clamp(car.v + a * dt, 0, VMAX);
+  car.a = (gas && car.v < VMAX) ? 1 : (brake && car.v > 0) ? -1 : 0;
+  // turning: friction must supply m v^2 / r toward the center
+  const kd = car.s * Math.abs(car.s) / RMIN, Fneed = M * car.v * car.v * Math.abs(kd), Fmax = mu * M * G;
+  car.kd = kd; car.Fneed = Fneed; car.Fmax = Fmax;
+  if (Fneed > Fmax && car.v > .5) { car.slide = true; car.k = Math.sign(kd) * mu * G / (car.v * car.v); car.F = Fmax; }
+  else { car.slide = false; car.k = kd; car.F = Fneed; }
+  car.psi += car.v * car.k * dt;
+  car.x += car.v * Math.cos(car.psi) * dt; car.y += car.v * Math.sin(car.psi) * dt;
+  // the driver's body lags behind the car: a damped spring pulls the lean toward the outside of the turn
+  const aLat = car.v * car.v * car.k, target = clamp(aLat * LEAN_K, -LEAN_MAX, LEAN_MAX), w = 8.5;
+  car.leanV += (w * w * (target - car.lean) - 2 * .55 * w * car.leanV) * dt; car.lean += car.leanV * dt;
+  car.roll += (clamp(aLat * .55 * RAD, -5 * RAD, 5 * RAD) - car.roll) * Math.min(1, dt * 6);
+  // where the car is on the road
+  car.idx = nearest(car.x, car.y, car.idx, 6, 14);
+  const i = car.idx; car.lat = (car.x - TX[i]) * Math.sin(TH[i]) - (car.y - TY[i]) * Math.cos(TH[i]);
+  car.off = Math.abs(car.lat) > HALF + .35;
+  if (Math.abs(car.lat) > 13 && !(mode === 'lab' && LAB.run && LAB.run.wait > 0)) { placeAt(i, LANE, Math.min(car.v, 8)); car.driven = true; centering = false; car.resets = (car.resets || 0) + 1; toast('Back on the road. Slow down before the curves.'); }
+  if (mode === 'sim') lapStep(dt); else labStep(dt);
+}
+function toast(m, cls) { toastMsg = m; toastCls = cls || 'off'; toastT = 3; }
+
+/* ---------- Drawing the view from behind the car ---------- */
+const ZZ = new Float64Array(N), XX = new Float64Array(N), NXa = new Float64Array(N), NZa = new Float64Array(N);
+const cx8 = new Float64Array(8), cz8 = new Float64Array(8);
+const CAM = { x: 0, y: 0, cs: 1, sn: 0 };
+const toCam = (X, Y) => { const dx = X - CAM.x, dy = Y - CAM.y; return [dx * CAM.sn - dy * CAM.cs, dx * CAM.cs + dy * CAM.sn]; };
+function quad(i, j, o1, o2) { clipPoly([XX[i] + o1 * NXa[i], XX[i] + o2 * NXa[i], XX[j] + o2 * NXa[j], XX[j] + o1 * NXa[j]], [ZZ[i] + o1 * NZa[i], ZZ[i] + o2 * NZa[i], ZZ[j] + o2 * NZa[j], ZZ[j] + o1 * NZa[j]]); }
+function wquad(a, b, c, d) { const q = [a, b, c, d].map(p => toCam(p[0], p[1])); clipPoly(q.map(p => p[0]), q.map(p => p[1])); }
+function clipPoly(ix, iz) {
+  if (iz[0] < NEAR && iz[1] < NEAR && iz[2] < NEAR && iz[3] < NEAR) return;
+  if (iz[0] > ZFAR && iz[1] > ZFAR && iz[2] > ZFAR && iz[3] > ZFAR) return;
+  let n = 0;
+  for (let k = 0; k < 4; k++) { const q = (k + 1) & 3, inA = iz[k] >= NEAR, inB = iz[q] >= NEAR;
+    if (inA) { cx8[n] = ix[k]; cz8[n] = iz[k]; n++; }
+    if (inA !== inB) { const t = (NEAR - iz[k]) / (iz[q] - iz[k]); cx8[n] = ix[k] + (ix[q] - ix[k]) * t; cz8[n] = NEAR; n++; } }
+  if (n < 3) return;
+  let allL = true, allR = true;
+  for (let k = 0; k < n; k++) { const sx = F * cx8[k] / cz8[k]; cx8[k] = sx; cz8[k] = HZ + F * HC / cz8[k]; if (sx > -E.hw - 4) allL = false; if (sx < E.hw + 4) allR = false; }
+  if (allL || allR) return;
+  ctx.moveTo(cx8[0], cz8[0]); for (let k = 1; k < n; k++) ctx.lineTo(cx8[k], cz8[k]); ctx.closePath();
+}
+function band(o1, o2, col, keep) {
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) { if (keep && !keep(i)) continue; const j = i + 1 < N ? i + 1 : 0; if (ZZ[i] < -20 && ZZ[j] < -20) continue; if (ZZ[i] > ZFAR + 20 && ZZ[j] > ZFAR + 20) continue; quad(i, j, o1, o2); }
+  ctx.fillStyle = col; ctx.fill();
+}
+function hillsP(pan, base, amp, c, ph) {
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-E.hw - 14, E.hh + 14);
+  for (let x = -E.hw - 14; x <= E.hw + 14; x += 12) { const u = (x - pan) / ROT; ctx.lineTo(x, base - amp * (.55 + .45 * Math.sin(u * 3 + ph)) - amp * .3 * Math.sin(u * 8 + 1.3 + ph) - amp * .15 * Math.sin(u * 17 + ph * 2)); }
+  ctx.lineTo(E.hw + 14, E.hh + 14); ctx.closePath(); ctx.fill();
+}
+function wrapX(u, pan) { return mod(u + pan + PANO / 2, PANO) - PANO / 2; }
+function backdrop(psi) {
+  const pan = psi * ROT, icy = surface === 'icy';
+  const g = ctx.createLinearGradient(0, -E.hh, 0, HZ); g.addColorStop(0, C.skyTop); g.addColorStop(1, C.skyBot); ctx.fillStyle = g; ctx.fillRect(-E.hw - 2, -E.hh - 2, E.W + 4, HZ + E.hh + 4);
+  for (let i = 0; i < 9; i++) { const x = wrapX(i * PANO / 9 + hsh(i, 1) * 120, pan * .999); if (Math.abs(x) < E.hw + 80) cloud(x, HZ - 70 - hsh(i, 2) * 70, .7 + hsh(i, 3) * .7); }
+  hillsP(pan, HZ + 1, 44, C.far2, .4);
+  if (icy) hillsP(pan, HZ + 3, 30, C.snow2, 2.1); else hillsP(pan, HZ + 3, 30, C.hill, 2.1);
+  for (let i = 0; i < 40; i++) { const x = wrapX(i * PANO / 40 + hsh(i, 9) * 30, pan); if (Math.abs(x) < E.hw + 20) { const s = .22 + hsh(i, 8) * .12; if (hsh(i, 7) > .5) pine(x, HZ + 4, s); else tree(x, HZ + 4, s); } }
+  rect(-E.hw - 2, HZ + 2, E.W + 4, E.hh - HZ + 4, icy ? C.snow : C.grass);
+}
+function scene() {
+  const psi = car.psi, cs = Math.cos(psi), sn = Math.sin(psi), camx = car.x - DC * cs, camy = car.y - DC * sn, icy = surface === 'icy';
+  CAM.x = camx; CAM.y = camy; CAM.cs = cs; CAM.sn = sn;
+  backdrop(psi);
+  for (let i = 0; i < N; i++) { const dx = TX[i] - camx, dy = TY[i] - camy, d = TH[i] - psi; ZZ[i] = dx * cs + dy * sn; XX[i] = dx * sn - dy * cs; NXa[i] = Math.cos(d); NZa[i] = Math.sin(d); }
+  // ground: striped verges, a dirt shoulder, the road, then paint on the road
+  const stripe = i => (Math.floor(TS[i] / 10) & 1) === 1;
+  const g2 = icy ? C.snow2 : C.grass2;
+  band(-17, -4.5, g2, stripe); band(4.5, 17, g2, stripe);
+  band(-4.7, -3.9, icy ? C.snow2 : C.verge); band(3.9, 4.7, icy ? C.snow2 : C.verge);
+  band(-4.02, 4.02, surface === 'wet' ? C.roadWet : icy ? C.roadIce : C.road);
+  if (icy) alpha(.55, () => { band(-2.4, -1.4, C.iceSheen, i => hsh(i >> 2, 3) > .6); band(1, 2.2, C.iceSheen, i => hsh(i >> 2, 4) > .65); });
+  if (surface === 'wet') alpha(.25, () => { band(-3.2, -1.4, C.skyBot, i => hsh(i >> 1, 5) > .7); band(1.2, 3, C.skyBot, i => hsh(i >> 1, 6) > .72); });
+  band(-3.85, -3.68, C.mark); band(3.68, 3.85, C.mark);
+  band(-.09, .09, C.yellow, i => (i & 3) < 2);
+  // checkered start and finish line
+  ctx.beginPath(); wquad(linePt(-.5, -4), linePt(-.5, 4), linePt(.5, 4), linePt(.5, -4)); ctx.fillStyle = C.white; ctx.fill();
+  ctx.beginPath(); for (let r = 0; r < 2; r++) for (let q = 0; q < 16; q++) if ((r + q) & 1) { const a = -.5 + r * .5, o = -4 + q * .5; wquad(linePt(a, o), linePt(a, o + .5), linePt(a + .5, o + .5), linePt(a + .5, o)); } ctx.fillStyle = C.black; ctx.fill();
+  // haze where the ground meets the sky
+  const hz = ctx.createLinearGradient(0, HZ, 0, HZ + 14); hz.addColorStop(0, C.skyBot); hz.addColorStop(1, C.haze); ctx.fillStyle = hz; ctx.fillRect(-E.hw - 2, HZ - 1, E.W + 4, 15);
+  // roadside things, far to near
+  const vis = [];
+  for (const sp of SPR) { const dx = sp.x - camx, dy = sp.y - camy, z = dx * cs + dy * sn; if (z < NEAR + .3 || z > 460) continue; const xl = dx * sn - dy * cs, sx = F * xl / z; if (Math.abs(sx) > E.hw + 260) continue; vis.push([z, sx, sp]); }
+  vis.sort((p, q) => q[0] - p[0]);
+  let carDrawn = false;
+  for (const [z, sx, sp] of vis) { if (!carDrawn && z < ZR) { drawVehicle(); carDrawn = true; } const k = F / z, sy = HZ + F * HC / z; alpha(clamp((460 - z) / 90, 0, 1), () => sprite(sp, sx, sy, k)); }
+  if (!carDrawn) drawVehicle();
+  drawForces();
+}
+function gantry() {
+  const a = toCam(...linePt(0, -6)), b = toCam(...linePt(0, 6));
+  if (a[1] < NEAR + .3 || b[1] < NEAR + .3) return;
+  const P = (q, h) => [F * q[0] / q[1], HZ + F * (HC - h) / q[1]], at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  for (const q of [a, b]) { const k = F / q[1], [x, y] = P(q, 0), w = Math.max(1.5, .28 * k); rect(x - w / 2, y - 5.5 * k, w, 5.5 * k, C.metal3); }
+  const p1 = P(a, 5.4), p2 = P(b, 5.4), p3 = P(b, 4.2), p4 = P(a, 4.2); poly([...p1, ...p2, ...p3, ...p4], C.signInk);
+  ctx.beginPath();
+  for (let j = 0; j < 24; j++) for (const [h0, h1] of [[4.2, 4.42], [5.18, 5.4]]) { if ((j + (h0 > 5 ? 1 : 0)) & 1) continue; const q0 = at(j / 24), q1 = at((j + 1) / 24), A = P(q0, h0), B = P(q1, h0), Cc = P(q1, h1), D = P(q0, h1); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(Cc[0], Cc[1]); ctx.lineTo(D[0], D[1]); ctx.closePath(); }
+  ctx.fillStyle = C.white; ctx.fill();
+  const m = at(.5), km = F / m[1], fs = .5 * km, [tx, ty] = P(m, 4.8);
+  if (fs > 5) { ctx.fillStyle = C.white; ctx.font = `700 ${fs.toFixed(1)}px "Barlow Condensed","Arial Narrow",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('START  ·  FINISH', tx, ty, Math.abs(p2[0] - p1[0]) * .8); }
+}
+function sprite(sp, x, y, k) {
+  if (sp.t === 'gantry') { gantry(); return; }
+  if (sp.t === 'tree') { const s = k * sp.h / 68; if (s < .03) return; oval(x, y, 16 * s, 3 * s, C.shadow); if (sp.kind) pine(x, y, s * 68 / 66); else tree(x, y, s); return; }
+  if (sp.t === 'post') { const w = Math.max(1, .11 * k), h = 1.05 * k; rect(x - w / 2, y - h, w, h, C.white); rect(x - w / 2, y - h * .86, w, h * .16, C.red); return; }
+  if (sp.t === 'chev') { const w = .5 * k, h = .62 * k, cy = y - 1.25 * k, pw = Math.max(1, .07 * k); rect(x - pw / 2, cy, pw, y - cy, C.metal3); rect(x - w / 2, cy - h / 2, w, h, C.signY, Math.max(0, .05 * k)); const d = -sp.dir; line([x - d * w * .18, cy - h * .3, x + d * w * .18, cy, x - d * w * .18, cy + h * .3], Math.max(1, .1 * k), C.signInk, 'butt'); return; }
+  if (sp.t === 'sign') {
+    const pw = Math.max(1, .08 * k), d = .62 * k, cy = y - 2.55 * k; rect(x - pw / 2, cy, pw, y - cy, C.metal3);
+    // yellow warning diamond
+    poly([x, cy - d, x + d, cy, x, cy + d, x - d, cy], C.signInk); const d2 = d * .9; poly([x, cy - d2, x + d2, cy, x, cy + d2, x - d2, cy], C.signY);
+    const sd = -sp.dir, lw = Math.max(1, .1 * k), u = d * .45;   // sd: which way the road bends on the screen
+    ctx.strokeStyle = C.signInk; ctx.lineWidth = lw; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.beginPath();
+    if (sp.r <= 30) { ctx.moveTo(x - sd * u * .35, cy + u * 1.0); ctx.lineTo(x - sd * u * .35, cy - u * .3); ctx.lineTo(x + sd * u * .35, cy - u * .3); ctx.stroke(); poly([x + sd * u * .95, cy - u * .3, x + sd * u * .3, cy - u * .78, x + sd * u * .3, cy + u * .18], C.signInk); }
+    else { ctx.moveTo(x - sd * u * .2, cy + u * 1.0); ctx.quadraticCurveTo(x - sd * u * .2, cy - u * .35, x + sd * u * .4, cy - u * .52); ctx.stroke(); poly([x + sd * u * .95, cy - u * .66, x + sd * u * .3, cy - u * .98, x + sd * u * .44, cy - u * .1], C.signInk); }
+    // radius plate under the diamond
+    const pwid = 1.5 * k, ph = .38 * k, py = cy + d + .1 * k; rect(x - pwid / 2, py, pwid, ph, C.signInk, Math.max(0, .04 * k)); rect(x - pwid / 2 + .03 * k, py + .03 * k, pwid - .06 * k, ph - .06 * k, C.white, Math.max(0, .03 * k));
+    if (k > 9) { ctx.fillStyle = C.signInk; ctx.font = `600 ${(.21 * k).toFixed(1)}px "IBM Plex Mono",ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`r = ${sp.r} m`, x, py + ph / 2 + .01 * k); }
+  }
+}
+
+/* The car seen from behind, with the driver visible through the back window */
+const BODY = 'M-70-14L-70-46Q-70-58-58-60L-46-62L-37-101Q-35-107-28-107L28-107Q35-107 37-101L46-62L58-60Q70-58 70-46L70-14Q70-10 66-10L-66-10Q-70-10-70-14Z';
+const WIN = 'M-31-100L-40-66L40-66L31-100Z';
+const LOWER = 'M-70-30L70-30L70-14Q70-10 66-10L-66-10Q-70-10-70-14Z';
+function cabin(lean) {
+  const g = ctx.createLinearGradient(0, -100, 0, -66); g.addColorStop(0, C.glassTop); g.addColorStop(1, C.glass); ctx.fillStyle = g; ctx.fillRect(-44, -102, 88, 38);
+  // passenger seat (empty)
+  rect(9.5, -75, 16, 9, C.seat, 4); rect(4, -67, 27, 8, C.seat, 4);
+  // driver: leans about the hips, which sit below the window
+  ctx.save(); ctx.translate(-17, -34); ctx.rotate(lean);
+  rect(-16, -40, 32, 44, C.shirt, 10);
+  rect(-4.2, -46, 8.4, 9, C.skin, 3);
+  oval(-9.6, -50.5, 2.2, 3.4, C.skin); oval(9.6, -50.5, 2.2, 3.4, C.skin);
+  disc(0, -50, 9.6, C.skin);
+  ctx.fillStyle = C.hair; ctx.beginPath(); ctx.arc(0, -50.6, 10, Math.PI * .86, Math.PI * 2.14); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // driver's headrest and seat back, fixed to the car
+  rect(-25, -74, 16, 8, C.seat, 4); rect(-30, -67, 26, 8, C.seat, 4);
+  // glass tint and a reflection
+  alpha(.18, () => { ctx.fillStyle = C.glass; ctx.fillRect(-44, -102, 88, 38); });
+  alpha(.28, () => poly([10, -100, 24, -100, 6, -66, -8, -66], C.white));
+}
+function drawCar() {
+  ctx.save(); ctx.translate(0, CARY); ctx.scale(KCAR, KCAR);
+  oval(0, 1, 86, 7, C.shadow);
+  rect(-68, -28, 26, 28, C.tire, 6); rect(42, -28, 26, 28, C.tire, 6);
+  ctx.save(); ctx.translate(0, -24); ctx.rotate(car.roll); ctx.translate(0, 24);
+  path(BODY, C.red);
+  ctx.save(); ctx.clip(P2(WIN)); cabin(car.lean); ctx.restore();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke(P2(WIN));
+  alpha(.16, () => path(LOWER, C.black));
+  line([-46, -62, 46, -62], 1.4, 'rgba(0,0,0,.2)', 'butt');
+  const bl = car.a < 0 && car.v > 0;
+  rect(-67, -54, 22, 11, bl ? C.brakeOn : C.brakeOff, 3); rect(45, -54, 22, 11, bl ? C.brakeOn : C.brakeOff, 3); rect(-12, -104.5, 24, 3, bl ? C.brakeOn : C.brakeOff, 1.5);
+  if (bl) alpha(.32, () => { disc(-56, -48.5, 15, C.brakeOn); disc(56, -48.5, 15, C.brakeOn); });
+  rect(-71, -16, 142, 8, C.metal3, 3);
+  rect(-15, -27, 30, 10, C.white, 2); ctx.fillStyle = C.black; ctx.font = '600 7.5px "IBM Plex Mono",ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('F = ma', 0, -21.6);
+  ctx.restore();
+  // smoke from the tires when sliding, dust when on the grass
+  if ((car.slide || (car.off && car.v > 2))) { const col = car.slide && !car.off ? C.smoke : C.dust, str = car.slide ? 1 : clamp(car.v / 15, 0, 1); for (const tx of [-55, 55]) for (let q = 0; q < 6; q++) { const ph = mod(simT * 2.6 + q / 6 + (tx > 0 ? .5 : 0), 1); alpha((1 - ph) * .55 * str, () => disc(tx + (hsh(q, tx) - .5) * 16 * ph, -4 - ph * 24, 4 + ph * 15, col)); } }
+  ctx.restore();
+}
+
+/* A large pickup truck seen from behind: tailgate and bed in front, the cab and its rear window behind */
+const T_CAB = 'M-70-92L-67-141Q-65-153-52-153L52-153Q65-153 67-141L70-92Z';
+const T_WIN = 'M-40-97Q-40-101-36-101L36-101Q40-101 40-97L42-69Q42-65 38-65L-38-65Q-42-65-42-69Z';   // in the cabin's own coordinates
+function drawTruck() {
+  ctx.save(); ctx.translate(0, CARY); ctx.scale(KCAR, KCAR);
+  oval(0, 1, 94, 8, C.shadow);
+  rect(-80, -36, 32, 36, C.tire, 8); rect(48, -36, 32, 36, C.tire, 8);
+  ctx.save(); ctx.translate(0, -34); ctx.rotate(car.roll); ctx.translate(0, 34);
+  const bl = car.a < 0 && car.v > 0, lamp = bl ? C.brakeOn : C.brakeOff;
+  rect(-93, -127, 17, 12, C.black, 3); rect(76, -127, 17, 12, C.black, 3);
+  path(T_CAB, C.truck); alpha(.12, () => path(T_CAB, C.black));
+  ctx.save(); ctx.translate(0, -45); ctx.clip(P2(T_WIN)); cabin(car.lean); ctx.restore();
+  ctx.save(); ctx.translate(0, -45); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.stroke(P2(T_WIN)); ctx.restore();
+  rect(-12, -151, 24, 3.5, lamp, 1.5);
+  rect(-79, -97, 158, 72, C.truck, 6);
+  rect(-79, -97, 158, 8, 'rgba(0,0,0,.22)', 4);
+  alpha(.14, () => rect(-79, -50, 158, 25, C.black, 6));
+  line([-62, -85, 62, -85], 1.4, 'rgba(0,0,0,.22)', 'butt');
+  rect(-14, -81, 28, 7, 'rgba(0,0,0,.35)', 2);
+  rect(-79, -91, 14, 36, lamp, 3); rect(65, -91, 14, 36, lamp, 3);
+  if (bl) alpha(.3, () => { disc(-72, -73, 18, C.brakeOn); disc(72, -73, 18, C.brakeOn); });
+  rect(-16, -47, 32, 12, C.white, 2); ctx.fillStyle = C.black; ctx.font = '600 8px "IBM Plex Mono",ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('F = ma', 0, -40.8);
+  rect(-83, -29, 166, 14, C.metal, 4); rect(-22, -26, 44, 7, C.metal3, 2); rect(-5, -16, 10, 6, C.black, 1);
+  ctx.restore();
+  if ((car.slide || (car.off && car.v > 2))) { const col = car.slide && !car.off ? C.smoke : C.dust, str = car.slide ? 1 : clamp(car.v / 15, 0, 1); for (const tx of [-64, 64]) for (let q = 0; q < 6; q++) { const ph = mod(simT * 2.6 + q / 6 + (tx > 0 ? .5 : 0), 1); alpha((1 - ph) * .55 * str, () => disc(tx + (hsh(q, tx) - .5) * 18 * ph, -5 - ph * 28, 5 + ph * 18, col)); } }
+  ctx.restore();
+}
+const drawVehicle = () => vehicle === 'truck' ? drawTruck() : drawCar();
+
+/* Force arrows on the vehicle, drawn from a dot at its middle */
+const ORX = 0; let ORY = CARY - 58 * KCAR;
+/* Two vehicles. The truck has twice the mass and is bigger, so the camera sits higher and farther back. */
+const VEH = {
+  car: { name: 'Car', noun: 'car', M: 1200, HC: 2.0, ZR: 3.2, half: 2.2, w: 1.8, wl: 140, dot: 58, arm: 41 },
+  truck: { name: 'Pickup truck', noun: 'truck', M: 2400, HC: 2.6, ZR: 4.2, half: 2.9, w: 2.0, wl: 156, dot: 82, arm: 48 }
+};
+let vehicle = 'car', V = VEH.car;
+function setVehicle(v) {
+  vehicle = VEH[v] ? v : 'car'; V = VEH[vehicle];
+  M = V.M; HC = V.HC; ZR = V.ZR; DC = ZR + V.half; KCAR = (V.w * F / ZR) / V.wl; CARY = HZ + F * HC / ZR; ORY = CARY - V.dot * KCAR; AS = 150 / (M * G);
+  setSeg('vehSeg', vehicle);
+}
+function arrow(x0, y0, x1, y1, col) {
+  const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return;
+  const ux = (x1 - x0) / L, uy = (y1 - y0) / L, hl = Math.min(17, L * .7), hw = 8.5, bx = x1 - ux * hl, by = y1 - uy * hl, head = [x1, y1, bx - uy * hw, by + ux * hw, bx + uy * hw, by - ux * hw];
+  line([x0, y0, bx, by], 10.5, TOK.halo); ctx.lineWidth = 5.5; ctx.strokeStyle = TOK.halo; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(head[0], head[1]); ctx.lineTo(head[2], head[3]); ctx.lineTo(head[4], head[5]); ctx.closePath(); ctx.stroke();
+  line([x0, y0, bx + ux * 2, by + uy * 2], 5.5, col); poly(head, col);
+}
+const PF = { i: 'italic 600 15px "IBM Plex Sans",system-ui,sans-serif', s: '600 10.5px "IBM Plex Sans",system-ui,sans-serif', t: '600 13px "IBM Plex Sans",system-ui,sans-serif' };
+function pill(x, y, parts, col) {   // parts: [text, 'i' italic symbol | 's' subscript | 't' plain text]
+  let w = 18; const ws = parts.map(([t, f]) => { ctx.font = PF[f]; const m = ctx.measureText(t).width + (f === 's' ? 2 : f === 't' ? 3 : 0); w += m; return m; });
+  const h = 23, x0 = x - w / 2;
+  ctx.fillStyle = col; ctx.strokeStyle = TOK.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, 11.5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = TOK.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  let px = x0 + 9; parts.forEach(([t, f], k) => { ctx.font = PF[f]; ctx.fillText(t, px + (f === 'i' ? 0 : f === 's' ? 1 : 3), y + (f === 's' ? 4 : 0)); px += ws[k]; });
+}
+function valText(x, y, txt, col, align) {
+  ctx.font = '600 13px "IBM Plex Mono",ui-monospace,monospace'; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = TOK.halo; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);
+}
+function drawForces() {
+  const x0 = ORX + Math.sin(car.roll) * V.arm, y0 = ORY, Ff = car.F, dir = car.k > 0 ? -1 : 1, L = Ff * AS;
+  if (showAll) { const W = M * G * AS; arrow(x0, y0, x0, y0 + W, TOK.g); arrow(x0, y0, x0, y0 - W, TOK.n); pill(x0 + 30, y0 + W * .62, [['F', 'i'], ['g', 's']], TOK.g); pill(x0 + 30, y0 - W * .62, [['F', 'i'], ['N', 's']], TOK.n); }
+  const turning = Ff > 60;
+  if (turning) arrow(x0, y0, x0 + dir * L, y0, TOK.f);
+  disc(x0, y0, 5.5, TOK.halo); disc(x0, y0, 4, TOK.dot);
+  if (turning) {
+    if (!(mode === 'lab' && LAB.q().hideMu)) valText(x0 + dir * (L + 10), y0, fmt(Ff) + ' N', TOK.f, dir > 0 ? 'left' : 'right');
+    const px = x0 + dir * Math.max(L / 2, showAll ? 62 : 36);
+    if (showAll) pill(px, y0 + 25, [['F', 'i'], ['f', 's'], [' = ', 't'], ['F', 'i'], ['net', 's']], TOK.f); else pill(px, y0 + 25, [['F', 'i'], ['net', 's']], TOK.f);
+  } else {
+    const moving = car.a !== 0 && car.v > 0;
+    pill(x0 - (showAll ? 70 : 0), y0 + 25, showAll ? [['F', 'i'], ['f', 's'], [moving ? ' sideways = 0' : ' = 0', 't']] : [['F', 'i'], ['net', 's'], [moving ? ' sideways = 0' : ' = 0', 't']], TOK.f);
+  }
+}
+
+/* ---------- Stage ---------- */
+const stageEl = $('#stage'), cv = $('#scene'), c2 = cv.getContext('2d');
+let dpr = 1, scale = 1, cw = 0;
+function size() { const w = stageEl.clientWidth, h = stageEl.clientHeight; if (!w || !h) return; dpr = Math.min(2, window.devicePixelRatio || 1); const pw = Math.round(w * dpr), ph = Math.round(h * dpr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; } cw = w; scale = h / 420; E.W = w / scale; E.hw = E.W / 2; draw(); }
+function draw() {
+  if (!cw) return; const f = dpr * scale; c2.setTransform(f, 0, 0, f, cv.width / 2, cv.height / 2); ctx = c2; E.t = simT;
+  c2.save(); c2.beginPath(); c2.rect(-E.hw - 1, -211, E.W + 2, 422); c2.clip(); scene(); c2.restore();
+  if (veil > 0) { c2.globalAlpha = Math.min(1, veil / .25) * .9; c2.fillStyle = TOK.surf; c2.fillRect(-E.hw - 2, -212, E.W + 4, 424); c2.globalAlpha = 1; }
+}
+if (window.ResizeObserver) { let rq = 0; new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; size(); }); }).observe(stageEl); } else addEventListener('resize', size);
+
+/* ---------- Track map ---------- */
+const mapCv = $('#map'), mc = mapCv.getContext('2d');
+let mapDirty = true, mapW = 0, mapScale = 1, mapOX = 0, mapOY = 0;
+const bb = (() => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (let i = 0; i < N; i++) { a = Math.min(a, TX[i]); c = Math.max(c, TX[i]); b = Math.min(b, TY[i]); d = Math.max(d, TY[i]); } return { x0: a, y0: b, x1: c, y1: d }; })();
+const PADM = 44;
+mapCv.style.aspectRatio = `${(bb.x1 - bb.x0 + PADM * 2)} / ${(bb.y1 - bb.y0 + PADM * 2)}`;
+function mapXY(x, y) { return [mapOX + (x - bb.x0 + PADM) * mapScale, mapOY + (bb.y1 + PADM - y) * mapScale]; }
+function drawMap() {
+  const w = mapCv.clientWidth, h = mapCv.clientHeight; if (!w || !h) return; const r = Math.min(2, window.devicePixelRatio || 1);
+  if (mapCv.width !== Math.round(w * r) || mapCv.height !== Math.round(h * r)) { mapCv.width = Math.round(w * r); mapCv.height = Math.round(h * r); }
+  mc.setTransform(r, 0, 0, r, 0, 0); mc.clearRect(0, 0, w, h);
+  mapScale = Math.min(w / (bb.x1 - bb.x0 + PADM * 2), h / (bb.y1 - bb.y0 + PADM * 2)); mapOX = 0; mapOY = 0;
+  mc.lineJoin = 'round'; mc.lineCap = 'round';
+  const trace = () => { mc.beginPath(); for (let i = 0; i <= N; i++) { const [x, y] = mapXY(TX[i % N], TY[i % N]); if (i) mc.lineTo(x, y); else mc.moveTo(x, y); } };
+  trace(); mc.strokeStyle = TOK.rule; mc.lineWidth = 9; mc.stroke();
+  for (const c of CURVES) { mc.beginPath(); for (let j = 0; j <= c.n; j++) { const [x, y] = mapXY(TX[(c.i0 + j) % N], TY[(c.i0 + j) % N]); if (j) mc.lineTo(x, y); else mc.moveTo(x, y); } mc.strokeStyle = TOK.muted; mc.lineWidth = 4; mc.stroke(); }
+  // start line
+  { const [x1, y1] = mapXY(...linePt(0, -9)), [x2, y2] = mapXY(...linePt(0, 9)); mc.strokeStyle = TOK.text; mc.lineWidth = 3; mc.lineCap = 'butt'; mc.beginPath(); mc.moveTo(x1, y1); mc.lineTo(x2, y2); mc.stroke(); mc.lineCap = 'round'; }
+  mc.font = '600 11px "IBM Plex Mono",ui-monospace,monospace'; mc.textAlign = 'center'; mc.textBaseline = 'middle';
+  for (const c of CURVES) { const m = (c.i0 + Math.floor(c.n / 2)) % N, [px, py] = ptAt(m, c.dir * (c.r < 60 ? 30 : 26)), t = `r = ${c.r} m`;
+    let [x, y] = mapXY(px, py); const tw = mc.measureText(t).width + 8; x = clamp(x, tw / 2 + 2, w - tw / 2 - 2); y = clamp(y, 10, h - 10); mc.fillStyle = TOK.surf2; mc.globalAlpha = .9; mc.fillRect(x - tw / 2, y - 8, tw, 16); mc.globalAlpha = 1; mc.fillStyle = TOK.text; mc.fillText(t, x, y); }
+  const [x, y] = mapXY(car.x, car.y), a = -car.psi;
+  mc.save(); mc.translate(x, y); mc.rotate(a); mc.fillStyle = TOK.f; mc.strokeStyle = TOK.halo; mc.lineWidth = 2; mc.beginPath(); mc.moveTo(9, 0); mc.lineTo(-6, -6); mc.lineTo(-3, 0); mc.lineTo(-6, 6); mc.closePath(); mc.stroke(); mc.fill(); mc.restore();
+}
+
+/* Minimap in the corner of the driving view: the whole track and where the car is */
+const miniCv = document.getElementById('mini'), mnc = miniCv.getContext('2d');
+miniCv.style.aspectRatio = `${(bb.x1 - bb.x0 + 24)} / ${(bb.y1 - bb.y0 + 24)}`;
+function drawMini() {
+  const w = miniCv.clientWidth, h = miniCv.clientHeight; if (!w || !h) return; const r = Math.min(2, window.devicePixelRatio || 1);
+  if (miniCv.width !== Math.round(w * r) || miniCv.height !== Math.round(h * r)) { miniCv.width = Math.round(w * r); miniCv.height = Math.round(h * r); }
+  const t = mnc; t.setTransform(r, 0, 0, r, 0, 0); t.clearRect(0, 0, w, h);
+  const sc = Math.min(w / (bb.x1 - bb.x0 + 24), h / (bb.y1 - bb.y0 + 24)), X = (x, y) => [(x - bb.x0 + 12) * sc, (bb.y1 + 12 - y) * sc];
+  t.lineJoin = 'round'; t.lineCap = 'round'; t.beginPath();
+  for (let i = 0; i <= N; i++) { const [x, y] = X(TX[i % N], TY[i % N]); if (i) t.lineTo(x, y); else t.moveTo(x, y); }
+  t.strokeStyle = TOK.muted; t.globalAlpha = .45; t.lineWidth = Math.max(3, 8 * sc); t.stroke(); t.globalAlpha = 1;
+  const [a1, b1] = X(...linePt(0, -10)), [a2, b2] = X(...linePt(0, 10)); t.strokeStyle = TOK.text; t.lineWidth = 2; t.lineCap = 'butt'; t.beginPath(); t.moveTo(a1, b1); t.lineTo(a2, b2); t.stroke();
+  const [cx, cy] = X(car.x, car.y); t.save(); t.translate(cx, cy); t.rotate(-car.psi); t.fillStyle = TOK.f; t.strokeStyle = TOK.halo; t.lineWidth = 1.8; t.lineJoin = 'round';
+  t.beginPath(); t.moveTo(7, 0); t.lineTo(-5, -5); t.lineTo(-2.5, 0); t.lineTo(-5, 5); t.closePath(); t.stroke(); t.fill(); t.restore();
+}
+
+/* ---------- Readings ---------- */
+const el = id => document.getElementById(id);
+const R = { lapL: el('lapL'), lapV: el('lapV'), lapB: el('lapB'), lapS: el('lapS'), raV: el('raV'), raU: el('raU'), raS: el('raS'), spV: el('spV'), spBar: el('spBar'), spMph: el('spMph'), rV: el('rV'), rMph: el('rMph'), rR: el('rR'), rRs: el('rRs'), rF: el('rF'), rFd: el('rFd'), rL: el('rL'), rLd: el('rLd'), gTxt: el('gTxt'), gBar: el('gBar'), gMax: el('gMax'), eq: el('eq'), explain: el('explain'), alert: el('alert'), wheelG: el('wheelG'), wheel: el('wheel'), wheelLab: el('wheelLab') };
+const side = d => d > 0 ? 'left' : 'right';
+const SURF = { dry: 'a dry road', wet: 'a wet road', icy: 'an icy road' };
+let lastUI = {};
+function setText(k, v) { if (lastUI[k] !== v) { lastUI[k] = v; R[k].innerHTML = v; } }
+function updateUI() {
+  const v = car.v, mph = v * 2.23694, turning = car.F > 60 && v > .3, r = Math.abs(car.k) > 1 / 3000 ? 1 / Math.abs(car.k) : Infinity, d = car.k > 0 ? 1 : -1;
+  setText('spV', v.toFixed(1)); R.spBar.style.width = (v / VMAX * 100).toFixed(1) + '%'; setText('spMph', Math.round(mph) + ' mph');
+  setText('rV', v.toFixed(1)); setText('rMph', Math.round(mph) + ' mph');
+  if (v < .3 || r === Infinity) { setText('rR', 'straight'); setText('rRs', v < .3 ? 'not moving' : 'no turn'); setText('raV', '—'); R.raU.hidden = true; setText('raS', v < .3 ? 'not moving' : 'straight path'); }
+  else { setText('rR', r > 999 ? '> 999 m' : Math.round(r) + ' m'); setText('rRs', 'turning ' + side(d) + (car.slide ? ', sliding' : '')); setText('raV', r > 999 ? '> 999' : String(Math.round(r))); R.raU.hidden = false; setText('raS', 'turning ' + side(d) + (car.slide ? ', sliding' : '')); }
+  R.raS.classList.toggle('warn', car.slide);
+  setText('rF', fmt(turning ? car.F : 0)); setText('rFd', turning ? 'toward the center, ' + side(d) : car.a !== 0 && v > 0 ? 'no sideways force' : 'balanced');
+  const leanDeg = Math.abs(car.lean / RAD);
+  if (leanDeg < 1.2) { setText('rL', 'upright'); setText('rLd', 'no turn'); }
+  else { const ld = car.lean > 0 ? 'right' : 'left'; setText('rL', ld + ', ' + Math.round(leanDeg) + '°'); setText('rLd', 'away from the center'); }
+  const grip = car.Fmax ? Math.min(1, car.F / car.Fmax) : 0;
+  setText('gTxt', Math.round(grip * 100) + '%'); R.gBar.style.width = (grip * 100).toFixed(1) + '%'; R.gBar.className = grip >= .999 && car.slide ? 'max' : grip > .75 ? 'warn' : '';
+  setText('gMax', `Most friction ${car.off ? 'the grass' : SURF[surface]} can give this ${V.noun}: <b>${fmt(car.Fmax || MU[surface] * M * G)} N</b>. The Grip used bar under the driving view shows how much of it the ${V.noun} is using.`);
+  // the equation
+  const rw = Math.abs(car.kd) > 1 / 3000 ? 1 / Math.abs(car.kd) : Infinity;
+  if (v < .3) setText('eq', `m = ${fmt(M)} kg. Drive to see the force.`);
+  else if (car.slide) setText('eq', `Needed: m v² ÷ r = ${fmt(M)} × ${v.toFixed(1)}² ÷ ${Math.round(rw)} = <b>${fmt(car.Fneed)} N</b><br>Friction can give only <b>${fmt(car.Fmax)} N</b>, so the ${V.noun} slides wide.`);
+  else if (r === Infinity) setText('eq', `Straight path: r is endless, so m v² ÷ r = <b>0 N</b> sideways.`);
+  else setText('eq', `F<sub>net</sub> = m v² ÷ r<br>= ${fmt(M)} × ${v.toFixed(1)}² ÷ ${r > 999 ? fmt(r) : Math.round(r)} = <b>${fmt(car.F)} N</b>`);
+  // what is happening, in words
+  let ex;
+  if (car.slide && mode === 'lab' && LAB.q().hideMu) ex = `<b>Sliding!</b> At ${v.toFixed(1)} m/s the ice can’t give enough friction to turn the ${V.noun} this tightly, so it slides toward the outside of the curve. Try a slower speed.`;
+  else if (car.slide) ex = `<b>Sliding!</b> To turn this tightly at ${v.toFixed(0)} m/s the ${V.noun} needs ${fmt(car.Fneed)} N toward the center, but friction from ${car.off ? 'the grass' : SURF[surface]} can give only ${fmt(car.Fmax)} N. The ${V.noun} slides toward the outside of the curve. Slow down before the curve, or steer less.`;
+  else if (car.off) ex = `<b>Off the road.</b> The grass slows the ${V.noun} down. Steer back onto the road.`;
+  else if (v < .3) ex = car.driven ? `<b>Stopped.</b> No motion and no turning, so the net force is zero.` : `<b>Ready.</b> Press <kbd>↑</kbd> or Gas to start driving.`;
+  else if (turning) ex = `<b>Turning ${side(d)}.</b> Friction from the road pushes the ${V.noun} toward the center of the turn, to the ${side(d)}. That is the net force. The driver leans ${side(-d)} because their body tends to keep going straight while the ${V.noun} turns under them.` + (car.a > 0 ? ' Speeding up adds a forward push from friction too. The arrow shows only the sideways part.' : car.a < 0 ? ' Braking adds a backward push from friction too. The arrow shows only the sideways part.' : '');
+  else ex = car.a > 0 ? `<b>Speeding up in a straight line.</b> Friction pushes the ${V.noun} forward, so the net force points forward. No sideways force is needed, so there is no sideways arrow.` : car.a < 0 ? `<b>Slowing down in a straight line.</b> Friction pushes the ${V.noun} backward. No sideways force is needed, so there is no sideways arrow.` : `<b>Straight road, steady speed.</b> The forces are balanced, so the net force is zero. The driver sits upright.`;
+  setText('explain', ex);
+  // alert chip on the stage
+  let al = '', cls = '';
+  if (paused) { al = 'Paused'; cls = 'pause'; }
+  else if (toastT > 0 && toastCls === 'best') { al = toastMsg; cls = 'best'; }
+  else if (car.slide) { al = 'Sliding: friction is at its limit'; cls = 'slide'; }
+  else if (toastT > 0) { al = toastMsg; cls = toastCls; }
+  else if (car.off) { al = 'Off the road'; cls = 'off'; }
+  else if (!car.driven) { al = 'Click here, then press <kbd>↑</kbd> or Gas to drive'; cls = 'go'; }
+  R.alert.hidden = !al; setText('alert', al); R.alert.className = 'chipbox alert ' + cls;
+  // steering wheel
+  R.wheelG.setAttribute('transform', `rotate(${(-car.s * 180).toFixed(1)})`);
+  const wd = Math.round(car.s * 180); setText('wheelLab', wd === 0 ? '0°' : Math.abs(wd) + '° ' + (wd > 0 ? 'L' : 'R')); R.wheel.setAttribute('aria-valuenow', Math.round(car.s * 100));
+  // lap timer box
+  const run = lap.start !== null, bst = store.best[surface];
+  setText('lapL', run ? 'Lap ' + lap.n : 'Lap'); setText('lapV', run ? fmtRun(lap.clock - lap.start) : '0:00.0'); setText('lapB', 'Best ' + (bst ? fmtCs(bst) : '—'));
+  let st = 'Cross the line to start', warn = false;
+  if (run && lap.auto) { st = 'Auto-steer: won’t count'; warn = true; }
+  else if (run && lap.bad) { st = 'Surface changed: won’t count'; warn = true; }
+  else if (lap.last) st = 'Last ' + fmtCs(lap.last.cs) + (lap.last.ok ? '' : ', didn’t count');
+  else if (run) st = 'Last —';
+  setText('lapS', st); R.lapS.classList.toggle('warn', warn);
+  if (lapsDirty || renderedSurf !== surface) renderLaps();
+  for (const [id, on] of [['gasBtn', keys.up || btn.up], ['brakeBtn', keys.down || btn.down], ['leftBtn', keys.left || btn.left], ['rightBtn', keys.right || btn.right]]) el(id).classList.toggle('on', on);
+}
+
+/* ---------- Lap times panel ---------- */
+const nameIn = el('nameIn'), reportTxt = el('reportTxt'), copyBtn = el('copyBtn'), copyMsg = el('copyMsg');
+let renderedSurf = null;
+nameIn.value = store.name;
+function renderLaps() {
+  lapsDirty = false; renderedSurf = surface;
+  el('bests').innerHTML = ['dry', 'wet', 'icy'].map(k => `<div class="${k === surface ? 'cur' : ''}"><span>${SURF_NAME[k]}</span><b>${store.best[k] ? fmtCs(store.best[k]) : '—'}</b></div>`).join('');
+  el('lapList').innerHTML = store.recent.length ? store.recent.map(r => `<li><span class="n">Lap ${r.n}</span><span class="t">${fmtCs(r.cs)}</span><span class="tag ${r.best ? 'best' : r.ok ? '' : 'no'}">${SURF_NAME[r.surf] || ''}${r.best ? ' · new best' : r.ok ? '' : ' · didn’t count (' + r.why + ')'}</span></li>`).join('') : '<li class="empty">No laps yet. Cross the checkered line to start the clock.</li>';
+  const nm = store.name.trim(), b = store.best[surface];
+  if (nm && b) { reportTxt.textContent = reportLine(nm, surface, b); reportTxt.classList.remove('empty'); }
+  else { reportTxt.textContent = !nm ? 'Type your name in the box just above. Then finish a lap that counts, and your report line appears here.' : `No ${SURF_NAME[surface].toLowerCase()}-road lap that counts yet. Finish one and your report line appears here.`; reportTxt.classList.add('empty'); }
+  copyBtn.disabled = !(nm && b);
+}
+nameIn.addEventListener('input', () => { const v = nameIn.value.replace(/\|/g, ''); if (v !== nameIn.value) nameIn.value = v; store.name = v.slice(0, 40); saveStore(); lapsDirty = true; copyMsg.textContent = ''; });
+function selectReport() { try { const r = document.createRange(); r.selectNodeContents(reportTxt); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (_) {} copyMsg.textContent = 'Selected. Press Ctrl+C (⌘C on a Mac) to copy.'; }
+copyBtn.addEventListener('click', () => {
+  if (copyBtn.disabled) return; const line = reportTxt.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(() => { copyMsg.textContent = 'Copied. Paste it where your teacher asked.'; }, selectReport); else selectReport();
+});
+el('checkIn').addEventListener('input', e => {
+  const out = el('checkOut'), v = e.target.value.trim(); if (!v) { out.textContent = 'The code at the end changes if the name, road or time is edited.'; return; }
+  const r = checkLine(v);
+  if (!r) out.innerHTML = 'That line isn’t in the right format. Paste the whole line, from “Driving Around Curves” to the code.';
+  else if (r.ok) { out.innerHTML = '<span class="ok-t">Code matches.</span> '; out.append(`${r.name}, ${SURF_NAME[r.surf].toLowerCase()} road, ${fmtCs(r.cs)}.`); }
+  else out.innerHTML = '<span class="no-t">Code doesn’t match.</span> The name, road or time was changed after it was copied.';
+});
+el('clearBtn').addEventListener('click', () => { el('clearAsk').hidden = false; el('clearBtn').hidden = true; });
+el('clearNo').addEventListener('click', () => { el('clearAsk').hidden = true; el('clearBtn').hidden = false; });
+el('clearYes').addEventListener('click', () => { store.best = {}; store.recent = []; lap.last = null; saveStore(); lapsDirty = true; el('clearAsk').hidden = true; el('clearBtn').hidden = false; copyMsg.textContent = ''; });
+
+/* ---------- Input ---------- */
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+addEventListener('keydown', e => {
+  const tg = e.target && e.target.tagName;
+  if ((tg === 'INPUT' && e.target.type !== 'checkbox') || tg === 'TEXTAREA' || tg === 'SELECT') return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = KEYMAP[e.code];
+  if (k) { keys[k] = true; e.preventDefault(); return; }
+  if (e.code === 'Space') { const t = e.target; if (t && (t.tagName === 'BUTTON' || t.tagName === 'INPUT')) return; e.preventDefault(); if (!e.repeat) straighten(); }
+});
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in btn) btn[k] = false; });
+function hold(id, k) {
+  const b = el(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); btn[k] = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+  const up = () => { btn[k] = false; };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { if (e.code === 'Enter') { btn[k] = true; e.preventDefault(); e.stopPropagation(); } });
+  b.addEventListener('keyup', e => { if (e.code === 'Enter') btn[k] = false; });
+}
+hold('gasBtn', 'up'); hold('brakeBtn', 'down'); hold('leftBtn', 'left'); hold('rightBtn', 'right');
+function straighten() { if (autoSteer) setSteer('manual'); centering = true; }
+el('centerBtn').addEventListener('click', straighten);
+// drag the steering wheel to turn it
+(() => { const w = R.wheel; let on = false, a0 = 0, s0 = 0;
+  const ang = e => { const r = w.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
+  w.addEventListener('pointerdown', e => { e.preventDefault(); on = true; a0 = ang(e); s0 = car.s; centering = false; if (autoSteer) setSteer('manual'); try { w.setPointerCapture(e.pointerId); } catch (_) {} });
+  w.addEventListener('pointermove', e => { if (!on) return; let da = ang(e) - a0; da = mod(da + Math.PI, TAU) - Math.PI; a0 += da; s0 = clamp(s0 - da / Math.PI, -1, 1); car.s = s0; });
+  const end = () => { on = false; }; w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+})();
+stageEl.addEventListener('pointerdown', () => stageEl.focus({ preventScroll: true }));
+// Put keyboard focus on the driving view so the arrow keys and Space work right away
+function focusDrive() { try { stageEl.focus({ preventScroll: true }); } catch (_) {} }
+function setSeg(segId, v) { document.querySelectorAll('#' + segId + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+function setSteer(v) { autoSteer = v === 'auto'; setSeg('steerSeg', v); if (autoSteer) centering = false; }
+document.querySelectorAll('#surfSeg button').forEach(b => b.addEventListener('click', () => { surface = b.dataset.v; setSeg('surfSeg', surface); }));
+document.querySelectorAll('#vehSeg button').forEach(b => b.addEventListener('click', () => { setVehicle(b.dataset.v); focusDrive(); }));
+document.querySelectorAll('#steerSeg button').forEach(b => b.addEventListener('click', () => setSteer(b.dataset.v)));
+el('allF').addEventListener('change', e => { showAll = e.target.checked; });
+el('resetBtn').addEventListener('click', () => { placeAt(START_I, LANE, 0); resetLap(); car.s = 0; car.lean = 0; car.roll = 0; car.driven = false; centering = false; mapDirty = true; });
+const PAUSE = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="8.3" y="2" width="3.2" height="10" rx="1" fill="currentColor"/></svg>';
+const PLAY = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/></svg>';
+const pauseBtn = el('pauseBtn');
+function setPause(p) { paused = p; pauseBtn.innerHTML = p ? PLAY : PAUSE; pauseBtn.setAttribute('aria-label', p ? 'Resume driving' : 'Pause'); }
+pauseBtn.addEventListener('click', e => { e.stopPropagation(); setPause(!paused); });
+setPause(false);
+
+/* ---------- Lab questions: each question loads a short, repeating run set up to answer it ---------- */
+const pieceS0 = pi => TS[TP.indexOf(pi)];
+const curveBy = (dir, r) => CURVES.find(c => c.dir === dir && c.r === r);
+const segCurve = (c, before, after) => ({ s0: mod(c.s0 - before, LEN), len: before + c.len + after, mid: before + c.len / 2, r: c.r });
+const C25 = curveBy(1, 25), C30 = curveBy(-1, 30), C120 = curveBy(1, 120), C50 = curveBy(1, 50), C60 = curveBy(-1, 60), C35 = curveBy(1, 35);
+const STR = { s0: pieceS0(2) + 5, len: 125, mid: 62 }, S25 = segCurve(C25, 25, 15);
+const RUNCOL = ['var(--accent)', 'var(--f-f)'];
+const LABQ = [
+  { id: 'straight', t: 'Straight road at a steady speed', q: 'Drive down a straight road at a steady speed. How big is the net force? Are the forces balanced or unbalanced?',
+    setup: 'The car cruises down the 140 m straight with auto-steer, so its speed stays the same. Gravity and the normal force are drawn on the car too. The run starts over at the end of the straight.',
+    showAll: true, runs: [{ k: 'a', label: '8 m/s', v: 8, seg: STR }, { k: 'b', label: '16 m/s', v: 16, seg: STR }], cols: ['run', 'fnet', 'radius', 'vert'],
+    note: 'Gravity pulls down and the normal force pushes up. Look at their sizes on the car.' },
+  { id: 'hairpin', t: 'Doubling the speed in the hairpin', q: 'Take the hairpin (<i>r</i> = 25 m) at about 6 m/s, then at about 12 m/s. How does the arrow change when you double the speed?',
+    setup: 'Auto-steer takes the car through the hairpin (<i>r</i> = 25 m) down the middle of the road, so its turn radius matches the sign. Run it at 6 m/s, then at 12 m/s. Each run records the net force halfway around the curve.',
+    runs: [{ k: 'a', label: '6 m/s', v: 6, seg: S25 }, { k: 'b', label: '12 m/s', v: 12, seg: S25 }], cols: ['run', 'radius', 'fnet', 'grip'],
+    note: '12 m/s is twice 6 m/s. How many times bigger is the net force?' },
+  { id: 'radius', t: 'Wide curve vs. tight curve', q: 'Drive the wide curve (<i>r</i> = 120 m) and the tight right curve (<i>r</i> = 30 m) at the same speed. Which one needs more friction?',
+    setup: 'Auto-steer takes the car through the wide left curve (<i>r</i> = 120 m) and the tight right curve (<i>r</i> = 30 m), both at 12 m/s. Only the radius is different.',
+    runs: [{ k: 'a', label: 'Wide curve, r = 120 m', v: 12, seg: segCurve(C120, 25, 10) }, { k: 'b', label: 'Tight curve, r = 30 m', v: 12, seg: segCurve(C30, 25, 10) }], cols: ['run', 'speed', 'radius', 'fnet'],
+    note: 'On a flat road, friction is the net force that turns the car.' },
+  { id: 'lean', t: 'Net force vs. the driver’s lean', q: 'In a left turn, which way does the net force point? Which way does the driver lean? Explain why they are different.',
+    setup: 'The car takes a left curve (<i>r</i> = 50 m) and a right curve (<i>r</i> = 60 m) at 14 m/s. Watch the arrow and the driver’s head through the back window. Slow motion helps.',
+    runs: [{ k: 'a', label: 'Left turn, r = 50 m', v: 14, seg: segCurve(C50, 25, 10) }, { k: 'b', label: 'Right turn, r = 60 m', v: 14, seg: segCurve(C60, 25, 10) }], cols: ['run', 'fdir', 'lean'],
+    note: 'The center of a left turn is to the car’s left.' },
+  { id: 'grip', t: 'When the grip is 100% used', q: 'What happens when the grip is 100% used? Describe the car’s path.',
+    setup: 'Auto-steer tries to take the <i>r</i> = 35 m left curve at 12 m/s and at 20 m/s. Watch the Grip used bar under the view in each run. The top view shows the path the car really takes.',
+    runs: [{ k: 'a', label: '12 m/s', v: 12, seg: segCurve(C35, 20, 25) }, { k: 'b', label: '20 m/s', v: 20, seg: segCurve(C35, 20, 25) }], cols: ['run', 'grip', 'fnet', 'path'],
+    note: 'Grip used compares the friction turning the car with the most friction the road can give. On this dry road the most is 9,408 N.' },
+  { id: 'drywet', t: 'Dry lap vs. wet lap', q: 'Compare your best dry lap with your best wet lap. Use friction to explain the difference.',
+    setup: 'The car takes the hairpin (<i>r</i> = 25 m) at 13 m/s, once on a dry road and once on a wet road. Your own best laps from the Simulation tab are below the table.',
+    runs: [{ k: 'a', label: 'Dry road, 13 m/s', v: 13, surface: 'dry', seg: S25 }, { k: 'b', label: 'Wet road, 13 m/s', v: 13, surface: 'wet', seg: S25 }], cols: ['run', 'need', 'fmax', 'path'], best: true },
+  { id: 'ice', t: 'Friction on ice: car vs. truck', q: 'The road is icy. <b>(a)</b> What is the fastest speed the car can take the <i>r</i> = 50 m curve without sliding? Use that speed to find the coefficient of friction, <i>μ</i>, between the tires and the ice. <b>(b)</b> Now pick the pickup truck. It has twice the mass and is bigger. What is its fastest speed around the same curve? Explain why.',
+    setup: 'Pick a vehicle and a speed, and auto-steer takes it through the <i>r</i> = 50 m curve on ice. Narrow it down to the fastest speed that still follows the curve, first for the car, then for the truck. At that speed, the ice gives just barely enough friction to turn the vehicle.',
+    surface: 'icy', hideMu: true, vehicles: true, slider: { min: 5, max: 12, step: .1, def: 7 }, seg: segCurve(C50, 25, 10), cols: ['veh', 'speed', 'grip', 'path'],
+    note: '<details><summary>Need a hint for part (a)?</summary><ol><li>At the fastest speed, the friction needed to turn equals the most friction the ice can give: <i>m v</i>² ÷ <i>r</i> = <i>μ m g</i>.</li><li>The mass <i>m</i> is on both sides, so it cancels: <i>μ</i> = <i>v</i>² ÷ (<i>g</i> × <i>r</i>).</li><li>Use <i>g</i> = 9.8 m/s² and <i>r</i> = 50 m.</li></ol></details>' },
+  { id: 'slowest', t: 'Which curve slows you down most', q: 'Race for your best dry lap. Which curve makes you slow down the most? Use the arrow to explain why.',
+    setup: 'Drive one lap yourself, from the start line around to it again. Use the arrow keys or the buttons under the view. The table records your slowest speed and the biggest net force in each curve.',
+    manual: true, cols: [], note: 'Drive as fast as you can without sliding off the road.' },
+];
+const LAB = { qi: 1, veh: 'car', run: null, slow: false, results: {}, trails: {}, view: null, viewKey: '', q() { return LABQ[this.qi - 1]; } };
+const sideW = d => d > 0 ? 'left' : 'right';
+const COLS = {
+  run: ['Run', r => `<i class="sw" style="--c:${r.col}"></i>` + esc(r.label)],
+  speed: ['Speed', r => r.v.toFixed(1) + ' m/s', 1],
+  radius: ['Turn radius', r => r.F < 60 || !isFinite(r.r) ? 'straight' : Math.round(r.r) + ' m', 1],
+  fnet: ['Net force', r => r.F < 60 ? '0 N' : fmt(r.F) + ' N', 1],
+  grip: ['Grip used', r => Math.round(r.grip * 100) + '%', 1],
+  veh: ['Vehicle', r => VEH[r.veh || 'car'].name],
+  vert: ['Gravity, normal', r => fmt(M * G) + ' N each', 1],
+  fdir: ['Net force points', r => r.F < 60 ? 'no sideways force' : 'to the ' + sideW(r.dir) + ', toward the center'],
+  lean: ['Driver leans', r => Math.abs(r.lean) < 1 ? 'upright' : `to the ${r.lean > 0 ? 'right' : 'left'}, ${Math.round(Math.abs(r.lean))}°`],
+  need: ['Friction needed', r => fmt(r.need) + ' N', 1],
+  fmax: ['Most friction', r => fmt(r.fmax) + ' N', 1],
+  path: ['What happened', r => r.off ? 'Slid off the outside' : r.slid ? 'Slid wide' : 'Followed the curve']
+};
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const strip = h => h.replace(/<[^>]+>/g, '');
+let answers = {};
+try { const o = JSON.parse(localStorage.getItem('dac-answers-v1') || 'null'); if (o && typeof o === 'object') { answers = o; ['straight', 'hairpin', 'radius', 'lean', 'grip', 'ice', 'slowest', 'drywet'].forEach((id, i) => { if (answers[i + 1] !== undefined) { if (answers[id] === undefined) answers[id] = answers[i + 1]; delete answers[i + 1]; } }); } } catch (_) {}
+const qSel = el('qSel'), runChips = el('runChips'), runSlider = el('runSlider'), speedR = el('speedR'), trailCv = el('trail'), tcx = trailCv.getContext('2d');
+qSel.innerHTML = LABQ.map((Q, i) => `<option value="${i + 1}">${i + 1}. ${esc(Q.t)}</option>`).join('');
+function carS() { const i = car.idx, t = (car.x - TX[i]) * Math.cos(TH[i]) + (car.y - TY[i]) * Math.sin(TH[i]); return mod(TS[i] + t, LEN); }
+function setView(seg) {
+  const idx = [];
+  if (!seg) for (let i = 0; i <= N; i++) idx.push(i % N);
+  else { const i0 = sIdx(mod(seg.s0 - 6, LEN)); for (let k = 0; k <= Math.ceil((seg.len + 12) / 2) + 1; k++) idx.push((i0 + k) % N); }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const i of idx) { x0 = Math.min(x0, TX[i]); x1 = Math.max(x1, TX[i]); y0 = Math.min(y0, TY[i]); y1 = Math.max(y1, TY[i]); }
+  const pd = seg ? 16 : 22; x0 -= pd; y0 -= pd; x1 += pd; y1 += pd;
+  LAB.view = { idx, x0, y1, w: x1 - x0, h: y1 - y0, closed: !seg }; LAB.viewKey = seg ? seg.s0.toFixed(1) + ':' + seg.len : 'lap';
+}
+function startRun(run) {
+  const Q = LAB.q();
+  surface = run.surface || Q.surface || 'dry'; setSeg('surfSeg', surface); setVehicle(run.veh || 'car');
+  showAll = !!Q.showAll; el('allF').checked = showAll;
+  if (Q.manual) { setSteer('manual'); laneTarget = LANE; placeAt(START_I, LANE, 0); car.driven = false; setView(null); }
+  else { setSteer('auto'); laneTarget = 0; placeAt(sIdx(run.seg.s0), 0, run.v); car.driven = true; setView(run.seg); }
+  car.lean = 0; car.leanV = 0; car.roll = 0; centering = false; veil = .3;
+  LAB.run = { run, t: 0, tt: 0, offT: 0, maxProg: 0, mid: null, slid: false, off: false, Fpeak: 0, rPeak: Infinity, dPeak: 0, grip: 0, leanPk: 0, wait: 0, done: false, trail: [[car.x, car.y]], per: {}, r0: car.resets || 0 };
+  runChips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === run.k)));
+  el('runState').textContent = Q.manual ? 'Drive one lap. The clock in the table starts now.' : `Running: ${run.label}. The run repeats until you pick another.`;
+  if (Q.manual) LAB.results[LAB.qi] = new Map();
+  renderResults();
+}
+function labStep(dt) {
+  const L = LAB.run; if (!L) return;
+  if (L.wait > 0) { L.wait -= dt; if (L.wait <= 0) startRun(L.run); return; }
+  if (L.done) return;
+  const Q = LAB.q(), seg = L.run.seg;
+  L.t += dt; L.tt += dt;
+  let prog = mod(carS() - (Q.manual ? START_S : seg.s0), LEN); if (prog > LEN - 25) prog -= LEN;
+  if (car.slide) L.slid = true;
+  if (car.F > L.Fpeak) { L.Fpeak = car.F; L.rPeak = car.k ? 1 / Math.abs(car.k) : Infinity; L.dPeak = Math.sign(car.k); }
+  if (car.Fmax) L.grip = Math.max(L.grip, car.F / car.Fmax);
+  if (Math.abs(car.lean) > Math.abs(L.leanPk)) L.leanPk = car.lean;
+  if (L.tt >= .08) { L.tt = 0; L.trail.push([car.x, car.y]); if (L.trail.length > 3000) L.trail.shift(); }
+  if (Q.manual) {
+    const pi = TP[car.idx];
+    if (PIECES[pi][0] !== 'S' && !car.off) { const c = L.per[pi] || (L.per[pi] = { vMin: Infinity, F: 0 }); c.vMin = Math.min(c.vMin, car.v); c.F = Math.max(c.F, car.F); }
+    L.maxProg = Math.max(L.maxProg, prog);
+    if (L.maxProg > LEN * .8 && prog >= 0 && prog < 30) finishRun('lap');
+    return;
+  }
+  if (!L.mid && prog >= seg.mid) L.mid = { v: car.v, F: car.F, r: car.k ? 1 / Math.abs(car.k) : Infinity, d: Math.sign(car.k), lean: car.lean / RAD };
+  if (car.off) L.offT += dt; else L.offT = 0;
+  if (Math.abs(car.lat) > 11 || L.offT > .7 || car.v < .3) { L.off = true; finishRun('off'); }
+  else if (prog >= seg.len) finishRun('done');
+}
+function finishRun(kind) {
+  const L = LAB.run, run = L.run, Q = LAB.q(), m = L.mid, res = LAB.results[LAB.qi] || (LAB.results[LAB.qi] = new Map());
+  const ci = Q.runs ? Q.runs.indexOf(run) : -1;
+  const kindCol = Q.slider ? (L.slid ? 'no' : 'ok') : 'run' + Math.max(0, ci);
+  if (Q.manual) { const offs = (car.resets || 0) - L.r0; res.set('lap', { t: L.t, per: L.per, offs }); L.done = true; el('runState').textContent = `Lap finished in ${fmtRun(L.t)}` + (offs ? `, but you left the road ${offs} time${offs > 1 ? 's' : ''}. Try for a clean lap.` : '. Press Restart this run to try again.'); renderResults(); return; }
+  const row = { k: run.k, label: run.label, veh: run.veh || 'car', v: m ? m.v : run.v, F: L.slid || !m ? L.Fpeak : m.F, r: m ? m.r : L.rPeak, dir: m ? m.d : L.dPeak, lean: m ? m.lean : L.leanPk / RAD,
+    grip: L.grip, slid: L.slid, off: L.off, need: run.seg.r ? M * run.v * run.v / run.seg.r : 0, fmax: MU[surface] * M * G, col: Q.slider ? (L.slid ? 'var(--no)' : 'var(--ok)') : RUNCOL[Math.max(0, ci)] };
+  res.set(run.k, row);
+  const tr = LAB.trails[LAB.qi] || (LAB.trails[LAB.qi] = {});
+  if (Q.slider) { tr['v' + Date.now()] = { pts: L.trail, col: kindCol, view: LAB.viewKey }; const ks = Object.keys(tr); while (ks.length > 4) delete tr[ks.shift()]; }
+  else tr[run.k] = { pts: L.trail, col: kindCol, view: LAB.viewKey };
+  L.done = true; L.wait = kind === 'off' ? 1.3 : .6;
+  if (kind === 'off') el('runState').textContent = `The car slid off the road. The run starts over.`;
+  renderResults();
+}
+function renderResults() {
+  const Q = LAB.q(), res = LAB.results[LAB.qi] || new Map(), tbl = el('resTable');
+  let html, note = Q.note || '';
+  if (Q.manual) {
+    const live = LAB.run && !LAB.run.done ? LAB.run.per : (res.get('lap') || {}).per || {};
+    html = '<thead><tr><th>Curve</th><th>Slowest speed</th><th>Biggest net force</th></tr></thead><tbody>' + CURVES.map(c => { const p = live[c.pi]; return `<tr><td>${c.dir > 0 ? 'Left' : 'Right'}, <i>r</i> = ${c.r} m</td><td class="num">${p ? p.vMin.toFixed(1) + ' m/s' : '—'}</td><td class="num">${p ? fmt(p.F) + ' N' : '—'}</td></tr>`; }).join('') + '</tbody>';
+    const lp = res.get('lap'); if (lp) note = `Time for this lap, from a standing start: <b>${fmtRun(lp.t)}</b>` + (lp.offs ? ` (left the road ${lp.offs} time${lp.offs > 1 ? 's' : ''})` : '') + '. ' + note; else note = 'Curves taken off the road don’t count in the table. ' + note;
+  } else {
+    let rows = [...res.values()]; if (Q.slider) rows.sort((a, b) => a.veh === b.veh ? a.v - b.v : a.veh === 'car' ? -1 : 1); else rows.sort((a, b) => a.k < b.k ? -1 : 1);
+    html = '<thead><tr>' + Q.cols.map(c => `<th>${COLS[c][0]}</th>`).join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(r => '<tr>' + Q.cols.map(c => `<td${COLS[c][2] ? ' class="num"' : ''}>${c === 'run' ? COLS.run[1](r) : (c === 'speed' && Q.slider ? `<i class="sw" style="--c:${r.col}"></i>` : '') + esc(COLS[c][1](r))}</td>`).join('') + '</tr>').join('')
+        : `<tr><td class="none" colspan="${Q.cols.length}">Each run adds a row when the car finishes the curve.</td></tr>`) + '</tbody>';
+  }
+  if (Q.best) note = `Your best laps from the Simulation tab: dry <b>${store.best.dry ? fmtCs(store.best.dry) : 'none yet'}</b>, wet <b>${store.best.wet ? fmtCs(store.best.wet) : 'none yet'}</b>.`;
+  if (tbl.dataset.h !== html) { tbl.innerHTML = html; tbl.dataset.h = html; }
+  if (el('resNote').innerHTML !== note) el('resNote').innerHTML = note;
+}
+function legendHtml() {
+  const Q = LAB.q();
+  if (Q.slider) return '<span><i style="--c:var(--ok)"></i>Followed the curve</span><span><i style="--c:var(--no)"></i>Slid</span><span><i style="--c:var(--rule)"></i>Road</span>';
+  if (Q.manual) return '<span><i style="--c:var(--accent)"></i>Your path</span><span><i style="--c:var(--rule)"></i>Road</span>';
+  return Q.runs.map((r, i) => `<span><i style="--c:${RUNCOL[i]}"></i>${esc(r.label)}</span>`).join('') + '<span><i style="--c:var(--rule)"></i>Road</span>';
+}
+function drawTrail(o) {   // o = { cv, w, h }: a one-off picture for the PDF
+  const TC = o ? o.cv : trailCv, w = o ? o.w : TC.clientWidth, h = o ? o.h : TC.clientHeight, V = LAB.view; if (!w || !h || !V) return;
+  const r = o ? 2 : Math.min(2, window.devicePixelRatio || 1); if (TC.width !== Math.round(w * r) || TC.height !== Math.round(h * r)) { TC.width = Math.round(w * r); TC.height = Math.round(h * r); }
+  const t = o ? TC.getContext('2d') : tcx; t.setTransform(r, 0, 0, r, 0, 0); t.clearRect(0, 0, w, h);
+  if (o) { t.fillStyle = TOK.surf2; t.fillRect(0, 0, w, h); }
+  const sc = Math.min(w / V.w, h / V.h), ox = (w - V.w * sc) / 2, oy = (h - V.h * sc) / 2, X = (x, y) => [ox + (x - V.x0) * sc, oy + (V.y1 - y) * sc];
+  const line = (pts, col, lw) => { if (pts.length < 2) return; t.beginPath(); pts.forEach((p, n) => { const [x, y] = X(p[0], p[1]); if (n) t.lineTo(x, y); else t.moveTo(x, y); }); t.strokeStyle = col; t.lineWidth = lw; t.stroke(); };
+  t.lineJoin = 'round'; t.lineCap = 'round';
+  const road = V.idx.map(i => [TX[i], TY[i]]);
+  line(road, TOK.rule, Math.max(4, 8 * sc)); t.setLineDash([3, 5]); line(road, TOK.muted, 1); t.setLineDash([]);
+  const colOf = k => k === 'ok' ? TOK.ok : k === 'no' ? TOK.no : k === 'run1' ? TOK.f : TOK.accent;
+  const tr = LAB.trails[LAB.qi] || {}, L = LAB.run, Q = LAB.q();
+  for (const T of Object.values(tr)) if (T.view === LAB.viewKey && !(L && !L.done && T.pts === L.trail)) { t.globalAlpha = .75; line(T.pts, colOf(T.col), 2.5); t.globalAlpha = 1; }
+  if (o) return;
+  if (L) { const ci = Q.runs ? Q.runs.indexOf(L.run) : 0; line(L.trail.concat([[car.x, car.y]]), Q.slider ? TOK.text : colOf('run' + Math.max(0, ci)), 3); }
+  const [cx, cy] = X(car.x, car.y); t.save(); t.translate(cx, cy); t.rotate(-car.psi); t.fillStyle = TOK.f; t.strokeStyle = TOK.halo; t.lineWidth = 2; t.beginPath(); t.moveTo(8, 0); t.lineTo(-5, -5); t.lineTo(-2, 0); t.lineTo(-5, 5); t.closePath(); t.stroke(); t.fill(); t.restore();
+}
+function loadQ(n) {
+  n = clamp(Math.round(n) || 1, 1, LABQ.length); LAB.qi = n; const Q = LAB.q();
+  qSel.value = String(n); el('qNum').textContent = `Question ${n} of ${LABQ.length}`; el('qText').innerHTML = Q.q; el('qSetup').innerHTML = Q.setup;
+  el('qPrev').disabled = n === 1; el('qNext').disabled = n === LABQ.length;
+  el('vehSet').hidden = !Q.vehicles; if (Q.vehicles) setVehChips(LAB.veh);
+  runChips.hidden = !Q.runs; runSlider.hidden = !Q.slider; el('runL').textContent = Q.slider ? 'Speed' : Q.manual ? 'Run' : 'Run';
+  if (Q.runs) runChips.innerHTML = Q.runs.map((r, i) => `<button type="button" class="chip" data-k="${r.k}" aria-pressed="false"><i class="sw" style="--c:${RUNCOL[i]}"></i>${esc(r.label)}</button>`).join('');
+  else if (Q.manual) { runChips.hidden = false; runChips.innerHTML = '<button type="button" class="chip" data-k="lap" aria-pressed="true">One lap, you drive</button>'; }
+  if (Q.slider) { speedR.min = Q.slider.min; speedR.max = Q.slider.max; speedR.step = Q.slider.step; if (!LAB.sliderTouched) speedR.value = Q.slider.def; el('speedRV').textContent = (+speedR.value).toFixed(1) + ' m/s'; }
+  el('legend').innerHTML = legendHtml(); el('ansIn').value = answers[Q.id] || ''; el('ansMsg').textContent = ''; el('ansOut').hidden = true;
+  if (Q.manual) startRun({ k: 'lap', label: 'One lap' }); else if (Q.slider) startRun(sliderRun()); else startRun(Q.runs[0]);
+  setHash('q' + n);
+  focusDrive();
+}
+function sliderRun() { const v = +speedR.value, Q = LAB.q(), veh = Q.vehicles ? LAB.veh : 'car'; return { k: veh + '-' + v.toFixed(1), label: v.toFixed(1) + ' m/s', v, seg: Q.seg, veh }; }
+function setVehChips(v) { el('vehChips').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === v))); }
+el('vehChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; LAB.veh = b.dataset.v; setVehChips(LAB.veh); startRun(sliderRun()); focusDrive(); });
+runChips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const Q = LAB.q(); if (Q.manual) { startRun(LAB.run.run); focusDrive(); return; } const r = Q.runs.find(x => x.k === b.dataset.k); if (r) startRun(r); focusDrive(); });
+speedR.addEventListener('input', () => { el('speedRV').textContent = (+speedR.value).toFixed(1) + ' m/s'; });
+speedR.addEventListener('change', () => { LAB.sliderTouched = true; startRun(sliderRun()); });
+el('runAgain').addEventListener('click', () => { if (LAB.run) startRun(LAB.run.run); focusDrive(); });
+el('slowmo').addEventListener('change', e => { LAB.slow = e.target.checked; });
+qSel.addEventListener('change', () => loadQ(+qSel.value));
+el('qPrev').addEventListener('click', () => loadQ(LAB.qi - 1));
+el('qNext').addEventListener('click', () => loadQ(LAB.qi + 1));
+el('ansIn').addEventListener('input', e => { answers[LAB.q().id] = e.target.value; try { localStorage.setItem('dac-answers-v1', JSON.stringify(answers)); } catch (_) {} });
+const labName = el('labName'); labName.value = store.name;
+labName.addEventListener('input', () => { const v = labName.value.replace(/\|/g, '').slice(0, 40); store.name = v; nameIn.value = v; saveStore(); lapsDirty = true; });
+nameIn.addEventListener('input', () => { labName.value = nameIn.value; });
+function answersText() {
+  const out = ['Driving Around Curves: Lab Questions', 'Name: ' + (store.name.trim() || '(no name)'), ''];
+  LABQ.forEach((Q, i) => {
+    const n = i + 1, res = LAB.results[n]; out.push(`${n}. ${strip(Q.q)}`);
+    if (res && res.size) {
+      if (Q.manual) { const lp = res.get('lap'); out.push('Results: lap time ' + fmtRun(lp.t) + (lp.offs ? ` (left the road ${lp.offs} times)` : '') + '; ' + CURVES.map(c => { const p = lp.per[c.pi]; return `${c.dir > 0 ? 'left' : 'right'} r = ${c.r} m: ` + (p ? `slowest ${p.vMin.toFixed(1)} m/s, biggest ${fmt(p.F)} N` : 'no data'); }).join('; ')); }
+      else out.push('Results: ' + [...res.values()].map(r => Q.cols.map(c => `${COLS[c][0]} ${c === 'run' ? r.label : COLS[c][1](r)}`).join(', ')).join(' | '));
+    }
+    out.push('Answer: ' + ((answers[Q.id] || '').trim() || '(blank)'), '');
+  });
+  return out.join('\n');
+}
+el('copyAns').addEventListener('click', () => {
+  const txt = answersText(), msg = el('ansMsg'), box = el('ansOut');
+  const fallback = () => { box.value = txt; box.hidden = false; box.focus(); box.select(); msg.textContent = 'Selected below. Press Ctrl+C (⌘C on a Mac) to copy.'; };
+  if (!store.name.trim()) { msg.textContent = 'Type your name first.'; labName.focus(); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { msg.textContent = 'Copied all 8 answers. Paste them where your teacher asked.'; box.hidden = true; }, fallback); else fallback();
+});
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* ---------- This lab's PDF ---------- */
+const DAC_KEY = 'driving-around-curves';
+const segKey = s => s ? s.s0.toFixed(1) + ':' + s.len : 'lap';
+// pictures of the paths the car took for one question, drawn in the light theme (one per stretch of road)
+function trailPics(n) {
+  const Q = LABQ[n - 1], tr = LAB.trails[n]; if (!tr || !Object.keys(tr).length) return [];
+  const segs = Q.manual ? [null] : Q.slider ? [Q.seg] : Q.runs.map(r => r.seg);
+  const keys = [...new Set(Object.values(tr).map(T => T.view))], keep = { qi: LAB.qi, view: LAB.view, viewKey: LAB.viewKey, run: LAB.run }, out = [];
+  try {
+    LAB.run = null; LAB.qi = n;
+    for (const k of keys) {
+      const seg = segs.find(s => segKey(s) === k); if (seg === undefined) continue;
+      setView(seg);
+      const cv = document.createElement('canvas');
+      PDFX.light(() => { readTheme(); drawTrail({ cv, w: 640, h: 400 }); });
+      out.push(PDFX.canvasPic(cv, 2));
+    }
+  } finally { Object.assign(LAB, keep); readTheme(); }
+  return out;
+}
+function legendText(Q) {
+  if (Q.slider) return 'green: followed the curve, red: slid';
+  if (Q.manual) return 'blue: your path';
+  return Q.runs.map((r, i) => `${i ? 'red' : 'blue'}: ${r.label}`).join(', ');
+}
+function resultTable(Q, res) {
+  if (Q.manual) {
+    const lp = res.get('lap'); if (!lp) return null;
+    return { lead: `Lap time from a standing start: ${fmtRun(lp.t)}` + (lp.offs ? ` (left the road ${lp.offs} time${lp.offs > 1 ? 's' : ''})` : ''),
+      head: ['Curve', 'Slowest speed', 'Biggest net force'], cols: [0.4, 0.3, 0.3],
+      rows: CURVES.map(c => { const p = lp.per[c.pi]; return [`${c.dir > 0 ? 'Left' : 'Right'}, r = ${c.r} m`, p ? p.vMin.toFixed(1) + ' m/s' : '-', p ? fmt(p.F) + ' N' : '-']; }) };
+  }
+  const rows = [...res.values()];
+  if (!rows.length) return null;
+  if (Q.slider) rows.sort((a, b) => a.veh === b.veh ? a.v - b.v : a.veh === 'car' ? -1 : 1); else rows.sort((a, b) => a.k < b.k ? -1 : 1);
+  return { head: Q.cols.map(c => COLS[c][0]), rows: rows.map(r => Q.cols.map(c => c === 'run' ? r.label : String(COLS[c][1](r)))) };
+}
+async function buildPdfSpec() {
+  const name = store.name.trim(), date = new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+  const said = Q => (answers[Q.id] || '').trim();
+  const nRes = i => { const r = LAB.results[i + 1]; return r ? r.size : 0; };
+  const bestTxt = ['dry', 'wet', 'icy'].map(k => `${SURF_NAME[k]} ${store.best[k] ? fmtCs(store.best[k]) : '-'}`).join(',  ');
+  const B = [];
+  B.push({ t: 'title', text: 'Driving Around Curves', sub: 'Lab questions, results and lap times' });
+  B.push({ t: 'meta', rows: [['Name', name || '________________', true], ['Date', date, true],
+    ['Questions answered', `${LABQ.filter(said).length} of ${LABQ.length}`],
+    ['Best laps', bestTxt]] });
+  B.push({ t: 'table', head: ['Question', 'Results this visit', 'Answer'], cols: [0.56, 0.24, 0.2],
+    rows: LABQ.map((Q, i) => [`${i + 1}. ${Q.t}`, nRes(i) ? (Q.manual ? 'lap recorded' : `${nRes(i)} ${nRes(i) === 1 ? 'run' : 'runs'}`) : '-', said(Q) ? 'written' : 'blank']) });
+  B.push({ t: 'p', text: 'Results tables and paths come from runs done during this visit to the page. Answers and lap times are kept in this browser.', size: 9, color: 'ink2', after: 10 });
+  B.push({ t: 'keep', h: 120 }, { t: 'h2', eyebrow: 'Simulation tab', text: 'Lap times' });
+  const bests = ['dry', 'wet', 'icy'].filter(k => store.best[k]);
+  if (bests.length) B.push({ t: 'table', head: ['Road', 'Best lap', 'Check code'], cols: [0.3, 0.3, 0.4],
+    rows: bests.map(k => [SURF_NAME[k], fmtCs(store.best[k]), name ? codeFor(name, k, store.best[k]) : '(type a name)']) },
+    { t: 'p', text: 'The check code is the same one the lap report line uses. The teacher check on the Simulation tab confirms it.', size: 9, color: 'ink2', after: 8 });
+  else B.push({ t: 'p', text: 'No laps that count yet.', color: 'ink2', after: 8 });
+  if (store.recent.length) B.push({ t: 'p', text: 'Recent laps', bold: true, after: 3 }, { t: 'table', head: ['Lap', 'Time', 'Road', 'Counted'], cols: [0.15, 0.25, 0.2, 0.4],
+    rows: store.recent.map(r => [String(r.n), fmtCs(r.cs), SURF_NAME[r.surf] || '', r.ok ? (r.best ? 'yes, new best' : 'yes') : 'no: ' + r.why]) });
+  LABQ.forEach((Q, i) => {
+    const n = i + 1, res = LAB.results[n] || new Map(), tbl = resultTable(Q, res), pics = trailPics(n);
+    if (!said(Q) && !tbl && !pics.length) return;
+    B.push({ t: 'newpage' }, { t: 'h2', eyebrow: `Question ${n} of ${LABQ.length}`, text: Q.t }, { t: 'p', text: strip(Q.q), bold: true, after: 4 },
+      { t: 'p', text: strip(Q.setup), size: 9.5, color: 'ink2', after: 8 });
+    B.push({ t: 'p', text: 'Results', bold: true, after: 3 });
+    if (tbl) { if (tbl.lead) B.push({ t: 'p', text: tbl.lead, after: 3 }); B.push({ t: 'table', head: tbl.head, cols: tbl.cols, rows: tbl.rows }, { t: 'gap', h: 8 }); }
+    else B.push({ t: 'p', text: 'No runs recorded during this visit.', color: 'ink2', after: 8 });
+    if (Q.best) B.push({ t: 'p', text: `Best laps from the Simulation tab: dry ${store.best.dry ? fmtCs(store.best.dry) : 'none yet'}, wet ${store.best.wet ? fmtCs(store.best.wet) : 'none yet'}.`, after: 8 });
+    pics.forEach(p => B.push(Object.assign({ t: 'img', label: 'Top view of the path', note: legendText(Q) }, p, { w: p.w * 0.75, h: p.h * 0.75 })));
+    B.push({ t: 'keep', h: 60 }, { t: 'p', text: 'Answer', bold: true, after: 3 }, { t: 'p', text: said(Q) || '(blank)', after: 10 });
+  });
+  return { footer: `Driving Around Curves  ·  ${name}`, blocks: B };
+}
+const nameOK = () => store.name;
+PDFX.wire({ button: el('pdfBtn'), note: el('pdfNote'), title: 'Driving Around Curves', key: DAC_KEY, getName: nameOK, nameField: labName,
+  nameMsg: 'Type your name in the box above first, so your teacher knows whose work this is.', fallback: 'Use “Copy all my answers” instead.', make: buildPdfSpec });
+PDFX.wire({ button: el('pdfBtn2'), note: el('pdfNote2'), title: 'Driving Around Curves', key: DAC_KEY, getName: nameOK, nameField: nameIn,
+  nameMsg: 'Type your name in the box above first, so your teacher knows whose work this is.', fallback: 'Copy your report line instead.', make: buildPdfSpec });
+window.__dac = { LAB, LABQ, store, answers, setMode, startRun, finishRun, buildPdfSpec };
+
+
+/* ---------- Tabs ---------- */
+const stagePanel = document.querySelector('.stage-panel');
+let simSnap = null;
+function setHash(h) { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (_) {} }
+function setMode(m, qn) {
+  if (m === 'lab') {
+    if (mode !== 'lab') { simSnap = { car: { ...car }, lap: { ...lap }, surface, autoSteer, showAll, vehicle }; mode = 'lab'; el('labGrid').prepend(stagePanel); document.body.classList.add('lab'); }
+    loadQ(qn || LAB.qi);
+  } else {
+    if (mode === 'lab') {
+      mode = 'sim'; LAB.run = null; laneTarget = LANE; el('simView').prepend(stagePanel); document.body.classList.remove('lab');
+      const s = simSnap; if (s) { setVehicle(s.vehicle); Object.assign(car, s.car); Object.assign(lap, s.lap); surface = s.surface; setSeg('surfSeg', surface); setSteer(s.autoSteer ? 'auto' : 'manual'); showAll = s.showAll; el('allF').checked = showAll; }
+      centering = false; veil = .3; lapsDirty = true; mapDirty = true;
+    }
+    setHash('');
+  }
+  for (const [id, on] of [['tabSim', mode === 'sim'], ['tabLab', mode === 'lab']]) { el(id).setAttribute('aria-selected', String(on)); el(id).tabIndex = on ? 0 : -1; }
+  el('simView').hidden = mode !== 'sim'; el('labView').hidden = mode !== 'lab';
+  focusDrive();
+}
+el('tabSim').addEventListener('click', () => setMode('sim'));
+el('tabLab').addEventListener('click', () => setMode('lab'));
+el('tabSim').parentElement.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); const to = mode === 'sim' ? 'lab' : 'sim'; setMode(to); } });
+function routeHash() { const h = (location.hash || '').slice(1), mq = /^q([1-8])$/.exec(h); if (mq) setMode('lab', +mq[1]); else if (h === 'lab') setMode('lab'); else if (mode === 'lab') setMode('sim'); }
+addEventListener('hashchange', routeHash);
+
+/* ---------- Sound: engine, road noise, tire squeal and gravel, all made in the browser (no audio files) ---------- */
+const SND = { on: true, ctx: null, n: null, rpm: 900 };
+try { SND.on = localStorage.getItem('dac-sound') !== 'off'; } catch (_) {}
+const SPK_ON = '<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const SPK_OFF = '<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 6l4 4M15 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const soundBtn = el('soundBtn');
+function showSoundBtn() { soundBtn.innerHTML = SND.on ? SPK_ON : SPK_OFF; soundBtn.setAttribute('aria-pressed', String(SND.on)); soundBtn.setAttribute('aria-label', SND.on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); soundBtn.title = SND.on ? 'Sound on' : 'Sound off'; }
+function initAudio() {
+  if (SND.ctx) { if (SND.ctx.state === 'suspended' && !document.hidden) SND.ctx.resume().catch(() => {}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  let a; try { a = new AC(); } catch (_) { return; }
+  SND.ctx = a;
+  const master = a.createGain(); master.gain.value = SND.on ? .75 : 0; master.connect(a.destination);
+  const comp = a.createDynamicsCompressor(); comp.connect(master);
+  const gain = v => { const g = a.createGain(); g.gain.value = v; return g; };
+  const filt = (type, f, q) => { const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 1; return b; };
+  const osc = (type, f) => { const o = a.createOscillator(); o.type = type; o.frequency.value = f; return o; };
+  const nb = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const noise = () => { const s = a.createBufferSource(); s.buffer = nb; s.loop = true; s.start(0, Math.random() * 1.9); return s; };
+  // engine: a buzzy saw plus a sub-octave square, through a low-pass filter, with a little throb
+  const e1 = osc('sawtooth', 30), e2 = osc('square', 15), e2g = gain(.3), ef = filt('lowpass', 400, 2), eg = gain(0), lfo = osc('sine', 8), lfoG = gain(0);
+  e1.connect(ef); e2.connect(e2g).connect(ef); ef.connect(eg).connect(comp); lfo.connect(lfoG).connect(eg.gain);
+  // tire and wind noise grows with speed
+  const rf = filt('lowpass', 300, .7), rg = gain(0); noise().connect(rf).connect(rg).connect(comp);
+  // squeal: narrow band of noise plus a wobbling tone
+  const sf = filt('bandpass', 1150, 14), sg = gain(0); noise().connect(sf).connect(sg).connect(comp);
+  const so = osc('triangle', 1000), vib = osc('sine', 23), vibG = gain(45), sog = gain(0); vib.connect(vibG).connect(so.frequency); so.connect(sog).connect(comp);
+  // gravel and grass rumble when off the road
+  const gf = filt('lowpass', 900, 1), gg = gain(0), trem = osc('square', 13), tremG = gain(0); noise().connect(gf).connect(gg).connect(comp); trem.connect(tremG).connect(gg.gain);
+  [e1, e2, lfo, so, vib, trem].forEach(o => o.start());
+  SND.n = { master, e1, e2, e2g, ef, eg, lfo, lfoG, rf, rg, sf, sg, so, sog, gg, tremG };
+  if (a.state === 'suspended') a.resume().catch(() => {});
+}
+function updateAudio(dt) {
+  const A = SND, n = A.n; if (!A.ctx || !n || A.ctx.state !== 'running') return;
+  const t = A.ctx.currentTime, set = (prm, v, tc) => prm.setTargetAtTime(Number.isFinite(v) ? v : 0, t, tc || .06);
+  const run = !paused && A.on, v = car.v, gas = car.a > 0, truck = vehicle === 'truck', icy = surface === 'icy';
+  // a four-speed gearbox: the engine revs up through each gear, then drops when it shifts
+  const shifts = [0, 7, 14, 23, 41]; let gi = 0; while (gi < 3 && v > shifts[gi + 1]) gi++;
+  const frac = clamp((v - shifts[gi]) / (shifts[gi + 1] - shifts[gi]), 0, 1);
+  const rpm = v < .3 ? 850 : (gi === 0 ? 1100 : 2300) + frac * (gi === 0 ? 3600 : 2900) + (gas ? 250 : 0);
+  A.rpm += (rpm - A.rpm) * Math.min(1, dt * 7);
+  const f = A.rpm / 60 * (truck ? 1.5 : 2);
+  set(n.e1.frequency, f, .03); set(n.e2.frequency, f / 2, .03); set(n.e2g.gain, truck ? .65 : .3);
+  set(n.ef.frequency, (truck ? 180 : 260) + (gas ? 1300 : 450) + f * 2.5, .08);
+  set(n.eg.gain, run ? .045 + (gas ? .085 : .03) + Math.min(v, 40) / 40 * .035 : 0, .08);
+  set(n.lfo.frequency, f / 4); set(n.lfoG.gain, run ? .015 : 0);
+  set(n.rg.gain, run ? Math.min(1, v / 35) * .075 : 0, .1); set(n.rf.frequency, 250 + v * 28, .1);
+  // squeal starts faintly near the grip limit and gets loud when the tires slide
+  const grip = car.Fmax ? car.F / car.Fmax : 0, need = car.Fmax ? car.Fneed / car.Fmax : 0;
+  let sq = car.off ? 0 : car.slide ? clamp(.6 + (need - 1) * 1.6, .6, 1) : grip > .9 ? (grip - .9) / .1 * .3 : 0;
+  sq *= clamp((v - 2) / 6, 0, 1) * (icy ? .55 : 1);
+  set(n.sg.gain, run ? sq * .26 : 0, .04); set(n.sog.gain, run ? sq * .045 : 0, .04);
+  set(n.sf.frequency, (icy ? 760 : 1150) + Math.sin(simT * 6.3) * 70 + Math.sin(simT * 17) * 40, .03); set(n.so.frequency, (icy ? 700 : 980) + Math.sin(simT * 5.1) * 60, .03);
+  const gr = car.off && v > .8 ? Math.min(1, v / 14) : 0;
+  set(n.gg.gain, run ? gr * .1 : 0, .08); set(n.tremG.gain, run ? gr * .04 : 0, .08);
+}
+function chime() {
+  const a = SND.ctx; if (!a || !SND.on || a.state !== 'running') return;
+  [[784, 0], [1175, .12]].forEach(([fr, dl]) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + dl; o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .5); o.connect(g).connect(SND.n.master); o.start(t0); o.stop(t0 + .55); });
+}
+function setSound(on) {
+  SND.on = on; try { localStorage.setItem('dac-sound', on ? 'on' : 'off'); } catch (_) {}
+  showSoundBtn(); if (on) initAudio();
+  if (SND.n) SND.n.master.gain.setTargetAtTime(on ? .75 : 0, SND.ctx.currentTime, .05);
+}
+soundBtn.addEventListener('click', e => { e.stopPropagation(); setSound(!SND.on); focusDrive(); });
+// browsers only allow sound after the viewer clicks or presses a key, so start it then
+const wake = () => { if (SND.on) initAudio(); };
+addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+document.addEventListener('visibilitychange', () => { if (!SND.ctx) return; if (document.hidden) SND.ctx.suspend().catch(() => {}); else if (SND.on) SND.ctx.resume().catch(() => {}); });
+showSoundBtn();
+
+/* ---------- Theme ---------- */
+readTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readTheme);
+new MutationObserver(readTheme).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
+/* ---------- Main loop ---------- */
+const H = 1 / 120; let last = performance.now(), acc = 0, fc = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const ts = mode === 'lab' && LAB.slow ? .5 : 1;
+  if (!paused) { acc += dt * ts; while (acc >= H) { step(H); acc -= H; } simT += dt * ts; if (toastT > 0) toastT -= dt; }
+  if (veil > 0) veil -= dt;
+  updateAudio(dt);
+  draw();
+  if ((fc++ & 3) === 0) updateUI();
+  if (mode === 'sim' && ((fc % 3) === 0 || mapDirty)) { drawMap(); mapDirty = false; }
+  if ((fc % 3) === 1) drawMini();
+  if (mode === 'lab' && (fc % 3) === 0) { drawTrail(); if (LAB.q().manual) renderResults(); }
+  requestAnimationFrame(frame);
+}
+size(); updateUI(); drawMap(); routeHash();
+requestAnimationFrame(frame);
+})();
+</script>
+
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body></html>
+</body></html>

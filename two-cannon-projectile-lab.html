@@ -1,0 +1,2493 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two-Cannon Projectile Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:"Atkinson Hyperlegible","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+  --bg:#e6ebe5; --panel:#fbfcf9; --input:#ffffff; --ink:#1d2822; --muted:#55625a; --line:#c6d0c8; --line-soft:#e0e6e1;
+  --A:#1f5fbf; --B:#c9500c;
+  --lock-bg:#fbefc0; --lock-ink:#5a4200; --lock-line:#d6a52a;
+  --warn-bg:#fde3d4; --warn-ink:#862a0a; --warn-line:#e59a72;
+  --ok-ink:#1d6a39;
+  --btn-bg:#1d2822; --btn-ink:#f7faf6; --focus:#1f5fbf; --pill:rgba(251,252,249,.92);
+  --cv-paper:#f1f6ee; --cv-grid:rgba(60,120,75,.12); --cv-grid-major:rgba(60,120,75,.30); --cv-axis:rgba(40,70,50,.55);
+  --cv-ground:#d9cca7; --cv-ground-line:#7a6a3f; --cv-ground-ink:#4b4126;
+  --cv-tower:#aab3ac; --cv-tower-line:#78817b; --cv-ink:#1d2822; --cv-muted:#5d6a62;
+  --cv-target:#c2255c; --cv-acc:#6741d9; --cv-burst:#e67700; --cv-wheel:#2f3a34;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111915; --panel:#17211c; --input:#0f1612; --ink:#e3ece5; --muted:#9db0a3; --line:#2e3d35; --line-soft:#24312a;
+    --A:#74abff; --B:#ff9d5e;
+    --lock-bg:#3a3010; --lock-ink:#f6d77f; --lock-line:#8d701c;
+    --warn-bg:#3d1d10; --warn-ink:#ffb595; --warn-line:#8e4424;
+    --ok-ink:#86d7a2;
+    --btn-bg:#e3ece5; --btn-ink:#111915; --focus:#74abff; --pill:rgba(23,33,28,.92);
+    --cv-paper:#16211b; --cv-grid:rgba(140,200,160,.08); --cv-grid-major:rgba(140,200,160,.20); --cv-axis:rgba(190,220,200,.5);
+    --cv-ground:#3a3424; --cv-ground-line:#a3956a; --cv-ground-ink:#d8cca8;
+    --cv-tower:#4d5852; --cv-tower-line:#76827b; --cv-ink:#e3ece5; --cv-muted:#9db0a3;
+    --cv-target:#f06595; --cv-acc:#b197fc; --cv-burst:#ffc53d; --cv-wheel:#c9d4cc;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111915; --panel:#17211c; --input:#0f1612; --ink:#e3ece5; --muted:#9db0a3; --line:#2e3d35; --line-soft:#24312a;
+  --A:#74abff; --B:#ff9d5e;
+  --lock-bg:#3a3010; --lock-ink:#f6d77f; --lock-line:#8d701c;
+  --warn-bg:#3d1d10; --warn-ink:#ffb595; --warn-line:#8e4424;
+  --ok-ink:#86d7a2;
+  --btn-bg:#e3ece5; --btn-ink:#111915; --focus:#74abff; --pill:rgba(23,33,28,.92);
+  --cv-paper:#16211b; --cv-grid:rgba(140,200,160,.08); --cv-grid-major:rgba(140,200,160,.20); --cv-axis:rgba(190,220,200,.5);
+  --cv-ground:#3a3424; --cv-ground-line:#a3956a; --cv-ground-ink:#d8cca8;
+  --cv-tower:#4d5852; --cv-tower-line:#76827b; --cv-ink:#e3ece5; --cv-muted:#9db0a3;
+  --cv-target:#f06595; --cv-acc:#b197fc; --cv-burst:#ffc53d; --cv-wheel:#c9d4cc;
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:14px clamp(10px,2vw,22px) 30px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+header.top svg{flex:none}
+header.top h1{font-size:1.55rem;line-height:1.15;margin:0;font-weight:700}
+header.top p{margin:0;color:var(--muted);max-width:62ch;flex:1 1 300px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.col-main,.col-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h2{font-size:1.02rem;margin:0 0 8px;font-weight:700;line-height:1.25}
+
+/* stage */
+.stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cv-paper);aspect-ratio:16/9;max-height:74vh;min-height:260px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y pinch-zoom}
+.clock{position:absolute;top:8px;left:10px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--pill);padding:3px 11px;border-radius:99px;border:1px solid var(--line);pointer-events:none;font-size:.98rem}
+.msg{position:absolute;top:8px;left:118px;right:56px;display:flex;justify-content:center;pointer-events:none}
+.soundbtn{position:absolute;top:6px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--pill);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.soundbtn svg{width:20px;height:20px}
+.soundbtn[aria-pressed="false"]{color:var(--muted)}
+.msg span{background:var(--pill);border:1px solid var(--line);border-radius:10px;padding:3px 11px;font-size:.92rem;max-width:560px}
+.msg[hidden],.warnpill[hidden]{display:none}
+.warnpill{position:absolute;left:10px;bottom:72px;max-width:calc(100% - 20px);background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:10px;padding:4px 11px;font-size:.88rem;pointer-events:none}
+
+/* run bar */
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font:inherit;font-weight:700;font-size:.98rem;padding:8px 15px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg);padding:9px 22px;font-size:1.05rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:inline-flex;align-items:center;gap:6px}
+.chips>span{color:var(--muted);font-size:.92rem;margin-right:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:.9rem;padding:5px 11px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);font-weight:700}
+.seg button:disabled{cursor:not-allowed}
+.seg.locked{border-style:dashed;border-color:var(--lock-line)}
+.seg.locked button:not([aria-pressed="true"]){opacity:.45}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:.95rem;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.hint{color:var(--muted);font-size:.85rem}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* lock card */
+.lockcard{border-color:var(--lock-line);border-width:1px 1px 1px 5px}
+.lockcard select,.display select{font:inherit;font-size:.98rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);width:100%}
+.note{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.adjust{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:.95rem}
+.adjust[hidden],#targetCtl[hidden],#floorCtl[hidden],.status[hidden]{display:none}
+#floorCtl{margin-top:8px}
+#aimTargetCtl,#aimFloorCtl{margin-top:8px}
+.modetabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px}
+.modetabs button{font:inherit;font-weight:700;font-size:1rem;padding:9px 18px 10px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.modetabs button:hover{color:var(--ink)}
+.modetabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+@media (max-width: 620px){ .modetabs{gap:0} .modetabs button{padding:8px 10px 9px;font-size:.93rem;white-space:nowrap} }
+.results table.one th:nth-child(3),.results table.one td:nth-child(3){display:none}
+.one-mode #cardA .badge{display:none}
+.one-mode .cannons{grid-template-columns:1fr}
+.labonly{display:none}
+.lab-view .labonly{display:block}
+.lab-view .labonly[hidden]{display:none}
+.lab-view .cannons,.lab-view #lockCard,.lab-view #aimCard,.lab-view .results{display:none}
+.labhead{border-left:5px solid var(--lock-line)}
+.qpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.qpick>label{font-weight:700}
+.qpick select{font:inherit;font-size:.98rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);flex:1 1 180px;min-width:0}
+.qnav{display:flex;gap:6px}
+.btn.sm{font-size:.9rem;padding:6px 12px}
+.btn.ghost{background:transparent;font-weight:400}
+.predict{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--lock-bg);color:var(--lock-ink);border:1px solid var(--lock-line)}
+.predict p{margin:0 0 6px}
+.predict .pl{margin-top:8px}
+.predict .pl label{display:block;margin-bottom:4px;font-weight:700}
+.labhead textarea[hidden]{display:none}
+.labhead textarea,.labqs textarea{display:block;width:100%;font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);resize:vertical;min-height:4.4em}
+.lq{margin:0 0 12px}
+.lq label{display:block;margin-bottom:5px}
+.lq.check{padding:10px 12px;border-radius:10px;background:var(--lock-bg);border:1px solid var(--lock-line);color:var(--lock-ink)}
+.namerow{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.namerow input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);flex:1;min-width:0}
+#copyBox{margin-top:8px}
+.runs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.runs button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}
+.tablewrap{overflow-x:auto}
+.datatable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem}
+.datatable th,.datatable td{padding:5px 8px;border-top:1px solid var(--line-soft);text-align:right;white-space:nowrap}
+.datatable thead th{border-top:0;font-weight:700;vertical-align:bottom;white-space:normal;min-width:5.5em}
+.datatable thead th:first-child{min-width:0}
+.datatable tbody th{text-align:left}
+.datatable td.note{text-align:left;white-space:normal;color:var(--warn-ink)}
+.datatable tr.cur th,.datatable tr.cur td{background:var(--lock-bg);color:var(--lock-ink)}
+.datatable .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#targetCtl{margin-top:8px}
+.status{margin:10px 0 0;padding:7px 10px;border-radius:8px;font-size:.93rem;border:1px solid}
+.status.ok{background:var(--lock-bg);color:var(--lock-ink);border-color:var(--lock-line)}
+.status.bad{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+
+/* cannon cards */
+.cannons{display:grid;grid-template-columns:1fr;gap:14px}
+.cannon{border-left:5px solid var(--c)}
+.chead{display:flex;align-items:center;gap:9px;margin-bottom:2px}
+.chead h2{margin:0;flex:1}
+.badge{width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--panel);display:grid;place-items:center;font-weight:700;font-size:.95rem;flex:none}
+.role{font-size:.82rem;color:var(--muted)}
+.ctl{padding:7px 0 6px;border-top:1px solid var(--line-soft)}
+.ctl:first-of-type{border-top:0}
+.ctl-top{display:flex;align-items:center;gap:8px}
+.ctl-top label{flex:1;font-size:.95rem;min-width:0}
+.numwrap{display:inline-flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.numwrap input{width:4.9em;font:inherit;font-size:.95rem;text-align:right;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--ink)}
+.unit{color:var(--muted);font-size:.85rem;min-width:2.1em}
+.ctl input[type=range]{width:100%;margin:5px 0 0;accent-color:var(--c,var(--ink));height:22px;cursor:pointer}
+.autotag{display:none;font-size:.74rem;padding:0 7px;border-radius:99px;background:var(--lock-bg);color:var(--lock-ink);border:1px solid var(--lock-line);line-height:1.5}
+.ctl.is-auto .autotag{display:inline-block}
+.ctl.is-auto input[type=range]{opacity:.5;cursor:not-allowed}
+.ctl.is-auto .numwrap input{background:var(--lock-bg);color:var(--lock-ink);-webkit-text-fill-color:var(--lock-ink);border-color:var(--lock-line);opacity:1}
+.ctl.over .numwrap input{font-weight:700}
+.dirrow{display:flex;align-items:center;gap:10px;padding:8px 0 2px;border-top:1px solid var(--line-soft);font-size:.95rem}
+.dirrow>span{flex:1}
+.cannon .seg button[aria-pressed="true"]{background:var(--c);color:var(--panel)}
+
+/* results */
+.results table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.results th,.results td{padding:5px 8px;border-top:1px solid var(--line-soft);text-align:right;vertical-align:baseline}
+.results th[scope="row"]{text-align:left;font-weight:400}
+.results thead th{border-top:0;font-weight:700;padding-top:0}
+.results thead th .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.results .u{color:var(--muted);font-size:.85em}
+.results tr.sec th{text-align:left;font-weight:700;padding-top:12px;border-top:0;color:var(--ink)}
+.results tr.locked th,.results tr.locked td{background:var(--lock-bg);color:var(--lock-ink)}
+.results tr.locked .u{color:var(--lock-ink)}
+.lockglyph{display:inline-block;vertical-align:-1px;margin-left:5px}
+.results td{min-width:5.2em}
+.results .imp{display:inline-block;margin-left:6px;font-size:.72rem;line-height:1.5;padding:0 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--bg);vertical-align:1px;white-space:nowrap}
+.results{overflow-x:auto}
+@media (max-width: 620px){
+  .results th,.results td{padding:5px 5px}
+  .results td{min-width:0}
+  .results .imp{display:block;white-space:normal;margin:3px 0 0 auto;width:min-content;min-width:6.6em;text-align:center}
+}
+.foot{margin:10px 0 0;color:var(--muted);font-size:.85rem}
+
+/* display */
+.display .opts{display:grid;gap:9px}
+.display label.sel{display:grid;gap:4px;font-size:.95rem}
+
+@media (max-width: 980px){
+  .layout{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .col-main,.col-side{display:contents}
+  .stage{order:1}.runbar{order:2}.lockcard{order:3}.cannons{order:4}.results{order:5}.display{order:6}
+  .labhead{order:0}.labrun{order:3}.labqs{order:4}
+}
+@media (min-width: 620px) and (max-width: 980px){
+  .cannons{grid-template-columns:1fr 1fr}
+}
+@media (max-width: 620px){
+  .stage{aspect-ratio:4/3}
+  header.top h1{font-size:1.3rem}
+  .msg{left:10px;right:10px;top:46px}
+  .msg span{font-size:.85rem}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+@media (max-width: 1200px){ header.top{padding-top:28px} }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true">
+      <path d="M3 27 Q15 -6 29 27" fill="none" stroke="var(--A)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M12 27 Q26 6 41 27" fill="none" stroke="var(--B)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5.5"/>
+    </svg>
+    <h1 id="labTitle">Two-Cannon Projectile Lab</h1>
+    <p id="subtitle">Both cannons fire at the same instant. Compare how long each ball stays in the air and how far it goes.</p>
+  </header>
+  <nav class="modetabs" id="modeTabs" role="tablist" aria-label="Lab setup">
+    <button role="tab" type="button" data-mode="one" aria-selected="false" tabindex="-1">One cannon</button>
+    <button role="tab" type="button" data-mode="two" aria-selected="true">Two cannons</button>
+    <button role="tab" type="button" data-mode="lab" aria-selected="false" tabindex="-1">Lab questions</button>
+  </nav>
+
+  <main class="layout">
+    <div class="col-main">
+      <div class="stage" id="stage">
+        <canvas id="cv" role="img" aria-label="Side view of two cannons and the paths of their cannonballs. Drag a cannon to move it."></canvas>
+        <div class="clock" id="clock">t = 0.00 s</div>
+        <button type="button" class="soundbtn" id="soundBtn" aria-pressed="true" aria-label="Sound" title="Sound on or off"></button>
+        <div class="msg" id="msg" hidden aria-live="polite"><span id="msgText"></span></div>
+        <div class="warnpill" id="warnpill" hidden>Can’t match the locked value right now. See “Make the same for both cannons.”</div>
+      </div>
+
+      <div class="runbar">
+        <button class="btn primary" id="btnLaunch">Launch both</button>
+        <button class="btn" id="btnPause" disabled>Pause</button>
+        <button class="btn" id="btnReset">Reset</button>
+        <div class="chips"><span>Speed</span>
+          <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+            <button data-s="1" aria-pressed="true">1×</button>
+            <button data-s="0.5" aria-pressed="false">½×</button>
+            <button data-s="0.25" aria-pressed="false">¼×</button>
+            <button data-s="0.1" aria-pressed="false">⅒×</button>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="pausePeaks"> Pause at the highest points</label>
+        <span class="hint">Space bar: launch / pause</span>
+      </div>
+
+      <section class="panel labonly labrun" id="labRun" aria-labelledby="labRunTitle">
+        <h2 id="labRunTitle">Run the experiment</h2>
+        <div class="runs" id="labRuns"></div>
+        <div class="tablewrap"><table class="datatable" id="labTable"></table></div>
+        <p class="foot">Each row fills in when that run ends. Run it again to replace its row.</p>
+      </section>
+
+      <section class="panel results" aria-labelledby="resultsTitle">
+        <h2 id="resultsTitle">Compare the two flights</h2>
+        <table id="resTable">
+          <thead><tr><th scope="col"><span class="u">Flight values fill in as they happen</span></th>
+            <th scope="col" id="thA"><span class="dot" style="background:var(--A)"></span>Cannon A</th>
+            <th scope="col"><span class="dot" style="background:var(--B)"></span>Cannon B</th></tr></thead>
+          <tbody id="tbLaunch"></tbody>
+          <tbody id="tbFlight"></tbody>
+          <tbody id="tbNow"></tbody>
+        </table>
+        <p class="foot">No air resistance. Heights are measured from the ground. Range is measured from each cannon’s own launch point.</p>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="panel labonly labhead" id="labHead" aria-labelledby="labQTitle">
+        <div class="qpick">
+          <label for="labSel">Question</label>
+          <select id="labSel"></select>
+          <div class="qnav"><button type="button" class="btn sm" id="labPrev">◀ Previous</button><button type="button" class="btn sm" id="labNext">Next ▶</button></div>
+        </div>
+        <h2 id="labQTitle"></h2>
+        <p class="note" id="labSetup"></p>
+        <div class="predict" id="labPredBox">
+          <p><b>Predict first.</b> <span id="labPredQ"></span></p>
+          <textarea id="labPred" rows="3" aria-label="Your prediction and why" placeholder="Your prediction and why"></textarea>
+          <div id="labPredList"></div>
+        </div>
+      </section>
+      <section class="panel labonly labqs" id="labQs" aria-labelledby="labQsTitle">
+        <h2 id="labQsTitle">Questions</h2>
+        <div id="labQList"></div>
+        <div class="lq check" id="labCheckBox"><label for="labCheck"><b>Check your prediction.</b> Was your prediction right? Use your data to explain.</label><textarea id="labCheck" rows="3"></textarea></div>
+        <div class="namerow"><label for="labName">Your name</label><input id="labName" type="text" autocomplete="name"></div>
+        <p class="note" style="margin:0 0 8px">When you’re done, download your answers as a PDF and turn it in. It has every prediction, data table and answer.</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px"><button type="button" class="btn primary" id="pdfBtn">Download my answers (PDF)</button><span id="pdfNote" role="status" style="color:var(--muted);font-size:.85rem"></span></div>
+        <button type="button" class="btn" id="copyAll">Copy all my answers</button> <span class="hint" id="copyMsg" aria-live="polite"></span>
+        <textarea id="copyBox" hidden readonly rows="8" aria-label="All your answers as text"></textarea>
+      </section>
+      <section class="panel lockcard" id="aimCard" aria-labelledby="aimLabel" hidden>
+        <h2><label id="aimLabel" for="aim">Aim the cannon automatically</label></h2>
+        <select id="aim">
+          <option value="none">Off (set the speed and angle yourself)</option>
+          <option value="peak">Target in the air, at the top of the path</option>
+          <option value="air">Target in the air, anywhere on the path</option>
+          <option value="floor">Target on the floor</option>
+        </select>
+        <p class="note" id="aimNote"></p>
+        <div class="adjust" id="aimAdjRow" hidden>
+          <span>To hit it, the cannon changes its</span>
+          <div class="seg" id="aimAdjSeg" role="group" aria-label="What the cannon changes">
+            <button type="button" data-aadj="speed" aria-pressed="true">launch speed</button>
+            <button type="button" data-aadj="angle" aria-pressed="false">launch angle</button>
+          </div>
+        </div>
+        <div id="aimTargetCtl" hidden></div>
+        <div id="aimFloorCtl" hidden></div>
+        <p class="status" id="aimStatus" hidden></p>
+      </section>
+      <section class="panel lockcard" id="lockCard" aria-labelledby="lockLabel">
+        <h2><label id="lockLabel" for="lock">Make the same for both cannons</label></h2>
+        <select id="lock">
+          <option value="none">Nothing (set each cannon freely)</option>
+          <optgroup label="Velocity at launch">
+            <option value="vx">Horizontal velocity (vx)</option>
+            <option value="vy">Vertical velocity (vy)</option>
+            <option value="speed">Launch speed</option>
+            <option value="angle">Launch angle</option>
+            <option value="speedangle">Launch speed and launch angle</option>
+          </optgroup>
+          <optgroup label="The flight">
+            <option value="peak">Maximum altitude</option>
+            <option value="range">Range (horizontal distance)</option>
+            <option value="time">Time in the air</option>
+            <option value="land">Landing spot</option>
+          </optgroup>
+          <optgroup label="Aiming challenges">
+            <option value="target">Target at the top of both paths</option>
+            <option value="floor">Target on the floor</option>
+            <option value="collide">Meet in mid-air</option>
+          </optgroup>
+        </select>
+        <p class="note" id="lockNote"></p>
+        <div class="adjust" id="adjustRow" hidden>
+          <span id="adjLabel">To match, Cannon B changes its</span>
+          <div class="seg" id="adjSeg" role="group" aria-label="What Cannon B changes">
+            <button data-adj="speed" aria-pressed="true">launch speed</button>
+            <button data-adj="angle" aria-pressed="false">launch angle</button>
+          </div>
+        </div>
+        <div id="targetCtl" hidden></div>
+        <div id="floorCtl" hidden></div>
+        <p class="status" id="lockStatus" hidden></p>
+      </section>
+
+      <div class="cannons">
+        <section class="panel cannon" id="cardA" style="--c:var(--A)" aria-labelledby="hA">
+          <div class="chead"><span class="badge">A</span><h2 id="hA">Cannon A</h2><span class="role" id="roleA"></span></div>
+          <div id="ctlA"></div>
+        </section>
+        <section class="panel cannon" id="cardB" style="--c:var(--B)" aria-labelledby="hB">
+          <div class="chead"><span class="badge">B</span><h2 id="hB">Cannon B</h2><span class="role" id="roleB"></span></div>
+          <div id="ctlB"></div>
+        </section>
+      </div>
+
+      <section class="panel display" aria-labelledby="dispTitle">
+        <h2 id="dispTitle">Show on screen</h2>
+        <div class="opts">
+          <label class="chk"><input type="checkbox" data-show="v" checked> Velocity arrow, <i>v</i></label>
+          <label class="chk"><input type="checkbox" data-show="comp" checked> Velocity components, <i>v</i><sub>x</sub> and <i>v</i><sub>y</sub></label>
+          <label class="chk"><input type="checkbox" data-show="labels" checked> Labels on arrows</label>
+          <label class="chk"><input type="checkbox" data-show="acc"> Acceleration arrow, <i>g</i></label>
+          <label class="sel">Snapshots of each ball every
+            <select id="snapSel">
+              <option value="0">Off</option>
+              <option value="0.25">0.25 s</option>
+              <option value="0.5" selected>0.5 s</option>
+              <option value="1">1 s</option>
+            </select>
+          </label>
+          <label class="chk"><input type="checkbox" data-show="snapArrows"> Velocity arrows on snapshots</label>
+          <label class="chk"><input type="checkbox" data-show="shadows"> Shadows on the x and y axes</label>
+          <label class="chk"><input type="checkbox" data-show="preview"> Show paths before launch</label>
+          <label class="sel">Vertical scale
+            <select id="vSel">
+              <option value="auto" selected>Auto: fill the screen</option>
+              <option value="1">True scale (1×)</option>
+              <option value="1.5">Stretched 1.5×</option>
+              <option value="2">Stretched 2×</option>
+              <option value="3">Stretched 3×</option>
+            </select>
+          </label>
+          <label class="sel">Gravity
+            <select id="gSel">
+              <option value="9.8" selected>Earth, 9.8 m/s²</option>
+              <option value="10">Earth (rounded), 10 m/s²</option>
+              <option value="1.6">Moon, 1.6 m/s²</option>
+            </select>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+const D2R = Math.PI / 180, VMAX = 120;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function fmt(x, d) {
+  if (!isFinite(x)) return '—';
+  const r = Number(x.toFixed(d));
+  if (Math.abs(r) < Math.pow(10, -d) / 2) return (0).toFixed(d);
+  return (r < 0 ? '−' : '') + Math.abs(r).toFixed(d);
+}
+const f1 = x => fmt(x, 1), f2 = x => fmt(x, 2);
+const VX = '<i>v</i><sub>x</sub>', VY = '<i>v</i><sub>y</sub>';
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const PARAMS = [
+  { k: 'v', label: 'Launch speed', unit: 'm/s', name: 'meters per second', min: 0, max: 40, step: 0.1, dec: 1 },
+  { k: 'theta', label: 'Launch angle', unit: '°', name: 'degrees', min: -90, max: 90, step: 0.5, dec: 1, minOf: c => (c.h > 0 ? -90 : 0) },
+  { k: 'x0', label: 'Horizontal position', unit: 'm', name: 'meters', min: 0, max: 100, step: 0.5, dec: 1 },
+  { k: 'h', label: 'Launch height', unit: 'm', name: 'meters', min: 0, max: 50, step: 0.5, dec: 1 },
+  { k: 'm', label: 'Cannonball mass', unit: 'kg', name: 'kilograms', min: 1, max: 20, step: 0.5, dec: 1 },
+];
+const FPARAMS = [
+  { k: 'x', label: 'Target distance on the floor, x', unit: 'm', name: 'meters', min: 0, max: 150, step: 0.5, dec: 1 },
+];
+const TPARAMS = [
+  { k: 'x', label: 'Target distance, x', unit: 'm', name: 'meters', min: 0, max: 120, step: 0.5, dec: 1 },
+  { k: 'y', label: 'Target height', unit: 'm', name: 'meters', min: 1, max: 60, step: 0.5, dec: 1 },
+];
+
+const state = {
+  g: 9.8,
+  A: { name: 'A', v: 15, theta: 55, dir: 1, x0: 0, h: 0, m: 5 },
+  B: { name: 'B', v: 12, theta: 20, dir: 1, x0: 10, h: 12, m: 5 },
+  target: { x: 22, y: 14 },
+  floor: { x: 35 },
+  lock: 'none', adjust: 'speed',
+  lockOk: true, lockHtml: '', collideT: null,
+  fA: null, fB: null,
+  phase: 'ready', t: 0, tEnd: 0, events: [], speed: 1, pauseAtPeaks: false, msg: '',
+  arrowPx: 5,
+  vsetting: 'auto',
+  mode: 'two', aim: 'none', aimAdjust: 'speed', tHit: null,
+  view: 'free', labQ: 0, labRun: 0, pauseBack: false, hideLaunch: false, landT: 3, traces: null, fixedView: null,
+  show: { v: true, comp: true, labels: true, acc: false, snap: 0.5, snapArrows: false, shadows: false, preview: false },
+};
+
+/* ---------------- physics ---------------- */
+function flight(c) {
+  const g = state.g, th = c.theta * D2R;
+  const vx = c.dir * c.v * Math.cos(th), vy = c.v * Math.sin(th);
+  const tPeak = vy > 0 ? vy / g : 0;
+  const peak = c.h + (vy > 0 ? vy * vy / (2 * g) : 0);
+  const tAir = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * c.h))) / g;
+  return { vx, vy, tPeak, peak, xPeak: c.x0 + vx * tPeak, tAir, range: Math.abs(vx) * tAir, xLand: c.x0 + vx * tAir };
+}
+function rangeOf(v, thetaDeg, h) {
+  const g = state.g, th = thetaDeg * D2R, s = Math.sin(th), co = Math.cos(th);
+  return v * co * (v * s + Math.sqrt(v * v * s * s + 2 * g * h)) / g;
+}
+const ok = (set = {}, extra = {}) => Object.assign({ ok: true, set }, extra);
+const fail = html => ({ ok: false, html });
+
+function matchVy(B, vy, adjust) {
+  if (vy < -1e-9 && B.h <= 0) return fail(`Cannon B is on the ground, so it can’t fire downward. Raise Cannon B.`);
+  if (adjust === 'speed') {
+    const s = Math.sin(B.theta * D2R);
+    if (Math.abs(s) < 1e-6) {
+      if (Math.abs(vy) < 1e-6) return ok();
+      return fail(`At 0°, Cannon B has no vertical velocity. Tilt Cannon B, or let it change its launch angle.`);
+    }
+    const v = vy / s;
+    if (v < -1e-9) return fail(vy > 0
+      ? `Cannon B points downward but needs to fire upward. Tilt Cannon B up, or let it change its launch angle.`
+      : `Cannon B points upward but needs to fire downward. Tilt Cannon B down, or let it change its launch angle.`);
+    return ok({ v: Math.max(0, v) });
+  }
+  if (B.v < Math.abs(vy) - 1e-9) return fail(`Cannon B is too slow. It needs at least ${f1(Math.abs(vy))} m/s to have ${VY} = ${f1(vy)} m/s. Speed Cannon B up, or let it change its launch speed.`);
+  if (B.v < 1e-9) return ok();
+  return ok({ theta: Math.asin(clamp(vy / B.v, -1, 1)) / D2R });
+}
+function matchVx(B, vx, adjust) {
+  if (adjust === 'speed') {
+    const c = Math.cos(B.theta * D2R);
+    if (c < 1e-6) {
+      if (vx < 1e-6) return ok();
+      return fail(`At ${f1(B.theta)}°, Cannon B fires straight ${B.theta > 0 ? 'up' : 'down'} and has no horizontal velocity. Tilt Cannon B, or let it change its launch angle.`);
+    }
+    return ok({ v: vx / c });
+  }
+  if (B.v < vx - 1e-9) return fail(`Cannon B is too slow. It needs at least ${f1(vx)} m/s to have ${VX} = ${f1(vx)} m/s. Speed Cannon B up, or let it change its launch speed.`);
+  if (B.v < 1e-9) return ok();
+  const thx = Math.acos(clamp(vx / B.v, 0, 1)) / D2R;
+  return ok({ theta: B.theta < 0 && B.h > 0 ? -thx : thx });
+}
+function matchRange(B, D, adjust) {
+  if (adjust === 'speed') {
+    if (Math.abs(B.theta) >= 89.999) {
+      if (D < 1e-6) return ok();
+      return fail(`At ${f1(B.theta)}°, Cannon ${B.name} fires straight ${B.theta > 0 ? 'up' : 'down'} and has no range. Tilt Cannon ${B.name}, or let it change its launch angle.`);
+    }
+    if (B.theta <= 1e-9 && B.h <= 1e-9) {
+      if (D < 1e-6) return ok();
+      return fail(`Fired level from the ground, Cannon ${B.name}’s ball never leaves the ground. Tilt Cannon ${B.name} up or raise it.`);
+    }
+    if (rangeOf(VMAX, B.theta, B.h) < D) return fail(`Cannon ${B.name} would need more than ${VMAX} m/s at ${f1(B.theta)}°. Try another angle, or let it change its launch angle.`);
+    let lo = 0, hi = VMAX;
+    for (let i = 0; i < 70; i++) { const mid = (lo + hi) / 2; if (rangeOf(mid, B.theta, B.h) < D) lo = mid; else hi = mid; }
+    return ok({ v: (lo + hi) / 2 });
+  }
+  if (B.v < 1e-9) {
+    if (D < 1e-6) return ok();
+    return fail(`Cannon ${B.name} has no launch speed. Give it some speed, or let it change its launch speed.`);
+  }
+  const f = th => rangeOf(B.v, th, B.h) - D;
+  const lo0 = B.h > 0 ? -90 : 0;
+  const roots = []; let maxR = 0, prevTh = lo0, prev = f(lo0);
+  if (Math.abs(prev) < 1e-9) roots.push(lo0);
+  for (let th = lo0 + 0.25; th <= 90.0001; th += 0.25) {
+    const cur = f(th); maxR = Math.max(maxR, cur + D);
+    if (Math.abs(cur) < 1e-9) roots.push(th);
+    else if (prev * cur < 0) {
+      let lo = prevTh, hi = th, flo = prev;
+      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2, fm = f(mid); if (flo * fm <= 0) hi = mid; else { lo = mid; flo = fm; } }
+      roots.push((lo + hi) / 2);
+    }
+    prev = cur; prevTh = th;
+  }
+  if (!roots.length) return fail(`At ${f1(B.v)} m/s, Cannon ${B.name} can reach at most ${f1(maxR)} m sideways, but it needs ${f1(D)} m. Speed Cannon ${B.name} up, or let it change its launch speed.`);
+  roots.sort((a, b) => Math.abs(a - B.theta) - Math.abs(b - B.theta));
+  return ok({ theta: roots[0] });
+}
+function matchCollide(A, B, adjust) {
+  const g = state.g, fA = flight(A);
+  const vA = { x: fA.vx, y: fA.vy };
+  const d = { x: A.x0 - B.x0, y: A.h - B.h };
+  const dd = d.x * d.x + d.y * d.y;
+  if (dd < 1e-6) return fail(`Both cannons are at the same spot. Move one of them.`);
+  const cross = (a, b) => a.x * b.y - a.y * b.x;
+  const check = vB => {
+    const k = ((vB.x - vA.x) * d.x + (vB.y - vA.y) * d.y) / dd;
+    if (k <= 1e-9) return null;
+    const tc = 1 / k;
+    if (A.h + vA.y * tc - 0.5 * g * tc * tc < -1e-6) return null;
+    return tc;
+  };
+  if (adjust === 'speed') {
+    const th = B.theta * D2R;
+    for (const dir of [B.dir, -B.dir]) {
+      const u = { x: dir * Math.cos(th), y: Math.sin(th) };
+      const cu = cross(u, d);
+      if (Math.abs(cu) < 1e-9) continue;
+      const s = cross(vA, d) / cu;
+      if (s < 0) continue;
+      const tc = check({ x: s * u.x, y: s * u.y });
+      if (tc !== null) return ok({ v: s, dir }, { tc });
+    }
+    return fail(`At ${f1(B.theta)}°, Cannon B can’t reach Cannon A’s ball before it lands. Try another angle or position, or let Cannon B change its launch angle.`);
+  }
+  const s = B.v;
+  const a = dd, b = 2 * (vA.x * d.x + vA.y * d.y), c = vA.x * vA.x + vA.y * vA.y - s * s;
+  const disc = b * b - 4 * a * c;
+  if (disc >= 0) {
+    const ks = [(-b + Math.sqrt(disc)) / (2 * a), (-b - Math.sqrt(disc)) / (2 * a)].filter(k => k > 1e-9).sort((p, q) => q - p);
+    for (const k of ks) {
+      const vB = { x: vA.x + k * d.x, y: vA.y + k * d.y };
+      if (vB.y < -1e-7 && B.h <= 0) continue;
+      const tc = check(vB);
+      if (tc === null) continue;
+      const dir = Math.abs(vB.x) < 1e-9 ? B.dir : Math.sign(vB.x);
+      return ok({ theta: Math.atan2(B.h > 0 ? vB.y : Math.max(0, vB.y), Math.abs(vB.x)) / D2R, dir }, { tc });
+    }
+  }
+  return fail(`At ${f1(B.v)} m/s, Cannon B can’t reach Cannon A’s ball before it lands. Try another speed or position, or let Cannon B change its launch speed.`);
+}
+function aimAt(c) {
+  const g = state.g, T = state.target, dy = T.y - c.h;
+  if (dy < 0.1) return fail(`The target must be higher than ${cn(c)}. Raise the target or lower ${cn(c)}.`);
+  const vy = Math.sqrt(2 * g * dy), tp = vy / g, dx = T.x - c.x0, vx = dx / tp;
+  const v = Math.hypot(vx, vy);
+  if (v > VMAX) return fail(`${capFirst(cn(c))} would need ${f1(v)} m/s to reach the target. Move it closer to the target.`);
+  return ok({ v, theta: Math.atan2(vy, Math.abs(vx)) / D2R, dir: Math.abs(dx) < 1e-9 ? c.dir : Math.sign(dx) });
+}
+function cannons() { return state.mode === 'one' ? ['A'] : ['A', 'B']; }
+function launchHidden() { return state.view === 'lab' && state.hideLaunch && state.phase === 'ready'; }
+function peakTargetOn() { return state.mode === 'one' ? state.aim === 'peak' : state.lock === 'target'; }
+function airTargetOn() { return state.mode === 'one' ? (state.aim === 'peak' || state.aim === 'air') : state.lock === 'target'; }
+function floorTargetOn() { return state.mode === 'one' ? state.aim === 'floor' : (state.lock === 'floor' || state.lock === 'floortime'); }
+function hitTimeOf(n) { return peakTargetOn() ? fOf(n).tPeak : (state.tHit != null ? state.tHit : Infinity); }
+function cn(c) { return state.mode === 'one' ? 'the cannon' : 'Cannon ' + c.name; }
+function capFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function ballName(n, lower) { return state.mode === 'one' ? (lower ? 'the ball' : 'The ball') : `Cannon ${n}’s ball`; }
+function aimThrough(c, xT, yT, adj) {
+  const g = state.g, dx = xT - c.x0, D = Math.abs(dx), dy = yT - c.h;
+  if (D < 0.05) return fail(`The target is straight ${dy >= 0 ? 'above' : 'below'} the cannon. Move the target or the cannon sideways.`);
+  const dir = Math.sign(dx);
+  if (adj === 'speed') {
+    const th = c.theta * D2R, co = Math.cos(th);
+    if (co < 1e-6) return fail(`At ${f1(c.theta)}°, the cannon fires straight ${c.theta > 0 ? 'up' : 'down'}. Tilt it toward the target, or let it change its launch angle.`);
+    const lift = D * Math.tan(th) - dy;
+    if (lift <= 1e-6) return fail(`At ${f1(c.theta)}°, the cannon points too low. Even a very fast ball would pass below the target. Tilt it up, or let it change its launch angle.`);
+    const v = Math.sqrt(g * D * D / (2 * co * co * lift));
+    if (v > VMAX) return fail(`The cannon would need ${f1(v)} m/s at ${f1(c.theta)}°. Tilt it up, or let it change its launch angle.`);
+    return ok({ v, dir });
+  }
+  const v = c.v;
+  if (v < 1e-6) return fail(`The cannon has no launch speed. Give it some speed, or let it change its launch speed.`);
+  const disc = v * v * v * v - g * (g * D * D + 2 * dy * v * v);
+  const lo = c.h > 0 ? -90 : 0;
+  const cands = disc < 0 ? [] : [v * v - Math.sqrt(disc), v * v + Math.sqrt(disc)].map(q => Math.atan(q / (g * D)) / D2R).filter(a => a >= lo - 1e-9 && a <= 90);
+  if (!cands.length) return fail(`At ${f1(v)} m/s, the cannon can’t reach the target at any angle. Speed it up, or let it change its launch speed.`);
+  cands.sort((p, q) => Math.abs(p - c.theta) - Math.abs(q - c.theta));
+  return ok({ theta: cands[0], dir });
+}
+function solveAim() {
+  const A = state.A, a = state.aim;
+  if (a === 'none') return ok();
+  if (a === 'peak') {
+    const r = aimAt(A); if (!r.ok) return r;
+    apply(A, r.set);
+    return ok({}, { html: `The top of the path is right at the target (${f1(state.target.x)} m over, ${f1(state.target.y)} m up).` });
+  }
+  const floor = a === 'floor', xT = floor ? state.floor.x : state.target.x, yT = floor ? 0 : state.target.y;
+  const r = aimThrough(A, xT, yT, state.aimAdjust); if (!r.ok) return r;
+  apply(A, r.set);
+  return ok({}, { html: floor ? `The ball lands on the floor target at x = ${f1(xT)} m.` : `The path goes through the target (${f1(xT)} m over, ${f1(yT)} m up).` });
+}
+function apply(c, set) {
+  if (set.v !== undefined) c.v = Math.max(0, set.v);
+  if (set.theta !== undefined) c.theta = clamp(set.theta, c.h > 0 ? -90 : 0, 90);
+  if (set.dir !== undefined) c.dir = set.dir;
+}
+function solveLock() {
+  const { A, B, lock, adjust } = state, g = state.g;
+  if (lock === 'none') return ok();
+  if (lock === 'speed') { B.v = A.v; return ok({}, { html: `Both launch at ${f1(A.v)} m/s.` }); }
+  const DOWN = `Cannon A fires downward, but Cannon B is on the ground. Raise Cannon B to copy a downward angle.`;
+  if (lock === 'angle') { if (A.theta < 0 && B.h <= 0) return fail(DOWN); B.theta = A.theta; return ok({}, { html: `Both launch at ${f1(A.theta)}°.` }); }
+  if (lock === 'speedangle') { if (A.theta < 0 && B.h <= 0) return fail(DOWN); B.v = A.v; B.theta = A.theta; return ok({}, { html: `Both launch at ${f1(A.v)} m/s and ${f1(A.theta)}°.` }); }
+  if (lock === 'floor') {
+    const xT = state.floor.x, rs = [];
+    for (const c of [A, B]) {
+      const D = xT - c.x0, dir = Math.abs(D) < 1e-9 ? c.dir : Math.sign(D);
+      const r = matchRange(c, Math.abs(D), adjust);
+      if (!r.ok) return r;
+      if (r.set.v !== undefined && r.set.v > VMAX) return fail(`Cannon ${c.name} would need ${f1(r.set.v)} m/s, faster than this lab allows (${VMAX} m/s). Move it closer to the target.`);
+      r.set.dir = dir; rs.push(r);
+    }
+    apply(A, rs[0].set); apply(B, rs[1].set);
+    return ok({}, { html: `Both land on the floor target at x = ${f1(xT)} m.` });
+  }
+  if (lock === 'floortime') {
+    const xT = state.floor.x, T = state.landT, rs = [];
+    for (const c of [A, B]) {
+      const vy = (0.5 * g * T * T - c.h) / T, dx = xT - c.x0, vx = Math.abs(dx) / T, v = Math.hypot(vx, vy);
+      if (vy < -1e-9 && c.h <= 0) return fail(`Cannon ${c.name} can’t land that soon from the ground. Give the balls more time in the air.`);
+      if (v > VMAX) return fail(`Cannon ${c.name} would need ${f1(v)} m/s. Move it closer to the target.`);
+      rs.push({ v, theta: Math.atan2(vy, vx) / D2R, dir: Math.abs(dx) < 1e-9 ? c.dir : Math.sign(dx) });
+    }
+    apply(A, rs[0]); apply(B, rs[1]);
+    return ok({}, { html: `Both land on the floor target at x = ${f1(xT)} m after ${f2(T)} s.` });
+  }
+  if (lock === 'target') {
+    const ra = aimAt(A); if (!ra.ok) return ra;
+    const rb = aimAt(B); if (!rb.ok) return rb;
+    apply(A, ra.set); apply(B, rb.set);
+    return ok({}, { html: `Both paths peak right at the target (${f1(state.target.x)} m over, ${f1(state.target.y)} m up).` });
+  }
+  const fA = flight(A);
+  let r;
+  switch (lock) {
+    case 'vx': r = matchVx(B, Math.abs(fA.vx), adjust); if (r.ok) r.set.dir = A.dir; break;
+    case 'vy': r = matchVy(B, fA.vy, adjust); break;
+    case 'peak': {
+      const need = fA.peak - B.h;
+      r = need < -1e-9
+        ? fail(`Cannon B starts higher (${f1(B.h)} m) than Cannon A’s highest point (${f1(fA.peak)} m). Lower Cannon B, or send Cannon A higher.`)
+        : matchVy(B, Math.sqrt(2 * g * Math.max(0, need)), adjust);
+      break;
+    }
+    case 'time': {
+      const T = fA.tAir;
+      if (T < 1e-6) { r = fail(`Cannon A’s ball never leaves the ground. Give Cannon A some speed and angle, or raise it.`); break; }
+      const vyNeed = (0.5 * g * T * T - B.h) / T;
+      r = matchVy(B, vyNeed, adjust);
+      break;
+    }
+    case 'range': r = matchRange(B, fA.range, adjust); break;
+    case 'land': {
+      const D = fA.xLand - B.x0;
+      const dir = Math.abs(D) < 1e-9 ? B.dir : Math.sign(D);
+      r = matchRange(B, Math.abs(D), adjust);
+      if (r.ok) r.set.dir = dir;
+      break;
+    }
+    case 'collide': r = matchCollide(A, B, adjust); break;
+    default: r = ok();
+  }
+  if (!r.ok) return r;
+  if (r.set.v !== undefined && r.set.v > VMAX) return fail(`Cannon B would need ${f1(r.set.v)} m/s, faster than this lab allows (${VMAX} m/s). Try different settings.`);
+  apply(B, r.set);
+  const fa = flight(A);
+  const H = {
+    vx: `Both have ${VX} = ${f1(Math.abs(fa.vx))} m/s.`,
+    vy: `Both have ${VY} = ${f1(fa.vy)} m/s at launch.`,
+    peak: `Both rise to ${f1(fa.peak)} m above the ground.`,
+    time: `Both stay in the air for ${f2(fa.tAir)} s.`,
+    range: `Both travel ${f1(fa.range)} m sideways from where they start.`,
+    land: `Both land at x = ${f1(fa.xLand)} m.`,
+    collide: `Cannon B is aimed so the two balls meet in the air.`,
+  };
+  r.html = H[lock] || '';
+  return r;
+}
+
+/* ---------------- UI build ---------------- */
+const ctl = { A: {}, B: {}, T: {}, F: {}, AT: {}, AF: {} };
+function el(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
+function buildCtl(parent, obj, p, idp, refs) {
+  const wrap = el('div', 'ctl');
+  const top = el('div', 'ctl-top');
+  const lab = el('label'); lab.htmlFor = idp + '-r'; lab.textContent = p.label;
+  const tag = el('span', 'autotag'); tag.textContent = 'auto';
+  const nw = el('span', 'numwrap');
+  const num = el('input'); num.type = 'number'; num.min = p.min; num.max = p.max; num.step = p.step; num.inputMode = 'decimal';
+  num.setAttribute('aria-label', `${p.label} in ${p.name}`);
+  const un = el('span', 'unit'); un.textContent = p.unit;
+  nw.append(num, un); top.append(lab, tag, nw);
+  const rng = el('input'); rng.type = 'range'; rng.id = idp + '-r'; rng.min = p.min; rng.max = p.max; rng.step = p.step;
+  wrap.append(top, rng); parent.append(wrap);
+  rng.addEventListener('input', () => { obj[p.k] = parseFloat(rng.value); onChange(); });
+  num.addEventListener('change', () => {
+    const v = parseFloat(num.value);
+    if (!isFinite(v)) { syncUI(); return; }
+    obj[p.k] = clamp(v, p.minOf ? p.minOf(obj) : p.min, p.max); onChange();
+  });
+  refs[p.k] = { wrap, rng, num, p, obj };
+}
+for (const n of ['A', 'B']) {
+  const host = $('ctl' + n);
+  for (const p of PARAMS) buildCtl(host, state[n], p, n + '-' + p.k, ctl[n]);
+  const row = el('div', 'dirrow');
+  const sp = el('span'); sp.textContent = 'Fires toward the';
+  const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', `Cannon ${n} firing direction`);
+  for (const [d, txt] of [[-1, '← left'], [1, 'right →']]) {
+    const b = el('button'); b.type = 'button'; b.dataset.dir = d; b.textContent = txt;
+    b.addEventListener('click', () => { state[n].dir = d; onChange(); });
+    seg.append(b);
+  }
+  row.append(sp, seg); host.append(row);
+  ctl[n].dirSeg = seg;
+}
+for (const p of TPARAMS) buildCtl($('targetCtl'), state.target, p, 'T-' + p.k, ctl.T);
+for (const p of FPARAMS) buildCtl($('floorCtl'), state.floor, p, 'F-' + p.k, ctl.F);
+for (const p of TPARAMS) buildCtl($('aimTargetCtl'), state.target, p, 'AT-' + p.k, ctl.AT);
+for (const p of FPARAMS) buildCtl($('aimFloorCtl'), state.floor, p, 'AF-' + p.k, ctl.AF);
+const AIM_NOTES = {
+  none: 'Set the cannon’s speed and angle yourself.',
+  peak: 'The cannon aims itself so the top of its path is right at the target. Move the cannon or the target with the sliders, or drag them on the screen.',
+  air: 'The cannon aims itself so its path goes through the target. Choose what it changes, then drag the target or use the sliders.',
+  floor: 'The cannon aims itself to land on the target on the floor. Choose what it changes, then drag the target along the ground or use its slider.',
+};
+const SUBTITLE = {
+  two: 'Both cannons fire at the same instant. Compare how long each ball stays in the air and how far it goes.',
+  one: 'Launch one cannonball and watch how its position and velocity change during the flight.',
+};
+function syncMode() {
+  const one = state.mode === 'one', a = state.aim;
+  for (const b of document.querySelectorAll('#modeTabs [role=tab]')) { const on = state.view === 'lab' ? b.dataset.mode === 'lab' : b.dataset.mode === state.mode; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+  document.body.classList.toggle('one-mode', one);
+  $('cardB').hidden = one; $('lockCard').hidden = one; $('aimCard').hidden = !one;
+  $('resTable').classList.toggle('one', one);
+  $('thA').lastChild.textContent = one ? 'Cannon' : 'Cannon A';
+  $('hA').textContent = one ? 'Cannon' : 'Cannon A';
+  $('resultsTitle').textContent = one ? 'The flight' : 'Compare the two flights';
+  $('subtitle').textContent = state.view === 'lab' ? 'Pick a question, write your prediction, then press a run button. The data fills in by itself.' : SUBTITLE[state.mode];
+  $('labTitle').textContent = state.view === 'lab' ? 'Projectile Lab Questions' : (one ? 'One-Cannon Projectile Lab' : 'Two-Cannon Projectile Lab');
+  syncDisplayControls();
+  $('aim').value = a;
+  $('aimNote').textContent = AIM_NOTES[a];
+  $('aimAdjRow').hidden = !(a === 'air' || a === 'floor');
+  for (const b of $('aimAdjSeg').children) b.setAttribute('aria-pressed', String(b.dataset.aadj === state.aimAdjust));
+  $('aimTargetCtl').hidden = !(a === 'peak' || a === 'air');
+  $('aimFloorCtl').hidden = a !== 'floor';
+  const st = $('aimStatus');
+  st.hidden = a === 'none';
+  if (a !== 'none') { st.className = 'status ' + (state.lockOk ? 'ok' : 'bad'); st.innerHTML = state.lockHtml; }
+}
+
+const LOCK_SVG = '<svg class="lockglyph" width="12" height="13" viewBox="0 0 12 13" aria-label="locked"><rect x="1" y="5.5" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M3.3 5.6V4a2.7 2.7 0 0 1 5.4 0v1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const ROWS = {
+  tbLaunch: [null,
+    ['v', 'Launch speed, <i>v</i>', 'm/s'],
+    ['theta', 'Launch angle, θ', '°'],
+    ['vx', 'Horizontal velocity, ' + VX, 'm/s'],
+    ['vy', 'Vertical velocity at launch, ' + VY, 'm/s']],
+  tbFlight: ['The flight',
+    ['tpeak', 'Time to reach max height', 's'],
+    ['peak', 'Max altitude above ground', 'm'],
+    ['xpeak', 'Highest point is at x', 'm'],
+    ['tair', 'Time in the air', 's'],
+    ['range', 'Range (horizontal distance)', 'm'],
+    ['xland', 'Lands at x', 'm']],
+  tbNow: ['Right now, at t = <span id="tnow">0.00</span> s',
+    ['nx', 'Position, x', 'm'],
+    ['ny', 'Height, y', 'm'],
+    ['nvx', VX, 'm/s'],
+    ['nvy', VY, 'm/s'],
+    ['nspd', 'Speed', 'm/s']],
+};
+const cell = {}, rowEl = {};
+for (const [tb, rows] of Object.entries(ROWS)) {
+  const body = $(tb);
+  if (rows[0]) { const tr = el('tr', 'sec'); tr.innerHTML = `<th colspan="3" scope="colgroup">${rows[0]}</th>`; body.append(tr); }
+  for (const [k, label, unit] of rows.slice(1)) {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row"><span class="lbl">${label}</span> <span class="u">(${unit})</span><span class="lk"></span></th><td>—</td><td>—</td>`;
+    body.append(tr);
+    rowEl[k] = tr; cell[k] = { A: tr.children[1], B: tr.children[2] };
+  }
+}
+const LOCK_ROWS = { vx: ['vx'], vy: ['vy'], speed: ['v'], angle: ['theta'], speedangle: ['v', 'theta'], floor: ['xland'], floortime: ['xland', 'tair'], peak: ['peak'], range: ['range'], time: ['tair'], land: ['xland'], target: ['peak', 'xpeak'], collide: [] };
+const NOTES = {
+  none: 'Each cannon keeps the settings you give it.',
+  vx: `Change Cannon A. Cannon B keeps the same ${VX} and fires the same way.`,
+  vy: `Change Cannon A. Cannon B keeps the same ${VY} at launch.`,
+  speed: 'Cannon B always uses Cannon A’s launch speed. Set Cannon B’s angle yourself.',
+  angle: 'Cannon B always uses Cannon A’s launch angle. Set Cannon B’s speed yourself.',
+  peak: 'Change Cannon A. Cannon B rises to the same height above the ground.',
+  range: 'Change Cannon A. Cannon B travels the same horizontal distance from where it starts.',
+  time: 'Change Cannon A. Cannon B stays in the air just as long.',
+  land: 'Change Cannon A. Cannon B lands on the same spot, turning around if it has to.',
+  target: 'Both cannons aim themselves so the top of each path is right at the target. Move the cannons or the target with the sliders, or drag them on the screen.',
+  speedangle: 'Cannon B always uses Cannon A’s launch speed and launch angle. Move the cannons to see what a different starting spot changes.',
+  floor: 'Both cannons aim themselves to land on the target on the floor. Move the target with its slider or drag it along the ground.',
+  floortime: 'Both cannons aim themselves to land on the floor target at the same instant.',
+  collide: 'Change Cannon A. Cannon B aims so its ball meets Cannon A’s ball in the air.',
+};
+function autoKeys(n) {
+  const L = state.lock, adj = state.adjust === 'speed' ? 'v' : 'theta';
+  if (state.mode === 'one') {
+    if (n !== 'A' || state.aim === 'none') return [];
+    if (state.aim === 'peak') return ['v', 'theta', 'dir'];
+    return [state.aimAdjust === 'speed' ? 'v' : 'theta', 'dir'];
+  }
+  if (L === 'target') return ['v', 'theta', 'dir'];
+  if (L === 'floor') return [adj, 'dir'];
+  if (L === 'floortime') return ['v', 'theta', 'dir'];
+  if (n === 'A') return [];
+  switch (L) {
+    case 'none': return [];
+    case 'speed': return ['v'];
+    case 'angle': return ['theta'];
+    case 'speedangle': return ['v', 'theta'];
+    case 'vx': case 'land': case 'collide': return [adj, 'dir'];
+    default: return [adj];
+  }
+}
+
+/* ---------------- sync ---------------- */
+function syncCtl(ref, isAuto) {
+  const { p, obj, rng, num, wrap } = ref, val = obj[p.k];
+  const lo = p.minOf ? p.minOf(obj) : p.min;
+  rng.min = lo; num.min = lo;
+  rng.value = clamp(val, lo, p.max);
+  num.value = val.toFixed(p.dec);
+  rng.disabled = num.disabled = !!isAuto;
+  wrap.classList.toggle('is-auto', !!isAuto);
+  wrap.classList.toggle('over', val > p.max + 1e-9);
+}
+function syncUI() {
+  const L = state.lock;
+  for (const n of ['A', 'B']) {
+    const c = state[n], auto = autoKeys(n);
+    for (const p of PARAMS) syncCtl(ctl[n][p.k], auto.includes(p.k));
+    const dAuto = auto.includes('dir');
+    ctl[n].dirSeg.classList.toggle('locked', dAuto);
+    for (const b of ctl[n].dirSeg.children) { b.setAttribute('aria-pressed', String(+b.dataset.dir === c.dir)); b.disabled = dAuto; }
+    let role = '';
+    if (state.mode === 'one') role = state.aim !== 'none' ? 'aims itself at the target' : '';
+    else if (L === 'target' || L === 'floor' || L === 'floortime') role = 'aims itself at the target';
+    else if (L !== 'none') role = n === 'A' ? 'you set this one' : 'matches Cannon A';
+    $('role' + n).textContent = role;
+  }
+  for (const p of TPARAMS) syncCtl(ctl.T[p.k], false);
+  for (const p of FPARAMS) syncCtl(ctl.F[p.k], false);
+  for (const p of TPARAMS) syncCtl(ctl.AT[p.k], false);
+  for (const p of FPARAMS) syncCtl(ctl.AF[p.k], false);
+  syncMode();
+  $('lockNote').innerHTML = NOTES[L];
+  $('adjustRow').hidden = !['vx', 'vy', 'peak', 'range', 'time', 'land', 'collide', 'floor'].includes(L);
+  $('adjLabel').textContent = L === 'floor' ? 'To hit it, both cannons change their' : 'To match, Cannon B changes its';
+  for (const b of $('adjSeg').children) b.setAttribute('aria-pressed', String(b.dataset.adj === state.adjust));
+  $('targetCtl').hidden = L !== 'target';
+  $('floorCtl').hidden = L !== 'floor';
+  const st = $('lockStatus');
+  if (L === 'none') st.hidden = true;
+  else {
+    st.hidden = false;
+    st.className = 'status ' + (state.lockOk ? 'ok' : 'bad');
+    st.innerHTML = state.lockOk ? state.lockHtml : state.lockHtml;
+  }
+  $('warnpill').hidden = state.lockOk;
+  if (!state.lockOk) $('warnpill').innerHTML = state.lockHtml;
+  const locked = state.mode === 'one' ? [] : (LOCK_ROWS[L] || []);
+  for (const [k, tr] of Object.entries(rowEl)) {
+    const on = locked.includes(k);
+    tr.classList.toggle('locked', on);
+    tr.querySelector('.lk').innerHTML = on ? LOCK_SVG : '';
+  }
+  for (const n of ['A', 'B']) {
+    const c = state[n], f = fOf(n);
+    cell.v[n].textContent = f1(c.v);
+    cell.theta[n].textContent = f1(c.theta);
+    cell.vx[n].textContent = f1(f.vx);
+    cell.vy[n].textContent = f1(f.vy);
+  }
+  updateLive();
+}
+
+/* ---------------- run control ---------------- */
+const fOf = n => (n === 'A' ? state.fA : state.fB);
+const endOf = n => (state.collideT != null ? state.collideT : fOf(n).tAir);
+let dirty = true;
+
+function recompute() {
+  for (const c of [state.A, state.B]) if (c.h <= 0 && c.theta < 0) c.theta = 0;
+  const r = state.mode === 'one' ? solveAim() : solveLock();
+  state.lockOk = r.ok;
+  state.lockHtml = r.html || '';
+  state.collideT = (state.mode === 'two' && state.lock === 'collide' && r.ok && r.tc != null) ? r.tc : null;
+  state.fA = flight(state.A); state.fB = flight(state.B);
+  state.tHit = null;
+  if (state.mode === 'one' && state.aim === 'air' && r.ok && Math.abs(state.fA.vx) > 1e-9) state.tHit = Math.abs(state.target.x - state.A.x0) / Math.abs(state.fA.vx);
+  state.phase = 'ready'; state.t = 0; state.events = []; state.msg = '';
+  updateViewTarget();
+  setArrowScale();
+  syncUI(); updateRunUI();
+  dirty = true;
+}
+function onChange() { recompute(); }
+
+function buildEvents() {
+  const ev = [];
+  for (const n of cannons()) {
+    const f = fOf(n), end = endOf(n);
+    if (f.vy > 1e-6 && f.tPeak < end - 1e-6) ev.push({ t: f.tPeak, type: 'peak', who: n });
+    if (state.collideT == null) ev.push({ t: f.tAir, type: 'land', who: n });
+  }
+  if (state.collideT != null) ev.push({ t: state.collideT, type: 'collide' });
+  if (state.tHit != null) ev.push({ t: state.tHit, type: 'hit', who: 'A' });
+  if (state.pauseBack && state.collideT == null)
+    for (const n of cannons()) { const c = state[n], f = fOf(n); if (c.h > 0 && f.vy > 1e-6) ev.push({ t: 2 * f.tPeak, type: 'back', who: n }); }
+  return ev.sort((a, b) => a.t - b.t);
+}
+function eventMsg(type, grp) {
+  const t = grp[0].t, both = grp.length > 1;
+  const who = grp[0].who;
+  if (type === 'peak') {
+    if (peakTargetOn() && state.lockOk)
+      return both ? `Both balls hit the target at the same instant, t = ${f2(t)} s.` : `${ballName(who)} hits the target at t = ${f2(t)} s.`;
+    if (!state.pauseAtPeaks) return null;
+    return both ? `Paused: both balls are at their highest points.` : `Paused: ${ballName(who, true)} is at its highest point.`;
+  }
+  if (type === 'land' && floorTargetOn() && state.lockOk)
+    return both ? `Both balls hit the floor target at the same instant, t = ${f2(t)} s.` : `${ballName(who)} hits the floor target at t = ${f2(t)} s.`;
+  if (type === 'land') return both ? `Both balls hit the ground at the same instant, t = ${f2(t)} s.` : `${ballName(who)} lands at t = ${f2(t)} s.`;
+  if (type === 'hit') return `The ball goes through the target at t = ${f2(t)} s.`;
+  if (type === 'back') return `Paused: ${ballName(who, true)} is back at its launch height, moving down.`;
+  if (type === 'collide') {
+    const p = ballAt('A', t);
+    return `The balls meet in mid-air at t = ${f2(t)} s, ${f1(p.y)} m above the ground.`;
+  }
+  return null;
+}
+function step(dt) {
+  const t1 = Math.min(state.t + dt * state.speed, state.tEnd);
+  for (const e of state.events) {
+    if (e.done) continue;
+    if (e.t > t1 + 1e-12) break;
+    const grp = state.events.filter(o => !o.done && o.type === e.type && Math.abs(o.t - e.t) < 1e-3);
+    grp.forEach(o => { o.done = true; });
+    const m = eventMsg(e.type, grp);
+    if (e.type === 'land') grp.forEach(o => playThud(panFor(fOf(o.who).xLand), grp.length > 1 ? 0.75 : 1));
+    if (e.type === 'collide') playThud(panFor(ballAt('A', e.t).x), 1.1);
+    if (m) state.msg = m;
+    if ((e.type === 'peak' && state.pauseAtPeaks) || (e.type === 'back' && state.pauseBack)) {
+      state.t = e.t; state.phase = 'paused'; updateRunUI(); return;
+    }
+  }
+  state.t = t1;
+  if (t1 >= state.tEnd - 1e-12) {
+    state.phase = 'done';
+    if (state.view === 'lab') recordRun();
+    if (state.collideT == null && state.mode === 'two') {
+      const ta = state.fA.tAir, tb = state.fB.tAir, gap = Math.abs(ta - tb);
+      if (gap >= 1e-3 && ta > 0 && tb > 0)
+        state.msg = `Both have landed. Cannon ${ta < tb ? 'A' : 'B'} landed first, ${f2(gap)} s before Cannon ${ta < tb ? 'B' : 'A'}.`;
+    }
+  }
+  updateRunUI();
+}
+/* ---------------- sound ---------------- */
+let actx = null, noiseBuf = null, soundOn = true;
+try { soundOn = localStorage.getItem('cannon-lab-sound') !== 'off'; } catch (e) {}
+function audio() {
+  if (!soundOn) return null;
+  try {
+    if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) { return null; }
+  return actx;
+}
+function noise(ctx) {
+  if (noiseBuf) return noiseBuf;
+  const len = Math.floor(ctx.sampleRate * 1.2);
+  noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
+function outNode(ctx, pan, gain) {
+  const g = ctx.createGain(); g.gain.value = gain;
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(ctx.destination); }
+  else g.connect(ctx.destination);
+  return g;
+}
+function env(ctx, t, peak, attack, decay) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  return g;
+}
+function playBoom(pan, scale) {
+  const ctx = audio(); if (!ctx) return;
+  const t = ctx.currentTime + 0.01, out = outNode(ctx, pan, 0.55 * scale);
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(36, t + 0.4);
+  const og = env(ctx, t, 1, 0.006, 0.6); o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.7);
+  const n = ctx.createBufferSource(); n.buffer = noise(ctx);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(180, t + 0.55);
+  const ng = env(ctx, t, 0.9, 0.003, 0.75); n.connect(lp); lp.connect(ng); ng.connect(out); n.start(t); n.stop(t + 0.8);
+  const c = ctx.createBufferSource(); c.buffer = noise(ctx);
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+  const cg = env(ctx, t, 0.35, 0.001, 0.06); c.connect(hp); hp.connect(cg); cg.connect(out); c.start(t); c.stop(t + 0.1);
+}
+function playThud(pan, scale) {
+  const ctx = audio(); if (!ctx) return;
+  const t = ctx.currentTime + 0.005, out = outNode(ctx, pan, 0.5 * scale);
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+  const og = env(ctx, t, 1, 0.004, 0.28); o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.35);
+  const n = ctx.createBufferSource(); n.buffer = noise(ctx);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 450; bp.Q.value = 0.8;
+  const ng = env(ctx, t, 0.6, 0.003, 0.22); n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t); n.stop(t + 0.3);
+}
+function panFor(x) { return W > 0 ? clamp((sx(x) / W) * 2 - 1, -0.8, 0.8) : 0; }
+function playLaunchSounds() {
+  const ns = cannons().filter(n => state[n].v > 0.5);
+  ns.forEach(n => playBoom(panFor(state[n].x0), ns.length > 1 ? 0.75 : 1));
+}
+const SPK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const SPK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+function syncSoundBtn() { const b = $('soundBtn'); b.innerHTML = soundOn ? SPK_ON : SPK_OFF; b.setAttribute('aria-pressed', String(soundOn)); b.title = soundOn ? 'Sound on (click to mute)' : 'Sound off (click to turn on)'; }
+$('soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('cannon-lab-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  syncSoundBtn();
+  if (soundOn) audio();
+});
+syncSoundBtn();
+
+function launch() {
+  state.events = buildEvents();
+  state.tEnd = state.collideT != null ? state.collideT : (state.mode === 'one' ? state.fA.tAir : Math.max(state.fA.tAir, state.fB.tAir));
+  state.t = 0; state.msg = ''; state.phase = 'running';
+  playLaunchSounds();
+  updateRunUI(); dirty = true;
+}
+function togglePause() {
+  if (state.phase === 'running') state.phase = 'paused';
+  else if (state.phase === 'paused') state.phase = 'running';
+  updateRunUI();
+}
+function reset() { state.phase = 'ready'; state.t = 0; state.events = []; state.msg = ''; updateRunUI(); updateLive(); dirty = true; }
+let lastRunUI = '';
+function updateRunUI() {
+  const key = state.phase + '|' + state.msg + '|' + state.mode;
+  if (key === lastRunUI) return;
+  lastRunUI = key;
+  const P = $('btnPause');
+  P.disabled = !(state.phase === 'running' || state.phase === 'paused');
+  P.textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
+  $('btnLaunch').textContent = state.phase === 'ready' ? (state.mode === 'one' ? 'Launch' : 'Launch both') : 'Launch again';
+  $('msg').hidden = !state.msg;
+  $('msgText').textContent = state.msg;
+}
+function ballAt(n, t) {
+  const c = state[n], f = fOf(n), g = state.g, end = endOf(n);
+  const tb = Math.min(t, end);
+  const y = c.h + f.vy * tb - 0.5 * g * tb * tb;
+  return { x: c.x0 + f.vx * tb, y: Math.max(0, y), vx: f.vx, vy: f.vy - g * tb, tb, end, stopped: state.phase !== 'ready' && t >= end - 1e-9 };
+}
+function setCell(k, n, s) { const c = cell[k][n]; if (c.textContent !== s) c.textContent = s; }
+function setLive(k, n, s, tag) {
+  const c = cell[k][n], html = tag ? `${s}<span class="imp">${tag}</span>` : s;
+  if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; }
+}
+function updateLive() {
+  const t = state.t, launched = state.phase !== 'ready';
+  const ts = f2(t);
+  const tn = $('tnow'); if (tn && tn.textContent !== ts) tn.textContent = ts;
+  const ck = $('clock'); const cs = `t = ${ts} s`; if (ck.textContent !== cs) ck.textContent = cs;
+  for (const n of ['A', 'B']) {
+    const f = fOf(n); if (!f) continue;
+    const end = endOf(n);
+    const peaked = launched && f.tPeak <= t + 1e-9 && f.tPeak <= end + 1e-9;
+    setCell('tpeak', n, peaked ? f2(f.tPeak) : '—');
+    setCell('peak', n, peaked ? f1(f.peak) : '—');
+    setCell('xpeak', n, peaked ? f1(f.xPeak) : '—');
+    const landed = launched && state.collideT == null && t >= f.tAir - 1e-9;
+    const met = launched && state.collideT != null && t >= state.collideT - 1e-9;
+    setCell('tair', n, landed ? f2(f.tAir) : met ? 'met in air' : '—');
+    setCell('range', n, landed ? f1(f.range) : '—');
+    setCell('xland', n, landed ? f1(f.xLand) : '—');
+    const p = ballAt(n, t);
+    const show = launched;
+    setCell('nx', n, show ? f1(p.x) : f1(state[n].x0));
+    setCell('ny', n, show ? f1(p.y) : f1(state[n].h));
+    const tag = show && p.stopped ? (state.collideT != null ? 'just before they met' : 'just before landing') : '';
+    setLive('nvx', n, !show ? '—' : f1(p.vx), tag);
+    setLive('nvy', n, !show ? '—' : f1(p.vy), tag);
+    setLive('nspd', n, !show ? '—' : f1(Math.hypot(p.vx, p.vy)), tag);
+  }
+}
+
+/* ---------------- canvas & view ---------------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const M = { l: 46, r: 26, t: 40, b: 66 };
+const view = { scale: 10, x0: -2, stretch: 2 };
+let viewTarget = null, firstFit = true, dragging = null;
+const sx = x => M.l + (x - view.x0) * view.scale;
+const sy = y => H - M.b - y * view.scale * view.stretch;
+const wx = px => (px - M.l) / view.scale + view.x0;
+const wy = py => (H - M.b - py) / (view.scale * view.stretch);
+function setArrowScale() {
+  let amax = 5;
+  for (const f of cannons().map(fOf)) if (f) amax = Math.max(amax, Math.hypot(f.vx, f.vy * (viewTarget ? viewTarget.stretch : view.stretch)));
+  const maxLen = H > 100 ? Math.min(125, H * 0.3) : 125;
+  state.arrowPx = clamp(maxLen / amax, 1.2, 9);
+}
+
+function updateViewTarget() {
+  if (W < 60 || H < 60 || !state.fA) return;
+  if (state.view === 'lab' && state.fixedView) {
+    const F = state.fixedView, frac = F.frac || 0.75;
+    const scale = Math.max(0.05, frac * W / (F.x1 - F.x0));
+    const left = Math.max(M.l + 8, (1 - frac) / 2 * W);
+    const stretch = (H - M.t - M.b - 30) / (F.y1 * scale);
+    viewTarget = { scale, stretch, x0: F.x0 - (left - M.l) / scale };
+    if (firstFit || reduceMotion) { snapView(); firstFit = false; }
+    return;
+  }
+  const xs = [], ys = [3];
+  for (const n of cannons()) {
+    const c = state[n], f = fOf(n), end = endOf(n), g = state.g;
+    xs.push(c.x0, c.x0 + f.vx * end);
+    ys.push(c.h, f.tPeak <= end ? f.peak : c.h + f.vy * end - 0.5 * g * end * end);
+  }
+  if (airTargetOn()) { xs.push(state.target.x); ys.push(state.target.y); }
+  if (floorTargetOn()) xs.push(state.floor.x);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y1 = Math.max(...ys);
+  if (x1 - x0 < 8) { const c = (x0 + x1) / 2; x0 = c - 4; x1 = c + 4; }
+  const pad = 40;
+  const availW = W - M.l - M.r - 2 * pad, availH = H - M.t - M.b - 46;
+  const fitX = availW / (x1 - x0), fitY = availH / y1;
+  const stretch = state.vsetting === 'auto' ? clamp(fitY / fitX, 1, 4) : state.vsetting;
+  const scale = Math.max(0.05, Math.min(fitX, fitY / stretch));
+  const cx = (x0 + x1) / 2;
+  viewTarget = { scale, stretch, x0: cx - (W - M.l - M.r) / 2 / scale };
+  if (firstFit || reduceMotion) { snapView(); firstFit = false; }
+}
+function snapView() {
+  if (!viewTarget) return;
+  view.scale = viewTarget.scale; view.x0 = viewTarget.x0; view.stretch = viewTarget.stretch;
+}
+function lerpView() {
+  const vt = viewTarget; if (!vt || dragging) return false;
+  const ds = vt.scale - view.scale, dx = vt.x0 - view.x0, dk = vt.stretch - view.stretch;
+  if (Math.abs(ds) < 1e-4 * vt.scale && Math.abs(dx * view.scale) < 0.3 && Math.abs(dk) < 1e-3) {
+    if (ds !== 0 || dx !== 0 || dk !== 0) { snapView(); return true; }
+    return false;
+  }
+  view.scale += ds * 0.2; view.x0 += dx * 0.2; view.stretch += dk * 0.2;
+  return true;
+}
+function resize() {
+  const r = cv.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = Math.max(1, Math.round(W * DPR)); cv.height = Math.max(1, Math.round(H * DPR));
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const wasFirst = firstFit;
+  updateViewTarget();
+  setArrowScale();
+  if (!wasFirst) snapView();
+  dirty = true;
+}
+new ResizeObserver(resize).observe(cv);
+
+let C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = k => cs.getPropertyValue(k).trim();
+  C = {
+    paper: g('--cv-paper'), grid: g('--cv-grid'), gridMajor: g('--cv-grid-major'), axis: g('--cv-axis'),
+    ground: g('--cv-ground'), groundLine: g('--cv-ground-line'), groundInk: g('--cv-ground-ink'),
+    tower: g('--cv-tower'), towerLine: g('--cv-tower-line'), ink: g('--cv-ink'), muted: g('--cv-muted'),
+    target: g('--cv-target'), acc: g('--cv-acc'), burst: g('--cv-burst'), wheel: g('--cv-wheel'),
+    A: g('--A'), B: g('--B'), font: g('--font'),
+    dark: /dark/.test(cs.colorScheme || g('color-scheme')),
+  };
+  dirty = true;
+}
+readColors();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
+
+/* drawing helpers */
+function arrow(x1, y1, x2, y2, o) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 2) return;
+  const ux = dx / L, uy = dy / L, hl = Math.min(o.head || 10, L * 0.55), hw = hl * 0.55;
+  ctx.strokeStyle = o.color; ctx.fillStyle = o.color; ctx.lineWidth = o.width || 2.5; ctx.lineCap = 'round';
+  ctx.setLineDash(o.dash || []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * hl * 0.85, y2 - uy * hl * 0.85); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux * hl - uy * hw, y2 - uy * hl + ux * hw);
+  ctx.lineTo(x2 - ux * hl + uy * hw, y2 - uy * hl - ux * hw);
+  ctx.closePath(); ctx.fill();
+}
+function text(s, x, y, o = {}) {
+  ctx.save();
+  ctx.font = `${o.weight || 700} ${o.size || 13}px ${C.font}`;
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'middle';
+  if (o.halo !== false) { ctx.lineJoin = 'round'; ctx.strokeStyle = o.haloColor || C.paper; ctx.lineWidth = 3.5; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color || C.ink; ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function subText(base, sub, x, y, align, color, tail = '') {
+  ctx.save();
+  const fb = `italic 700 14px ${C.font}`, fs = `700 10px ${C.font}`, ft = `700 13px ${C.font}`;
+  ctx.font = fb; const w1 = ctx.measureText(base).width;
+  ctx.font = fs; const w2 = sub ? ctx.measureText(sub).width + 1 : 0;
+  ctx.font = ft; const w3 = tail ? ctx.measureText(tail).width : 0;
+  const tw = w1 + w2 + w3;
+  let x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = C.paper; ctx.lineWidth = 3.5; ctx.fillStyle = color;
+  ctx.font = fb; ctx.strokeText(base, x0, y); ctx.fillText(base, x0, y);
+  if (sub) { ctx.font = fs; ctx.strokeText(sub, x0 + w1 + 0.5, y + 5); ctx.fillText(sub, x0 + w1 + 0.5, y + 5); }
+  if (tail) { ctx.font = ft; ctx.strokeText(tail, x0 + w1 + w2, y); ctx.fillText(tail, x0 + w1 + w2, y); }
+  ctx.restore();
+}
+function niceStep(pxPerM) {
+  for (const s of [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]) if (s * pxPerM >= 56) return s;
+  return 1000;
+}
+
+function drawGrid() {
+  const s = view.scale, sv = s * view.stretch;
+  const mx = niceStep(s), my = niceStep(sv);
+  const minorOf = (m, px) => { let n = m / 5; if (n * px < 9) n = m / 2; if (n * px < 9) n = m; return n; };
+  const nx = minorOf(mx, s), ny = minorOf(my, sv);
+  const gy = sy(0), xL = wx(0), xR = wx(W), yT = wy(0);
+  ctx.lineWidth = 1; ctx.setLineDash([]);
+  for (const [stx, sty, col] of [[nx, ny, C.grid], [mx, my, C.gridMajor]]) {
+    ctx.strokeStyle = col; ctx.beginPath();
+    for (let i = Math.ceil(xL / stx); i * stx <= xR; i++) { const X = Math.round(sx(i * stx)) + 0.5; ctx.moveTo(X, 0); ctx.lineTo(X, gy); }
+    for (let i = 1; i * sty <= yT; i++) { const Y = Math.round(sy(i * sty)) + 0.5; ctx.moveTo(0, Y); ctx.lineTo(W, Y); }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(M.l + 0.5, 0); ctx.lineTo(M.l + 0.5, gy); ctx.stroke();
+  const decY = my < 1 ? 1 : 0;
+  for (let i = 1; i * my <= yT; i++) {
+    const Y = sy(i * my); if (Y < 42) continue;
+    text((i * my).toFixed(decY), M.l - 6, Y, { align: 'right', weight: 400, size: 12, color: C.muted });
+  }
+  const kt = viewTarget ? viewTarget.stretch : view.stretch;
+  const ks = kt.toFixed(1).replace(/\.0$/, '');
+  const sq = kt < 0.95;
+  const full = kt > 1.05 ? `height, y (m) · ${ks}× stretch${state.vsetting === 'auto' ? ' (auto)' : ''}` : sq ? `height, y (m) · squeezed to ${ks}×` : 'height, y (m)';
+  const short = kt > 1.05 ? `y (m) · ${ks}× stretch` : sq ? `y (m) · ${ks}×` : 'y (m)';
+  ctx.save(); ctx.font = `700 12px ${C.font}`; const cap = ctx.measureText(full).width <= gy - 52 ? full : short; ctx.restore();
+  ctx.save(); ctx.translate(12, (42 + gy) / 2); ctx.rotate(-Math.PI / 2);
+  text(cap, 0, 0, { align: 'center', weight: (kt > 1.05 || sq) ? 700 : 400, size: 12, color: C.muted });
+  ctx.restore();
+  return { major: mx, dec: mx < 1 ? 1 : 0 };
+}
+function drawGround(gridInfo) {
+  const gy = sy(0);
+  ctx.fillStyle = C.ground; ctx.fillRect(0, gy, W, H - gy);
+  ctx.strokeStyle = C.groundLine; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  const { major, dec } = gridInfo, xL = wx(0), xR = wx(W);
+  ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = Math.ceil(xL / major); i * major <= xR; i++) {
+    const X = sx(i * major); if (X < M.l - 2 || X > W - 46) continue;
+    ctx.moveTo(Math.round(X) + 0.5, gy); ctx.lineTo(Math.round(X) + 0.5, gy + 5);
+    text((i * major).toFixed(dec), X, gy + 13, { align: 'center', weight: 400, size: 12, color: C.groundInk, halo: false });
+  }
+  ctx.stroke();
+  text('x (m)', W - 8, gy + 13, { align: 'right', weight: 400, size: 12, color: C.groundInk, halo: false });
+}
+function drawTower(c) {
+  if (c.h <= 0.01) return;
+  const X = sx(c.x0), top = sy(c.h) + 11, gy = sy(0);
+  if (gy - top < 2) return;
+  const w = 26;
+  ctx.fillStyle = C.tower; ctx.fillRect(X - w / 2, top, w, gy - top);
+  ctx.strokeStyle = C.towerLine; ctx.lineWidth = 1; ctx.setLineDash([]);
+  ctx.strokeRect(X - w / 2 + 0.5, top + 0.5, w - 1, gy - top - 1);
+  ctx.beginPath();
+  for (let y = top + 9, k = 0; y < gy - 2; y += 9, k++) {
+    ctx.moveTo(X - w / 2, Math.round(y) + 0.5); ctx.lineTo(X + w / 2, Math.round(y) + 0.5);
+    const bx = X + (k % 2 ? -4 : 5);
+    ctx.moveTo(Math.round(bx) + 0.5, y - 9); ctx.lineTo(Math.round(bx) + 0.5, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = C.towerLine; ctx.fillRect(X - w / 2 - 4, top - 3, w + 8, 4);
+}
+function drawCannon(n) {
+  const c = state[n], col = C[n], X = sx(c.x0), Y = sy(c.h), hide = launchHidden();
+  const thShow = hide ? 45 : c.theta;
+  const ang = Math.atan2(view.stretch * Math.sin(thShow * D2R), Math.cos(thShow * D2R));
+  ctx.save(); ctx.translate(X, Y); ctx.scale(c.dir, 1); ctx.rotate(-ang);
+  if (hide) ctx.globalAlpha = 0.45;
+  ctx.fillStyle = col; ctx.strokeStyle = C.wheel; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(31, -5.5); ctx.lineTo(31, 5.5); ctx.lineTo(-9, 8);
+  ctx.arc(-9, 0, 8, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.wheel; ctx.fillRect(28, -7, 4, 14);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(X, Y + 2, 9, 0, Math.PI * 2); ctx.fillStyle = C.wheel; ctx.fill();
+  ctx.beginPath(); ctx.arc(X, Y + 2, 3.2, 0, Math.PI * 2); ctx.fillStyle = C.paper; ctx.fill();
+  if (hide) {
+    const qx = X + c.dir * Math.cos(ang) * 48, qy = Y - Math.sin(ang) * 48;
+    ctx.beginPath(); ctx.arc(qx, qy, 10, 0, Math.PI * 2); ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.setLineDash([]); ctx.stroke();
+    text('?', qx, qy + 0.5, { align: 'center', size: 14, color: col, halo: false });
+  }
+  if (state.mode === 'one') return;
+  const tx = X - c.dir * 27, ty = Y + 5;
+  ctx.beginPath(); ctx.arc(tx, ty, 9.5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+  text(n, tx, ty + 0.5, { align: 'center', size: 12, color: C.paper, halo: false });
+}
+const ballR = c => 4.5 + c.m * 0.28;
+function pathPoint(n, t) {
+  const c = state[n], f = fOf(n);
+  return [sx(c.x0 + f.vx * t), sy(c.h + f.vy * t - 0.5 * state.g * t * t)];
+}
+function drawPath(n, t1, o) {
+  if (t1 <= 0) return;
+  ctx.save(); ctx.globalAlpha = o.alpha; ctx.strokeStyle = C[n]; ctx.lineWidth = o.width; ctx.lineJoin = 'round';
+  ctx.setLineDash(o.dash || []); ctx.beginPath();
+  const N = 120;
+  for (let i = 0; i <= N; i++) { const [X, Y] = pathPoint(n, t1 * i / N); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+  ctx.stroke(); ctx.restore();
+}
+function drawVel(X, Y, vx, vy, col, labels) {
+  const S = state.show, k = state.arrowPx, ky = k * view.stretch;
+  const ex = X + vx * k, ey = Y - vy * ky;
+  const hx = Math.abs(vx * k) > 2, hy = Math.abs(vy * ky) > 2;
+  if (S.comp) {
+    if (hx && hy) {
+      ctx.save(); ctx.globalAlpha *= 0.55; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(ex, Y); ctx.lineTo(ex, ey); ctx.moveTo(X, ey); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore();
+    }
+    if (hx) arrow(X, Y, ex, Y, { color: col, width: 2.2, dash: [6, 4], head: 9 });
+    if (hy) arrow(X, Y, X, ey, { color: col, width: 2.2, dash: [6, 4], head: 9 });
+  }
+  if (S.v) arrow(X, Y, ex, ey, { color: col, width: 3.4, head: 11 });
+  if (!labels || !S.labels) return;
+  if (S.comp) {
+    if (Math.abs(vx * k) > 16) subText('v', 'x', (X + ex) / 2, vy >= 0 ? Y + 15 : Y - 11, 'center', col);
+    let left = vx >= 0;
+    if (labels === 'acc' && vy < 0) left = !left;
+    if (Math.abs(vy * ky) > 16) subText('v', 'y', left ? X - 7 : X + 7, (Y + ey) / 2, left ? 'right' : 'left', col);
+    else if (Math.abs(vy) < 0.05) subText('v', 'y', X, Y - 20, 'center', col, ' = 0');
+  }
+  if (S.v && Math.hypot(ex - X, ey - Y) > 16 && (hx && hy || !S.comp)) {
+    const L = Math.hypot(ex - X, ey - Y), ux = (ex - X) / L, uy = (ey - Y) / L;
+    subText('v', '', ex + ux * 12 + (Math.abs(ux) < 0.3 ? 8 : 0), ey + uy * 12, 'center', col);
+  }
+}
+function drawAcc(X, Y, vx, vy) {
+  const side = vx >= 0 ? -1 : 1;
+  const off = (state.show.comp && vy * state.arrowPx < -2) ? side * 10 : 0, L = state.g * 4.5;
+  arrow(X + off, Y + 2, X + off, Y + 2 + L, { color: C.acc, width: 2.6, head: 9 });
+  subText('g', '', X + off + side * 7, Y + 2 + L - 6, side < 0 ? 'right' : 'left', C.acc);
+}
+function drawBallDisc(X, Y, r, col, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = C.paper; ctx.stroke(); ctx.restore();
+}
+function drawSnapshots(n) {
+  const dt = state.show.snap; if (!(dt > 0)) return;
+  const c = state[n], f = fOf(n), g = state.g, tmax = Math.min(state.t, endOf(n)), r = ballR(c);
+  for (let k = 0; k * dt <= tmax + 1e-9; k++) {
+    const tk = k * dt, [X, Y] = pathPoint(n, tk);
+    if (state.show.snapArrows) { ctx.save(); ctx.globalAlpha = 0.5; drawVel(X, Y, f.vx, f.vy - g * tk, C[n], false); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fillStyle = C[n]; ctx.fill();
+    ctx.globalAlpha = 0.8; ctx.lineWidth = 1.2; ctx.strokeStyle = C[n]; ctx.stroke(); ctx.restore();
+  }
+}
+function drawShadows(launched) {
+  const gy = sy(0), ax = M.l;
+  for (const n of cannons()) {
+    const c = state[n], f = fOf(n), col = C[n], up = n === 'A';
+    const tNow = launched ? state.t : 0;
+    const dt = state.show.snap;
+    if (launched && dt > 0) {
+      const tmax = Math.min(tNow, endOf(n));
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = 0.75; ctx.beginPath();
+      for (let k = 0; k * dt <= tmax + 1e-9; k++) {
+        const [X, Y] = pathPoint(n, k * dt);
+        ctx.moveTo(X, up ? gy - 8 : gy + 1); ctx.lineTo(X, up ? gy - 1 : gy + 8);
+        ctx.moveTo(up ? ax - 8 : ax + 1, Y); ctx.lineTo(up ? ax - 1 : ax + 8, Y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    const p = ballAt(n, tNow), X = sx(p.x), Y = sy(p.y);
+    ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X, gy); ctx.moveTo(X, Y); ctx.lineTo(ax, Y); ctx.stroke(); ctx.restore();
+    for (const [px, py] of [[X, gy], [ax, Y]]) {
+      ctx.beginPath();
+      if (up) { ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); }
+      else { ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke(); }
+    }
+  }
+}
+function drawEventMarks() {
+  const t = state.t, gy = sy(0), labels = {};
+  const placed = floorTargetOn() ? [{ x: sx(state.floor.x), y: gy - 30 }] : [];
+  const place = (x, y) => { let yy = y; for (const p of placed) if (Math.abs(p.x - x) < 76 && Math.abs(p.y - yy) < 16) yy = p.y - 17; placed.push({ x, y: yy }); return yy; };
+  for (const n of cannons()) {
+    const c = state[n], f = fOf(n), end = endOf(n), col = C[n];
+    if (f.vy > 0.01 && t >= f.tPeak - 1e-9 && f.tPeak <= end + 1e-9) {
+      const X = sx(f.xPeak), Y = sy(f.peak);
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(X - 18, Y); ctx.lineTo(X + 18, Y); ctx.stroke(); ctx.restore();
+      if (!peakTargetOn()) {
+        const ly = place(X, Y - 40);
+        text(`max ${f1(f.peak)} m`, X, ly, { align: 'center', size: 12, color: col });
+      }
+    }
+  }
+  for (const n of cannons()) {
+    const c = state[n], f = fOf(n), col = C[n];
+    if (state.collideT != null || t < f.tAir - 1e-9) continue;
+    const X0 = sx(c.x0), X1 = sx(f.xLand), ty = gy + (n === 'A' ? 31 : 50);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(X0, ty); ctx.lineTo(X1, ty);
+    ctx.moveTo(X0, ty - 5); ctx.lineTo(X0, ty + 5); ctx.moveTo(X1, ty - 5); ctx.lineTo(X1, ty + 5); ctx.stroke(); ctx.restore();
+    const lab = state.mode === 'one' ? `range ${f1(f.range)} m` : `${n}: range ${f1(f.range)} m`;
+    ctx.save(); ctx.font = `700 12px ${C.font}`; const tw = ctx.measureText(lab).width; ctx.restore();
+    const lo = Math.min(X0, X1), hi = Math.max(X0, X1);
+    let lx = (lo + hi) / 2;
+    if (hi - lo < tw + 16) lx = hi + 8 + tw / 2;
+    if (lx + tw / 2 > W - 4) lx = lo - 8 - tw / 2;
+    ctx.save(); ctx.fillStyle = C.ground; ctx.fillRect(lx - tw / 2 - 4, ty - 8, tw + 8, 16); ctx.restore();
+    text(lab, lx, ty, { align: 'center', size: 12, color: col, haloColor: C.ground });
+    const r = ballR(c);
+    const ly = place(X1, gy - 2 * r - 12);
+    text(`${f2(f.tAir)} s`, X1, ly, { align: 'center', size: 12, color: col });
+  }
+}
+function drawTarget(launched) {
+  const T = state.target, X = sx(T.x), Y = sy(T.y), gy = sy(0);
+  ctx.save(); ctx.strokeStyle = C.target; ctx.globalAlpha = 0.45; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+  ctx.beginPath(); ctx.moveTo(X, Y + 14); ctx.lineTo(X, gy); ctx.moveTo(X - 14, Y); ctx.lineTo(M.l, Y); ctx.stroke(); ctx.restore();
+  if (launched && state.lockOk) {
+    const hits = [['A', 18], ['B', 22]].filter(h => cannons().includes(h[0]));
+    for (const [n, rr] of hits) {
+      if (state.t >= hitTimeOf(n) - 1e-9) { ctx.beginPath(); ctx.arc(X, Y, rr, 0, Math.PI * 2); ctx.strokeStyle = C[n]; ctx.lineWidth = 2.5; ctx.setLineDash([]); ctx.stroke(); }
+    }
+  }
+  ctx.beginPath(); ctx.arc(X, Y, 13, 0, Math.PI * 2); ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.target; ctx.setLineDash([]); ctx.stroke();
+  ctx.beginPath(); ctx.arc(X, Y, 8, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(X, Y, 3.5, 0, Math.PI * 2); ctx.fillStyle = C.target; ctx.fill();
+  text(`target (${f1(T.x)} m, ${f1(T.y)} m)`, X + 20, Y - 34, { size: 12, color: C.target });
+}
+function drawFloorTarget(launched) {
+  const X = sx(state.floor.x), gy = sy(0);
+  ctx.setLineDash([]);
+  if (launched && state.lockOk) {
+    for (const [n, rx, ry] of [['A', 23, 7.5], ['B', 29, 10]].filter(h => cannons().includes(h[0]))) {
+      if (state.t >= fOf(n).tAir - 1e-9) { ctx.beginPath(); ctx.ellipse(X, gy, rx, ry, 0, 0, Math.PI * 2); ctx.strokeStyle = C[n]; ctx.lineWidth = 2.5; ctx.stroke(); }
+    }
+  }
+  ctx.beginPath(); ctx.ellipse(X, gy, 17, 5.5, 0, 0, Math.PI * 2); ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.target; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(X, gy, 10, 3.3, 0, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(X, gy, 4, 1.6, 0, 0, Math.PI * 2); ctx.fillStyle = C.target; ctx.fill();
+  text(`target x = ${f1(state.floor.x)} m`, X, gy - 30, { align: 'center', size: 12, color: C.target });
+}
+/* paths left behind by earlier runs of a lab question (question 5) */
+const TRACE_LIGHT = ['#2b8a3e', '#c2255c', '#5f3dc4', '#d9480f', '#0b7285'];
+const TRACE_DARK = ['#69db7c', '#f783ac', '#b197fc', '#ffa94d', '#66d9e8'];
+function drawTraces(launched) {
+  const list = Object.values(state.traces).filter(tr => !(launched && tr.ri === state.labRun));
+  if (!list.length) return;
+  const pal = C.dark ? TRACE_DARK : TRACE_LIGHT, gy = sy(0), placed = [], small = W < 520;
+  for (const tr of list) {
+    const col = pal[tr.tc % pal.length];
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.9; ctx.lineJoin = 'round';
+    ctx.setLineDash(tr.dash ? [8, 5] : []); ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const t = tr.tAir * i / 100, X = sx(tr.x0 + tr.vx * t), Y = sy(Math.max(0, tr.h + tr.vy * t - 0.5 * tr.g * t * t));
+      i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const XL = sx(tr.xLand);
+    ctx.beginPath(); ctx.moveTo(XL, gy - 10); ctx.lineTo(XL - 5, gy); ctx.lineTo(XL + 5, gy); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    ctx.restore();
+  }
+  for (const tr of list) {
+    const col = pal[tr.tc % pal.length], top = tr.vy > 0;
+    const X = sx(top ? tr.xPeak : tr.xLand);
+    let Y = top ? sy(tr.peak) - 12 : sy(0) - 22;
+    for (let k = 0; k < 12; k++) {
+      const hit = placed.find(p => Math.abs(p.x - X) < (small ? 66 : 92) && Math.abs(p.y - Y) < (small ? 12 : 15));
+      if (!hit) break;
+      Y = hit.y - (small ? 13 : 16);
+    }
+    placed.push({ x: X, y: Y });
+    text(`${tr.tag}: ${f1(tr.range)} m`, X, Y, { align: 'center', size: small ? 10 : 12, color: col });
+  }
+}
+function drawBurst(X, Y) {
+  ctx.save(); ctx.translate(X, Y); ctx.beginPath();
+  for (let i = 0; i < 20; i++) { const r = i % 2 ? 9 : 20, a = i * Math.PI / 10; ctx.lineTo(r * Math.cos(a), r * Math.sin(a)); }
+  ctx.closePath(); ctx.fillStyle = C.burst; ctx.globalAlpha = 0.9; ctx.fill(); ctx.restore();
+}
+function draw() {
+  if (W < 10 || H < 10 || !state.fA) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  const gi = drawGrid();
+  drawGround(gi);
+  const launched = state.phase !== 'ready';
+  for (const n of cannons()) drawTower(state[n]);
+  if (airTargetOn()) drawTarget(launched);
+  if (floorTargetOn()) drawFloorTarget(launched);
+  if (state.view === 'lab' && state.traces) drawTraces(launched);
+  if (state.show.preview && !launchHidden()) for (const n of cannons()) drawPath(n, endOf(n), { alpha: 0.55, width: 1.6, dash: [5, 6] });
+  const collide = state.collideT != null;
+  if (collide && (!launched || state.t < state.collideT - 1e-9)) {
+    const pa = ballAt('A', launched ? state.t : 0), pb = ballAt('B', launched ? state.t : 0);
+    ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.setLineDash([6, 5]); ctx.globalAlpha = 0.8;
+    ctx.beginPath(); ctx.moveTo(sx(pa.x), sy(pa.y)); ctx.lineTo(sx(pb.x), sy(pb.y)); ctx.stroke(); ctx.restore();
+  }
+  for (const n of cannons()) drawCannon(n);
+  if (launched) {
+    for (const n of cannons()) drawPath(n, Math.min(state.t, endOf(n)), { alpha: 0.9, width: 2.4 });
+    for (const n of cannons()) drawSnapshots(n);
+  }
+  if (state.show.shadows) drawShadows(launched);
+  if (launched) {
+    drawEventMarks();
+    for (const n of cannons()) {
+      const c = state[n], p = ballAt(n, state.t), r = ballR(c);
+      let X = sx(p.x), Y = sy(p.y);
+      const landed = p.stopped && !collide;
+      if (landed) Y = sy(0) - r;
+      if (!p.stopped) {
+        drawVel(X, Y, p.vx, p.vy, C[n], state.show.acc ? 'acc' : true);
+        if (state.show.acc) drawAcc(X, Y, p.vx, p.vy);
+      }
+      drawBallDisc(X, Y, r, C[n], 1);
+    }
+    if (collide && state.t >= state.collideT - 1e-9) { const p = ballAt('A', state.collideT); drawBurst(sx(p.x), sy(p.y)); }
+  } else if (!launchHidden()) {
+    for (const n of cannons()) {
+      const c = state[n], f = fOf(n);
+      drawVel(sx(c.x0), sy(c.h), f.vx, f.vy, C[n], true);
+    }
+  }
+}
+
+/* ---------------- loop ---------------- */
+let lastTs = null;
+function frame(ts) {
+  const dt = lastTs == null ? 0 : Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (state.phase === 'running') { step(dt); updateLive(); dirty = true; }
+  if (lerpView()) dirty = true;
+  if (dirty) { draw(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- events ---------------- */
+/* ---------------- lab questions ---------------- */
+const BASE_A = { v: 15, theta: 45, dir: 1, x0: 0, h: 0, m: 5 };
+const BASE_B = { v: 15, theta: 45, dir: 1, x0: 10, h: 0, m: 5 };
+const BASE_SHOW = { v: true, comp: true, labels: true, acc: false, snap: 0.5, snapArrows: false, shadows: false, preview: false };
+const landVy = f => f.vy - state.g * f.tAir;
+const METRICS = {
+  m: ['Mass (kg)', c => f1(c.m)],
+  v: ['Launch speed (m/s)', c => f1(c.v)],
+  theta: ['Launch angle (°)', c => f1(c.theta)],
+  h: ['Launch height (m)', c => f1(c.h)],
+  vx: [`${VX} at launch (m/s)`, (c, f) => f1(f.vx)],
+  vy: [`${VY} at launch (m/s)`, (c, f) => f1(f.vy)],
+  vxTop: [`${VX} at the top (m/s)`, (c, f) => f.vy > 0 ? f1(f.vx) : '—'],
+  vyTop: [`${VY} at the top (m/s)`, (c, f) => f.vy > 0 ? f1(0) : '—'],
+  spTop: ['Speed at the top (m/s)', (c, f) => f.vy > 0 ? f1(Math.abs(f.vx)) : '—'],
+  tpeak: ['Time to max height (s)', (c, f) => f2(f.tPeak)],
+  peak: ['Max altitude (m)', (c, f) => f1(f.peak)],
+  tair: ['Time in the air (s)', (c, f) => f2(f.tAir)],
+  tdown: ['Time coming down (s)', (c, f) => f2(f.tAir - f.tPeak)],
+  range: ['Range (m)', (c, f) => f1(f.range)],
+  vyland: [`${VY} just before landing (m/s)`, (c, f) => f1(landVy(f))],
+  spland: ['Speed just before landing (m/s)', (c, f) => f1(Math.hypot(f.vx, landVy(f)))],
+  vxland: [`${VX} just before landing (m/s)`, (c, f) => f1(f.vx)],
+  tmeet: ['Balls meet at t (s)', () => state.collideT != null ? f2(state.collideT) : '—'],
+  x0: ['Horizontal position (m)', c => f1(c.x0)],
+  dx: ['Horizontal distance to the target (m)', c => f1(Math.abs(state.target.x - c.x0))],
+  dxf: ['Horizontal distance to the target (m)', c => f1(Math.abs(state.floor.x - c.x0))],
+  thit: ['Time to reach the target (s)', (c, f) => f2(f.tPeak)],
+  rise: ['Height it rises to the target (m)', c => f1(state.target.y - c.h)],
+  tback: ['Back at launch height, going down, at t (s)', (c, f) => c.h > 0 && f.vy > 0 ? f2(2 * f.tPeak) : '—'],
+  vyback: [`${VY} passing launch height going down (m/s)`, (c, f) => c.h > 0 && f.vy > 0 ? f1(-f.vy) : '—'],
+  tbelow: ['Time from launch height down to the floor (s)', (c, f) => c.h > 0 ? f2(f.vy > 0 ? f.tAir - 2 * f.tPeak : f.tAir) : '—'],
+  ymeet: ['Height where they meet (m)', () => state.collideT != null ? f1(ballAt('A', state.collideT).y) : '—'],
+};
+const QUESTIONS = [
+  { id: 'c1', title: 'Cluster 1: Does mass matter?', mode: 'one',
+    predict: 'A 20 kg ball and a 1 kg ball are fired at the same speed and angle. Which lands first? Which goes farther?',
+    setup: 'One cannon on the ground fires at 15 m/s and 45°. Each run changes only the mass.',
+    A: { v: 15, theta: 45, h: 0 }, cols: ['m', 'tair', 'range', 'peak'],
+    runs: [{ label: '1 kg', A: { m: 1 } }, { label: '10 kg', A: { m: 10 } }, { label: '20 kg', A: { m: 20 } }],
+    qs: [[7, 'What changed when you changed the mass?'],
+      [8, 'Gravity pulls harder on the 20 kg ball than on the 1 kg ball. Why doesn’t the 20 kg ball fall faster? Hint: a heavier ball is also harder to speed up.']] },
+  { id: 'c2', title: 'Cluster 2: Does sideways speed change the fall time?', mode: 'one',
+    predict: 'A cannon on a tower fires a ball straight sideways. If you fire it faster, does the ball stay in the air longer, shorter, or the same?',
+    setup: 'One cannon on a 20 m tower, aimed level (0°). The first four runs change only the launch speed. At 0 m/s the ball just drops.',
+    A: { v: 0, theta: 0, h: 20 }, cols: ['v', 'h', 'tair', 'range', 'vyland'],
+    runs: [{ label: '0 m/s', A: { v: 0 } }, { label: '5 m/s', A: { v: 5 } }, { label: '10 m/s', A: { v: 10 } }, { label: '20 m/s', A: { v: 20 } },
+      { label: '40 m/s (question 10)', A: { v: 40 } }, { label: '10 m/s from 5 m up (question 11)', A: { v: 10, h: 5 } }],
+    qs: [[9, 'Did firing the ball sideways faster change its time in the air? What did it change?'],
+      [10, 'Predict the time in the air at 40 m/s and write it here. Then run “40 m/s” to test it.'],
+      [11, 'Run “10 m/s from 5 m up,” which changes only the launch height. What happens to the time in the air?'],
+      [12, 'Finish the sentence: The time a ball takes to fall depends on… but not on…']] },
+  { id: 'c3', title: 'Cluster 3: What happens at the top?', mode: 'one',
+    predict: 'At the very top of its path, is the ball’s speed zero? Is its acceleration zero? After the ball leaves the cannon, what forces act on it?',
+    setup: 'One cannon on the ground fires at 20 m/s and 30° in slow motion, with the g arrow on. The lab pauses at the top; press the space bar to finish. The row appears when the ball lands.',
+    A: { v: 20, theta: 30, h: 0 }, pause: true, speed: 0.25, show: { acc: true }, cols: ['vx', 'vy', 'v', 'vxTop', 'vyTop', 'spTop'],
+    runs: [{ label: 'Launch (pauses at the top)' }],
+    qs: [[13, 'Is the ball’s velocity zero at the top? Which part of it is zero, and which part is not?'],
+      [14, 'Watch the g arrow during the whole flight. Does it change size or direction? Is the acceleration ever zero, even at the top?'],
+      [15, 'On paper, draw a free-body diagram of the ball at three moments: just after it leaves the cannon, at the top, and just before it lands. Is there a forward force from the cannon? Explain.']] },
+  { id: 'c4', title: 'Cluster 4: Going up vs. coming down', mode: 'one',
+    predict: 'Does a ball take the same time going up as it does coming down?',
+    setup: 'One cannon fires at 20 m/s and 30°. The first run is from the ground; the second changes only the launch height, to 15 m.',
+    A: { v: 20, theta: 30 }, cols: ['h', 'tpeak', 'tair', 'tdown', 'v', 'spland'],
+    runs: [{ label: 'From the ground', A: { h: 0 } }, { label: 'From 15 m up', A: { h: 15 } }],
+    qs: [[16, 'From the ground, compare the time going up with the time coming down. Then compare the launch speed with the landing speed.'],
+      [17, 'From 15 m up, do those two patterns still hold? Why not?']] },
+  { id: 'c5', title: 'Cluster 5: Which angle goes farthest?', mode: 'one', traces: true, fixedView: { x0: 0, x1: 49, y1: 35 },
+    predict: 'Which launch angle sends a ball the farthest? Is it always that angle?',
+    setup: 'One cannon fires at 18 m/s. Each run changes only the angle. The last three runs fire from a 20 m tower. The screen stays the same size for every run, and each run leaves its path behind (dashed for the tower runs) so you can compare ranges.',
+    A: { v: 18, h: 0 }, cols: ['theta', 'h', 'range', 'tair', 'peak'],
+    runs: [15, 30, 45, 60, 75].map((a, i) => ({ label: a + '°', tag: a + '°', tc: i, A: { theta: a, h: 0 } }))
+      .concat([30, 45, 60].map((a, i) => ({ label: a + '° from 20 m up', tag: a + '° tower', tc: i + 1, dash: true, A: { theta: a, h: 20 } }))),
+    qs: [[18, 'Which angle went farthest from the ground? Which angles tied? What do the angles in each tied pair add up to?'],
+      [19, 'Did the ball that stayed in the air longest also go farthest? Why not?'],
+      [20, 'Look at the three runs from the 20 m tower. Which angle goes farthest now?']] },
+  { id: 'c7', title: 'Cluster 6: Same horizontal velocity', mode: 'two', lock: 'vx',
+    predict: 'Two balls leave the ground with the same sideways speed, one fired low and one fired steeply. Will one ball get ahead of the other sideways?',
+    setup: 'Cannon A fires at 15 m/s and 30°. Cannon B fires at 60° from the same spot, with its speed set so its vx matches A’s. Snapshots every 0.5 s; slow motion.',
+    A: { v: 15, theta: 30, x0: 0, h: 0 }, B: { theta: 60, x0: 0, h: 0 }, speed: 0.25, cols: ['v', 'theta', 'vx', 'tair', 'range'],
+    runs: [{ label: 'Launch both' }],
+    qs: [[21, 'While both balls are in the air, where is ball B compared with ball A? Why do they stay lined up that way?', 'q23'],
+      [22, 'Both balls have the same vx, but B goes about three times as far. Why?', 'q24']] },
+  { id: 'c8', title: 'Cluster 7: Same vertical velocity', mode: 'two', lock: 'vy',
+    predict: 'Two balls leave the ground with the same vertical velocity but different launch angles. Do they rise to the same height? Do they stay in the air for the same time? Do they land in the same place?',
+    setup: 'Cannon A fires at 20 m/s and 70°. Cannon B fires at 30°, 5 m to the right, with its speed set so its vertical velocity matches A’s. Both cannons sit on the ground.',
+    A: { v: 20, theta: 70, x0: 0, h: 0 }, B: { theta: 30, x0: 5, h: 0 }, cols: ['h', 'vy', 'tpeak', 'tair', 'tdown', 'range'],
+    runs: [{ label: 'Both on the ground' }],
+    qs: [[23, 'With both cannons on the ground, the balls rise to the same height. What else turned out the same? Which ball went farther, and why?', 'q25']] },
+  { id: 'c8b', title: 'Cluster 8: Same maximum altitude, different initial heights', mode: 'two', lock: 'peak',
+    predict: 'Ball B starts on a tower, but both balls rise to the same maximum height. Which ball stays in the air longer? Do they take the same time to fall from the top back to the ground?',
+    setup: 'Cannon A fires from the ground at 20 m/s and 70°. Cannon B sits on a tower 5 m to the right and fires at 30°, with its speed set so it rises exactly as high as A. Each run uses a taller tower.',
+    A: { v: 20, theta: 70, x0: 0, h: 0 }, B: { theta: 30, x0: 5, h: 10 }, cols: ['h', 'vy', 'tpeak', 'tair', 'tdown', 'range'],
+    runs: [{ label: 'B on a 10 m tower', B: { h: 10 } }, { label: 'B on a 15 m tower', B: { h: 15 } }],
+    qs: [[24, 'Which ball reaches its highest point sooner? Compare the time coming down for both balls in both runs. Why is it the same?', 'q26']] },
+  { id: 'c9', title: 'Cluster 9: Same launch, different heights', mode: 'two', lock: 'speedangle',
+    predict: 'Two cannons fire the same way, one from the ground and one from a 20 m tower. Which ball reaches its highest point first? Which lands faster?',
+    setup: 'Both cannons fire at 18 m/s and 45°. Cannon A is on the ground; Cannon B is on a 20 m tower. The run pauses when ball B comes back down past its launch height; press the space bar to finish.',
+    A: { v: 18, theta: 45, x0: 0, h: 0 }, B: { x0: 6, h: 20 }, pauseBack: true, cols: ['h', 'tpeak', 'tair', 'range', 'spland', 'tback', 'vyback', 'tbelow'],
+    runs: [{ label: 'Launch both (pauses when B is back at 20 m)' }],
+    qs: [[25, 'Which ball reached its highest point first? Why?', 'q27'],
+      [26, 'Which ball stayed in the air longer, went farther, and landed faster? Explain using what you found in Cluster 4.', 'q28'],
+      [27, 'The run pauses when ball B comes back down past its launch height (20 m). Note the time this happens and B’s vy at that moment. What is ball A doing at that same instant? Then use the table to note how long ball B takes to travel, moving downward, from its launch height to the floor.', 'q28a'],
+      [28, 'A ball dropped from 20 m takes 2.02 s to reach the floor (Cluster 2), but ball B covers that same 20 m in about 1.10 s. Why is ball B so much faster? Hint: compare B’s vy as it passes its launch height with its vy at launch.', 'q28b']] },
+  { id: 'c11', title: 'Cluster 10: Same launch speed, three angles from a tower', mode: 'one', traces: true, fixedView: { x0: 0, x1: 38, y1: 26 },
+    predict: 'The cannon on a 20 m tower fires at the same speed three ways: level (0°), 30° below level, and 30° above level. Before you run anything, rank the three shots from largest to smallest for each quantity below. Write “tie” if you think two are equal, and explain why.',
+    predicts: [['predVy', 'Size of vy just before hitting the ground (ignore the minus sign):'], ['predVx', 'vx just before hitting the ground:'], ['predSp', 'Total speed just before hitting the ground:']],
+    setup: 'One cannon on a 20 m tower fires at 15 m/s. Each run changes only the launch angle. The screen stays the same size for every run, and each run leaves its path behind so you can compare them.',
+    A: { v: 15, theta: 0, x0: 0, h: 20 }, cols: ['theta', 'vx', 'vy', 'tair', 'vxland', 'vyland', 'spland'],
+    runs: [{ label: '0° (level)', tag: '0°', tc: 0, A: { theta: 0 } }, { label: '−30° (30° below level)', tag: '−30°', tc: 3, A: { theta: -30 } }, { label: '+30° (30° above level)', tag: '+30°', tc: 2, A: { theta: 30 } }],
+    qs: [[29, 'Use your data to rank the size of vy just before hitting the ground, largest first (ignore the minus sign). Which shots tie? Why? Hint: think about the 30°-above shot as it comes back down past the top of the tower.', 'q31'],
+      [30, 'Rank vx just before hitting the ground, largest first. Which shots tie? Why is each one the same as its vx at launch?', 'q32'],
+      [31, 'Rank the total speed just before hitting the ground. What do you notice? Why does this happen even though the three balls took different paths and different amounts of time?', 'q33']] },
+  { id: 'c12', title: 'Cluster 11: Same target at the top of both paths', mode: 'two', lock: 'target',
+    predict: 'Both cannons aim themselves so the top of each path is right at a target 15 m over and 20 m up. Cannon A sits at 0 m and Cannon B at 10 m, both on the ground. Before you launch, answer each question below with A, B, or “the same,” and explain why.',
+    predicts: [['predHit', 'Which cannonball hits the target first?'], ['predVy', 'Which cannonball has the greater vertical velocity (vy) at launch?'], ['predVx', 'Which cannonball has the greater horizontal velocity (vx)?'], ['predAng', 'Which cannon has the greater launch angle?']],
+    setup: 'Target: 15 m over, 20 m up. Cannon A is at 0 m and Cannon B is at 10 m, both on the ground, and each sets its own speed and angle. Each cannon’s aim and velocity arrows stay hidden until you launch. The lab pauses when the balls reach the target; press the space bar to finish.',
+    target: { x: 15, y: 20 }, A: { x0: 0, h: 0 }, B: { x0: 10, h: 0 }, pause: true, hideLaunch: true, cols: ['x0', 'dx', 'v', 'theta', 'vx', 'vy', 'thit'],
+    runs: [{ label: 'Launch both (pauses at the target)' }],
+    qs: [[32, 'Which ball reached the target first? Use the “Time to reach the target” column, and explain why.'],
+      [33, 'Compare vy at launch for the two balls. Why do they have to be the same if both balls rise 20 m to the target?'],
+      [34, 'Which ball has the greater vx? Explain using the horizontal distance each ball has to cover and the time it has to do it.']] },
+  { id: 'c13', title: 'Cluster 12: Same target, different launch heights', mode: 'two', lock: 'target',
+    predict: 'Both cannons aim themselves so the top of each path is right at a target 15 m over and 20 m up. Cannon A sits on the ground at 0 m; Cannon B sits at 0 m on a 10 m tower. Before you launch, answer each question below with A, B, or “the same,” and explain why.',
+    predicts: [['predHit', 'Which cannonball hits the target first?'], ['predVy', 'Which cannonball has the greater vertical velocity (vy) at launch?'], ['predVx', 'Which cannonball has the greater horizontal velocity (vx)?'], ['predAng', 'Which cannon has the greater launch angle?']],
+    setup: 'Target: 15 m over, 20 m up. Cannon A is on the ground at 0 m; Cannon B is on a 10 m tower, also at 0 m. Each sets its own speed and angle. Each cannon’s aim and velocity arrows stay hidden until you launch. The lab pauses each time a ball reaches the target; press the space bar to continue.',
+    target: { x: 15, y: 20 }, A: { x0: 0, h: 0 }, B: { x0: 0, h: 10 }, pause: true, hideLaunch: true, cols: ['h', 'rise', 'dx', 'v', 'theta', 'vx', 'vy', 'thit'],
+    runs: [{ label: 'Launch both (pauses at the target)' }],
+    qs: [[35, 'Which ball reached the target first? Use the “Time to reach the target” column, and explain why.'],
+      [36, 'Compare vy at launch for the two balls. Explain using how high each ball has to rise to reach the target.'],
+      [37, 'Which ball has the greater vx? Explain using the horizontal distance each ball has to cover and the time it has to do it.']] },
+  { id: 'c14', title: 'Cluster 13: Same floor target, same landing time', mode: 'two', lock: 'floortime',
+    predict: 'Cannon A sits at 0 m and Cannon B at 10 m, both on the ground. Each aims itself so its ball lands on a floor target at the 40 m mark, and both balls land at the same instant. Before you launch, answer each question below with A, B, or “the same,” and explain why.',
+    predicts: [['predVy', 'Which cannonball has the greater vertical velocity (vy) at launch?'], ['predVx', 'Which cannonball has the greater horizontal velocity (vx)?'], ['predAng', 'Which cannon has the greater launch angle?']],
+    setup: 'Floor target at 40 m. Cannon A is at 0 m and Cannon B is at 10 m, both on the ground. Each sets its own speed and angle so both balls land on the target at the same time. Each cannon’s aim and velocity arrows stay hidden until you launch. The lab pauses when the balls reach their highest points; press the space bar to finish.',
+    floor: { x: 40 }, landT: 3, A: { x0: 0, h: 0 }, B: { x0: 10, h: 0 }, pause: true, hideLaunch: true, cols: ['x0', 'dxf', 'v', 'theta', 'vx', 'vy', 'tpeak', 'tair'],
+    runs: [{ label: 'Launch both (pauses at the highest points)' }],
+    qs: [[38, 'Compare vy at launch for the two balls. Both balls land at the same time. Why does that mean their vy has to be the same?'],
+      [39, 'Which ball has the greater vx? Explain using the horizontal distance each ball has to cover and the time it has to do it.'],
+      [40, 'Which cannon has the greater launch angle? Explain using vx and vy: if two balls have the same vy, how does a smaller vx change the launch angle?']] },
+];
+const LAB_KEY = 'cannon-lab-questions-v1';
+let labStore = { answers: {}, results: {}, name: '' };
+try { const s = localStorage.getItem(LAB_KEY); if (s) { const o = JSON.parse(s); if (o && typeof o === 'object') labStore = Object.assign(labStore, o); } } catch (e) {}
+let labSaveT = null;
+function saveLab() { clearTimeout(labSaveT); labSaveT = setTimeout(() => { try { localStorage.setItem(LAB_KEY, JSON.stringify(labStore)); } catch (e) {} }, 300); }
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const plain = s => String(s).replace(/<[^>]+>/g, '');
+function ansOf(Q) { return labStore.answers[Q.id] || (labStore.answers[Q.id] = {}); }
+function rowsOf(Q) { return Q.rows || (Q.mode === 'two' ? ['A', 'B'] : ['A']); }
+QUESTIONS.forEach((Q, i) => {
+  const o = document.createElement('option'); o.value = String(i);
+  o.textContent = `${i + 1}. ${Q.title.replace(/^Cluster \d+( \(part \d\))?: /, '')}${Q.mode ? (Q.mode === 'one' ? ' (one cannon)' : ' (two cannons)') : ''}`;
+  $('labSel').append(o);
+});
+function applyRun(qi, ri) {
+  const Q = QUESTIONS[qi], R = Q.runs[ri] || {};
+  state.mode = Q.mode; state.lock = Q.lock || 'none'; state.adjust = Q.adjust || 'speed'; state.aim = 'none';
+  Object.assign(state.A, BASE_A, Q.A || {}, R.A || {});
+  Object.assign(state.B, BASE_B, Q.B || {}, R.B || {});
+  if (Q.target) Object.assign(state.target, Q.target);
+  if (Q.floor) Object.assign(state.floor, Q.floor);
+  if (Q.landT) state.landT = Q.landT;
+  state.pauseAtPeaks = !!(R.pause != null ? R.pause : Q.pause);
+  state.pauseBack = !!(R.pauseBack != null ? R.pauseBack : Q.pauseBack);
+  state.hideLaunch = !!Q.hideLaunch;
+  state.fixedView = Q.fixedView || null;
+  state.labRun = ri;
+  recompute();
+  markRunButtons(); renderLabTable();
+}
+function runLab(ri) {
+  const Q = QUESTIONS[state.labQ];
+  applyRun(state.labQ, ri);
+  if (!state.lockOk) {
+    (labStore.results[Q.id] = labStore.results[Q.id] || {})[ri] = { note: plain(state.lockHtml) };
+    saveLab(); renderLabTable(); return;
+  }
+  launch();
+}
+function traceOf(Q, ri) {
+  const R = Q.runs[ri], c = Object.assign({}, BASE_A, Q.A || {}, R.A || {}), f = flight(c);
+  return { ri, g: state.g, x0: c.x0, h: c.h, vx: f.vx, vy: f.vy, tAir: f.tAir, peak: f.peak, xPeak: f.xPeak, range: f.range, xLand: f.xLand, tc: R.tc || 0, dash: !!R.dash, tag: R.tag || R.label };
+}
+function initTraces(Q) {
+  state.traces = Q.traces ? {} : null;
+  if (!Q.traces) return;
+  const res = labStore.results[Q.id] || {};
+  Q.runs.forEach((R, ri) => { if (res[ri] && !res[ri].note) state.traces[ri] = traceOf(Q, ri); });
+  dirty = true;
+}
+function recordRun() {
+  const Q = QUESTIONS[state.labQ];
+  if (!Q || !Q.runs[state.labRun]) return;
+  const rows = rowsOf(Q).map(n => ({ n, vals: Q.cols.map(k => METRICS[k][1](state[n], fOf(n))) }));
+  (labStore.results[Q.id] = labStore.results[Q.id] || {})[state.labRun] = { rows };
+  if (Q.traces) { state.traces = state.traces || {}; state.traces[state.labRun] = traceOf(Q, state.labRun); }
+  saveLab(); renderLabTable();
+}
+function markRunButtons() {
+  for (const b of $('labRuns').querySelectorAll('[data-ri]')) b.setAttribute('aria-pressed', String(+b.dataset.ri === state.labRun));
+}
+function renderLabTable() {
+  const Q = QUESTIONS[state.labQ];
+  if (!Q || !Q.runs.length) return;
+  const who = rowsOf(Q), two = who.length > 1, res = labStore.results[Q.id] || {};
+  let h = `<thead><tr><th scope="col">Run</th>${two ? '<th scope="col">Cannon</th>' : ''}${Q.cols.map(k => `<th scope="col">${METRICS[k][0]}</th>`).join('')}</tr></thead><tbody>`;
+  Q.runs.forEach((R, ri) => {
+    const d = res[ri], cur = ri === state.labRun ? ' class="cur"' : '';
+    if (d && d.note) { h += `<tr${cur}><th scope="row">${esc(R.label)}</th>${two ? '<td></td>' : ''}<td class="note" colspan="${Q.cols.length}">${esc(d.note)}</td></tr>`; return; }
+    who.forEach((n, j) => {
+      const vals = d && d.rows && d.rows[j] && d.rows[j].vals.length === Q.cols.length ? d.rows[j].vals : Q.cols.map(() => '—');
+      h += `<tr${cur}><th scope="row">${j === 0 ? esc(R.label) : ''}</th>${two ? `<td><span class="dot" style="background:var(--${n})"></span>${n}</td>` : ''}${vals.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`;
+    });
+  });
+  $('labTable').innerHTML = h + '</tbody>';
+}
+function renderLab() {
+  const Q = QUESTIONS[state.labQ], A = ansOf(Q);
+  $('labSel').value = String(state.labQ);
+  $('labPrev').disabled = state.labQ === 0;
+  $('labNext').disabled = state.labQ === QUESTIONS.length - 1;
+  $('labQTitle').textContent = Q.title;
+  $('labSetup').textContent = Q.setup || '';
+  $('labSetup').hidden = !Q.setup;
+  $('labPredBox').hidden = !Q.predict;
+  $('labCheckBox').hidden = !Q.predict;
+  $('labPredQ').textContent = Q.predict || '';
+  $('labPred').value = A.pred || '';
+  $('labPred').hidden = !!Q.predicts;
+  const pl = $('labPredList'); pl.textContent = '';
+  if (Q.predicts) for (const [k, t] of Q.predicts) {
+    const d = el('div', 'pl'), lab = el('label'), ta = el('textarea'), id = `pred-${Q.id}-${k}`;
+    lab.htmlFor = id; lab.textContent = t; ta.id = id; ta.rows = 2; ta.value = A[k] || '';
+    ta.addEventListener('input', () => { ansOf(Q)[k] = ta.value; saveLab(); });
+    d.append(lab, ta); pl.append(d);
+  }
+  $('labCheck').value = A.check || '';
+  $('labRun').hidden = !Q.runs.length;
+  const runs = $('labRuns'); runs.textContent = '';
+  Q.runs.forEach((R, ri) => {
+    const b = el('button', 'btn sm'); b.type = 'button'; b.textContent = R.label; b.dataset.ri = String(ri);
+    b.addEventListener('click', () => runLab(ri)); runs.append(b);
+  });
+  if (Q.runs.length) {
+    const r = el('button', 'btn sm ghost'); r.type = 'button'; r.textContent = 'Restart this run';
+    r.addEventListener('click', () => runLab(state.labRun)); runs.append(r);
+    if (Q.traces) {
+      const c = el('button', 'btn sm ghost'); c.type = 'button'; c.textContent = 'Clear traces';
+      c.addEventListener('click', () => { state.traces = {}; dirty = true; }); runs.append(c);
+    }
+  }
+  markRunButtons(); renderLabTable();
+  const list = $('labQList'); list.textContent = '';
+  for (const [n, text, key0] of Q.qs) {
+    const key = key0 || 'q' + n;
+    const d = el('div', 'lq'), lab = el('label'), id = `ans-${Q.id}-${n}`, b = el('b'), ta = el('textarea');
+    lab.htmlFor = id; b.textContent = n + '.'; lab.append(b, ' ' + text);
+    ta.id = id; ta.rows = 3; ta.value = A[key] || '';
+    ta.addEventListener('input', () => { ansOf(Q)[key] = ta.value; saveLab(); });
+    d.append(lab, ta); list.append(d);
+  }
+  $('labName').value = labStore.name || '';
+}
+function selectQuestion(i, push) {
+  state.labQ = clamp(i, 0, QUESTIONS.length - 1);
+  const Q = QUESTIONS[state.labQ];
+  if (Q.runs.length) {
+    Object.assign(state.show, BASE_SHOW, Q.show || {});
+    state.speed = Q.speed || 1;
+    state.vsetting = Q.vscale || 'auto';
+    applyRun(state.labQ, 0);
+  }
+  initTraces(Q);
+  renderLab(); syncUI();
+  if (push && location.hash !== '#q' + (state.labQ + 1)) location.hash = 'q' + (state.labQ + 1);
+}
+function buildCopyText() {
+  const L = ['Two-Cannon Projectile Lab: Lab questions', 'Name: ' + (labStore.name || ''), ''];
+  for (const Q of QUESTIONS) {
+    const A = labStore.answers[Q.id] || {};
+    L.push(Q.title);
+    if (Q.predict) {
+      L.push('Predict: ' + Q.predict);
+      if (Q.predicts) for (const [k, t] of Q.predicts) L.push(`  ${t} ${A[k] || ''}`);
+      else L.push('My prediction: ' + (A.pred || ''));
+    }
+    if (Q.runs.length) {
+      const who = rowsOf(Q), two = who.length > 1, res = labStore.results[Q.id] || {};
+      L.push('Results:');
+      L.push('  ' + ['Run'].concat(two ? ['Cannon'] : [], Q.cols.map(k => plain(METRICS[k][0]))).join(' | '));
+      Q.runs.forEach((R, ri) => {
+        const d = res[ri];
+        if (d && d.note) { L.push(`  ${R.label} | ${d.note}`); return; }
+        who.forEach((n, j) => {
+          const vals = d && d.rows && d.rows[j] && d.rows[j].vals.length === Q.cols.length ? d.rows[j].vals : Q.cols.map(() => '—');
+          L.push('  ' + [R.label].concat(two ? [n] : [], vals).join(' | '));
+        });
+      });
+    }
+    for (const [n, text, key0] of Q.qs) { L.push(`${n}. ${text}`); L.push('Answer: ' + (A[key0 || 'q' + n] || '')); }
+    if (Q.predict) L.push('Check my prediction: ' + (A.check || ''));
+    L.push('');
+  }
+  return L.join('\n');
+}
+let freeSnap = null;
+function enterLab() {
+  freeSnap = JSON.parse(JSON.stringify({ mode: state.mode, A: state.A, B: state.B, lock: state.lock, adjust: state.adjust, aim: state.aim, aimAdjust: state.aimAdjust, target: state.target, floor: state.floor, show: state.show, pauseAtPeaks: state.pauseAtPeaks, speed: state.speed, vsetting: state.vsetting }));
+  state.view = 'lab'; document.body.classList.add('lab-view');
+}
+function leaveLab() {
+  state.view = 'free'; document.body.classList.remove('lab-view');
+  const s = freeSnap; if (!s) return;
+  state.mode = s.mode; state.lock = s.lock; state.adjust = s.adjust; state.aim = s.aim; state.aimAdjust = s.aimAdjust;
+  Object.assign(state.A, s.A); Object.assign(state.B, s.B); Object.assign(state.target, s.target); Object.assign(state.floor, s.floor); Object.assign(state.show, s.show);
+  state.pauseAtPeaks = s.pauseAtPeaks; state.speed = s.speed; state.pauseBack = false; state.hideLaunch = false; state.fixedView = null; state.traces = null;
+  if (s.vsetting != null) state.vsetting = s.vsetting;
+}
+function syncDisplayControls() {
+  $('lock').value = state.lock;
+  for (const inp of document.querySelectorAll('[data-show]')) inp.checked = !!state.show[inp.dataset.show];
+  $('snapSel').value = String(state.show.snap);
+  $('pausePeaks').checked = state.pauseAtPeaks;
+  $('vSel').value = String(state.vsetting);
+  for (const o of $('speedSeg').children) o.setAttribute('aria-pressed', String(parseFloat(o.dataset.s) === state.speed));
+}
+$('labSel').addEventListener('change', e => selectQuestion(+e.target.value, true));
+$('labPrev').addEventListener('click', () => selectQuestion(state.labQ - 1, true));
+$('labNext').addEventListener('click', () => selectQuestion(state.labQ + 1, true));
+$('labPred').addEventListener('input', e => { ansOf(QUESTIONS[state.labQ]).pred = e.target.value; saveLab(); });
+$('labCheck').addEventListener('input', e => { ansOf(QUESTIONS[state.labQ]).check = e.target.value; saveLab(); });
+$('labName').addEventListener('input', e => { labStore.name = e.target.value; saveLab(); });
+$('copyAll').addEventListener('click', async () => {
+  const txt = buildCopyText(), box = $('copyBox');
+  try {
+    await navigator.clipboard.writeText(txt);
+    box.hidden = true; $('copyMsg').textContent = 'Copied. Paste it wherever your teacher asks.';
+  } catch (e) {
+    box.hidden = false; box.value = txt; box.focus(); box.select();
+    $('copyMsg').textContent = 'Copy the selected text below.';
+  }
+});
+
+$('btnLaunch').addEventListener('click', launch);
+$('btnPause').addEventListener('click', togglePause);
+$('btnReset').addEventListener('click', reset);
+for (const b of $('speedSeg').children) b.addEventListener('click', () => {
+  state.speed = parseFloat(b.dataset.s);
+  for (const o of $('speedSeg').children) o.setAttribute('aria-pressed', String(o === b));
+});
+$('pausePeaks').addEventListener('change', e => { state.pauseAtPeaks = e.target.checked; });
+$('lock').addEventListener('change', e => { state.lock = e.target.value; recompute(); });
+$('aim').addEventListener('change', e => { state.aim = e.target.value; recompute(); });
+for (const b of $('aimAdjSeg').children) b.addEventListener('click', () => { state.aimAdjust = b.dataset.aadj; recompute(); });
+const MODE_HASH = { one: 'one-cannon', two: 'two-cannons' };
+function routeFromHash() {
+  const h = location.hash.slice(1), m = /^q(\d+)$/.exec(h);
+  if (m && +m[1] >= 1 && +m[1] <= QUESTIONS.length) return { view: 'lab', q: +m[1] - 1 };
+  if (h === 'lab-questions') return { view: 'lab', q: state.labQ };
+  return { view: 'free', mode: h === 'one-cannon' ? 'one' : 'two' };
+}
+function applyRoute(r) {
+  if (r.view === 'lab') {
+    const entering = state.view !== 'lab';
+    if (entering) enterLab();
+    if (entering || r.q !== state.labQ) selectQuestion(r.q, false);
+    return;
+  }
+  if (state.view === 'lab') { leaveLab(); state.mode = r.mode; recompute(); return; }
+  if (state.mode !== r.mode) { state.mode = r.mode; recompute(); }
+}
+for (const b of document.querySelectorAll('#modeTabs [role=tab]')) b.addEventListener('click', () => {
+  const m = b.dataset.mode, h = m === 'lab' ? 'q' + (state.labQ + 1) : MODE_HASH[m];
+  if (location.hash !== '#' + h) location.hash = h;
+  else applyRoute(routeFromHash());
+});
+window.addEventListener('hashchange', () => applyRoute(routeFromHash()));
+$('modeTabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tabs = [...document.querySelectorAll('#modeTabs [role=tab]')];
+  const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+  const j = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+  tabs[j].click(); tabs[j].focus(); e.preventDefault();
+});
+for (const b of $('adjSeg').children) b.addEventListener('click', () => { state.adjust = b.dataset.adj; recompute(); });
+for (const inp of document.querySelectorAll('[data-show]')) inp.addEventListener('change', () => { state.show[inp.dataset.show] = inp.checked; dirty = true; });
+$('snapSel').addEventListener('change', e => { state.show.snap = parseFloat(e.target.value); dirty = true; });
+$('gSel').addEventListener('change', e => { state.g = parseFloat(e.target.value); recompute(); });
+$('vSel').addEventListener('change', e => {
+  state.vsetting = e.target.value === 'auto' ? 'auto' : parseFloat(e.target.value);
+  updateViewTarget(); setArrowScale();
+  dirty = true;
+});
+const RUN_BTNS = new Set(['btnLaunch', 'btnPause', 'btnReset', 'soundBtn']);
+function isRunBtn(t) { return !!t && (RUN_BTNS.has(t.id) || !!(t.closest && t.closest('#labRuns'))); }
+function spaceToggles(t) {
+  if (isRunBtn(t)) return true;
+  const tag = (t && t.tagName || '').toLowerCase();
+  if (tag === 'input') return t.type === 'range';
+  return !['select', 'textarea', 'button', 'option'].includes(tag);
+}
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' && e.key !== ' ') return;
+  if (!spaceToggles(e.target)) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (state.phase === 'running' || state.phase === 'paused') togglePause(); else launch();
+});
+document.addEventListener('keyup', e => {
+  if ((e.code === 'Space' || e.key === ' ') && isRunBtn(e.target)) e.preventDefault();
+});
+
+function localPt(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function hitTest(x, y) {
+  if (state.view === 'lab') return null;
+  let best = null, bd = 24;
+  if (airTargetOn()) { const d = Math.hypot(x - sx(state.target.x), y - sy(state.target.y)); if (d < 22) { best = { kind: 'target' }; bd = d; } }
+  if (floorTargetOn()) { const d = Math.hypot(x - sx(state.floor.x), y - sy(0)); if (d < 22) { best = { kind: 'floor' }; bd = d; } }
+  for (const n of cannons()) {
+    const c = state[n], d = Math.hypot(x - sx(c.x0), y - sy(c.h) - 2);
+    if (d < bd) { best = { kind: 'cannon', n }; bd = d; }
+  }
+  return best;
+}
+cv.addEventListener('pointerdown', e => {
+  const { x, y } = localPt(e), hit = hitTest(x, y);
+  if (!hit) return;
+  e.preventDefault();
+  const obj = hit.kind === 'target' ? state.target : hit.kind === 'floor' ? state.floor : state[hit.n];
+  const ox = hit.kind === 'cannon' ? obj.x0 : obj.x, oy = hit.kind === 'cannon' ? obj.h : hit.kind === 'target' ? obj.y : 0;
+  dragging = Object.assign(hit, { dx: wx(x) - ox, dy: wy(y) - oy });
+  cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing';
+});
+cv.addEventListener('pointermove', e => {
+  const { x, y } = localPt(e);
+  if (!dragging) { cv.style.cursor = hitTest(x, y) ? 'grab' : ''; return; }
+  const r2 = v => Math.round(v * 2) / 2;
+  const nx = r2(wx(x) - dragging.dx), ny = r2(wy(y) - dragging.dy);
+  if (dragging.kind === 'floor') state.floor.x = clamp(nx, 0, 150);
+  else if (dragging.kind === 'target') { state.target.x = clamp(nx, 0, 120); state.target.y = clamp(ny, 1, 60); }
+  else { const c = state[dragging.n]; c.x0 = clamp(nx, 0, 100); c.h = clamp(ny, 0, 50); }
+  recompute();
+});
+const endDrag = () => { if (!dragging) return; dragging = null; cv.style.cursor = ''; updateViewTarget(); dirty = true; };
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* ---------------- this lab's PDF ---------------- */
+const TC_KEY = 'two-cannon-lab-questions';
+const said = v => String(v == null ? '' : v).trim();
+// what the student has done on one cluster
+function clusterWork(Q) {
+  const A = labStore.answers[Q.id] || {}, res = labStore.results[Q.id] || {};
+  const runs = Q.runs.filter((R, ri) => res[ri]).length;
+  const qn = Q.qs.filter(([n, , k]) => said(A[k || 'q' + n])).length;
+  const pred = Q.predicts ? Q.predicts.some(([k]) => said(A[k])) : said(A.pred) !== '';
+  return { A, res, runs, qn, pred, any: runs > 0 || qn > 0 || pred || said(A.check) !== '' };
+}
+async function buildPdfSpec() {
+  const name = said(labStore.name);
+  const date = new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+  const W = QUESTIONS.map(clusterWork);
+  const B = [];
+  B.push({ t: 'title', text: 'Two-Cannon Projectile Lab', sub: 'Lab questions: predictions, run data and answers' });
+  B.push({ t: 'meta', rows: [['Name', name || '________________', true], ['Date', date, true],
+    ['Clusters started', `${W.filter(w => w.any).length} of ${QUESTIONS.length}`],
+    ['Questions answered', `${W.reduce((s, w) => s + w.qn, 0)} of ${QUESTIONS.reduce((s, Q) => s + Q.qs.length, 0)}`],
+    ['Runs recorded', `${W.reduce((s, w) => s + w.runs, 0)} of ${QUESTIONS.reduce((s, Q) => s + Q.runs.length, 0)}`]] });
+  B.push({ t: 'table', head: ['Cluster', 'Prediction', 'Runs', 'Questions'], cols: [0.52, 0.16, 0.14, 0.18],
+    rows: QUESTIONS.map((Q, i) => [Q.title, !Q.predict ? '-' : W[i].pred ? 'written' : 'blank', `${W[i].runs} of ${Q.runs.length}`, `${W[i].qn} of ${Q.qs.length}`]) });
+  QUESTIONS.forEach((Q, i) => {
+    const w = W[i]; if (!w.any) return;
+    const m = /^(Cluster \d+):\s*(.*)$/.exec(Q.title) || [null, 'Cluster', Q.title];
+    B.push({ t: 'newpage' }, { t: 'h2', eyebrow: `${m[1]} · ${Q.mode === 'one' ? 'one cannon' : 'two cannons'}`, text: m[2] });
+    if (Q.setup) B.push({ t: 'p', text: Q.setup, size: 9.5, color: 'ink2', after: 8 });
+    if (Q.predict) {
+      B.push({ t: 'p', text: 'Prediction', bold: true, after: 2 }, { t: 'p', text: Q.predict, size: 9.5, color: 'ink2', after: 4 });
+      if (Q.predicts) for (const [k, t] of Q.predicts) B.push({ t: 'p', text: t, bold: true, size: 10, after: 1 }, { t: 'p', text: said(w.A[k]) || '(blank)', indent: 12, after: 5 });
+      else B.push({ t: 'p', text: said(w.A.pred) || '(blank)', indent: 12, after: 8 });
+    }
+    if (Q.runs.length) {
+      const who = rowsOf(Q), two = who.length > 1, rows = [], notes = [];
+      Q.runs.forEach((R, ri) => {
+        const d = w.res[ri];
+        if (d && d.note) { notes.push(`${R.label}: could not run. ${d.note}`); rows.push([R.label, ...(two ? [''] : []), ...Q.cols.map(() => 'see note')]); return; }
+        who.forEach((n, j) => {
+          const vals = d && d.rows && d.rows[j] && d.rows[j].vals.length === Q.cols.length ? d.rows[j].vals : Q.cols.map(() => '-');
+          rows.push([j === 0 ? R.label : '', ...(two ? [n] : []), ...vals]);
+        });
+      });
+      const lead = two ? [0.2, 0.1] : [0.22], rest = (1 - lead.reduce((a, b) => a + b, 0)) / Q.cols.length;
+      B.push({ t: 'keep', h: 90 }, { t: 'p', text: 'Run data', bold: true, after: 3 },
+        { t: 'table', head: ['Run', ...(two ? ['Cannon'] : []), ...Q.cols.map(k => plain(METRICS[k][0]))], cols: [...lead, ...Q.cols.map(() => rest)], rows, size: 8 },
+        { t: 'gap', h: 4 });
+      notes.forEach(n => B.push({ t: 'p', text: n, size: 9, color: 'warn', after: 2 }));
+      B.push({ t: 'gap', h: 6 });
+    }
+    B.push({ t: 'p', text: 'Questions', bold: true, after: 3 });
+    for (const [n, text, k] of Q.qs) B.push({ t: 'keep', h: 50 }, { t: 'p', text: `${n}. ${text}`, bold: true, size: 10, after: 2 }, { t: 'p', text: said(w.A[k || 'q' + n]) || '(blank)', indent: 12, after: 8 });
+    if (Q.predict) B.push({ t: 'keep', h: 50 }, { t: 'p', text: 'Check your prediction. Was your prediction right? Use your data to explain.', bold: true, size: 10, after: 2 },
+      { t: 'p', text: said(w.A.check) || '(blank)', indent: 12, after: 8 });
+  });
+  return { footer: `Two-Cannon Projectile Lab  ·  ${name}`, blocks: B };
+}
+PDFX.wire({ button: $('pdfBtn'), note: $('pdfNote'), title: 'Two-Cannon Projectile Lab', key: TC_KEY, getName: () => labStore.name || '', nameField: $('labName'),
+  nameMsg: 'Type your name in the box above first, so your teacher knows whose work this is.',
+  fallback: 'Use “Copy all my answers” instead.', make: buildPdfSpec });
+window.__tc = { labStore, QUESTIONS, buildPdfSpec, selectQuestion };
+
+
+const r0 = routeFromHash();
+if (r0.view === 'free') state.mode = r0.mode;
+window.lab = { state, recompute, launch, reset, flight };
+recompute();
+if (r0.view === 'lab') applyRoute(r0);
+requestAnimationFrame(frame);
+})();
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
+
+</body></html>

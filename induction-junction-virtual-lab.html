@@ -1,0 +1,1817 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Induction Junction Virtual Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EDF1F3; --grid: #DEE5E9; --surface: #FFFFFF; --surface-2: #F4F7F8;
+  --ink: #1D2A33; --ink-2: #4B5C67; --line: #C3CED5; --focus: #2C7CC0;
+  --good: #2C7A4C; --bad: #B1352B;
+  --tabletop: #E6D3B3; --tabletop-edge: #C5AB82; --wall: #F1F4F5;
+  --copper: #B8692E; --copper-dark: #7F431A; --enamel: #9C4E1F;
+  --lead-r: #C0392B; --lead-k: #2B2F33; --lead-y: #D9A21B; --lead-g: #2F8A57;
+  --metal: #B9C1C7; --metal-edge: #6F7A82; --iron: #6E7579; --iron-edge: #3E4447;
+  --pvc: #EEF0F1; --pvc-edge: #9AA4AA; --pvc-in: #DADFE2;
+  --mag-n: #C9CED2; --mag-edge: #59636B; --ceramic: #4A4F54;
+  --ruler: #EED9A4; --ruler-ink: #3B2F18;
+  --label: #34444F; --glass: rgba(205, 232, 242, 0.42); --glass-edge: #86AABA;
+  --brass: #C9A44A; --brass-dark: #8C6D22; --dial-face: #FBF7EA; --dial-ink: #2B2418;
+  --felt: #1E3A33; --felt-edge: #10241F; --felt-ink: #E6EFEA;
+  --meter: #EFBC2A; --meter-edge: #C9961A; --meter-face: #2A2E32; --lcd: #C6D2B5; --lcd-ink: #1D2818;
+  --battery: #2E3439; --battery-band: #C9A44A; --holder: #3A3F44;
+  --switch-base: #5B4632; --switch-metal: #B9C1C7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111A20; --grid: #19242B; --surface: #17222A; --surface-2: #1D2932;
+    --ink: #E1E8EC; --ink-2: #A0B0BB; --line: #2E3D47; --focus: #5AA6E4;
+    --good: #5FBF85; --bad: #E66B5E;
+    --tabletop: #5E4F3B; --tabletop-edge: #7D6A4F; --wall: #1A242B;
+    --metal: #7D8990; --metal-edge: #A9B4BB; --pvc: #39434A; --pvc-edge: #8C989F; --pvc-in: #2C353B;
+    --ruler: #D8C186; --label: #B9C7D0; --glass: rgba(110, 160, 185, 0.22); --glass-edge: #6B95A8;
+    --mag-n: #8E979D; --mag-edge: #C2CBD1;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111A20; --grid: #19242B; --surface: #17222A; --surface-2: #1D2932;
+  --ink: #E1E8EC; --ink-2: #A0B0BB; --line: #2E3D47; --focus: #5AA6E4;
+  --good: #5FBF85; --bad: #E66B5E;
+  --tabletop: #5E4F3B; --tabletop-edge: #7D6A4F; --wall: #1A242B;
+  --metal: #7D8990; --metal-edge: #A9B4BB; --pvc: #39434A; --pvc-edge: #8C989F; --pvc-in: #2C353B;
+  --ruler: #D8C186; --label: #B9C7D0; --glass: rgba(110, 160, 185, 0.22); --glass-edge: #6B95A8;
+  --mag-n: #8E979D; --mag-edge: #C2CBD1;
+  color-scheme: dark;
+}
+html { -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px; line-height: 1.45; color: var(--ink); background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px) 96px; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.top h1 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.05; letter-spacing: -0.01em; }
+.top p { margin: 4px 0 0; color: var(--ink-2); }
+
+.btn { border: 1.5px solid var(--ink); background: var(--surface); border-radius: 8px; padding: 8px 14px; font-weight: 700; line-height: 1.2; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--ink); color: var(--surface); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.15); background: var(--ink); }
+.btn.quiet { border-color: var(--line); font-weight: 400; }
+.btn.small { padding: 5px 10px; font-size: 0.9rem; }
+.btn.copper { background: var(--copper); border-color: var(--copper); color: #fff; }
+.btn.copper:hover:not(:disabled) { filter: brightness(1.08); background: var(--copper); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.linkish { background: none; border: none; padding: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--ink); overflow-x: auto; }
+.tabs button { border: 2px solid transparent; border-bottom: none; background: transparent; padding: 10px 16px 9px; border-radius: 10px 10px 0 0; font-weight: 700; color: var(--ink-2); white-space: nowrap; margin-bottom: -2px; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); border-color: var(--ink); border-bottom: 2px solid var(--surface); }
+.panel[hidden] { display: none !important; }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; }
+h2 { font-size: 1.3rem; margin: 0 0 6px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.9rem; }
+.lead { margin: 14px 0 0; max-width: 78ch; }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; margin-top: 14px; }
+.bench-main { display: grid; gap: 16px; min-width: 0; }
+.bench-side { display: grid; gap: 12px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
+.scene-card { padding: 10px; }
+.scene-bar { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; padding: 2px 4px 8px; }
+.scene-bar .st { font-weight: 700; margin-right: auto; }
+.scene { width: 100%; height: auto; display: block; border-radius: 8px; user-select: none; -webkit-user-select: none; }
+
+/* Build controls */
+.build { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 18px; }
+.build fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.build legend, .ctl-label { font-weight: 700; padding: 0; margin-bottom: 6px; display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 0.93rem; text-align: left; }
+.chip[aria-checked="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.chip:disabled { opacity: 0.35; cursor: not-allowed; }
+.help { font-size: 0.86rem; color: var(--ink-2); margin: 6px 0 0; }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.95rem; }
+.check input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; }
+.stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 8px; }
+.stepper button { border: none; background: var(--surface-2); width: 38px; height: 34px; font-size: 1.2rem; font-weight: 700; }
+.stepper output { min-width: 86px; text-align: center; font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--ink); height: 28px; }
+.seg { display: flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; border: none; background: var(--surface); padding: 7px 8px; font-size: 0.92rem; }
+.seg button + button { border-left: 1.5px solid var(--line); }
+.seg button[aria-checked="true"] { background: var(--ink); color: var(--surface); font-weight: 700; }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.status { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border-left: 4px solid var(--copper); font-size: 0.95rem; }
+.status.warn { border-left-color: var(--bad); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row .grow { flex: 1 1 auto; }
+.snapbox { display: grid; gap: 8px; }
+.snapbox select { border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); padding: 7px 8px; }
+
+/* Compass: the one loud object */
+.compass-card { background: var(--felt); border: 2px solid var(--felt-edge); border-radius: 18px; padding: 12px; color: var(--felt-ink); box-shadow: 0 14px 28px -16px rgba(0,0,0,0.6); }
+.compass-card .head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 6px; }
+.compass-card h3 { margin: 0; color: var(--felt-ink); }
+.compass-card .head span { font-size: 0.82rem; color: #A8C2B8; }
+.compass-card svg { width: 100%; height: auto; display: block; max-height: min(330px, 40vh); }
+.switch-btn { width: 100%; font-size: 1.05rem; padding: 12px; }
+
+/* Multimeter */
+.meter { background: var(--meter); border: 2px solid var(--meter-edge); border-radius: 22px; padding: 12px; box-shadow: 0 8px 0 -2px var(--meter-edge), 0 16px 28px -14px rgba(0,0,0,0.45); }
+.meter-face { background: var(--meter-face); border-radius: 14px; padding: 12px 12px 10px; color: #E9EDEF; }
+.meter-name { display: flex; justify-content: space-between; font-size: 0.78rem; color: #AEB7BD; margin-bottom: 8px; gap: 8px; }
+.lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; padding: 8px 12px; display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; box-shadow: inset 0 3px 8px rgba(0,0,0,0.35); min-height: 64px; }
+.lcd-val { font-family: "Share Tech Mono", ui-monospace, "Courier New", monospace; font-size: 2.6rem; line-height: 1; }
+.lcd-unit { font-family: "Share Tech Mono", ui-monospace, monospace; font-size: 1.2rem; min-width: 2em; }
+.lcd-flag { font-family: "Share Tech Mono", ui-monospace, monospace; font-size: 0.82rem; margin-right: auto; align-self: flex-start; opacity: 0.8; }
+.dial { position: relative; height: 128px; margin-top: 6px; }
+.knob { position: absolute; left: 50%; top: 80px; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4A5157, #1B1E21 70%); border: 3px solid #0F1113; transition: transform 0.25s ease; }
+.knob::after { content: ""; position: absolute; left: 50%; top: 3px; width: 7px; height: 28px; margin-left: -3.5px; border-radius: 4px; background: var(--meter); }
+.dial .pos { position: absolute; left: 50%; top: 80px; width: 54px; height: 28px; margin: -14px 0 0 -27px; border-radius: 6px; border: 1.5px solid #59626A; background: #2F353A; color: #E9EDEF; font-weight: 700; font-size: 0.85rem; transform: rotate(var(--a)) translateY(-62px) rotate(calc(-1 * var(--a))); }
+.dial .pos[aria-checked="true"] { background: var(--meter); color: #1D1F21; border-color: var(--meter); }
+.meter-tip { margin: 8px 2px 0; font-size: 0.84rem; color: #2A2410; }
+.meter.disconnected .lcd { opacity: 0.45; }
+
+/* LED close-up */
+.led-card svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; }
+
+/* Notebook */
+.nb { display: grid; gap: 16px; margin-top: 16px; }
+.nb-id { display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
+.nb-id label { display: grid; gap: 4px; font-weight: 700; font-size: 0.95rem; }
+.text-in { border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface); min-width: 16em; }
+.part h2 { margin-bottom: 2px; }
+.part .aim { margin: 0 0 12px; color: var(--ink-2); }
+.part-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.field { display: grid; gap: 6px; margin-bottom: 12px; }
+.field label { font-weight: 700; font-size: 0.95rem; }
+.field textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface); resize: vertical; line-height: 1.4; }
+table.data { border-collapse: collapse; width: 100%; }
+table.data caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+table.data th, table.data td { border: 1.5px solid var(--ink); padding: 4px; }
+table.data th { background: var(--surface-2); }
+table.data input { width: 100%; min-width: 60px; border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; background: var(--surface); }
+table.data th input { font-weight: 700; background: var(--surface-2); }
+.tbl-foot { margin-top: 8px; }
+.snaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; margin-top: 12px; }
+.snap { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; display: grid; gap: 6px; background: var(--surface-2); }
+.snap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+.snap p { margin: 0; font-size: 0.86rem; color: var(--ink-2); }
+.snap-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+.empty { color: var(--ink-2); font-style: italic; margin: 8px 0 0; }
+#pdfNote { display: block; margin-top: 8px; font-size: 0.92rem; color: var(--ink-2); }
+
+dialog { border: 2px solid var(--ink); border-radius: 14px; padding: 0; max-width: min(640px, 94vw); background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 18, 24, 0.55); }
+.dlg-body { padding: 20px 22px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+table.ref { border-collapse: collapse; width: 100%; margin: 6px 0 12px; }
+table.ref th, table.ref td { border: 1.5px solid var(--line); padding: 6px 10px; text-align: left; }
+.eq { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.eq .f { font-size: 1.3rem; font-weight: 700; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; }
+.eq .k { font-size: 0.9rem; color: var(--ink-2); }
+footer { margin-top: 28px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.86rem; color: var(--ink-2); padding-left: 76px; }
+
+/* SVG scene classes */
+.s-table { fill: var(--tabletop); stroke: var(--tabletop-edge); stroke-width: 2; }
+.s-wall { fill: var(--wall); }
+.s-label { fill: var(--label); font-size: 13px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-label-b { fill: var(--label); font-size: 13px; font-weight: 700; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-dim { stroke: var(--label); stroke-width: 1; fill: none; }
+.s-lead-r { stroke: var(--lead-r); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+.s-lead-k { stroke: var(--lead-k); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+.s-lead-y { stroke: var(--lead-y); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+.s-lead-g { stroke: var(--lead-g); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+.s-clip { fill: var(--metal); stroke: var(--metal-edge); stroke-width: 1; }
+.s-enamel { stroke: var(--enamel); stroke-width: 4; fill: none; stroke-linecap: round; }
+.s-bare { stroke: var(--copper); stroke-width: 4; fill: none; stroke-linecap: round; }
+.s-coil { fill: var(--copper); stroke: var(--copper-dark); stroke-width: 1.5; }
+.s-turn { stroke: var(--copper-dark); stroke-width: 1.4; fill: none; opacity: 0.75; }
+.s-tube { fill: #EFE6D2; stroke: #A89874; stroke-width: 1.5; }
+.s-iron { fill: var(--iron); stroke: var(--iron-edge); stroke-width: 1.4; }
+.s-battery { fill: var(--battery); }
+.s-band { fill: var(--battery-band); }
+.s-holder { fill: var(--holder); }
+.s-bat-t { fill: #F2F2F2; font-size: 11px; font-weight: 700; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-switch-base { fill: var(--switch-base); }
+.s-switch-metal { stroke: var(--switch-metal); stroke-width: 6; stroke-linecap: round; fill: none; }
+.s-term { fill: var(--switch-metal); stroke: var(--metal-edge); stroke-width: 1; }
+.s-ruler { fill: var(--ruler); stroke: var(--ruler-ink); stroke-width: 1.2; }
+.s-ruler-tick { stroke: var(--ruler-ink); stroke-width: 1; }
+.s-ruler-num { fill: var(--ruler-ink); font-size: 10.5px; font-weight: 700; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-pvc { fill: var(--pvc); stroke: var(--pvc-edge); stroke-width: 2; }
+.s-pvc-in { fill: var(--pvc-in); }
+.s-stand { fill: var(--metal-edge); }
+.s-mag { fill: var(--mag-n); stroke: var(--mag-edge); stroke-width: 1.4; }
+.s-ceramic { fill: var(--ceramic); stroke: #24282B; stroke-width: 1.4; }
+.s-mag-t { fill: #1D2A33; font-size: 9px; font-weight: 700; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-cup { fill: var(--glass); stroke: var(--glass-edge); stroke-width: 2; }
+.s-inset { fill: var(--surface); stroke: var(--label); stroke-width: 1.2; }
+.s-track { stroke: var(--label); stroke-width: 1.2; stroke-dasharray: 5 5; fill: none; opacity: 0.6; }
+.halo { paint-order: stroke; stroke: var(--wall); stroke-width: 4px; stroke-linejoin: round; }
+.halo-t { paint-order: stroke; stroke: var(--tabletop); stroke-width: 4px; stroke-linejoin: round; }
+.s-click { cursor: pointer; }
+.s-hit { fill: transparent; stroke: none; }
+.s-click:hover .s-hit { fill: rgba(255, 255, 255, 0.28); stroke: var(--label); stroke-width: 1; stroke-dasharray: 4 3; }
+.s-click:focus { outline: none; }
+.s-click:focus-visible .s-hit { fill: rgba(255, 255, 255, 0.28); stroke: var(--focus); stroke-width: 3; stroke-dasharray: none; }
+.s-grab { cursor: grab; touch-action: none; }
+.s-grab:active { cursor: grabbing; }
+.s-grab:focus { outline: none; }
+.s-grab:focus-visible .s-mag, .s-grab:focus-visible .s-ceramic { stroke: var(--focus); stroke-width: 3; }
+
+@media (max-width: 1080px) {
+  .bench { grid-template-columns: 1fr; }
+  .bench-main { display: contents; }
+  .bench-side { position: static; max-height: none; overflow: visible; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); order: 2; }
+  .scene-card { order: 1; } .build { order: 3; }
+}
+@media (max-width: 820px) { .part-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .bench-side { grid-template-columns: 1fr; }
+  .lcd-val { font-size: 2.2rem; }
+  .text-in { min-width: 0; width: 100%; }
+  .nb-id label { width: 100%; }
+  footer { padding-left: 0; padding-bottom: 70px; }
+}
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
+@media (max-width: 560px) { .top { padding-top: 28px; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Induction Junction</h1>
+      <p>Virtual lab: what’s your function?</p>
+    </div>
+    <button class="btn quiet" id="refBtn" type="button">LED table and Ohm’s law</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lab areas">
+    <button role="tab" id="t-a" data-tab="a" aria-controls="tab-a" aria-selected="true">Parts 1–2: Current and magnetism</button>
+    <button role="tab" id="t-b" data-tab="b" aria-controls="tab-b" aria-selected="false">Parts 3–4: Magnets and induced current</button>
+    <button role="tab" id="t-nb" data-tab="nb" aria-controls="tab-nb" aria-selected="false">Lab notebook</button>
+  </nav>
+
+  <!-- BENCH A -->
+  <section class="panel" id="tab-a" role="tabpanel" aria-labelledby="t-a">
+    <p class="lead">Build a circuit with the batteries, then look for evidence of a current and of a magnetic field around the wire. Part 2: change your setup and compare how strong the field is.</p>
+    <div class="bench">
+      <div class="bench-main">
+        <div class="card scene-card">
+          <div class="scene-bar"><span class="st">Lab table, seen from above</span><span class="small muted">North is toward the top of the table</span></div>
+          <svg class="scene" id="sceneA" viewBox="0 0 900 600" role="img" aria-label="Top view of the circuit, the field maker and the compass"></svg>
+        </div>
+        <div class="card build" id="buildA"></div>
+      </div>
+      <div class="bench-side">
+        <div class="compass-card">
+          <div class="head"><h3>Compass</h3><span>magnified, seen from above</span></div>
+          <svg id="compassBig" viewBox="-160 -160 320 320" role="img" aria-label="Compass face, magnified"></svg>
+        </div>
+        <button class="btn primary switch-btn" id="switchBtn" type="button">Close the switch</button>
+        <div id="meterA"></div>
+        <div class="status" id="statusA" role="status"></div>
+        <div class="card snapbox">
+          <label class="ctl-label" for="snapPartA">Save a picture to my notebook</label>
+          <div class="row"><select id="snapPartA" class="grow"><option value="p1">Part 1</option><option value="p2">Part 2</option></select><button class="btn" id="snapA" type="button">Save picture</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCH B -->
+  <section class="panel" id="tab-b" role="tabpanel" aria-labelledby="t-b" hidden>
+    <p class="lead">No batteries allowed here. Use a magnet and a coil of wire, and look for evidence of a current. Part 4: change your setup so it makes a different current.</p>
+    <div class="bench">
+      <div class="bench-main">
+        <div class="card scene-card">
+          <div class="scene-bar">
+            <span class="st" id="sceneBTitle">Side view</span>
+            <div class="seg" role="radiogroup" aria-label="How the magnet moves" id="modeSeg">
+              <button role="radio" data-mode="drop" aria-checked="true">Drop through the pipe</button>
+              <button role="radio" data-mode="hand" aria-checked="false">Move it by hand</button>
+            </div>
+          </div>
+          <svg class="scene" id="sceneB" viewBox="0 0 900 620" role="img" aria-label="Magnet, coil and current detector"></svg>
+        </div>
+        <div class="card build" id="buildB"></div>
+      </div>
+      <div class="bench-side">
+        <div id="meterB"></div>
+        <div class="card led-card" id="ledCard" hidden>
+          <h3>LED close-up</h3>
+          <svg id="ledBig" viewBox="0 0 260 170" role="img" aria-label="The LED, magnified"></svg>
+        </div>
+        <div class="card" style="display:grid; gap:10px" id="actB"></div>
+        <div class="status" id="statusB" role="status"></div>
+        <div class="card snapbox">
+          <label class="ctl-label" for="snapPartB">Save a picture to my notebook</label>
+          <div class="row"><select id="snapPartB" class="grow"><option value="p3">Part 3</option><option value="p4">Part 4</option></select><button class="btn" id="snapB" type="button">Save picture</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTEBOOK -->
+  <section class="panel" id="tab-nb" role="tabpanel" aria-labelledby="t-nb" hidden>
+    <div class="nb">
+      <div class="card">
+        <h2>Lab notebook</h2>
+        <p class="muted" style="margin:0">Write what you observe, record your readings and add pictures from the benches. Then copy your work into Student Answer Packet 1. When you’re done, download your work as a PDF and turn it in.</p>
+        <div class="nb-id">
+          <label>Your name <input class="text-in" id="nameIn" type="text" autocomplete="name" maxlength="80" placeholder="First and last name"></label>
+          <label>Partner’s name <input class="text-in" id="partnerIn" type="text" maxlength="80" placeholder="Optional"></label>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+          <button type="button" class="btn" id="copyNb">Copy my notebook</button>
+        </div>
+        <span id="pdfNote" role="status"></span>
+      </div>
+      <div id="nbParts" style="display:grid; gap:16px"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Adapted for virtual use from the NYSED PS: Physics Investigation “Induction Junction, What’s Your Function?” All readings are simulated.</span>
+    <button class="linkish" id="resetAll" type="button">Start over and erase my data</button>
+  </footer>
+</div>
+
+<dialog id="refDialog" aria-labelledby="refTitle">
+  <div class="dlg-body">
+    <div class="dlg-head"><h2 id="refTitle" style="margin:0">LED table and Ohm’s law</h2><button class="btn small" id="refClose" type="button">Close</button></div>
+    <table class="ref">
+      <caption style="text-align:left; font-weight:700; padding-bottom:4px">Table 1: Operating range of LEDs</caption>
+      <thead><tr><th>Color</th><th>Potential difference (V)</th></tr></thead>
+      <tbody><tr><td>Red</td><td>1.8 – 2.2</td></tr><tr><td>Green</td><td>2.8 – 3.2</td></tr><tr><td>Blue</td><td>2.8 – 3.2</td></tr></tbody>
+    </table>
+    <p class="small" style="margin:0 0 12px">An LED only lets current through in one direction: in at the positive lead and out at the negative lead.</p>
+    <div class="eq"><div class="f">R = V / I</div><div class="k">R = resistance (ohms), V = potential difference (V), I = current (A). One battery gives 1.5 V.</div></div>
+    <p class="small muted" style="margin:0">The multimeter in this lab shows a new reading about 8 times per second. Each reading is the average since the one before, so a very quick pulse of current can be averaged away.</p>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="confirmMsg">
+  <div class="dlg-body">
+    <p id="confirmMsg" style="margin:0 0 16px; font-size:1.05rem"></p>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap">
+      <button class="btn" id="confirmNo" type="button">Cancel</button>
+      <button class="btn primary" id="confirmYes" type="button">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// ===== Electromagnetism model =====
+const MU0 = 4e-7 * Math.PI;
+const B_EARTH = 18e-6;          // horizontal part of Earth's field, T
+const GRAV = 9.8;
+const BAT = { v: 1.5, r: 0.35 };
+const R_LEADS = 0.15;           // alligator leads and contacts, ohms
+const WIRE_R = 0.08;            // straight enameled wire, ohms
+const TUBE = { a: 0.013, L: 0.04, R: { 300: 6.5, 400: 8.7 }, core: 10 };
+const NAIL = { a: 0.0035, L: 0.03, len: 0.065, core: 35 };
+const LEDS = { red: { vf: 1.8, max: 2.2, rd: 10 }, green: { vf: 2.8, max: 3.2, rd: 10 } };
+const METER = { mA: { burden: 2.0, max: 0.2 }, A: { burden: 0.05, max: 10 } };
+const MAGNETS = {
+  n1: { m: 1, thick: 0.32, dia: 1.27, fits: true },
+  n2: { m: 2, thick: 0.64, dia: 1.27, fits: true },
+  n3: { m: 3, thick: 0.96, dia: 1.27, fits: true },
+  ceramic: { m: 0.55, thick: 0.48, dia: 2.54, fits: false },
+};
+const clampP = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function makerR(c) { return c.maker === 't300' ? TUBE.R[300] : c.maker === 't400' ? TUBE.R[400] : WIRE_R; }
+
+// Battery circuit (Parts 1 and 2)
+function circuitA(c, closed, mode, burned) {
+  const pol = c.flipBat ? -1 : 1, Vs = c.bats * BAT.v;
+  const out = { I: 0, why: '', led: 0, ledV: 0, meter: null };
+  const broken = (c.useSwitch && !closed) ? 'switch'
+    : ((c.maker === 'wire' || c.maker === 'nail') && !c.scraped) ? 'enamel'
+    : (c.det === 'meter' && mode === 'off') ? 'meteroff'
+    : ((c.det === 'red' || c.det === 'green') && burned[c.det]) ? 'burned' : '';
+  if (broken) { out.why = broken; if (c.det === 'meter') out.meter = 0; return out; }
+  let R = c.bats * BAT.r + R_LEADS + makerR(c);
+  if (c.det === 'meter') {
+    if (mode === 'V') { out.why = 'vmode'; out.meter = pol * Vs; return out; }
+    R += METER[mode].burden;
+    out.I = pol * Vs / R; out.meter = out.I;
+    if (Math.abs(out.I) > METER[mode].max) out.why = 'ol';
+    return out;
+  }
+  if (c.det === 'red' || c.det === 'green') {
+    const L = LEDS[c.det];
+    if (pol * (c.flipLed ? -1 : 1) < 0) { out.why = 'reverse'; return out; }
+    if (Vs <= L.vf) { out.why = 'low'; return out; }
+    const i = (Vs - L.vf) / (R + L.rd);
+    out.I = pol * i; out.ledV = L.vf + i * L.rd; out.led = clampP(i / 0.015, 0, 1.5);
+    if (out.ledV > L.max + 0.25) out.why = 'over';
+    return out;
+  }
+  out.I = pol * Vs / R;
+  return out;
+}
+
+// Field along the axis of a coil, x measured from the coil's center
+function solenoidAxial(N, I, L, a, x) {
+  const p = x + L / 2, q = x - L / 2;
+  return MU0 * N * I / (2 * L) * (p / Math.hypot(p, a) - q / Math.hypot(q, a));
+}
+
+// Field at the compass from the battery circuit (x east, y north), tesla
+function fieldA(c, I) {
+  if (!I) return { bx: 0, by: 0 };
+  if (c.maker === 'wire') {
+    const r = c.dist / 100 + 0.004;
+    const B = MU0 * I / (2 * Math.PI * r);
+    const s = c.side === 'under' ? 1 : -1;
+    return c.run === 'NS' ? { bx: -s * B, by: 0 } : { bx: 0, by: s * B };
+  }
+  let B;
+  if (c.maker === 'nail') B = solenoidAxial(c.nailTurns, I, NAIL.L, NAIL.a, NAIL.len / 2 + c.dist / 100) * NAIL.core;
+  else {
+    const N = c.maker === 't300' ? 300 : 400;
+    B = solenoidAxial(N, I, TUBE.L, TUBE.a, TUBE.L / 2 + c.dist / 100) * (c.nailIn ? TUBE.core : 1);
+  }
+  return c.run === 'EW' ? { bx: B, by: 0 } : { bx: 0, by: -B };
+}
+
+// Induction (Parts 3 and 4). z = magnet center measured from the coil center along the axis, in meters.
+function gShape(z) {
+  const a2 = TUBE.a * TUBE.a, p = z + TUBE.L / 2, q = z - TUBE.L / 2;
+  return (a2 / Math.pow(a2 + p * p, 1.5) - a2 / Math.pow(a2 + q * q, 1.5)) / (2 * TUBE.L);
+}
+let K_EMF = 1;
+function emfRaw(N, m, z, v) { return K_EMF * N * m * gShape(z) * v; }
+// Peak induced potential difference for a drop of hcm (magnet bottom to coil top)
+function dropPeak(N, m, hcm, thick) {
+  const th = (thick || 0.32) / 100;
+  let z = TUBE.L / 2 + hcm / 100 + th / 2, v = 0, pk = 0;
+  const dt = 2e-5;
+  while (z > -0.2) { v -= GRAV * dt; z += v * dt; pk = Math.max(pk, Math.abs(emfRaw(N, m, z, v))); }
+  return pk;
+}
+K_EMF = 2.9 / dropPeak(400, 1, 50);
+
+function circuitB(c, emf, mode) {
+  const R = TUBE.R[c.coil];
+  if (c.det === 'meter') {
+    if (mode === 'off') return { meter: null, I: 0, led: 0 };
+    if (mode === 'V') return { meter: emf, I: 0, led: 0 };
+    const I = emf / (R + METER[mode].burden);
+    return { meter: I, I, led: 0 };
+  }
+  const L = LEDS[c.det];
+  if (emf * (c.flipLed ? -1 : 1) <= 0 || Math.abs(emf) <= L.vf) return { meter: null, I: 0, led: 0 };
+  const i = (Math.abs(emf) - L.vf) / (R + L.rd);
+  return { meter: null, I: i, led: clampP(i / 0.008, 0, 1.5) };
+}
+
+
+// ===== App =====
+(function () {
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const STORE_KEY = 'induction-junction-virtual-lab-v1';
+const PARTS = [
+  { id: 'p1', bench: 'a', title: 'Part 1: Current makes a magnetic field', short: 'Part 1',
+    aim: 'Plan and conduct an investigation to provide evidence that an electric current can produce a magnetic field.',
+    fields: [['obs', 'Step 11. Describe or illustrate the observational data that provides evidence that an electric current can produce a magnetic field.']] },
+  { id: 'p2', bench: 'a', title: 'Part 2: Change the strength of the field', short: 'Part 2',
+    aim: 'Propose and test a modification of the experimental setup in Part 1 to demonstrate how this modification affects the strength of the magnetic field produced.',
+    fields: [['mod', 'Step 12. Proposed modification'], ['obs', 'Step 15. Describe or illustrate the observational data that provides evidence for the change in the magnetic field strength caused by the modification.']] },
+  { id: 'p3', bench: 'b', title: 'Part 3: A changing magnetic field makes current', short: 'Part 3',
+    aim: 'Plan and conduct an investigation to provide evidence that a changing magnetic field can produce an electric current.',
+    fields: [['obs', 'Step 25. Describe or illustrate the observational data that provides evidence that a changing magnetic field can produce an electric current.']] },
+  { id: 'p4', bench: 'b', title: 'Part 4: Change the produced current', short: 'Part 4',
+    aim: 'Propose and test a modification of the experimental setup in Part 3 to demonstrate how this modification affects the induced potential difference that produces the electric current.',
+    fields: [['mod', 'Step 26. Proposed modification'], ['obs', 'Step 29. Describe or illustrate the observational data that provides evidence for the change in the produced current caused by the modification.']] },
+];
+const MAX_SNAPS = 6;
+const METER_DT = 0.125;   // the multimeter shows a new reading 8 times per second, averaged over the time since the last one
+
+// ---------- State ----------
+function blankRows(n, c) { return Array.from({ length: n }, () => Array(c).fill('')); }
+function freshPart() { return { mod: '', obs: '', head: ['', '', ''], rows: blankRows(6, 3), snaps: [] }; }
+function freshState() {
+  return {
+    v: 1, tab: 'a',
+    a: { bats: 2, flipBat: false, useSwitch: true, maker: 'wire', nailTurns: 20, nailIn: false, scraped: false, det: 'meter', flipLed: false, run: 'NS', side: 'under', dist: 2, meter: 'mA', closed: false, burned: { red: false, green: false } },
+    b: { coil: 400, det: 'meter', flipLed: false, magnet: 'n1', flipMag: false, mode: 'drop', h: 30, speed: 'med', meter: 'V', slow: false },
+    nb: { name: '', partner: '', parts: { p1: freshPart(), p2: freshPart(), p3: freshPart(), p4: freshPart() } },
+  };
+}
+function load() {
+  const f = freshState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return f;
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1) return f;
+    const st = { v: 1, tab: ['a', 'b', 'nb'].includes(s.tab) ? s.tab : 'a' };
+    st.a = Object.assign(f.a, s.a || {}); st.a.burned = Object.assign({ red: false, green: false }, (s.a && s.a.burned) || {});
+    st.b = Object.assign(f.b, s.b || {});
+    st.nb = Object.assign(f.nb, s.nb || {});
+    const parts = {};
+    PARTS.forEach((P) => {
+      const p = Object.assign(freshPart(), (s.nb && s.nb.parts && s.nb.parts[P.id]) || {});
+      if (!Array.isArray(p.head) || p.head.length !== 3) p.head = ['', '', ''];
+      if (!Array.isArray(p.rows) || !p.rows.every((r) => Array.isArray(r) && r.length === 3)) p.rows = blankRows(6, 3);
+      if (!Array.isArray(p.snaps)) p.snaps = [];
+      parts[P.id] = p;
+    });
+    st.nb.parts = parts;
+    if (!['wire', 'nail', 't300', 't400'].includes(st.a.maker)) st.a.maker = 'wire';
+    if (!['none', 'meter', 'red', 'green'].includes(st.a.det)) st.a.det = 'meter';
+    if (!['off', 'V', 'mA', 'A'].includes(st.a.meter)) st.a.meter = 'mA';
+    if (!['off', 'V', 'mA', 'A'].includes(st.b.meter)) st.b.meter = 'V';
+    if (!MAGNETS[st.b.magnet]) st.b.magnet = 'n1';
+    if (![300, 400].includes(st.b.coil)) st.b.coil = 400;
+    if (!['meter', 'red', 'green'].includes(st.b.det)) st.b.det = 'meter';
+    if (!['drop', 'hand'].includes(st.b.mode)) st.b.mode = 'drop';
+    st.a.closed = false;
+    return st;
+  } catch (e) { return f; }
+}
+let state = load();
+let saveTimer = 0;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
+function flush() { clearTimeout(saveTimer); try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } }
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+// ---------- Dialogs ----------
+function askConfirm(msg, okLabel) {
+  const dlg = $('#confirmDlg');
+  $('#confirmMsg').textContent = msg; $('#confirmYes').textContent = okLabel || 'OK';
+  return new Promise((resolve) => {
+    const done = (v) => { try { dlg.close(); } catch (e) { /* */ } $('#confirmYes').onclick = null; $('#confirmNo').onclick = null; resolve(v); };
+    $('#confirmYes').onclick = () => done(true);
+    $('#confirmNo').onclick = () => done(false);
+    dlg.oncancel = (e) => { e.preventDefault(); done(false); };
+    try { dlg.showModal(); } catch (e) { resolve(true); }
+  });
+}
+$('#refBtn').addEventListener('click', () => { try { $('#refDialog').showModal(); } catch (e) { /* */ } });
+$('#refClose').addEventListener('click', () => $('#refDialog').close());
+$('#refDialog').addEventListener('click', (e) => { if (e.target === $('#refDialog')) $('#refDialog').close(); });
+
+// ---------- Tabs ----------
+function setTab(name) {
+  state.tab = name;
+  $$('.tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  $$('.panel').forEach((p) => { p.hidden = p.id !== 'tab-' + name; });
+  if (name === 'nb') renderNotebook();
+  if (name === 'a') { rtA.dirty = true; }
+  if (name === 'b') { rtB.dirty = true; }
+  save();
+}
+$$('.tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+// ---------- Shared drawing ----------
+function compassSVG(R, ang, small) {
+  let s = `<circle r="${R}" fill="#C9A44A" stroke="#8C6D22" stroke-width="${(R * 0.03).toFixed(1)}"/>`;
+  s += `<circle r="${(R * 0.88).toFixed(1)}" fill="#FBF7EA" stroke="#8C6D22" stroke-width="1"/>`;
+  const step = small ? 30 : 5;
+  for (let d = 0; d < 360; d += step) {
+    const len = d % 30 === 0 ? R * 0.13 : d % 10 === 0 ? R * 0.085 : R * 0.05;
+    const r1 = R * 0.86, r2 = r1 - len, a = d * Math.PI / 180;
+    s += `<line x1="${(r1 * Math.sin(a)).toFixed(2)}" y1="${(-r1 * Math.cos(a)).toFixed(2)}" x2="${(r2 * Math.sin(a)).toFixed(2)}" y2="${(-r2 * Math.cos(a)).toFixed(2)}" stroke="#2B2418" stroke-width="${d % 30 === 0 ? (small ? 1.4 : 1.8) : 1}"/>`;
+  }
+  if (small) s += `<text x="0" y="${(-R * 0.42).toFixed(1)}" text-anchor="middle" font-size="${(R * 0.3).toFixed(1)}" font-weight="700" fill="#2B2418" font-family="Atkinson Hyperlegible, system-ui, sans-serif">N</text>`;
+  else {
+    const card = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
+    for (let d = 0; d < 360; d += 30) {
+      const a = d * Math.PI / 180, big = card[d] != null, rr = R * (big ? 0.55 : 0.62);
+      s += `<text x="${(rr * Math.sin(a)).toFixed(1)}" y="${(-rr * Math.cos(a) + R * (big ? 0.065 : 0.03)).toFixed(1)}" text-anchor="middle" font-size="${(R * (big ? 0.16 : 0.085)).toFixed(1)}" font-weight="700" fill="${d === 0 ? '#B1352B' : '#2B2418'}" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${big ? card[d] : d}</text>`;
+    }
+  }
+  const L = R * 0.74, w = R * (small ? 0.12 : 0.075);
+  s += `<g class="needle" transform="rotate(${ang.toFixed(2)})"><polygon points="0,${(-L).toFixed(1)} ${w.toFixed(1)},0 ${(-w).toFixed(1)},0" fill="#C0392B" stroke="#7E1F16" stroke-width="0.8"/><polygon points="0,${L.toFixed(1)} ${w.toFixed(1)},0 ${(-w).toFixed(1)},0" fill="#ECECEC" stroke="#555" stroke-width="0.8"/></g>`;
+  s += `<circle r="${(R * 0.055).toFixed(1)}" fill="#8C6D22"/>`;
+  s += `<circle r="${(R * 0.88).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="${(R * 0.03).toFixed(1)}"/>`;
+  return s;
+}
+const MODE_ANG = { off: -75, V: -25, mA: 25, A: 75 };
+const MODE_LABEL = { off: 'OFF', V: 'V', mA: 'mA', A: '10A' };
+function meterSVG(x, y, text, unit, mode, sub) {
+  let s = `<g transform="translate(${x} ${y})"><rect width="300" height="230" rx="26" fill="#EFBC2A" stroke="#C9961A" stroke-width="2"/>`;
+  s += `<rect x="12" y="12" width="276" height="206" rx="16" fill="#2A2E32"/>`;
+  s += `<text x="24" y="34" fill="#AEB7BD" font-size="12" font-family="Atkinson Hyperlegible, system-ui, sans-serif">Digital multimeter${sub ? ' (' + esc(sub) + ')' : ''}</text>`;
+  s += `<rect x="24" y="44" width="252" height="62" rx="8" fill="#C6D2B5"/>`;
+  s += `<text x="264" y="92" text-anchor="end" fill="#1D2818" font-size="40" font-family="Share Tech Mono, Courier New, monospace">${esc(text)}<tspan font-size="18" dx="6">${esc(unit)}</tspan></text>`;
+  s += `<circle cx="150" cy="170" r="30" fill="#1B1E21" stroke="#0F1113" stroke-width="3"/>`;
+  const a = MODE_ANG[mode] || 0;
+  s += `<rect x="146" y="141" width="8" height="24" rx="4" fill="#EFBC2A" transform="rotate(${a} 150 170)"/>`;
+  Object.keys(MODE_ANG).forEach((m) => {
+    const r = MODE_ANG[m] * Math.PI / 180, px = 150 + 62 * Math.sin(r), py = 170 - 62 * Math.cos(r);
+    s += `<rect x="${(px - 22).toFixed(1)}" y="${(py - 11).toFixed(1)}" width="44" height="22" rx="5" fill="${m === mode ? '#EFBC2A' : '#2F353A'}" stroke="#59626A"/><text x="${px.toFixed(1)}" y="${(py + 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${m === mode ? '#1D1F21' : '#E9EDEF'}" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${MODE_LABEL[m]}</text>`;
+  });
+  return s + '</g>';
+}
+const LED_COL = { red: { on: '#FF4A3D', off: '#9B3A33', glow: '#FF6A4D' }, green: { on: '#3BE38A', off: '#2F7A54', glow: '#5CF2A0' } };
+function ledCloseSVG(color, glow, flipped, x, y) {
+  const C = LED_COL[color], g = clamp(glow, 0, 1.4);
+  let s = `<g transform="translate(${x || 0} ${y || 0})">`;
+  if (g > 0.02) s += `<circle cx="130" cy="62" r="${(36 + 20 * Math.min(1, g)).toFixed(1)}" fill="${C.glow}" opacity="${(0.22 + 0.33 * Math.min(1, g)).toFixed(2)}"/><circle cx="130" cy="62" r="${(30 + 10 * Math.min(1, g)).toFixed(1)}" fill="${C.glow}" opacity="${(0.25 + 0.4 * Math.min(1, g)).toFixed(2)}"/>`;
+  s += `<path d="M98 92 L98 52 A32 32 0 0 1 162 52 L162 92 Z" fill="${g > 0.02 ? C.on : C.off}" stroke="#3A3A3A" stroke-width="1.5" opacity="0.95"/>`;
+  s += `<rect x="92" y="92" width="76" height="9" rx="2" fill="${g > 0.02 ? C.on : C.off}" stroke="#3A3A3A" stroke-width="1.5"/>`;
+  s += `<line x1="114" y1="101" x2="114" y2="146" stroke="#8A9399" stroke-width="4"/><line x1="146" y1="101" x2="146" y2="162" stroke="#8A9399" stroke-width="4"/>`;
+  s += `<text x="104" y="150" text-anchor="end" font-size="13" fill="currentColor" font-family="Atkinson Hyperlegible, system-ui, sans-serif">Negative lead</text>`;
+  s += `<text x="158" y="166" text-anchor="start" font-size="13" fill="currentColor" font-family="Atkinson Hyperlegible, system-ui, sans-serif">Positive lead</text>`;
+  s += `<circle cx="114" cy="146" r="5" fill="${flipped ? '#C0392B' : '#2B2F33'}"/><circle cx="146" cy="160" r="5" fill="${flipped ? '#2B2F33' : '#C0392B'}"/>`;
+  return s + '</g>';
+}
+function lead(x1, y1, x2, y2, cls, c1, c2) {
+  const a = c1 || [x1 + (x2 - x1) * 0.45, y1], b = c2 || [x2 - (x2 - x1) * 0.45, y2];
+  return `<path d="M${x1} ${y1} C${a[0]} ${a[1]} ${b[0]} ${b[1]} ${x2} ${y2}" class="${cls}"/><circle cx="${x1}" cy="${y1}" r="4.5" class="s-clip"/><circle cx="${x2}" cy="${y2}" r="4.5" class="s-clip"/>`;
+}
+function rulerH(x0, y, cm, px, every, label) {
+  let s = `<rect x="${x0 - 6}" y="${y}" width="${cm * px + 12}" height="18" rx="2" class="s-ruler"/>`;
+  for (let i = 0; i <= cm; i++) { const x = x0 + i * px; s += `<line x1="${x}" x2="${x}" y1="${y}" y2="${y + (i % every === 0 ? 9 : 5)}" class="s-ruler-tick"/>`; if (i % every === 0) s += `<text x="${x}" y="${y + 17}" text-anchor="middle" class="s-ruler-num">${i}</text>`; }
+  if (label) s += `<text x="${x0 + cm * px + 10}" y="${y + 13}" class="s-ruler-num">cm</text>`;
+  return s;
+}
+function rulerV(x, y0, cm, px, every) {
+  let s = `<rect x="${x}" y="${y0 - 6}" width="20" height="${cm * px + 12}" rx="2" class="s-ruler"/>`;
+  for (let i = 0; i <= cm; i++) { const y = y0 + i * px; s += `<line x1="${x}" x2="${x + (i % every === 0 ? 9 : 5)}" y1="${y}" y2="${y}" class="s-ruler-tick"/>`; if (i % every === 0) s += `<text x="${x + 18}" y="${y + 4}" text-anchor="end" class="s-ruler-num">${i}</text>`; }
+  return s;
+}
+
+// ---------- Multimeter widgets ----------
+const METER_TIPS = {
+  off: 'The meter is off.',
+  V: 'V measures potential difference (volts).',
+  mA: 'mA measures small currents, up to 200 mA.',
+  A: '10A measures currents up to 10 amperes.',
+};
+function mountMeter(host, onMode) {
+  host.innerHTML = `<div class="meter"><div class="meter-face">
+    <div class="meter-name"><span>Digital multimeter</span><span class="m-where"></span></div>
+    <div class="lcd" aria-label="Multimeter display"><span class="lcd-flag">DC</span><span class="lcd-val">0.0</span><span class="lcd-unit">mA</span></div>
+    <div class="dial" role="radiogroup" aria-label="Multimeter dial">
+      <div class="knob"></div>
+      ${Object.keys(MODE_ANG).map((m) => `<button type="button" class="pos" role="radio" data-mode="${m}" style="--a:${MODE_ANG[m]}deg" aria-checked="false" aria-label="${{ off: 'Off', V: 'Volts DC', mA: 'Milliamperes DC', A: '10 amperes DC' }[m]}">${MODE_LABEL[m]}</button>`).join('')}
+    </div></div><p class="meter-tip"></p></div>`;
+  const el = host.firstElementChild;
+  $$('.pos', el).forEach((b) => b.addEventListener('click', () => onMode(b.dataset.mode)));
+  return {
+    el,
+    setMode(m) {
+      $$('.pos', el).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === m)));
+      $('.knob', el).style.transform = `rotate(${MODE_ANG[m]}deg)`;
+      $('.meter-tip', el).textContent = METER_TIPS[m];
+    },
+    show(text, unit, flag) { $('.lcd-val', el).textContent = text; $('.lcd-unit', el).textContent = unit; $('.lcd-flag', el).textContent = flag == null ? 'DC' : flag; },
+    where(t, connected) { $('.m-where', el).textContent = t; el.classList.toggle('disconnected', !connected); },
+  };
+}
+// The small meter drawn in a scene shows the same reading; change its text without redrawing the scene.
+function setSceneMeter(sel, text, unit) {
+  const t = $(sel); if (!t) return;
+  const sp = t.querySelectorAll('tspan');
+  if (sp.length === 2) { sp[0].textContent = text; sp[1].textContent = unit; }
+}
+function fmtMeter(mode, val) {
+  if (mode === 'off' || val == null) return { text: '', unit: '' };
+  if (mode === 'V') { if (Math.abs(val) >= 19.995) return { text: 'OL', unit: 'V' }; let t = val.toFixed(2); if (t === '-0.00') t = '0.00'; return { text: t, unit: 'V' }; }
+  if (mode === 'mA') { const x = val * 1000; if (Math.abs(x) >= 199.95) return { text: 'OL', unit: 'mA' }; let t = x.toFixed(1); if (t === '-0.0') t = '0.0'; return { text: t, unit: 'mA' }; }
+  if (Math.abs(val) >= 9.995) return { text: 'OL', unit: 'A' };
+  let t = val.toFixed(2); if (t === '-0.00') t = '0.00'; return { text: t, unit: 'A' };
+}
+function countNoise(mode) { return mode === 'V' ? 0.01 : mode === 'mA' ? 0.0001 : 0.01; }
+
+// ============ BENCH A: current makes a magnetic field ============
+const SA = 16;
+const rtA = { ang: 0, w: 0, res: null, field: { bx: 0, by: 0 }, meterVal: null, meterText: '', meterUnit: '', nextSample: 0, overT: 0, heatT: 0, dirty: true, lastKey: '' };
+const meterA = mountMeter($('#meterA'), (m) => { state.a.meter = m; meterA.setMode(m); rtA.nextSample = 0; save(); evalA(); });
+
+function makerGeom(c) {
+  const g = { svg: '', A: [0, 0], B: [0, 0], cx: 450, cy: 380, ruler: '' };
+  const enamel = (path) => `<path d="${path}" class="s-enamel"/>`;
+  if (c.maker === 'wire') {
+    if (c.run === 'NS') { g.A = [450, 150]; g.B = [450, 570]; g.svg = enamel('M450 150 L450 570') + (c.scraped ? '<path d="M450 150 L450 164 M450 556 L450 570" class="s-bare"/>' : ''); }
+    else { g.A = [620, 380]; g.B = [200, 380]; g.svg = enamel('M200 380 L620 380') + (c.scraped ? '<path d="M200 380 L214 380 M606 380 L620 380" class="s-bare"/>' : ''); }
+    g.cx = 450; g.cy = 380;
+    return g;
+  }
+  const ns = c.run === 'NS';
+  if (c.maker === 'nail') {
+    const turns = Math.max(1, c.nailTurns);
+    if (!ns) {
+      let s = '<rect x="214" y="370" width="8" height="20" rx="2" class="s-iron"/><rect x="222" y="376" width="96" height="8" class="s-iron"/><polygon points="318,376 330,380 318,384" class="s-iron"/>';
+      for (let i = 0; i < turns; i++) { const x = 248 + (i + 0.5) * 48 / turns; s += `<line x1="${x.toFixed(1)}" y1="373" x2="${x.toFixed(1)}" y2="387" stroke="${'var(--enamel)'}" stroke-width="${turns > 25 ? 1.4 : 2.2}"/>`; }
+      s += enamel('M248 373 C246 350 244 330 240 318') + enamel('M296 373 C298 350 300 330 304 318');
+      if (c.scraped) s += '<path d="M240 318 L241 328 M304 318 L303 328" class="s-bare"/>';
+      g.svg = s; g.A = [304, 318]; g.B = [240, 318]; g.cx = 330 + c.dist * SA; g.cy = 380;
+      g.ruler = rulerH(330, 424, 15, SA, 1, true).replace(/(<text[^>]*>)(\d+)(<\/text>)/g, (m, a, n, b) => (Number(n) % 2 ? '' : a + n + b));
+    } else {
+      let s = '<rect x="440" y="146" width="20" height="8" rx="2" class="s-iron"/><rect x="446" y="154" width="8" height="96" class="s-iron"/><polygon points="446,250 450,262 454,250" class="s-iron"/>';
+      for (let i = 0; i < turns; i++) { const y = 178 + (i + 0.5) * 48 / turns; s += `<line x1="443" y1="${y.toFixed(1)}" x2="457" y2="${y.toFixed(1)}" stroke="var(--enamel)" stroke-width="${turns > 25 ? 1.4 : 2.2}"/>`; }
+      s += enamel('M443 178 C420 176 404 172 392 168') + enamel('M443 226 C420 228 400 214 388 200');
+      if (c.scraped) s += '<path d="M392 168 L402 170 M388 200 L397 206" class="s-bare"/>';
+      g.svg = s; g.A = [392, 168]; g.B = [388, 200]; g.cx = 450; g.cy = 262 + c.dist * SA;
+      g.ruler = rulerV(496, 262, 15, SA, 2);
+    }
+    return g;
+  }
+  const N = c.maker === 't300' ? 300 : 400;
+  if (!ns) {
+    let s = '';
+    if (c.nailIn) s += '<rect x="246" y="375" width="104" height="10" rx="2" class="s-iron"/>';
+    s += '<rect x="268" y="359" width="64" height="42" rx="4" class="s-coil"/>';
+    for (let x = 271; x < 331; x += 3.2) s += `<line x1="${x.toFixed(1)}" y1="360" x2="${x.toFixed(1)}" y2="400" class="s-turn"/>`;
+    if (c.nailIn) s += '<rect x="246" y="375" width="22" height="10" class="s-iron"/><rect x="332" y="375" width="18" height="10" class="s-iron"/><rect x="240" y="371" width="7" height="18" rx="2" class="s-iron"/>';
+    s += `<text x="300" y="350" text-anchor="middle" class="s-label-b halo-t">${N} turns</text>`;
+    s += '<path d="M272 362 C262 340 256 330 252 318 M276 362 C276 340 282 330 290 318" stroke="var(--copper)" stroke-width="2.5" fill="none"/>';
+    g.svg = s; g.A = [290, 318]; g.B = [252, 318]; g.cx = 332 + c.dist * SA; g.cy = 380;
+    g.ruler = rulerH(332, 424, 15, SA, 1, true).replace(/(<text[^>]*>)(\d+)(<\/text>)/g, (m, a, n, b) => (Number(n) % 2 ? '' : a + n + b));
+  } else {
+    let s = '';
+    if (c.nailIn) s += '<rect x="445" y="163" width="10" height="104" rx="2" class="s-iron"/>';
+    s += '<rect x="429" y="183" width="42" height="64" rx="4" class="s-coil"/>';
+    for (let y = 186; y < 246; y += 3.2) s += `<line x1="430" y1="${y.toFixed(1)}" x2="470" y2="${y.toFixed(1)}" class="s-turn"/>`;
+    if (c.nailIn) s += '<rect x="441" y="157" width="18" height="7" rx="2" class="s-iron"/>';
+    s += `<text x="480" y="210" class="s-label-b halo-t">${N} turns</text>`;
+    s += '<path d="M440 185 C430 172 420 166 404 160 M460 185 C452 168 432 150 418 142" stroke="var(--copper)" stroke-width="2.5" fill="none"/>';
+    g.svg = s; g.A = [418, 142]; g.B = [404, 160]; g.cx = 450; g.cy = 247 + c.dist * SA;
+    g.ruler = rulerV(496, 247, 15, SA, 2);
+  }
+  return g;
+}
+
+function sceneA(c, d) {
+  let s = `<rect x="0" y="0" width="900" height="600" rx="8" class="s-table"/>`;
+  // north marker
+  s += `<g transform="translate(852 44)"><circle r="24" fill="var(--surface)" stroke="var(--label)" stroke-width="1.5"/><path d="M0 -15 L7 6 L0 2 L-7 6 Z" fill="#B1352B"/><text y="18" text-anchor="middle" class="s-label-b" style="font-size:11px">N</text></g>`;
+  // batteries
+  const n = c.bats;
+  for (let i = 0; i < n; i++) {
+    const x = 40 + i * 118;
+    s += `<rect x="${x}" y="58" width="112" height="44" rx="6" class="s-holder"/><rect x="${x + 8}" y="66" width="96" height="28" rx="5" class="s-battery"/>`;
+    const px = c.flipBat ? x + 8 : x + 94;
+    s += `<rect x="${px}" y="66" width="10" height="28" class="s-band"/>`;
+    s += `<text x="${x + 56}" y="85" text-anchor="middle" class="s-bat-t">1.5 V</text><text x="${c.flipBat ? x + 26 : x + 86}" y="86" text-anchor="middle" class="s-bat-t" style="font-size:15px">+</text>`;
+  }
+  const batR = [40 + n * 118 - 6, 80], batL = [40, 80];
+  s += `<text x="${(40 + batR[0]) / 2}" y="122" text-anchor="middle" class="s-label halo-t">Batteries in holders</text>`;
+  // switch
+  let nodes = [batR];
+  const parts = [];
+  if (c.useSwitch) {
+    s += `<g id="knifeSwitch" class="s-click" role="button" tabindex="0" aria-pressed="${d.closed}" aria-label="Knife switch, ${d.closed ? 'closed' : 'open'}. Press to ${d.closed ? 'open' : 'close'} it."><rect x="322" y="16" width="128" height="94" rx="8" class="s-hit"/>`;
+    s += `<rect x="330" y="58" width="110" height="44" rx="5" class="s-switch-base"/><circle cx="342" cy="80" r="6" class="s-term"/><circle cx="428" cy="80" r="6" class="s-term"/>`;
+    s += d.closed ? `<path d="M342 80 L426 80" class="s-switch-metal"/><rect x="420" y="66" width="12" height="10" rx="2" fill="#2B2F33"/>` : `<path d="M342 80 L402 34" class="s-switch-metal"/><rect x="396" y="24" width="12" height="12" rx="2" fill="#2B2F33"/>`;
+    s += `</g><text x="385" y="122" text-anchor="middle" class="s-label halo-t">Knife switch (${d.closed ? 'closed' : 'open'})</text>`;
+    parts.push([[336, 80], [434, 80]]);
+  }
+  // detector
+  if (c.det === 'meter') {
+    s += `<rect x="505" y="36" width="90" height="92" rx="12" fill="#EFBC2A" stroke="#C9961A" stroke-width="2"/><rect x="512" y="43" width="76" height="78" rx="8" fill="#2A2E32"/><rect x="517" y="49" width="66" height="24" rx="3" fill="#C6D2B5"/>`;
+    s += `<text id="sceneMeterA" x="579" y="67" text-anchor="end" fill="#1D2818" font-size="14" font-family="Share Tech Mono, Courier New, monospace"><tspan>${esc(d.meterText)}</tspan><tspan font-size="9" dx="2">${esc(d.meterUnit)}</tspan></text><circle cx="550" cy="98" r="11" fill="#1B1E21"/>`;
+    s += `<rect x="546" y="86" width="8" height="12" rx="3" fill="#EFBC2A" transform="rotate(${MODE_ANG[c.meter]} 550 98)"/>`;
+    s += `<text x="550" y="146" text-anchor="middle" class="s-label halo-t">Multimeter</text>`;
+    parts.push([[505, 92], [595, 92]]);
+  } else if (c.det === 'red' || c.det === 'green') {
+    const C = LED_COL[c.det], g = d.burned ? 0 : d.led;
+    if (g > 0.02) s += `<circle cx="550" cy="80" r="${(22 + 26 * Math.min(1, g)).toFixed(1)}" fill="${C.glow}" opacity="${(0.25 + 0.3 * Math.min(1, g)).toFixed(2)}"/>`;
+    s += `<line x1="514" y1="80" x2="536" y2="80" stroke="#8A9399" stroke-width="3"/><line x1="564" y1="80" x2="586" y2="80" stroke="#8A9399" stroke-width="3"/>`;
+    s += `<circle cx="550" cy="80" r="15" fill="${g > 0.02 ? C.on : C.off}" stroke="#3A3A3A" stroke-width="1.5"/><path d="M${c.flipLed ? 560 : 540} 66 L${c.flipLed ? 560 : 540} 94" stroke="#3A3A3A" stroke-width="2"/>`;
+    if (d.burned) s += `<path d="M542 72 L558 88 M558 72 L542 88" stroke="#2B2F33" stroke-width="2.5"/>`;
+    s += `<text x="${c.flipLed ? 520 : 580}" y="66" text-anchor="middle" class="s-label-b halo-t">+</text>`;
+    s += `<text x="550" y="122" text-anchor="middle" class="s-label halo-t">${c.det === 'red' ? 'Red' : 'Green'} LED${d.burned ? ' (burned out)' : ''}</text>`;
+    parts.push([[514, 80], [586, 80]]);
+  }
+  const g = makerGeom(c);
+  parts.forEach((p) => nodes.push(p[0], p[1]));
+  nodes.push(g.A);
+  // leads
+  const colors = ['s-lead-r', 's-lead-y', 's-lead-g'];
+  let leads = '';
+  for (let i = 0; i + 1 < nodes.length; i += 2) {
+    const [p, q] = [nodes[i], nodes[i + 1]];
+    if (q === g.A) {
+      const c1 = [p[0] + 70, p[1] + 10], c2 = c.maker === 'wire' && c.run === 'EW' ? [q[0] + 80, q[1] - 60] : [q[0] + 20, q[1] - 90];
+      leads += lead(p[0], p[1], q[0], q[1], colors[Math.min(i / 2, 2)], c1, c2);
+    } else leads += lead(p[0], p[1], q[0], q[1], colors[Math.min(i / 2, 2)]);
+  }
+  const back = c.maker === 'wire' && c.run === 'NS' ? [[g.B[0] - 160, g.B[1] + 10], [-20, 180]] : [[g.B[0] - 120, g.B[1] - 10], [-10, 150]];
+  leads += lead(g.B[0], g.B[1], batL[0], batL[1], 's-lead-k', back[0], back[1]);
+  // field maker and compass
+  const cmp = `<g transform="translate(${g.cx} ${g.cy})">${compassSVG(35, d.ang, true).replace('class="needle"', 'class="needle" id="needleA"')}</g>`;
+  if (c.maker === 'wire' && c.side === 'under') s += cmp + leads + g.svg;
+  else s += g.svg + leads + cmp;
+  s += g.ruler;
+  // labels
+  const lab = { wire: 'Straight enameled wire', nail: `Iron nail with ${c.nailTurns} turns of enameled wire`, t300: 'Induction tube', t400: 'Induction tube' }[c.maker];
+  if (c.maker === 'wire') s += c.run === 'NS' ? `<text x="462" y="200" class="s-label halo-t">${lab}</text>` : `<text x="210" y="368" class="s-label halo-t">${lab}</text>`;
+  else if (c.maker === 'nail') s += c.run === 'NS' ? `<text x="468" y="150" class="s-label halo-t">${lab}</text>` : `<text x="214" y="412" class="s-label halo-t">${lab}</text>`;
+  else if (c.nailIn) s += c.run === 'NS' ? `<text x="480" y="228" class="s-label halo-t">with the iron nail inside</text>` : `<text x="246" y="420" class="s-label halo-t">iron nail inside</text>`;
+  s += `<text x="${g.cx}" y="${c.maker === 'wire' || c.run === 'NS' ? g.cy + 52 : g.cy - 44}" text-anchor="middle" class="s-label halo-t">Compass</text>`;
+  // side-view inset for the straight wire
+  if (c.maker === 'wire') {
+    const ix = 640, iy = 372, yn = c.side === 'under' ? 566 : 412, wy = c.side === 'under' ? yn - c.dist * 12 : yn + c.dist * 12;
+    s += `<rect x="${ix}" y="${iy}" width="246" height="218" rx="8" fill="var(--surface)" stroke="var(--label)" stroke-width="1.2"/>`;
+    s += `<text x="${ix + 10}" y="${iy + 18}" class="s-label-b">Side view</text>`;
+    // vertical ruler with 0 at the needle
+    const top = c.side === 'under' ? yn - 10 * 12 : yn, bot = c.side === 'under' ? yn : yn + 10 * 12;
+    s += `<rect x="${ix + 14}" y="${top - 6}" width="20" height="${bot - top + 12}" rx="2" class="s-ruler"/>`;
+    for (let i = 0; i <= 10; i++) { const y = c.side === 'under' ? yn - i * 12 : yn + i * 12; s += `<line x1="${ix + 34}" x2="${ix + 34 - (i % 2 === 0 ? 9 : 5)}" y1="${y}" y2="${y}" class="s-ruler-tick"/>`; if (i % 2 === 0) s += `<text x="${ix + 17}" y="${y + 4}" class="s-ruler-num">${i}</text>`; }
+    // compass profile and wire cross-section
+    s += `<rect x="${ix + 70}" y="${yn - 8}" width="120" height="${c.side === 'under' ? 22 : 16}" rx="5" fill="#C9A44A" stroke="#8C6D22"/><line x1="${ix + 84}" y1="${yn}" x2="${ix + 176}" y2="${yn}" stroke="#C0392B" stroke-width="3"/>`;
+    s += `<circle cx="${ix + 130}" cy="${wy}" r="5" fill="var(--enamel)" stroke="#5C2A0E"/>`;
+    s += `<line x1="${ix + 40}" y1="${yn}" x2="${ix + 66}" y2="${yn}" class="s-dim" stroke-dasharray="3 3"/><line x1="${ix + 40}" y1="${wy}" x2="${ix + 124}" y2="${wy}" class="s-dim" stroke-dasharray="3 3"/>`;
+    s += `<text x="${ix + 140}" y="${wy + (c.side === 'under' ? -8 : 18)}" class="s-label">wire</text><text x="${ix + 196}" y="${yn + 4}" class="s-label">needle</text>`;
+  }
+  return s;
+}
+function captionA(c, d) {
+  const n = c.bats === 1 ? '1 battery' : '2 batteries';
+  const mk = { wire: 'straight enameled wire', nail: `${c.nailTurns} turns of enameled wire around the iron nail`, t300: '300-turn induction tube', t400: '400-turn induction tube' }[c.maker];
+  const det = { none: 'nothing to show current', meter: `multimeter on ${MODE_LABEL[c.meter]}`, red: 'red LED', green: 'green LED' }[c.det];
+  const parts = [n + (c.flipBat ? ' (flipped)' : ''), c.useSwitch ? `switch ${d.closed ? 'closed' : 'open'}` : 'no switch', mk + (c.nailIn && c.maker.startsWith('t') ? ' with the iron nail inside' : ''),
+    (c.maker === 'wire' || c.maker === 'nail') ? (c.scraped ? 'enamel sanded off the ends' : 'enamel still on the ends') : '',
+    `${c.maker === 'wire' ? 'wire' : c.maker === 'nail' ? 'nail' : 'tube'} runs ${c.run === 'NS' ? 'north-south' : 'east-west'}`,
+    c.maker === 'wire' ? (c.side === 'under' ? 'compass under the wire' : 'compass on top of the wire') : 'compass at the end',
+    det + (c.det === 'red' || c.det === 'green' ? (c.flipLed ? ' (flipped)' : '') : '')];
+  const s = parts.filter(Boolean).join(', ');
+  return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+}
+
+function evalA() {
+  const c = state.a;
+  const r = circuitA(c, c.closed, c.meter, c.burned);
+  rtA.res = r;
+  rtA.field = fieldA(c, r.I);
+  rtA.dirty = true;
+  updateStatusA();
+}
+function updateStatusA() {
+  const c = state.a, r = rtA.res || { why: '' };
+  const el = $('#statusA');
+  let m = '', warn = false;
+  if ((c.det === 'red' || c.det === 'green') && c.burned[c.det]) { m = `The ${c.det} LED burned out: ${c.bats * 1.5 === 3 ? '3.0' : '1.5'} V is more potential difference than its operating range (see the LED table). Replace it, and think about which LED fits your batteries.`; warn = true; }
+  else if (r.why === 'switch') m = 'The switch is open, so no current flows. Click the knife switch (or the button) to close it.';
+  else if (r.why === 'enamel') { m = 'The circuit looks complete, but nothing happens. Look closely at the ends of the enameled wire: the red-brown coating is enamel, an insulator.'; warn = true; }
+  else if (r.why === 'meteroff') { m = 'The multimeter is off. In series, an off meter breaks the circuit. Turn the dial to a current setting.'; warn = true; }
+  else if (r.why === 'vmode') { m = 'On the V setting the multimeter lets almost no current through, so it shows the batteries’ potential difference instead. Use mA or 10A to measure current.'; warn = true; }
+  else if (r.why === 'ol') { m = 'OL means the current is more than the 200 mA setting can measure. Turn the dial to 10A.'; warn = true; }
+  else if (r.why === 'reverse') { m = 'The LED is in backward, so it blocks the current. Flip the LED.'; warn = true; }
+  else if (r.why === 'low') { m = 'One battery gives 1.5 V. That is less than this LED needs to light (see the LED table).'; warn = true; }
+  else if (r.why === 'over') { m = `The ${c.det} LED is getting more potential difference than its operating range.`; warn = true; }
+  else if (rtA.heatT > 6) { m = 'The wire is getting hot and the batteries are draining fast. Open the switch between readings.'; warn = true; }
+  else if (c.det === 'none' && (!c.useSwitch || c.closed)) m = 'The circuit is closed. Nothing in your circuit shows whether current is flowing.';
+  else m = c.useSwitch ? 'The switch is closed. Watch the compass.' : 'With no switch, the circuit is always closed. Watch the compass.';
+  el.textContent = m; el.classList.toggle('warn', warn);
+  const btn = $('#switchBtn');
+  btn.disabled = !c.useSwitch;
+  btn.textContent = !c.useSwitch ? 'No switch in the circuit' : (c.closed ? 'Open the switch' : 'Close the switch');
+  meterA.where(c.det === 'meter' ? 'in the circuit' : 'not connected', c.det === 'meter');
+}
+function toggleSwitch() { if (!state.a.useSwitch) return; state.a.closed = !state.a.closed; rtA.nextSample = 0; rtA.overT = 0; evalA(); save(); }
+$('#switchBtn').addEventListener('click', toggleSwitch);
+// A press and release on the switch toggles it, even if the drawing was redrawn in between.
+let swPointer = null;
+$('#sceneA').addEventListener('pointerdown', (e) => { swPointer = e.target.closest && e.target.closest('#knifeSwitch') ? e.pointerId : null; });
+$('#sceneA').addEventListener('pointerup', (e) => {
+  if (swPointer !== e.pointerId) return;
+  swPointer = null;
+  const t = document.elementFromPoint(e.clientX, e.clientY);
+  if (t && t.closest && t.closest('#knifeSwitch')) toggleSwitch();
+});
+$('#sceneA').addEventListener('pointercancel', () => { swPointer = null; });
+$('#sceneA').addEventListener('keydown', (e) => {
+  if (!e.target.closest || !e.target.closest('#knifeSwitch') || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); if (!e.repeat) toggleSwitch();
+});
+
+function chip(g, v, label, on, dis) { return `<button type="button" class="chip" role="radio" data-g="${g}" data-v="${v}" aria-checked="${on}" ${dis ? 'disabled' : ''}>${label}</button>`; }
+function renderBuildA() {
+  const c = state.a, isWire = c.maker === 'wire', isTube = c.maker === 't300' || c.maker === 't400';
+  $('#buildA').innerHTML = `
+    <fieldset><legend>Batteries</legend>
+      <div class="chips" role="radiogroup" aria-label="Batteries">${chip('bats', 1, '1 battery (1.5 V)', c.bats === 1)}${chip('bats', 2, '2 batteries (3.0 V)', c.bats === 2)}</div>
+      <button type="button" class="btn small quiet" data-act="flipBat" style="margin-top:8px">Flip the batteries</button></fieldset>
+    <fieldset><legend>Knife switch</legend>
+      <div class="chips" role="radiogroup" aria-label="Knife switch">${chip('useSwitch', 1, 'In the circuit', c.useSwitch)}${chip('useSwitch', 0, 'Leave it out', !c.useSwitch)}</div></fieldset>
+    <fieldset><legend>Wire that makes the field</legend>
+      <div class="chips" role="radiogroup" aria-label="Wire that makes the field">${chip('maker', 'wire', 'Straight enameled wire', c.maker === 'wire')}${chip('maker', 'nail', 'Wire wrapped around the iron nail', c.maker === 'nail')}${chip('maker', 't300', '300-turn tube', c.maker === 't300')}${chip('maker', 't400', '400-turn tube', c.maker === 't400')}</div>
+      ${c.maker === 'nail' ? `<div class="stepper" role="group" aria-label="Turns around the nail"><button type="button" data-step="-5" aria-label="Fewer turns">−</button><output>${c.nailTurns} turns</output><button type="button" data-step="5" aria-label="More turns">+</button></div>` : ''}
+      ${isTube ? `<label class="check"><input type="checkbox" data-k="nailIn" ${c.nailIn ? 'checked' : ''}> Put the iron nail inside the tube</label>` : ''}
+      ${!isTube ? `<label class="check"><input type="checkbox" data-k="scraped" ${c.scraped ? 'checked' : ''}> Sand the enamel off both wire ends</label>` : ''}</fieldset>
+    <fieldset><legend>In the circuit to show current</legend>
+      <div class="chips" role="radiogroup" aria-label="Current detector">${chip('det', 'none', 'Nothing', c.det === 'none')}${chip('det', 'meter', 'Multimeter', c.det === 'meter')}${chip('det', 'red', 'Red LED', c.det === 'red')}${chip('det', 'green', 'Green LED', c.det === 'green')}</div>
+      ${c.det === 'red' || c.det === 'green' ? `<div class="row" style="margin-top:8px"><button type="button" class="btn small quiet" data-act="flipLed">Flip the LED</button>${c.burned[c.det] ? '<button type="button" class="btn small" data-act="replace">Replace the LED</button>' : ''}</div>` : ''}</fieldset>
+    <fieldset><legend>Direction on the table</legend>
+      <div class="chips" role="radiogroup" aria-label="Direction on the table">${chip('run', 'NS', isWire ? 'Wire runs north–south' : 'Points north–south', c.run === 'NS')}${chip('run', 'EW', isWire ? 'Wire runs east–west' : 'Points east–west', c.run === 'EW')}</div>
+      ${isWire ? `<div class="chips" role="radiogroup" aria-label="Compass position" style="margin-top:8px">${chip('side', 'under', 'Compass under the wire', c.side === 'under')}${chip('side', 'over', 'Compass on top of the wire', c.side === 'over')}</div>` : ''}</fieldset>
+    <fieldset><legend id="distLbl">${isWire ? 'Height of the wire from the compass needle' : 'Distance from the end to the compass'}</legend>
+      <input type="range" id="distIn" min="${isWire ? 0.5 : 2.5}" max="${isWire ? 10 : 15}" step="0.5" value="${c.dist}" aria-labelledby="distLbl">
+      <p class="help">Read the distance on the ruler${isWire ? ' in the side view' : ''}.</p></fieldset>`;
+  $$('#buildA .chip').forEach((b) => b.addEventListener('click', () => {
+    const g = b.dataset.g; let v = b.dataset.v;
+    if (g === 'bats') v = Number(v); else if (g === 'useSwitch') v = v === '1';
+    c[g] = v;
+    if (g === 'maker') { const wire = v === 'wire'; c.dist = clamp(c.dist, wire ? 0.5 : 2.5, wire ? 10 : 15); if (!wire && c.dist < 2.5) c.dist = 2.5; if (wire && c.dist > 10) c.dist = 2; }
+    if (g === 'useSwitch' && !v) c.closed = true;
+    if (g === 'useSwitch' && v) c.closed = false;
+    save(); renderBuildA(); evalA();
+    const again = $(`#buildA .chip[data-g="${g}"][data-v="${b.dataset.v}"]`); if (again) again.focus();
+  }));
+  $$('#buildA [data-act]').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    if (a === 'flipBat') c.flipBat = !c.flipBat;
+    if (a === 'flipLed') c.flipLed = !c.flipLed;
+    if (a === 'replace') c.burned[c.det] = false;
+    rtA.overT = 0; save(); renderBuildA(); evalA();
+  }));
+  $$('#buildA .stepper button').forEach((b) => b.addEventListener('click', () => { c.nailTurns = clamp(c.nailTurns + Number(b.dataset.step), 5, 40); save(); renderBuildA(); evalA(); }));
+  $$('#buildA input[type="checkbox"]').forEach((b) => b.addEventListener('change', () => { c[b.dataset.k] = b.checked; save(); evalA(); }));
+  $('#distIn').addEventListener('input', (e) => { c.dist = Number(e.target.value); save(); evalA(); });
+}
+
+function stepA(dt) {
+  const c = state.a, r = rtA.res;
+  if (!r) return;
+  // compass needle
+  const bx = rtA.field.bx, by = rtA.field.by + B_EARTH;
+  const tgt = Math.atan2(bx, by), S = Math.min(80, Math.hypot(bx, by) / B_EARTH);
+  const w0 = 2 * Math.PI * 1.1, k = w0 * w0, cdamp = 2 * 0.17 * w0;
+  const n = Math.max(1, Math.ceil(dt / (1 / 300)));
+  const h = dt / n;
+  for (let i = 0; i < n; i++) {
+    const acc = k * S * Math.sin(tgt - rtA.ang) - cdamp * Math.sqrt(Math.max(1, S)) * rtA.w + (Math.random() - 0.5) * 0.15;
+    rtA.w += acc * h; rtA.ang += rtA.w * h;
+  }
+  if (rtA.ang > Math.PI) rtA.ang -= 2 * Math.PI; else if (rtA.ang < -Math.PI) rtA.ang += 2 * Math.PI;
+  // LED burning
+  if (r.why === 'over' && (c.det === 'red' || c.det === 'green') && !c.burned[c.det]) {
+    rtA.overT += dt;
+    if (rtA.overT > 1.2) { c.burned[c.det] = true; rtA.overT = 0; save(); renderBuildA(); evalA(); }
+  }
+  // heating
+  if (Math.abs(r.I) > 1) { rtA.heatT += dt; if (rtA.heatT > 6 && rtA.heatT - dt <= 6) updateStatusA(); } else if (rtA.heatT) { rtA.heatT = 0; updateStatusA(); }
+}
+function sampleMeterA(now) {
+  const c = state.a;
+  if (now < rtA.nextSample) return;
+  rtA.nextSample = now + METER_DT * 1000;
+  let val = c.det === 'meter' && rtA.res ? rtA.res.meter : null;
+  if (val != null && c.meter !== 'off') {
+    if (val !== 0) val = val * (1 + 0.003 * gauss()) + (Math.random() < 0.15 ? (Math.random() < 0.5 ? -1 : 1) * countNoise(c.meter) : 0);
+  }
+  const f = c.det === 'meter' ? fmtMeter(c.meter, val == null ? 0 : val) : { text: '', unit: '' };
+  rtA.meterText = f.text; rtA.meterUnit = f.unit;
+  meterA.show(f.text, f.unit, c.det === 'meter' && c.meter !== 'off' ? 'DC' : '');
+  setSceneMeter('#sceneMeterA', f.text, f.unit);
+}
+function dynA() {
+  const c = state.a, r = rtA.res || { led: 0 };
+  return { ang: rtA.ang * 180 / Math.PI, closed: c.useSwitch ? c.closed : true, meterText: rtA.meterText, meterUnit: rtA.meterUnit, led: c.burned[c.det] ? 0 : r.led, burned: !!c.burned[c.det] };
+}
+let lastSceneA = 0;
+function drawA(now) {
+  const d = dynA();
+  const key = JSON.stringify([state.a, d.closed, Math.round(d.led * 20), d.burned]);
+  if (key !== rtA.lastKey || rtA.dirty) {
+    if (now - lastSceneA > 60 || key !== rtA.lastKey) {
+      rtA.lastKey = key; rtA.dirty = false; lastSceneA = now;
+      const swFocused = document.activeElement && document.activeElement.id === 'knifeSwitch';
+      $('#sceneA').innerHTML = sceneA(state.a, d);
+      if (swFocused) { const k = $('#knifeSwitch'); if (k) k.focus({ preventScroll: true }); }
+    }
+  } else {
+    const nd = $('#needleA'); if (nd) nd.setAttribute('transform', `rotate(${d.ang.toFixed(2)})`);
+  }
+  const bn = $('#compassBig .needle'); if (bn) bn.setAttribute('transform', `rotate(${d.ang.toFixed(2)})`);
+}
+$('#compassBig').innerHTML = compassSVG(150, 0, false);
+
+// ============ BENCH B: magnets make current ============
+const PB = 8.6, PIPE_TOP = 34, PIPE_CM = 61, HB = 26, COIL_X = 170, TY = 470;
+const SPEEDS = { slow: 0.10, med: 0.25, fast: 0.60 };
+const rtB = { z: null, v: 0, motion: null, drag: null, glow: 0, emf: 0, S: 0, hist: [[0, 0]], t: 0, nextSample: 0, meterText: '', meterUnit: '', inCup: false, dirty: true, lastKey: '', msg: '', lastSig: 0 };
+const meterB = mountMeter($('#meterB'), (m) => { state.b.meter = m; meterB.setMode(m); updateStatusB(); save(); });
+
+function magTh(c) { return MAGNETS[c.magnet].thick / 100; }
+function zTop(c) { return TUBE.L / 2 + c.h / 100 + magTh(c) / 2; }
+function zBottom(c) { return -(PIPE_CM - c.h - TUBE.L * 100 / 2) / 100; }
+function zCup(c) { return zBottom(c) - 0.035; }
+function zMinHand(c) { return MAGNETS[c.magnet].fits ? -0.05 : TUBE.L / 2 + magTh(c) / 2 + 0.002; }
+function resetMagnet() {
+  const c = state.b;
+  rtB.motion = null; rtB.drag = null; rtB.v = 0;
+  if (c.mode === 'drop') { rtB.z = zTop(c); rtB.inCup = false; } else { rtB.z = 0.15; rtB.inCup = false; }
+  rtB.dirty = true;
+}
+function sceneB(c, d) {
+  let s = '<rect x="0" y="0" width="900" height="620" rx="8" class="s-wall"/>';
+  const M = MAGNETS[c.magnet];
+  const magBody = (cx, cy, wpx, hpx, horiz) => {
+    const cls = c.magnet === 'ceramic' ? 's-ceramic' : 's-mag';
+    let g = `<rect x="${(cx - wpx / 2).toFixed(1)}" y="${(cy - hpx / 2).toFixed(1)}" width="${wpx.toFixed(1)}" height="${hpx.toFixed(1)}" rx="1.5" class="${cls}"/>`;
+    if (c.magnet !== 'ceramic' && M.m > 1) for (let i = 1; i < M.m; i++) g += horiz ? `<line x1="${(cx - wpx / 2 + wpx * i / M.m).toFixed(1)}" y1="${(cy - hpx / 2).toFixed(1)}" x2="${(cx - wpx / 2 + wpx * i / M.m).toFixed(1)}" y2="${(cy + hpx / 2).toFixed(1)}" stroke="var(--mag-edge)" stroke-width="1"/>` : `<line x1="${(cx - wpx / 2).toFixed(1)}" y1="${(cy - hpx / 2 + hpx * i / M.m).toFixed(1)}" x2="${(cx + wpx / 2).toFixed(1)}" y2="${(cy - hpx / 2 + hpx * i / M.m).toFixed(1)}" stroke="var(--mag-edge)" stroke-width="1"/>`;
+    return g;
+  };
+  let det = [0, 0], det2 = [0, 0], coilT = [0, 0], coilT2 = [0, 0], inset = '';
+  if (c.mode === 'drop') {
+    s += '<rect x="0" y="600" width="900" height="20" class="s-table" rx="0"/>';
+    s += '<rect x="140" y="592" width="190" height="10" rx="2" class="s-stand"/><rect x="166" y="20" width="7" height="574" class="s-stand"/>';
+    s += '<rect x="170" y="58" width="122" height="6" class="s-stand"/><rect x="170" y="520" width="122" height="6" class="s-stand"/>';
+    const pipeBot = PIPE_TOP + PIPE_CM * PB;
+    s += `<rect x="290" y="${PIPE_TOP}" width="20" height="${(PIPE_CM * PB).toFixed(1)}" class="s-pvc"/><rect x="293.5" y="${PIPE_TOP}" width="13" height="${(PIPE_CM * PB).toFixed(1)}" class="s-pvc-in"/>`;
+    // ruler
+    s += `<rect x="318" y="${PIPE_TOP - 6}" width="22" height="${(60 * PB + 12).toFixed(1)}" rx="2" class="s-ruler"/>`;
+    for (let i = 0; i <= 60; i++) { const y = PIPE_TOP + i * PB; s += `<line x1="318" x2="${318 + (i % 10 === 0 ? 11 : i % 5 === 0 ? 8 : 5)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="s-ruler-tick"/>`; if (i % 10 === 0) s += `<text x="338" y="${(y + 4).toFixed(1)}" text-anchor="end" class="s-ruler-num">${i}</text>`; }
+    // coil
+    const yt = PIPE_TOP + c.h * PB, yc = yt + 2 * PB;
+    // magnet
+    let my;
+    if (d.inCup) my = 596 - M.thick * PB / 2 - 4; else my = yc - d.z * 100 * PB;
+    const mag = magBody(300, my, M.dia * PB * (c.magnet === 'ceramic' ? 1 : 0.92), Math.max(3, M.thick * PB), false);
+    if (c.magnet === 'ceramic' && !d.inCup) {
+      s += magBody(300, PIPE_TOP - M.thick * PB / 2 - 1, M.dia * PB, M.thick * PB, false);
+    } else s += mag;
+    s += `<rect x="283" y="${yt.toFixed(1)}" width="34" height="${(4 * PB).toFixed(1)}" rx="3" class="s-coil" opacity="0.82"/>`;
+    for (let y = yt + 2; y < yt + 4 * PB - 1; y += 2.6) s += `<line x1="284" y1="${y.toFixed(1)}" x2="316" y2="${y.toFixed(1)}" class="s-turn"/>`;
+    s += `<text x="276" y="${(yc + 4).toFixed(1)}" text-anchor="end" class="s-label-b halo">Coil, ${c.coil} turns</text>`;
+    // cup
+    s += '<path d="M276 566 L282 600 L318 600 L324 566 Z" class="s-cup"/>';
+    s += `<text x="300" y="${PIPE_TOP - 12}" text-anchor="middle" class="s-label halo">Top of the PVC pipe</text>`;
+    s += `<text x="196" y="${(pipeBot - 60).toFixed(1)}" text-anchor="end" class="s-label halo">PVC pipe</text><text x="196" y="${(pipeBot - 44).toFixed(1)}" text-anchor="end" class="s-label halo">(cutaway view)</text>`;
+    // magnifier inset at the coil top
+    const iy = clamp(yt - 70, 20, 440), ih = 140, cy = iy + ih / 2, Z = 25.8;
+    let ins = '';
+    ins += `<line x1="341" y1="${yt.toFixed(1)}" x2="392" y2="${cy}" class="s-dim"/>`;
+    ins += `<rect x="392" y="${iy}" width="200" height="${ih}" rx="8" class="s-inset"/>`;
+    ins += `<clipPath id="insetClip"><rect x="393" y="${iy + 1}" width="198" height="${ih - 2}" rx="7"/></clipPath><g clip-path="url(#insetClip)">`;
+    ins += `<rect x="400" y="${iy}" width="36" height="${ih}" class="s-pvc"/><rect x="392" y="${cy}" width="58" height="${ih}" class="s-coil" opacity="0.85"/>`;
+    ins += `<rect x="452" y="${iy}" width="34" height="${ih}" class="s-ruler"/>`;
+    for (let v = Math.floor(c.h - 3); v <= Math.ceil(c.h + 3); v += 0.5) {
+      const y = cy + (v - c.h) * Z; const whole = Math.abs(v - Math.round(v)) < 1e-6;
+      ins += `<line x1="452" x2="${452 + (whole ? 14 : 8)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="s-ruler-tick"/>`;
+      if (whole && v >= 0) s += `<text x="484" y="${(y + 4).toFixed(1)}" text-anchor="end" class="s-ruler-num" style="font-size:12px">${v}</text>`;
+    }
+    ins += '</g>';
+    ins += `<text x="496" y="${iy + 20}" class="s-label-b">Magnified</text><text x="496" y="${iy + 36}" class="s-label">top of the coil</text>`;
+    inset = ins;
+    coilT = [317, yt + 8]; coilT2 = [317, yt + 4 * PB - 8];
+  } else {
+    s += '<rect x="0" y="520" width="900" height="100" class="s-table" rx="0"/>';
+    const ty = TY, hw = TUBE.L * 100 * HB / 2, hr = 1.3 * HB;
+    s += `<line x1="${COIL_X}" y1="${ty}" x2="${COIL_X + 18 * HB}" y2="${ty}" class="s-track"/>`;
+    const mx = COIL_X + d.z * 100 * HB;
+    const mw = Math.max(6, M.thick * HB), mh = M.dia * HB;
+    const coilSvg = (op) => {
+      let g = `<rect x="${COIL_X - hw}" y="${ty - hr}" width="${2 * hw}" height="${2 * hr}" rx="5" class="s-coil" opacity="${op}"/>`;
+      for (let x = COIL_X - hw + 2; x < COIL_X + hw - 1; x += 3.2) g += `<line x1="${x.toFixed(1)}" y1="${ty - hr + 1}" x2="${x.toFixed(1)}" y2="${ty + hr - 1}" class="s-turn" opacity="${op}"/>`;
+      return g;
+    };
+    s += coilSvg(0.35);
+    s += `<g id="magGrab" class="s-grab" tabindex="0" role="slider" aria-label="Magnet. Drag it, or use the left and right arrow keys." aria-valuemin="0" aria-valuemax="18" aria-valuenow="${(d.z * 100).toFixed(0)}">`;
+    s += `<rect x="${(mx - 34).toFixed(1)}" y="${ty - 60}" width="68" height="120" fill="transparent"/>`;
+    s += magBody(mx, ty, mw, mh, true);
+    const nLeft = !c.flipMag;
+    s += `<text x="${(mx - mw / 2 - 9).toFixed(1)}" y="${(ty - mh / 2 - 8).toFixed(1)}" text-anchor="middle" class="s-label-b halo">${nLeft ? 'N' : 'S'}</text><text x="${(mx + mw / 2 + 9).toFixed(1)}" y="${(ty - mh / 2 - 8).toFixed(1)}" text-anchor="middle" class="s-label-b halo">${nLeft ? 'S' : 'N'}</text>`;
+    s += '</g>';
+    if (Math.abs(d.z) < TUBE.L / 2 + 0.02) s += `<g style="pointer-events:none">${coilSvg(0.8)}</g>`;
+    s += `<text x="${COIL_X}" y="${ty - hr - 14}" text-anchor="middle" class="s-label-b halo">Coil, ${c.coil} turns</text>`;
+    s += rulerH(COIL_X, 528, 18, HB, 1, true).replace(/(<text[^>]*>)(\d+)(<\/text>)/g, (m, a, n, b) => (Number(n) % 2 ? '' : a + n + b));
+    s += `<text x="${COIL_X - 10}" y="568" class="s-label halo-t">Ruler: 0 cm at the middle of the coil</text>`;
+    s += `<text x="${COIL_X + 18 * HB}" y="${ty - 58}" text-anchor="end" class="s-label halo">Drag the magnet along the dashed line</text>`;
+    coilT = [COIL_X - hw, ty - 10]; coilT2 = [COIL_X - hw, ty + 10];
+  }
+  // detector
+  if (c.det === 'meter') {
+    s += `<rect x="640" y="190" width="160" height="150" rx="16" fill="#EFBC2A" stroke="#C9961A" stroke-width="2"/><rect x="650" y="200" width="140" height="130" rx="10" fill="#2A2E32"/><rect x="658" y="208" width="124" height="40" rx="4" fill="#C6D2B5"/>`;
+    s += `<text id="sceneMeterB" x="774" y="238" text-anchor="end" fill="#1D2818" font-size="24" font-family="Share Tech Mono, Courier New, monospace"><tspan>${esc(d.meterText)}</tspan><tspan font-size="12" dx="3">${esc(d.meterUnit)}</tspan></text><circle cx="720" cy="290" r="20" fill="#1B1E21"/>`;
+    s += `<rect x="716" y="272" width="8" height="18" rx="3" fill="#EFBC2A" transform="rotate(${MODE_ANG[c.meter]} 720 290)"/>`;
+    s += `<text x="720" y="360" text-anchor="middle" class="s-label halo">Multimeter</text>`;
+    det = [640, 300]; det2 = [640, 322];
+  } else {
+    const C = LED_COL[c.det], g = d.glow;
+    if (g > 0.02) s += `<circle cx="720" cy="250" r="${(34 + 40 * Math.min(1, g)).toFixed(1)}" fill="${C.glow}" opacity="${(0.25 + 0.35 * Math.min(1, g)).toFixed(2)}"/>`;
+    s += `<path d="M700 272 L700 240 A20 20 0 0 1 740 240 L740 272 Z" fill="${g > 0.02 ? C.on : C.off}" stroke="#3A3A3A" stroke-width="1.5"/><rect x="696" y="272" width="48" height="7" rx="2" fill="${g > 0.02 ? C.on : C.off}" stroke="#3A3A3A"/>`;
+    s += `<line x1="710" y1="279" x2="710" y2="312" stroke="#8A9399" stroke-width="3"/><line x1="730" y1="279" x2="730" y2="322" stroke="#8A9399" stroke-width="3"/>`;
+    s += `<text x="720" y="352" text-anchor="middle" class="s-label halo">${c.det === 'red' ? 'Red' : 'Green'} LED</text>`;
+    det = c.flipLed ? [730, 322] : [710, 312]; det2 = c.flipLed ? [710, 312] : [730, 322];
+  }
+  s += lead(coilT[0], coilT[1], det[0], det[1], 's-lead-k', c.mode === 'drop' ? [400, coilT[1] + 120] : [coilT[0] - 80, coilT[1] - 160], [det[0] - 110, det[1] + 120]);
+  s += lead(coilT2[0], coilT2[1], det2[0], det2[1], 's-lead-r', c.mode === 'drop' ? [390, coilT2[1] + 130] : [coilT2[0] - 100, coilT2[1] - 150], [det2[0] - 100, det2[1] + 130]);
+  return s + inset;
+}
+function captionB(c) {
+  const mag = { n1: '1 neodymium magnet', n2: '2 neodymium magnets stacked', n3: '3 neodymium magnets stacked', ceramic: 'ceramic magnet' }[c.magnet];
+  const end = c.mode === 'drop' ? (c.flipMag ? 'S end down' : 'N end down') : (c.flipMag ? 'S end toward the coil' : 'N end toward the coil');
+  const det = c.det === 'meter' ? `multimeter on ${MODE_LABEL[c.meter]}` : `${c.det} LED${c.flipLed ? ' (flipped)' : ''}`;
+  const s = [`${c.coil}-turn coil`, `${mag} (${end})`, c.mode === 'drop' ? 'dropped through the PVC pipe' : 'moved by hand', det, c.slow ? 'slow motion' : ''].filter(Boolean).join(', ');
+  return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+}
+function renderBuildB() {
+  const c = state.b;
+  $('#buildB').innerHTML = `
+    <fieldset><legend>Coil</legend><div class="chips" role="radiogroup" aria-label="Coil">${chip('coil', 300, '300-turn induction tube', c.coil === 300)}${chip('coil', 400, '400-turn induction tube', c.coil === 400)}</div></fieldset>
+    <fieldset><legend>Connected to the coil</legend><div class="chips" role="radiogroup" aria-label="Connected to the coil">${chip('det', 'meter', 'Multimeter', c.det === 'meter')}${chip('det', 'red', 'Red LED', c.det === 'red')}${chip('det', 'green', 'Green LED', c.det === 'green')}</div>
+      ${c.det !== 'meter' ? '<button type="button" class="btn small quiet" data-act="flipLed" style="margin-top:8px">Flip the LED</button>' : ''}</fieldset>
+    <fieldset><legend>Magnet</legend><div class="chips" role="radiogroup" aria-label="Magnet">${chip('magnet', 'n1', '1 neodymium', c.magnet === 'n1')}${chip('magnet', 'n2', '2 neodymium (stacked)', c.magnet === 'n2')}${chip('magnet', 'n3', '3 neodymium (stacked)', c.magnet === 'n3')}${chip('magnet', 'ceramic', 'Ceramic', c.magnet === 'ceramic')}</div>
+      <button type="button" class="btn small quiet" data-act="flipMag" style="margin-top:8px">Flip the magnet</button>
+      <p class="help">${c.mode === 'drop' ? (c.flipMag ? 'S end down.' : 'N end down.') : (c.flipMag ? 'S end toward the coil.' : 'N end toward the coil.')}</p></fieldset>
+    ${c.mode === 'drop' ? `<fieldset><legend id="hLbl">Slide the coil along the pipe</legend><input type="range" id="hIn" min="5" max="55" step="0.5" value="${c.h}" aria-labelledby="hLbl"><p class="help">Drop height: from the top of the pipe to the top of the coil. Read it on the ruler.</p></fieldset>` : ''}`;
+  $$('#buildB .chip').forEach((b) => b.addEventListener('click', () => {
+    if (rtB.motion === 'fall') return;
+    const g = b.dataset.g; let v = b.dataset.v;
+    if (g === 'coil') v = Number(v);
+    c[g] = v;
+    if (g === 'magnet') resetMagnet();
+    save(); renderBuildB(); renderActB(); updateStatusB(); rtB.dirty = true;
+    const again = $(`#buildB .chip[data-g="${g}"][data-v="${b.dataset.v}"]`); if (again) again.focus();
+  }));
+  $$('#buildB [data-act]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.act === 'flipLed') c.flipLed = !c.flipLed;
+    if (b.dataset.act === 'flipMag') c.flipMag = !c.flipMag;
+    save(); renderBuildB(); rtB.dirty = true;
+  }));
+  const hIn = $('#hIn');
+  if (hIn) hIn.addEventListener('input', () => { c.h = Number(hIn.value); if (rtB.motion !== 'fall' && !rtB.inCup) rtB.z = zTop(c); save(); rtB.dirty = true; });
+  $('#ledCard').hidden = c.det === 'meter';
+  meterB.where(c.det === 'meter' ? 'connected to the coil' : 'not connected', c.det === 'meter');
+}
+function renderActB() {
+  const c = state.b;
+  const time = `<div><span class="ctl-label">Time</span><div class="seg" role="radiogroup" aria-label="Time" id="slowSeg"><button type="button" role="radio" data-slow="0" aria-checked="${!c.slow}">Real time</button><button type="button" role="radio" data-slow="1" aria-checked="${c.slow}">Slow motion (1/10)</button></div></div>`;
+  if (c.mode === 'drop') {
+    $('#actB').innerHTML = `<button type="button" class="btn copper" id="dropBtn" style="font-size:1.05rem; padding:12px">Drop the magnet</button>${time}`;
+    $('#dropBtn').addEventListener('click', dropMagnet);
+    $('#dropBtn').disabled = c.magnet === 'ceramic';
+  } else {
+    $('#actB').innerHTML = `<div><span class="ctl-label">Speed of your hand</span><div class="seg" role="radiogroup" aria-label="Speed of your hand" id="speedSeg">${['slow', 'med', 'fast'].map((k) => `<button type="button" role="radio" data-speed="${k}" aria-checked="${c.speed === k}">${{ slow: 'Slow', med: 'Medium', fast: 'Fast' }[k]}</button>`).join('')}</div></div>
+      <div class="row"><button type="button" class="btn copper grow" id="pushBtn">Push into the coil</button><button type="button" class="btn grow" id="pullBtn">Pull out</button></div>${time}`;
+    $$('#speedSeg button').forEach((b) => b.addEventListener('click', () => { c.speed = b.dataset.speed; save(); renderActB(); }));
+    $('#pushBtn').addEventListener('click', () => { rtB.drag = null; rtB.motion = { target: MAGNETS[c.magnet].fits ? 0 : zMinHand(c), speed: SPEEDS[c.speed] }; rtB.msg = ''; updateStatusB(); });
+    $('#pullBtn').addEventListener('click', () => { rtB.drag = null; rtB.motion = { target: 0.15, speed: SPEEDS[c.speed] }; rtB.msg = ''; updateStatusB(); });
+  }
+  $$('#slowSeg button').forEach((b) => b.addEventListener('click', () => { c.slow = b.dataset.slow === '1'; save(); renderActB(); }));
+}
+function dropMagnet() {
+  const c = state.b;
+  if (c.magnet === 'ceramic' || rtB.motion === 'fall') return;
+  rtB.z = zTop(c); rtB.v = 0; rtB.inCup = false; rtB.motion = 'fall'; rtB.glow = 0;
+  rtB.msg = ''; updateStatusB();
+}
+$$('#modeSeg button').forEach((b) => b.addEventListener('click', () => {
+  if (rtB.motion === 'fall') return;
+  state.b.mode = b.dataset.mode;
+  $$('#modeSeg button').forEach((x) => x.setAttribute('aria-checked', String(x.dataset.mode === state.b.mode)));
+  resetMagnet(); save(); renderBuildB(); renderActB(); updateStatusB();
+}));
+function updateStatusB() {
+  const c = state.b, el = $('#statusB');
+  let m = rtB.msg, warn = false;
+  if (!m) {
+    if (c.mode === 'drop' && c.magnet === 'ceramic') { m = 'The ceramic magnet is too wide to fit inside the pipe. Move it by hand, or use the neodymium magnets.'; warn = true; }
+    else if (c.det === 'meter' && c.meter === 'off') { m = 'The multimeter is off. Turn the dial to V, mA or 10A.'; warn = true; }
+    else if (c.mode === 'drop') m = 'Slide the coil along the pipe to set the drop height, then drop the magnet.';
+    else m = c.magnet === 'ceramic' ? 'The ceramic magnet is too wide to go inside the coil. Push it up to the end of the coil and pull it away, or drag it.' : 'Push the magnet into the coil and pull it out, or drag it. Watch what you are using to detect current.';
+  }
+  el.textContent = m; el.classList.toggle('warn', warn);
+}
+function stepB(dtReal) {
+  const c = state.b;
+  if (rtB.z == null) resetMagnet();
+  const scale = rtB.drag ? 1 : (c.slow ? 0.1 : 1);
+  let simDt = dtReal * scale;
+  const N = c.coil, m = MAGNETS[c.magnet].m, pol = c.flipMag ? -1 : 1;
+  const active = rtB.motion || rtB.drag || rtB.glow > 0.001 || Math.abs(rtB.v) > 1e-6;
+  const h = active ? 1e-4 : simDt;
+  let lastRec = rtB.hist.length ? rtB.hist[rtB.hist.length - 1][0] : 0;
+  while (simDt > 1e-9) {
+    const dt = Math.min(h, simDt); simDt -= dt;
+    if (rtB.motion === 'fall') {
+      rtB.v -= GRAV * dt; rtB.z += rtB.v * dt;
+      if (rtB.z < zCup(c)) { rtB.motion = null; rtB.v = 0; rtB.inCup = true; rtB.msg = 'The magnet fell through the coil and into the cup.'; updateStatusB(); }
+    } else if (rtB.drag) {
+      const v = clamp((rtB.drag.target - rtB.z) / 0.03, -2, 2);
+      rtB.v = v; rtB.z += v * dt;
+    } else if (rtB.motion && typeof rtB.motion === 'object') {
+      const dz = rtB.motion.target - rtB.z, step = rtB.motion.speed * dt;
+      if (Math.abs(dz) <= step) { rtB.z = rtB.motion.target; rtB.v = 0; rtB.motion = null; }
+      else { rtB.v = Math.sign(dz) * rtB.motion.speed; rtB.z += rtB.v * dt; }
+    } else rtB.v = 0;
+    const emf = rtB.inCup ? 0 : emfRaw(N, m, rtB.z, rtB.v) * pol;
+    rtB.emf = emf;
+    const o = circuitB(c, emf, c.meter);
+    rtB.glow = Math.max(rtB.glow * Math.exp(-dt / 0.06), o.led);
+    if (rtB.glow < 0.002) rtB.glow = 0;
+    const sig = o.meter == null ? 0 : o.meter;
+    rtB.S += sig * dt; rtB.t += dt;
+    if (rtB.t - lastRec >= 0.0005 || !active) { rtB.hist.push([rtB.t, rtB.S]); lastRec = rtB.t; }
+    if (rtB.t >= rtB.nextSample) {
+      rtB.nextSample = rtB.t + METER_DT;
+      while (rtB.hist.length > 2 && rtB.hist[1][0] <= rtB.t - METER_DT) rtB.hist.shift();
+      const old = rtB.hist[0];
+      const span = Math.max(5e-4, rtB.t - old[0]);
+      let avg = (rtB.S - old[1]) / span;
+      if (Math.abs(avg) > 1e-5 && Math.random() < 0.2) avg += (Math.random() < 0.5 ? -1 : 1) * countNoise(c.meter);
+      const f = c.det === 'meter' ? fmtMeter(c.meter, c.meter === 'off' ? null : avg) : { text: '', unit: '' };
+      rtB.meterText = f.text; rtB.meterUnit = f.unit;
+      meterB.show(f.text, f.unit, c.det === 'meter' && c.meter !== 'off' ? 'DC' : '');
+      setSceneMeter('#sceneMeterB', f.text, f.unit);
+    }
+  }
+  while (rtB.hist.length > 900) rtB.hist.shift();
+}
+function dynB() { return { z: rtB.z == null ? zTop(state.b) : rtB.z, glow: rtB.glow, meterText: rtB.meterText, meterUnit: rtB.meterUnit, inCup: rtB.inCup }; }
+function drawB() {
+  const d = dynB();
+  const key = JSON.stringify([state.b, d.z.toFixed(4), Math.round(d.glow * 30), d.inCup]);
+  if (key === rtB.lastKey && !rtB.dirty) return;
+  rtB.lastKey = key; rtB.dirty = false;
+  const focused = document.activeElement && document.activeElement.id === 'magGrab';
+  $('#sceneB').setAttribute('viewBox', state.b.mode === 'drop' ? '0 0 900 620' : '0 170 900 450');
+  $('#sceneB').innerHTML = sceneB(state.b, d);
+  if (focused) { const g = $('#magGrab'); if (g) g.focus({ preventScroll: true }); }
+  $('#sceneBTitle').textContent = state.b.mode === 'drop' ? 'Side view' : 'Side view, coil lying on the table';
+  if (state.b.det !== 'meter') $('#ledBig').innerHTML = ledCloseSVG(state.b.det, d.glow, state.b.flipLed);
+}
+// dragging the magnet (hand mode)
+(function dragMagnet() {
+  const svg = $('#sceneB');
+  let id = null;
+  const toZ = (e) => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const mtx = svg.getScreenCTM(); if (!mtx) return rtB.z;
+    const q = p.matrixTransform(mtx.inverse());
+    return clamp((q.x - COIL_X) / (HB * 100), zMinHand(state.b), 0.18);
+  };
+  svg.addEventListener('pointerdown', (e) => {
+    if (state.b.mode !== 'hand' || !e.target.closest || !e.target.closest('#magGrab')) return;
+    id = e.pointerId; svg.setPointerCapture(id); rtB.motion = null; rtB.drag = { target: toZ(e) }; e.preventDefault();
+  });
+  svg.addEventListener('pointermove', (e) => { if (id === e.pointerId && rtB.drag) rtB.drag.target = toZ(e); });
+  const end = (e) => { if (id === e.pointerId) { id = null; rtB.drag = null; } };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('touchstart', (e) => { if (e.target.closest && e.target.closest('#magGrab')) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('keydown', (e) => {
+    if (state.b.mode !== 'hand' || !e.target.closest || !e.target.closest('#magGrab')) return;
+    const dz = { ArrowLeft: -0.01, ArrowRight: 0.01, ArrowDown: -0.01, ArrowUp: 0.01 }[e.key];
+    if (dz == null) return;
+    e.preventDefault();
+    const base = rtB.motion && typeof rtB.motion === 'object' ? rtB.motion.target : rtB.z;
+    rtB.motion = { target: clamp(base + dz, zMinHand(state.b), 0.18), speed: SPEEDS[state.b.speed] };
+  });
+})();
+
+// ---------- Snapshots ----------
+function compositeSVG(snap) {
+  const isA = snap.bench === 'a';
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 ${isA ? 600 : 620}" role="img" aria-label="Saved picture of the bench">`;
+  s += `<rect x="0" y="0" width="1240" height="${isA ? 600 : 620}" fill="#FFFFFF"/>`;
+  if (isA) {
+    s += sceneA(snap.cfg, snap.dyn).replace(/id="needleA"/g, '').replace(/ id="sceneMeterA"/g, '').replace(/ id="knifeSwitch"[^>]*>/g, '>');
+    s += `<g transform="translate(1080 170)">${compassSVG(140, snap.dyn.ang, false)}</g><text x="1080" y="330" text-anchor="middle" class="s-label-b" style="font-size:15px">Compass, magnified</text>`;
+    if (snap.cfg.det === 'meter') s += meterSVG(930, 352, snap.dyn.meterText, snap.dyn.meterUnit, snap.cfg.meter);
+    else if (snap.cfg.det !== 'none') s += `<g color="#34444F">${ledCloseSVG(snap.cfg.det, snap.dyn.led, snap.cfg.flipLed, 950, 380)}</g><text x="1080" y="370" text-anchor="middle" class="s-label-b" style="font-size:15px">LED close-up</text>`;
+  } else {
+    s += sceneB(snap.cfg, snap.dyn).replace(/id="magGrab"/g, '').replace(/ id="sceneMeterB"/g, '').replace(/id="insetClip"/g, 'id="insetClipS' + snap.id + '"').replace(/url\(#insetClip\)/g, 'url(#insetClipS' + snap.id + ')');
+    if (snap.cfg.det === 'meter') s += meterSVG(930, 120, snap.dyn.meterText, snap.dyn.meterUnit, snap.cfg.meter);
+    else s += `<g color="#34444F">${ledCloseSVG(snap.cfg.det, snap.dyn.glow, snap.cfg.flipLed, 950, 150)}</g><text x="1080" y="140" text-anchor="middle" class="s-label-b" style="font-size:15px">LED close-up</text>`;
+  }
+  return s + '</svg>';
+}
+function saveSnap(bench) {
+  const pid = $(bench === 'a' ? '#snapPartA' : '#snapPartB').value;
+  const part = state.nb.parts[pid];
+  if (part.snaps.length >= MAX_SNAPS) { (bench === 'a' ? $('#statusA') : $('#statusB')).textContent = `${PARTS.find((p) => p.id === pid).short} already has ${MAX_SNAPS} pictures. Remove one in the notebook first.`; return; }
+  const cfg = JSON.parse(JSON.stringify(bench === 'a' ? state.a : state.b));
+  const dyn = bench === 'a' ? dynA() : dynB();
+  if (bench === 'a') cfg.closed = dyn.closed;
+  const snap = { id: Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), bench, cfg, dyn: JSON.parse(JSON.stringify(dyn)), caption: bench === 'a' ? captionA(cfg, dyn) : captionB(cfg), when: Date.now() };
+  part.snaps.push(snap);
+  save();
+  const el = bench === 'a' ? $('#statusA') : $('#statusB');
+  el.textContent = `Picture saved to ${PARTS.find((p) => p.id === pid).short} in your notebook (${part.snaps.length} of ${MAX_SNAPS}).`;
+  el.classList.remove('warn');
+}
+$('#snapA').addEventListener('click', () => saveSnap('a'));
+$('#snapB').addEventListener('click', () => saveSnap('b'));
+
+// ---------- Notebook ----------
+function renderNotebook() {
+  $('#nameIn').value = state.nb.name;
+  $('#partnerIn').value = state.nb.partner;
+  $('#nbParts').innerHTML = PARTS.map((P, i) => {
+    const p = state.nb.parts[P.id];
+    return `<div class="card part" data-part="${P.id}">
+      <h2>${P.title}</h2><p class="aim">${P.aim}</p>
+      <div class="part-grid">
+        <div>${P.fields.map(([k, lab]) => `<div class="field"><label for="f-${P.id}-${k}">${lab}</label><textarea id="f-${P.id}-${k}" data-part="${P.id}" data-k="${k}">${esc(p[k])}</textarea></div>`).join('')}</div>
+        <div><table class="data"><caption>Your data table (type your own column headings with units)</caption>
+          <thead><tr>${p.head.map((h, j) => `<th scope="col"><input type="text" data-part="${P.id}" data-h="${j}" value="${esc(h)}" placeholder="Heading (unit)" aria-label="${P.short} table, heading for column ${j + 1}"></th>`).join('')}</tr></thead>
+          <tbody>${p.rows.map((r, ri) => `<tr>${r.map((v, ci) => `<td><input type="text" data-part="${P.id}" data-r="${ri}" data-c="${ci}" value="${esc(v)}" aria-label="${P.short} table, row ${ri + 1}, column ${ci + 1}"></td>`).join('')}</tr>`).join('')}</tbody></table>
+          <div class="tbl-foot"><button type="button" class="btn small quiet" data-add="${P.id}">Add a row</button></div></div>
+      </div>
+      <h3 style="margin-top:14px">Pictures (${p.snaps.length} of ${MAX_SNAPS})</h3>
+      ${p.snaps.length ? `<div class="snaps">${p.snaps.map((sn, k) => `<figure class="snap" style="margin:0"><div class="snap-head"><span>Picture ${k + 1}</span><button type="button" class="btn small quiet" data-del="${P.id}:${sn.id}">Remove</button></div>${compositeSVG(sn)}<p>${esc(sn.caption)}</p></figure>`).join('')}</div>` : `<p class="empty">No pictures yet. On the ${P.bench === 'a' ? 'Parts 1–2' : 'Parts 3–4'} bench, choose ${P.short} and press “Save picture.”</p>`}
+    </div>`;
+  }).join('');
+  $$('#nbParts textarea').forEach((t) => t.addEventListener('input', () => { state.nb.parts[t.dataset.part][t.dataset.k] = t.value; save(); }));
+  $$('#nbParts input[data-part]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const p = state.nb.parts[inp.dataset.part];
+      if (inp.dataset.h != null) p.head[Number(inp.dataset.h)] = inp.value; else p.rows[Number(inp.dataset.r)][Number(inp.dataset.c)] = inp.value;
+      save();
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || inp.dataset.r == null) return;
+      e.preventDefault();
+      const nx = $(`#nbParts input[data-part="${inp.dataset.part}"][data-r="${Number(inp.dataset.r) + 1}"][data-c="${inp.dataset.c}"]`); if (nx) nx.focus();
+    });
+  });
+  $$('#nbParts [data-add]').forEach((b) => b.addEventListener('click', () => { state.nb.parts[b.dataset.add].rows.push(['', '', '']); save(); renderNotebook(); }));
+  $$('#nbParts [data-del]').forEach((b) => b.addEventListener('click', async () => {
+    const [pid, sid] = b.dataset.del.split(':');
+    const ok = await askConfirm('Remove this picture from your notebook?', 'Remove'); if (!ok) return;
+    const p = state.nb.parts[pid]; p.snaps = p.snaps.filter((s) => s.id !== sid); save(); renderNotebook();
+  }));
+}
+$('#nameIn').addEventListener('input', (e) => { state.nb.name = e.target.value; save(); });
+$('#partnerIn').addEventListener('input', (e) => { state.nb.partner = e.target.value; save(); });
+const filled = (r) => r.some((v) => String(v).trim() !== '');
+function notebookText() {
+  const nb = state.nb, L = ['Induction Junction: lab notebook', `Name: ${nb.name}`, `Partner: ${nb.partner}`];
+  PARTS.forEach((P) => {
+    const p = nb.parts[P.id];
+    L.push('', P.title);
+    P.fields.forEach(([k, lab]) => L.push(lab, p[k].trim() || '(blank)'));
+    const rows = p.rows.filter(filled);
+    L.push('Data table:', p.head.map((h, j) => h || `Column ${j + 1}`).join('\t'), ...rows.map((r) => r.join('\t')));
+    p.snaps.forEach((s, k) => L.push(`Picture ${k + 1}: ${s.caption}`));
+  });
+  return L.join('\n');
+}
+$('#copyNb').addEventListener('click', async () => {
+  const text = notebookText(), btn = $('#copyNb');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? 'Copied' : 'Copy failed';
+  setTimeout(() => { btn.textContent = 'Copy my notebook'; }, 2500);
+});
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+async function snapPic(snap) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed; left:-10000px; top:0; width:1240px;';
+  host.innerHTML = compositeSVG(snap);
+  document.body.appendChild(host);
+  try { return await PDFX.svgPic(host.querySelector('svg'), { width: 860 }); } finally { host.remove(); }
+}
+async function buildPdfSpec() {
+  const nb = state.nb, name = nb.name.trim();
+  const date = new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+  const strip = (s) => String(s || '').replace(/<[^>]+>/g, '');
+  let written = 0, totalF = 0, rowsN = 0, pics = 0;
+  const sum = PARTS.map((P) => {
+    const p = nb.parts[P.id];
+    const w = P.fields.filter(([k]) => p[k].trim()).length, r = p.rows.filter(filled).length;
+    written += w; totalF += P.fields.length; rowsN += r; pics += p.snaps.length;
+    return [P.title, `${w} of ${P.fields.length}`, String(r), String(p.snaps.length)];
+  });
+  const B = [];
+  B.push({ t: 'title', text: 'Induction Junction', sub: 'Virtual lab: observations, data and pictures' });
+  B.push({ t: 'meta', rows: [['Name', name || '________________', true], ['Date', date, true], ['Partner', nb.partner.trim() || '(none entered)'],
+    ['Written answers', `${written} of ${totalF}`], ['Data rows recorded', String(rowsN)], ['Pictures saved', String(pics)]] });
+  B.push({ t: 'table', head: ['Part', 'Written', 'Data rows', 'Pictures'], cols: [0.58, 0.14, 0.14, 0.14], rows: sum });
+  for (let i = 0; i < PARTS.length; i++) {
+    const P = PARTS[i], p = nb.parts[P.id];
+    B.push({ t: 'newpage' }, { t: 'h2', eyebrow: `Part ${i + 1} of ${PARTS.length}`, text: P.title }, { t: 'p', text: strip(P.aim), bold: true, after: 10 });
+    P.fields.forEach(([k, lab]) => { B.push({ t: 'keep', h: 60 }, { t: 'p', text: lab, bold: true, size: 10, after: 3 }, { t: 'p', text: p[k].trim() || '(blank)', color: p[k].trim() ? 'ink' : 'ink2', after: 10 }); });
+    const rows = p.rows.filter(filled);
+    B.push({ t: 'keep', h: 70 }, { t: 'p', text: 'Data table', bold: true, after: 4 });
+    if (rows.length) B.push({ t: 'table', head: p.head.map((h, j) => h.trim() || `Column ${j + 1}`), rows });
+    else B.push({ t: 'p', text: '(no data recorded)', color: 'ink2', after: 10 });
+    for (let k = 0; k < p.snaps.length; k++) {
+      const pic = await snapPic(p.snaps[k]);
+      const dw = Math.min(512, pic.w * 0.75);
+      B.push({ t: 'keep', h: pic.h * dw / pic.w + 52 }, { t: 'img', url: pic.url, w: pic.w, h: pic.h, label: `Picture ${k + 1}` }, { t: 'p', text: p.snaps[k].caption, size: 9.5, color: 'ink2', after: 12 });
+    }
+    if (!p.snaps.length) B.push({ t: 'p', text: 'Pictures: none saved', color: 'ink2' });
+  }
+  return { footer: `Induction Junction  ·  ${name}`, blocks: B };
+}
+PDFX.wire({ button: $('#pdfBtn'), note: $('#pdfNote'), title: 'Induction Junction', key: STORE_KEY, getName: () => $('#nameIn').value,
+  nameField: $('#nameIn'), nameMsg: 'Type your name in the box above first, so your teacher knows whose work this is.',
+  fallback: 'Use "Copy my notebook" instead.', make: buildPdfSpec });
+
+// ---------- Reset ----------
+$('#resetAll').addEventListener('click', async () => {
+  const ok = await askConfirm('Erase both benches, your notebook and all your pictures? This cannot be undone.', 'Erase everything');
+  if (!ok) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* */ }
+  state = freshState(); PDFX.newSession(STORE_KEY);
+  rtA.ang = 0; rtA.w = 0; resetMagnet();
+  startUI(); setTab('a');
+});
+
+// ---------- Main loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  stepA(dt); sampleMeterA(now);
+  stepB(dt);
+  if (state.tab === 'a') drawA(now);
+  if (state.tab === 'b') drawB();
+  requestAnimationFrame(frame);
+}
+function startUI() {
+  meterA.setMode(state.a.meter); meterB.setMode(state.b.meter);
+  $$('#modeSeg button').forEach((x) => x.setAttribute('aria-checked', String(x.dataset.mode === state.b.mode)));
+  renderBuildA(); evalA(); renderBuildB(); renderActB(); updateStatusB();
+  rtA.dirty = true; rtB.dirty = true;
+  if (state.tab === 'nb') renderNotebook();
+}
+startUI();
+setTab(state.tab);
+window.__lab = { state: () => state, buildPdfSpec, saveSnap, dropMagnet, rtA, rtB, evalA, renderBuildA, renderBuildB, renderActB, setA: (o) => { Object.assign(state.a, o); renderBuildA(); evalA(); }, setB: (o) => { Object.assign(state.b, o); resetMagnet(); renderBuildB(); renderActB(); updateStatusB(); } };
+requestAnimationFrame(frame);
+})();
+
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
+
+</body></html>

@@ -1,0 +1,1876 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thermal Tales Virtual Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EDF1F3; --grid: #DEE5E9; --surface: #FFFFFF; --surface-2: #F4F7F8;
+  --ink: #1D2A33; --ink-2: #4B5C67; --line: #C3CED5; --focus: #2C7CC0;
+  --good: #2C7A4C; --bad: #B1352B;
+  --alcohol: #C62828; --alcohol-dark: #8E1B1B;
+  --water: #4E95D0; --water-top: #7FB4E0; --liquid: #E2BC55; --liquid-top: #EED183;
+  --wall: #F3F6F7; --bench: #C9A57B; --bench-edge: #9C7A52; --bench-front: #B38E63;
+  --glass: rgba(205, 232, 242, 0.42); --glass-edge: #86AABA;
+  --cup: #FBFAF6; --cup-edge: #A49D90; --foamcup: #F6F5EE; --foamcup-edge: #B4B0A2;
+  --metal: #C3CAD0; --metal-edge: #6F7A82; --paperbox: #FDFDFB; --paperbox-edge: #9A9488;
+  --lid: #F2F0EA; --hole: #3A3F44;
+  --scale: #E9EDF0; --scale-edge: #7C8790; --lcd: #C6D2B5; --lcd-ink: #1D2818;
+  --wrapfoam: #D9E4EA; --wrapfoam-edge: #8FA3AE; --bubble: rgba(150, 190, 215, 0.55);
+  --label: #34444F; --rack: #6B7780;
+  --mag-bg: #16303F; --mag-edge: #0D1F29; --mag-ink: #E7EEF2; --enamel: #F7F2E4; --enamel-ink: #2A2418; --tube: rgba(255,255,255,0.55);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111A20; --grid: #19242B; --surface: #17222A; --surface-2: #1D2932;
+    --ink: #E1E8EC; --ink-2: #A0B0BB; --line: #2E3D47; --focus: #5AA6E4;
+    --good: #5FBF85; --bad: #E66B5E;
+    --alcohol: #E04848; --alcohol-dark: #A32B2B;
+    --water: #3F7DB3; --water-top: #5E97C8; --liquid: #C9A23E; --liquid-top: #D9B963;
+    --wall: #1A242B; --bench: #7A6146; --bench-edge: #5B4732; --bench-front: #6A543C;
+    --glass: rgba(110, 160, 185, 0.22); --glass-edge: #6B95A8;
+    --cup: #2B343B; --cup-edge: #7E8A93; --foamcup: #2E3740; --foamcup-edge: #85919A;
+    --metal: #6E7A83; --metal-edge: #A4B0B8; --paperbox: #263038; --paperbox-edge: #8A969F;
+    --lid: #36414A; --hole: #0E1215;
+    --scale: #3A4650; --scale-edge: #8C9AA4; --label: #B9C7D0; --rack: #8C99A2;
+    --wrapfoam: #34444F; --wrapfoam-edge: #6F8593; --bubble: rgba(110, 160, 190, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111A20; --grid: #19242B; --surface: #17222A; --surface-2: #1D2932;
+  --ink: #E1E8EC; --ink-2: #A0B0BB; --line: #2E3D47; --focus: #5AA6E4;
+  --good: #5FBF85; --bad: #E66B5E;
+  --alcohol: #E04848; --alcohol-dark: #A32B2B;
+  --water: #3F7DB3; --water-top: #5E97C8; --liquid: #C9A23E; --liquid-top: #D9B963;
+  --wall: #1A242B; --bench: #7A6146; --bench-edge: #5B4732; --bench-front: #6A543C;
+  --glass: rgba(110, 160, 185, 0.22); --glass-edge: #6B95A8;
+  --cup: #2B343B; --cup-edge: #7E8A93; --foamcup: #2E3740; --foamcup-edge: #85919A;
+  --metal: #6E7A83; --metal-edge: #A4B0B8; --paperbox: #263038; --paperbox-edge: #8A969F;
+  --lid: #36414A; --hole: #0E1215;
+  --scale: #3A4650; --scale-edge: #8C9AA4; --label: #B9C7D0; --rack: #8C99A2;
+  --wrapfoam: #34444F; --wrapfoam-edge: #6F8593; --bubble: rgba(110, 160, 190, 0.45);
+  color-scheme: dark;
+}
+html { -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px; line-height: 1.45; color: var(--ink); background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1300px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px) 96px; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.top h1 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.05; letter-spacing: -0.01em; }
+.top p { margin: 4px 0 0; color: var(--ink-2); }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn { border: 1.5px solid var(--ink); background: var(--surface); border-radius: 8px; padding: 8px 14px; font-weight: 700; line-height: 1.2; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--ink); color: var(--surface); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.15); background: var(--ink); }
+.btn.quiet { border-color: var(--line); font-weight: 400; }
+.btn.small { padding: 5px 10px; font-size: 0.9rem; }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn.hold { background: var(--water); border-color: var(--water); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.btn.hold.liq { background: var(--liquid); border-color: var(--liquid); color: #2A2111; }
+.btn.hold[aria-pressed="true"] { box-shadow: inset 0 0 0 3px rgba(0,0,0,0.35); }
+.linkish { background: none; border: none; padding: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--ink); overflow-x: auto; }
+.tabs button { border: 2px solid transparent; border-bottom: none; background: transparent; padding: 10px 16px 9px; border-radius: 10px 10px 0 0; font-weight: 700; color: var(--ink-2); white-space: nowrap; margin-bottom: -2px; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); border-color: var(--ink); border-bottom: 2px solid var(--surface); }
+.panel[hidden] { display: none !important; }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; }
+h2 { font-size: 1.3rem; margin: 0 0 6px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.9rem; }
+.lead { margin: 14px 0; max-width: 75ch; }
+
+/* Thermometer magnifier: the one loud object */
+.mags { background: var(--mag-bg); border: 2px solid var(--mag-edge); border-radius: 18px; padding: 12px; color: var(--mag-ink); box-shadow: 0 14px 28px -16px rgba(0,0,0,0.6); }
+.mags-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
+.mags-head h3 { margin: 0; color: var(--mag-ink); }
+.mags-head span { font-size: 0.82rem; color: #A9BCC7; }
+.mag-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mag { display: grid; gap: 6px; justify-items: stretch; }
+.mag svg { width: 100%; height: auto; display: block; max-height: min(330px, 38vh); }
+.mag-name { font-weight: 700; font-size: 0.95rem; text-align: center; }
+.mag select { width: 100%; font-size: 0.85rem; border-radius: 8px; border: 1.5px solid #3D5A6B; background: #20404F; color: var(--mag-ink); padding: 6px 8px; font-size: 0.88rem; }
+.mag .where { font-size: 0.82rem; color: #A9BCC7; text-align: center; min-height: 1.2em; }
+
+.lcd-box { font-family: "Share Tech Mono", ui-monospace, "Courier New", monospace; background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; padding: 6px 12px; text-align: right; box-shadow: inset 0 3px 8px rgba(0,0,0,0.3); }
+.sw-row { display: flex; gap: 8px; align-items: stretch; }
+.sw-lcd { flex: 1; font-size: 2.1rem; line-height: 1.1; min-width: 0; position: relative; }
+.sw-led { position: absolute; left: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: rgba(0,0,0,0.12); }
+.sw-led.on { background: var(--alcohol); box-shadow: 0 0 8px var(--alcohol); }
+.sw-row .btn { min-width: 72px; }
+.seg { display: flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; border: none; background: var(--surface); padding: 7px 6px; font-size: 0.92rem; }
+.seg button + button { border-left: 1.5px solid var(--line); }
+.seg button[aria-checked="true"] { background: var(--ink); color: var(--surface); font-weight: 700; }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.ctl-label { font-weight: 700; display: block; margin-bottom: 6px; }
+.status { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border-left: 4px solid var(--water); font-size: 0.95rem; }
+.status.warn { border-left-color: var(--bad); }
+
+/* Part 1 */
+.p1 { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.p1 svg.diagram { width: 100%; height: auto; display: block; background: var(--wall); border-radius: 8px; }
+.clock-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.clock { font-size: 2rem; line-height: 1.1; }
+.mags .btn { border-color: #3D5A6B; background: #20404F; color: var(--mag-ink); }
+.mags .btn.primary { background: var(--enamel); color: var(--enamel-ink); border-color: var(--enamel); }
+.mags .btn:hover:not(:disabled) { background: #2A5266; }
+.mags .btn.primary:hover:not(:disabled) { background: var(--enamel); filter: brightness(0.95); }
+.clock small { font-size: 1rem; }
+.p1-side { display: grid; gap: 12px; }
+
+/* Setup */
+.setup { display: grid; grid-template-columns: minmax(300px, 460px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.choices { display: grid; gap: 16px; }
+.choices fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.choices legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 11px; font-size: 0.95rem; text-align: left; }
+.chip small { display: block; color: var(--ink-2); font-size: 0.8rem; }
+.chip[aria-checked="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.chip[aria-checked="true"] small { color: inherit; opacity: 0.8; }
+.chip:disabled { opacity: 0.35; cursor: not-allowed; }
+.help { font-size: 0.86rem; color: var(--ink-2); margin: 2px 0 6px; }
+.text-in { border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 8em; background: var(--surface); }
+.preview svg { width: 100%; height: auto; display: block; }
+.fixed-list { margin: 8px 0 0; padding-left: 20px; }
+.fixed-list li { margin: 2px 0; }
+
+/* Bench */
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; margin-top: 16px; }
+.bench-main { display: grid; gap: 16px; min-width: 0; }
+.bench-side { display: grid; gap: 12px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
+.scene-card { padding: 10px; }
+.scene-bar { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 2px 4px 6px; }
+.scene-bar .st { font-weight: 700; margin-right: auto; }
+#scene { width: 100%; height: auto; display: block; background: var(--wall); border-radius: 8px; user-select: none; -webkit-user-select: none; }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.act { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.act h3 { margin: 0; }
+.act .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.act select { width: 100%; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); padding: 7px 8px; }
+.act label.check { display: flex; gap: 8px; align-items: center; }
+.act label.check input { width: 20px; height: 20px; accent-color: var(--ink); }
+.bal-read { font-size: 1.5rem; }
+
+/* Notebook tables */
+.nb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+table.data { border-collapse: collapse; width: 100%; }
+table.data caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+table.data th, table.data td { border: 1.5px solid var(--ink); padding: 4px; text-align: left; vertical-align: middle; }
+table.data th { background: var(--surface-2); font-size: 0.9rem; }
+table.data input { width: 100%; min-width: 60px; border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; background: var(--surface); }
+table.data th input { font-weight: 700; background: var(--surface-2); }
+table.data td.rn { width: 2.2em; text-align: center; color: var(--ink-2); font-size: 0.85rem; }
+.tbl-foot { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.nb-top { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.nb-top label { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+
+dialog { border: 2px solid var(--ink); border-radius: 14px; padding: 0; max-width: min(620px, 94vw); background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 18, 24, 0.55); }
+.dlg-body { padding: 20px 22px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.eq { display: grid; gap: 12px; margin: 12px 0; }
+.eq > div { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.eq .f { font-size: 1.3rem; font-weight: 700; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; }
+.eq .k { font-size: 0.9rem; color: var(--ink-2); }
+table.ref { border-collapse: collapse; width: 100%; margin-top: 4px; }
+table.ref th, table.ref td { border: 1.5px solid var(--line); padding: 6px 10px; text-align: left; }
+footer { margin-top: 28px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.86rem; color: var(--ink-2); padding-left: 76px; }
+
+/* Scene SVG classes */
+.s-wall { fill: var(--wall); }
+.s-bench { fill: var(--bench); stroke: var(--bench-edge); stroke-width: 2; }
+.s-bench-front { fill: var(--bench-front); }
+.s-glass { fill: var(--glass); stroke: var(--glass-edge); stroke-width: 2; }
+.s-cup { fill: var(--cup); stroke: var(--cup-edge); stroke-width: 2; }
+.s-foamcup { fill: var(--foamcup); stroke: var(--foamcup-edge); stroke-width: 2; }
+.s-metal { fill: var(--metal); stroke: var(--metal-edge); stroke-width: 2; }
+.s-paperbox { fill: var(--paperbox); stroke: var(--paperbox-edge); stroke-width: 2; }
+.s-cut { fill: none; stroke-width: 2.4; }
+.s-inside { fill: var(--surface-2); opacity: 0.85; }
+.s-water { fill: var(--water); opacity: 0.8; }
+.s-water-top { fill: var(--water-top); }
+.s-liq { fill: var(--liquid); opacity: 0.92; }
+.s-liq-top { fill: var(--liquid-top); }
+.s-lid { fill: var(--lid); stroke: var(--paperbox-edge); stroke-width: 2; }
+.s-hole { fill: var(--hole); }
+.s-scale { fill: var(--scale); stroke: var(--scale-edge); stroke-width: 2; }
+.s-lcd { fill: var(--lcd); }
+.s-lcd-text { fill: var(--lcd-ink); font-family: "Share Tech Mono", ui-monospace, monospace; font-size: 25px; }
+.s-label { fill: var(--label); font-size: 13px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-label-b { fill: var(--label); font-size: 13px; font-weight: 700; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-therm-glass { fill: rgba(255,255,255,0.75); stroke: #7D8C95; stroke-width: 1.4; }
+.s-therm-col { fill: var(--alcohol); }
+.s-therm-tag { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.s-therm-tag-t { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.s-rack { fill: var(--rack); }
+.s-wrapfoam { fill: url(#foamPat); stroke: var(--wrapfoam-edge); stroke-width: 1.5; }
+.s-wrapbub { fill: url(#bubPat); stroke: var(--wrapfoam-edge); stroke-width: 1.5; }
+.s-stream-w { stroke: var(--water); stroke-linecap: round; fill: none; }
+.s-stream-l { stroke: var(--liquid); stroke-linecap: round; fill: none; }
+.s-dim { stroke: var(--label); stroke-width: 1; fill: none; }
+.s-bar { fill: #9EA7AE; stroke: #6F7A82; stroke-width: 1.5; }
+.s-cover { fill: #2E3439; }
+.s-insul { fill: var(--paperbox); stroke: var(--paperbox-edge); stroke-width: 2; }
+.halo { paint-order: stroke; stroke: var(--wall); stroke-width: 4px; stroke-linejoin: round; }
+
+@media (max-width: 1060px) {
+  .bench { grid-template-columns: 1fr; }
+  .bench-main { display: contents; }
+  .bench-side { position: static; max-height: none; overflow: visible; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); order: 2; }
+  .scene-card { order: 1; } #benchEmpty { order: 0; } #actions { order: 3; } #benchNotebook { order: 4; }
+  .p1 { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .setup { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .top { padding-top: 28px; }
+}
+@media (max-width: 520px) {
+  .sw-lcd { font-size: 1.8rem; }
+  .bench-side { grid-template-columns: 1fr; }
+  footer { padding-left: 0; padding-bottom: 70px; }
+}
+@media print {
+  body { background: #fff; }
+  .tabs, .top-actions, footer, .no-print { display: none !important; }
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Thermal Tales</h1>
+      <p>Virtual lab: the story of energy and calorimetry</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn quiet" id="refBtn" type="button">Reference table</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lab areas">
+    <button role="tab" id="t-part1" data-tab="part1" aria-controls="tab-part1" aria-selected="true">Part 1: Passage 1</button>
+    <button role="tab" id="t-setup" data-tab="setup" aria-controls="tab-setup" aria-selected="false">Part 2: Plan your setup</button>
+    <button role="tab" id="t-bench" data-tab="bench" aria-controls="tab-bench" aria-selected="false">Part 3: Lab bench</button>
+    <button role="tab" id="t-notebook" data-tab="notebook" aria-controls="tab-notebook" aria-selected="false">Lab notebook</button>
+  </nav>
+
+  <!-- PART 1 -->
+  <section class="panel" id="tab-part1" role="tabpanel" aria-labelledby="t-part1">
+    <p class="lead">A replay of the Passage 1 investigation: 0.20 kg of hot water (A) and 0.20 kg of room-temperature water (B), joined by an aluminum bar. Play it, pause it, and read both thermometers.</p>
+    <div class="p1">
+      <div class="card" style="padding:10px">
+        <svg class="diagram" id="p1Diagram" viewBox="0 0 640 440" role="img" aria-label="Diagram 1: two covered containers of water joined by a U-shaped aluminum bar, with a thermometer in each"></svg>
+      </div>
+      <div class="p1-side">
+        <div class="mags" id="p1Mags">
+          <div class="mags-head"><h3>Time since the bar was inserted</h3></div>
+          <div class="lcd-box clock" id="p1Clock">0 <small>min</small></div>
+          <div class="sw-row" style="margin:10px 0 6px">
+            <button class="btn primary" id="p1Play" type="button" style="flex:1">Play</button>
+            <button class="btn" id="p1Back" type="button" aria-label="Back 1 minute">−1 min</button>
+            <button class="btn" id="p1Fwd" type="button" aria-label="Forward 1 minute">+1 min</button>
+            <button class="btn" id="p1Restart" type="button">Restart</button>
+          </div>
+          <p class="small" style="margin:0 2px 12px; color:#A9BCC7">1 second on screen is 1 minute in the investigation. The replay ends at 67 minutes.</p>
+          <div class="mag-row">
+            <div class="mag"><div class="mag-name">Container A</div><div id="p1MagA"></div></div>
+            <div class="mag"><div class="mag-name">Container B</div><div id="p1MagB"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="panel" id="tab-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
+    <div class="setup">
+      <div class="card choices" id="choices"></div>
+      <div class="card preview">
+        <h3>Your setup</h3>
+        <p class="small muted" style="margin-top:0">Use this to help draw the labeled diagram for step 9. The diagram is a cutaway view so you can see inside.</p>
+        <svg id="setupPreview" viewBox="0 0 560 400" role="img" aria-label="Labeled diagram of your chosen setup"></svg>
+        <h3 style="margin-top:12px">Always on your bench</h3>
+        <ul class="fixed-list small">
+          <li>Paper cup of your unknown liquid (at room temperature)</li>
+          <li>Insulated cup of warm water, about 40°C (water: 4200 J/kg•°C)</li>
+          <li>2 alcohol thermometers</li>
+          <li>Mass balance (reads in grams)</li>
+          <li>Stopwatch</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCH -->
+  <section class="panel" id="tab-bench" role="tabpanel" aria-labelledby="t-bench" hidden>
+    <div class="bench">
+      <div class="bench-main">
+        <div class="card scene-card">
+          <div class="scene-bar"><span class="st" id="benchTitle">Lab bench</span><span class="small muted">Cutaway view: you can see inside the containers</span></div>
+          <svg id="scene" viewBox="0 112 980 424" aria-label="Lab bench with a mass balance, cups, containers and thermometers"></svg>
+        </div>
+        <div class="card" id="benchEmpty" hidden>
+          <h3>Set up your bench first</h3>
+          <p class="muted" style="margin:0 0 10px">Choose your liquid number and your containers in Part 2, then press “Set up the lab bench.”</p>
+          <button class="btn primary" type="button" id="toSetup">Go to Part 2</button>
+        </div>
+        <div class="actions" id="actions">
+          <div class="act">
+            <h3>Mass balance</h3>
+            <div class="lcd-box bal-read" id="balRead" aria-label="Balance reading">0.00 g</div>
+            <label for="balItem" class="small">Item</label>
+            <select id="balItem"></select>
+            <div class="row">
+              <button class="btn" id="balPut" type="button">Put it on the balance</button>
+              <button class="btn quiet" id="balTare" type="button">Tare (zero)</button>
+            </div>
+          </div>
+          <div class="act">
+            <h3>Pour</h3>
+            <button class="btn hold liq" id="pourLiq" type="button" aria-pressed="false">Hold to pour liquid</button>
+            <button class="btn hold" id="pourWater" type="button" aria-pressed="false">Hold to pour warm water</button>
+            <div class="row">
+              <button class="btn small quiet" id="backLiq" type="button">Pour liquid back</button>
+              <button class="btn small quiet" id="backWater" type="button">Pour water back</button>
+              <button class="btn small quiet" id="freshWater" type="button">Get fresh warm water</button>
+            </div>
+          </div>
+          <div class="act">
+            <h3>Calorimeter</h3>
+            <button class="btn" id="lidBtn" type="button">Put the lid on</button>
+            <button class="btn primary" id="combineBtn" type="button">Lower the can into the warm water</button>
+            <label class="check"><input type="checkbox" id="stirBox"> Stir both liquids gently</label>
+            <button class="btn small quiet" id="newRun" type="button">Clean up and start a new run</button>
+          </div>
+        </div>
+        <div class="card" id="benchNotebook">
+          <h3>Your notebook</h3>
+          <p class="small muted" style="margin:0 0 10px">These are the same tables as the Lab notebook tab. Design them yourself: type each column heading with its unit, then fill in your readings.</p>
+          <div class="nb-grid">
+            <div id="benchPQ"></div>
+            <div id="benchDT"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bench-side">
+        <div class="mags">
+          <div class="mags-head"><h3>Thermometers</h3><span>magnified</span></div>
+          <div class="mag-row">
+            <div class="mag"><div class="mag-name">Thermometer 1</div><div id="mag1"></div><select id="loc1" aria-label="Where thermometer 1 is"></select></div>
+            <div class="mag"><div class="mag-name">Thermometer 2</div><div id="mag2"></div><select id="loc2" aria-label="Where thermometer 2 is"></select></div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px; display:grid; gap:10px">
+          <div class="sw-row">
+            <div class="lcd-box sw-lcd" id="swLcd" role="timer" aria-label="Stopwatch"><span class="sw-led" id="swLed"></span><span id="swText">0:00.0</span></div>
+            <button class="btn primary" id="swStart" type="button">Start</button>
+            <button class="btn" id="swReset" type="button">Reset</button>
+          </div>
+          <p class="small muted" style="margin:0">The red light blinks every 30 seconds while the stopwatch runs. The space bar starts and stops it too.</p>
+          <div>
+            <span class="ctl-label">Lab speed</span>
+            <div class="seg" role="radiogroup" aria-label="Lab speed" id="speedSeg">
+              <button role="radio" data-speed="0" aria-checked="false">Pause</button>
+              <button role="radio" data-speed="1" aria-checked="true">Real time</button>
+              <button role="radio" data-speed="2">2×</button>
+              <button role="radio" data-speed="4">4×</button>
+            </div>
+          </div>
+        </div>
+        <div class="status" id="status" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTEBOOK -->
+  <section class="panel" id="tab-notebook" role="tabpanel" aria-labelledby="t-notebook" hidden>
+    <div style="display:grid; gap:16px; margin-top:16px">
+      <div class="card">
+        <h2>Lab notebook</h2>
+        <p class="muted" style="margin:0 0 12px">Type in what you read from the thermometers, balance and stopwatch. The simulation does not fill these in for you. When you’re done, download your notebook as a PDF and turn it in, and copy your readings into Student Answer Packet 1. Steps 19 and 20 (Data Table 2) are done in your answer packet.</p>
+        <div class="nb-top">
+          <label>Your name <input class="text-in" id="nbName" type="text" autocomplete="name" maxlength="80" placeholder="First and last name" style="width:15em"></label>
+          <label>Number of unknown liquid <input class="text-in" id="nbLiq" type="text" style="width:5em"></label>
+          <label>Group number <input class="text-in" id="nbGrp" type="text" style="width:5em"></label>
+        </div>
+        <div class="nb-top" style="margin-top:12px">
+          <button class="btn primary" id="pdfBtn" type="button">Download my notebook (PDF)</button>
+          <button class="btn" id="copyNb" type="button">Copy my notebook</button>
+          <span class="muted small" id="pdfNote" role="status"></span>
+        </div>
+      </div>
+      <div class="nb-grid">
+        <div class="card" id="nbP1"></div>
+        <div class="card" id="nbPQ"></div>
+        <div class="card" id="nbDT"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Adapted for virtual use from the NYSED PS: Physics Investigation “Thermal Tales.” All readings are simulated.</span>
+    <button class="linkish" id="resetAll" type="button">Start over and erase my data</button>
+  </footer>
+</div>
+
+<dialog id="refDialog" aria-labelledby="refTitle">
+  <div class="dlg-body">
+    <div class="dlg-head"><h2 id="refTitle" style="margin:0">Reference table</h2><button class="btn small" id="refClose" type="button">Close</button></div>
+    <div class="eq">
+      <div><div class="f">Q = mcΔT</div><div class="k">Q = thermal energy gained or lost (J), m = mass (kg), c = specific heat capacity (J/kg•°C), ΔT = change in temperature (°C)</div></div>
+      <div><div class="f">Q<sub>lost</sub> = −Q<sub>gained</sub></div><div class="k">In a closed system, the energy one part loses equals the energy the other parts gain. You can also write 0 = Q<sub>1</sub> + Q<sub>2</sub> + Q<sub>3</sub>.</div></div>
+    </div>
+    <table class="ref">
+      <thead><tr><th>Material</th><th>Specific heat capacity (J/kg•°C)</th></tr></thead>
+      <tbody><tr><td>Water</td><td>4200</td></tr><tr><td>Aluminum (soda can)</td><td>890</td></tr><tr><td>Glass (beakers)</td><td>750</td></tr></tbody>
+    </table>
+    <p class="small muted" style="margin:10px 0 0">1 kg = 1000 g. The balance reads in grams.</p>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="confirmMsg">
+  <div class="dlg-body">
+    <p id="confirmMsg" style="margin:0 0 16px; font-size:1.05rem"></p>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap">
+      <button class="btn" id="confirmNo" type="button">Cancel</button>
+      <button class="btn primary" id="confirmYes" type="button">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// ===== Thermal model =====
+const C_WATER = 4200;
+
+// Unknown liquids
+const LIQ = {
+  1: { c: 2700, rho: 1.37, pour: 10, visc: 0.80 },
+  2: { c: 1700, rho: 0.92, pour: 18, visc: 0.95 },
+};
+
+const INNER = {
+  can:    { name: '7.5-oz aluminum soda can', short: 'aluminum can', word: 'can', c: 890, d: 6.6, h: 10.6, cap: 222, mass: [11.80, 12.60], k: 0.034 },
+  beaker: { name: '100-mL glass beaker', short: '100-mL beaker', word: 'small beaker', c: 750, d: 5.0, h: 7.0, cap: 110, mass: [45.0, 52.0], k: 0.022 },
+};
+
+const OUTER = {
+  paper:  { name: 'Nested paper containers', short: 'paper containers', word: 'paper containers', c: 1300, d: 10.6, h: 11.0, cap: 900, mass: [29.0, 33.5], walls: 0.075, lidMass: [5.2, 6.0], hasLid: true },
+  beaker: { name: '600-mL glass beaker', short: '600-mL beaker', word: 'large beaker', c: 750, d: 9.0, h: 12.4, cap: 680, mass: [164.0, 178.0], walls: 0.13, hasLid: false },
+};
+
+const WRAP = {
+  none:   { name: 'None', f: 1.0 },
+  foam:   { name: 'Foam sheet', f: 0.40 },
+  bubble: { name: 'Bubble wrap', f: 0.58 },
+};
+
+const TOP_LID = 0.028, TOP_OPEN = 0.13;      // W/°C from the warm water's top surface
+const IN_TOP_LID = 0.006, IN_TOP_OPEN = 0.02; // W/°C from the inner liquid's top surface
+const STIR = 2.3;
+
+const area = (d) => Math.PI * d * d / 4;
+
+// Geometry once the inner container sits in the outer one
+function combineGeom(setup, m, liquid) {
+  const liq = liquid != null ? liquid : setup.liquid;
+  const I = INNER[setup.inner], O = OUTER[setup.outer];
+  const Ai = area(I.d), Ao = area(O.d);
+  const VL = m.liq / LIQ[liq].rho;          // mL of liquid
+  const VW = m.water;                                  // mL of water
+  const hL = VL / Ai;
+  let hW = VW / (Ao - Ai);
+  const problems = [];
+  if (hW > I.h - 0.6) problems.push('spill');
+  const totalV = VW + Ai * Math.min(hW, I.h);
+  if (totalV > O.cap * 0.97 || hW > O.h - 0.8) problems.push('overflow');
+  const displaced = Ai * Math.min(hW, I.h);
+  if (displaced > m.innerMass + m.liq + 1) problems.push('float');
+  if (m.water < 20) problems.push('nowater');
+  if (m.liq < 15) problems.push('noliq');
+  const overlap = Math.min(hW, hL);
+  const aEff = Math.PI * I.d * overlap + Ai * 0.5;
+  return { hL, hW, overlap, aEff, problems };
+}
+
+function couplingG(setup, geom, stir, liquid) {
+  const I = INNER[setup.inner];
+  const liq = liquid != null ? liquid : setup.liquid;
+  return I.k * geom.aEff * LIQ[liq].visc * (stir ? STIR : 1);
+}
+
+function waterLossG(setup, lidOn) {
+  const O = OUTER[setup.outer];
+  const top = (O.hasLid && lidOn) ? TOP_LID : TOP_OPEN;
+  return O.walls * WRAP[setup.wrap].f + top;
+}
+
+function innerLossG(setup, lidOn, combined) {
+  const O = OUTER[setup.outer];
+  const lid = combined && O.hasLid && lidOn;
+  return lid ? IN_TOP_LID : IN_TOP_OPEN;
+}
+
+
+// ===== App =====
+(function () {
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rand = (a, b) => a + Math.random() * (b - a);
+const r2 = (x) => Math.round(x * 100) / 100;
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+const STORE_KEY = 'thermal-tales-virtual-lab-v1';
+const CUP = { wb: 5.0, wt: 7.4, h: 9.0, d: 6.4, mass: 4.6, start: 250 };
+const HOT = { wb: 5.8, wt: 8.8, h: 11.0, d: 7.4, mass: 21.3, start: 450 };
+const WATER_POUR = 28; // g per second while held
+
+// ---------- State ----------
+function blankRows(n, c) { return Array.from({ length: n }, () => Array(c).fill('')); }
+function freshNotebook() {
+  return { liq: '', grp: '', p1: blankRows(4, 3), pq: { head: ['', ''], rows: blankRows(5, 2) }, dt: { head: ['', '', ''], rows: blankRows(21, 3) } };
+}
+function freshState() {
+  return { v: 1, tab: 'part1', name: '', liquid: null, group: '', setup: { inner: 'can', outer: 'paper', wrap: 'none' }, bench: null, notebook: freshNotebook(), p1t: 0 };
+}
+function validSetup(s) { return s && INNER[s.inner] && OUTER[s.outer] && WRAP[s.wrap]; }
+function validTable(t, c) { return t && Array.isArray(t.head) && t.head.length === c && Array.isArray(t.rows) && t.rows.every((r) => Array.isArray(r) && r.length === c); }
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.v === 1) {
+        const st = Object.assign(freshState(), s);
+        if (!validSetup(st.setup)) st.setup = freshState().setup;
+        if (st.liquid !== 1 && st.liquid !== 2) st.liquid = null;
+        const nb = Object.assign(freshNotebook(), st.notebook || {});
+        if (!Array.isArray(nb.p1) || !nb.p1.every((r) => Array.isArray(r) && r.length === 3)) nb.p1 = blankRows(4, 3);
+        if (!validTable(nb.pq, 2)) nb.pq = freshNotebook().pq;
+        if (!validTable(nb.dt, 3)) nb.dt = freshNotebook().dt;
+        st.notebook = nb;
+        const b = st.bench;
+        if (b && !(b.setup && validSetup(b.setup) && (b.liquid === 1 || b.liquid === 2) && b.th && b.sw && b.mass)) st.bench = null;
+        if (st.bench && st.bench.combined && !st.bench.geom) st.bench = null;
+        st.p1t = clamp(Number(st.p1t) || 0, 0, 67);
+        st.name = typeof st.name === 'string' ? st.name : '';
+        return st;
+      }
+    }
+  } catch (e) { /* storage unavailable */ }
+  return freshState();
+}
+let state = load();
+let dirty = false;
+function save() { dirty = true; }
+function flush() {
+  if (!dirty) return;
+  dirty = false;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+}
+setInterval(flush, 1500);
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+const rt = {
+  speed: 1, pour: null, pourMsg: '', msg: '', msgWarn: false,
+  lastBal: 0, balText: '0.00 g', lastScene: 0, sceneDirty: true,
+  p1Playing: false,
+};
+
+// ---------- Dialogs ----------
+function askConfirm(msg, okLabel) {
+  const dlg = $('#confirmDlg');
+  $('#confirmMsg').textContent = msg;
+  $('#confirmYes').textContent = okLabel || 'OK';
+  return new Promise((resolve) => {
+    const done = (v) => { try { dlg.close(); } catch (e) { /* */ } $('#confirmYes').onclick = null; $('#confirmNo').onclick = null; resolve(v); };
+    $('#confirmYes').onclick = () => done(true);
+    $('#confirmNo').onclick = () => done(false);
+    dlg.oncancel = (e) => { e.preventDefault(); done(false); };
+    try { dlg.showModal(); } catch (e) { resolve(true); }
+  });
+}
+$('#refBtn').addEventListener('click', () => { try { $('#refDialog').showModal(); } catch (e) { /* */ } });
+$('#refClose').addEventListener('click', () => $('#refDialog').close());
+$('#refDialog').addEventListener('click', (e) => { if (e.target === $('#refDialog')) $('#refDialog').close(); });
+
+// ---------- Tabs ----------
+function setTab(name) {
+  state.tab = name;
+  $$('.tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  $$('.panel').forEach((p) => { p.hidden = p.id !== 'tab-' + name; });
+  if (name !== 'part1' && rt.p1Playing) setP1Playing(false);
+  if (name === 'bench') { renderBenchTables(); updateBenchUI(); rt.sceneDirty = true; }
+  if (name === 'notebook') renderNotebook();
+  if (name === 'setup') renderSetup();
+  if (rt.pour) stopPour();
+  save();
+}
+$$('.tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+// ---------- Thermometer magnifier ----------
+function makeMag(host, label) {
+  const H = 330, TOP = 18, BOT = 312, SPAN = 20;
+  host.innerHTML = `<svg viewBox="0 0 120 ${H}" role="img" aria-label="${esc(label)} scale, magnified">
+    <rect x="4" y="3" width="112" height="${H - 6}" rx="10" fill="var(--enamel)"/>
+    <g class="ticks"></g>
+    <rect x="22" y="0" width="22" height="${H}" rx="11" fill="var(--tube)" stroke="#9AA7AF" stroke-width="1.2"/>
+    <rect class="col" x="29" y="${H}" width="8" height="0" fill="var(--alcohol)"/>
+    <rect x="25" y="0" width="3" height="${H}" fill="rgba(255,255,255,0.65)"/>
+  </svg>`;
+  const svg = host.querySelector('svg');
+  const ticks = svg.querySelector('.ticks');
+  const col = svg.querySelector('.col');
+  let lo = null;
+  const y = (T) => BOT - (T - lo) * (BOT - TOP) / SPAN;
+  function drawTicks() {
+    let s = '';
+    for (let T = lo; T <= lo + SPAN; T++) {
+      const yy = y(T).toFixed(1);
+      const big = T % 5 === 0;
+      s += `<line x1="46" x2="${big ? 70 : 59}" y1="${yy}" y2="${yy}" stroke="var(--enamel-ink)" stroke-width="${big ? 1.6 : 1.1}"/>`;
+      if (big) s += `<text x="74" y="${(+yy + 5).toFixed(1)}" fill="var(--enamel-ink)" font-size="15" font-weight="700" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${T}</text>`;
+    }
+    ticks.innerHTML = s;
+  }
+  return {
+    set(T) {
+      if (lo === null || T < lo + 4 || T > lo + SPAN - 4) { lo = 5 * Math.round((T - SPAN / 2) / 5); drawTicks(); }
+      const top = clamp(y(T), 0, H);
+      col.setAttribute('y', top.toFixed(2));
+      col.setAttribute('height', (H - top).toFixed(2));
+    },
+  };
+}
+
+// ---------- Drawing helpers ----------
+const K = 13;            // px per cm on the bench
+const BENCH_Y = 472;
+function frustumPts(cx, by, wb, wt, h, k) {
+  return `${cx - wb * k / 2},${by} ${cx + wb * k / 2},${by} ${cx + wt * k / 2},${by - h * k} ${cx - wt * k / 2},${by - h * k}`;
+}
+function frustumFill(cx, by, wb, wt, h, depth, k, cls, topCls) {
+  if (depth * k < 3) return depth > 0.02 ? `<rect x="${(cx - (wb - 0.25) * k / 2).toFixed(1)}" y="${(by - 3).toFixed(1)}" width="${((wb - 0.25) * k).toFixed(1)}" height="2" class="${topCls}"/>` : '';
+  const d = Math.min(depth, h);
+  const w = wb + (wt - wb) * d / h;
+  return `<polygon points="${frustumPts(cx, by - 1.5, wb - 0.25, w - 0.25, d - 0.1, k)}" class="${cls}"/>` +
+    `<rect x="${(cx - (w - 0.25) * k / 2).toFixed(1)}" y="${(by - d * k - 1).toFixed(1)}" width="${((w - 0.25) * k).toFixed(1)}" height="3" class="${topCls}"/>`;
+}
+function rectFill(cx, by, w, depth, k, cls, topCls) {
+  if (depth * k < 4) return depth > 0.02 ? `<rect x="${(cx - w * k / 2 + 2).toFixed(1)}" y="${(by - 3).toFixed(1)}" width="${(w * k - 4).toFixed(1)}" height="2" class="${topCls}"/>` : '';
+  return `<rect x="${(cx - w * k / 2 + 2).toFixed(1)}" y="${(by - depth * k).toFixed(1)}" width="${(w * k - 4).toFixed(1)}" height="${(depth * k - 2).toFixed(1)}" class="${cls}"/>` +
+    `<rect x="${(cx - w * k / 2 + 2).toFixed(1)}" y="${(by - depth * k).toFixed(1)}" width="${(w * k - 4).toFixed(1)}" height="3" class="${topCls}"/>`;
+}
+
+function drawLiqCup(cx, by, m, rho, k, label) {
+  const depth = m / rho / area(CUP.d);
+  return `<polygon points="${frustumPts(cx, by, CUP.wb, CUP.wt, CUP.h, k)}" class="s-inside"/>` +
+    frustumFill(cx, by, CUP.wb, CUP.wt, CUP.h, depth, k, 's-liq', 's-liq-top') +
+    `<polygon points="${frustumPts(cx, by, CUP.wb, CUP.wt, CUP.h, k)}" class="s-cut" stroke="var(--cup-edge)"/>` +
+    (label ? `<text x="${cx}" y="${by - CUP.h * k * 0.62}" text-anchor="middle" class="s-label-b halo">${label}</text>` : '');
+}
+function drawHotCup(cx, by, m, k) {
+  const depth = m / area(HOT.d);
+  return `<polygon points="${frustumPts(cx, by, HOT.wb, HOT.wt, HOT.h, k)}" class="s-inside"/>` +
+    frustumFill(cx, by, HOT.wb, HOT.wt, HOT.h, depth, k, 's-water', 's-water-top') +
+    `<polygon points="${frustumPts(cx, by, HOT.wb, HOT.wt, HOT.h, k)}" class="s-cut" stroke="var(--foamcup-edge)" stroke-width="3"/>`;
+}
+function drawInner(kind, cx, by, mLiq, rho, k) {
+  const I = INNER[kind];
+  const w = I.d * k, h = I.h * k;
+  const depth = mLiq / rho / area(I.d);
+  let s = `<rect x="${cx - w / 2}" y="${by - h}" width="${w}" height="${h}" class="s-inside"/>`;
+  s += rectFill(cx, by, I.d, depth, k, 's-liq', 's-liq-top');
+  if (kind === 'can') {
+    s += `<path d="M${cx - w / 2} ${by - h} L${cx - w / 2} ${by - 4} Q${cx - w / 2} ${by} ${cx - w / 2 + 6} ${by} L${cx + w / 2 - 6} ${by} Q${cx + w / 2} ${by} ${cx + w / 2} ${by - 4} L${cx + w / 2} ${by - h}" class="s-cut" stroke="var(--metal-edge)" stroke-width="3.2"/>`;
+    s += `<rect x="${cx - w / 2 - 1.5}" y="${by - h - 3}" width="${w + 3}" height="5" rx="2" fill="var(--metal)" stroke="var(--metal-edge)" stroke-width="1.2"/>`;
+  } else {
+    s += `<path d="M${cx - w / 2 - 4} ${by - h} L${cx - w / 2} ${by - h + 4} L${cx - w / 2} ${by} L${cx + w / 2} ${by} L${cx + w / 2} ${by - h + 4} L${cx + w / 2 + 3} ${by - h}" class="s-cut" stroke="var(--glass-edge)" stroke-width="2.6"/>`;
+    for (let i = 1; i <= 4; i++) { const yy = by - h * i / 5; s += `<line x1="${cx + w / 2 - 9}" x2="${cx + w / 2 - 2}" y1="${yy}" y2="${yy}" stroke="var(--glass-edge)" stroke-width="1.2"/>`; }
+  }
+  return s;
+}
+function outerShape(kind) {
+  const O = OUTER[kind];
+  return kind === 'paper' ? { wb: O.d - 0.6, wt: O.d + 0.6, h: O.h } : { wb: O.d, wt: O.d, h: O.h };
+}
+// Calorimeter or empty outer container
+function drawOuter(b, cx, by, k, opts) {
+  const S = b.setup, O = OUTER[S.outer], I = INNER[S.inner], L = LIQ[b.liquid];
+  const sh = outerShape(S.outer);
+  let s = '';
+  // insulation behind outline
+  if (S.wrap !== 'none') {
+    const cls = S.wrap === 'foam' ? 's-wrapfoam' : 's-wrapbub';
+    const t = 0.8 * k;
+    const hh = sh.h * k * 0.86;
+    s += `<rect x="${cx - sh.wt * k / 2 - t}" y="${by - hh}" width="${t}" height="${hh}" class="${cls}"/>`;
+    s += `<rect x="${cx + sh.wt * k / 2}" y="${by - hh}" width="${t}" height="${hh}" class="${cls}"/>`;
+  }
+  s += `<polygon points="${frustumPts(cx, by, sh.wb, sh.wt, sh.h, k)}" class="s-inside"/>`;
+  const waterDepth = b.combined ? b.geom.hW : b.outer.m / area(O.d);
+  s += frustumFill(cx, by, sh.wb, sh.wt, sh.h, waterDepth, k, 's-water', 's-water-top');
+  if (b.combined) s += drawInner(S.inner, cx, by - 2, b.inner.m, L.rho, k);
+  const edge = S.outer === 'paper' ? 'var(--paperbox-edge)' : 'var(--glass-edge)';
+  s += `<polygon points="${frustumPts(cx, by, sh.wb, sh.wt, sh.h, k)}" class="s-cut" stroke="${edge}" stroke-width="${S.outer === 'paper' ? 3 : 2.6}"/>`;
+  if (S.outer === 'paper') s += `<polygon points="${frustumPts(cx, by - sh.h * k + 10, sh.wt - 0.15, sh.wt, 0.75, k)}" fill="none" stroke="${edge}" stroke-width="1.4"/>`;
+  else for (let i = 1; i <= 5; i++) { const yy = by - sh.h * k * i / 6; s += `<line x1="${cx + sh.wt * k / 2 - 12}" x2="${cx + sh.wt * k / 2 - 2}" y1="${yy}" y2="${yy}" stroke="var(--glass-edge)" stroke-width="1.2"/>`; }
+  if (b.lid && O.hasLid) {
+    const lw = (sh.wt + 0.6) * k, ly = by - sh.h * k - 7;
+    s += `<rect x="${cx - lw / 2}" y="${ly}" width="${lw}" height="9" rx="3" class="s-lid"/>`;
+  }
+  return s;
+}
+function drawTherm(x, bulbY, n, T) {
+  const L = 270;
+  const frac = clamp((T + 10) / 120, 0, 1);
+  const colTop = bulbY - 14 - frac * (L - 34);
+  return `<g>
+    <rect x="${x - 3.5}" y="${bulbY - L}" width="7" height="${L - 4}" rx="3.5" class="s-therm-glass"/>
+    <rect x="${x - 1.4}" y="${colTop.toFixed(1)}" width="2.8" height="${(bulbY - colTop).toFixed(1)}" class="s-therm-col"/>
+    <circle cx="${x}" cy="${bulbY}" r="5.5" class="s-therm-col" stroke="var(--alcohol-dark)" stroke-width="1"/>
+    <circle cx="${x}" cy="${bulbY - L - 9}" r="9" class="s-therm-tag"/>
+    <text x="${x}" y="${bulbY - L - 5}" text-anchor="middle" class="s-therm-tag-t">${n}</text>
+  </g>`;
+}
+
+// ---------- Part 1 ----------
+const P1_T = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 62.5, 65, 67];
+const P1_A = [85, 81, 77.5, 75, 72, 69.5, 67, 64.5, 62.5, 60.5, 59, 57, 55, 53.5, 52, 50.5, 49, 47.5, 46.5, 45.5, 44.5, 43.5, 42.5, 42];
+const P1_B = [21, 21, 22, 22.5, 23.5, 25, 25.5, 26, 27, 28, 28.5, 29, 29.5, 30, 30, 30, 30.5, 30.5, 31, 31, 31, 31.5, 31.5, 31.5];
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) if (x <= xs[i]) { const f = (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i - 1] + f * (ys[i] - ys[i - 1]); }
+  return ys[ys.length - 1];
+}
+const p1MagA = makeMag($('#p1MagA'), 'Container A thermometer');
+const p1MagB = makeMag($('#p1MagB'), 'Container B thermometer');
+function buildP1Diagram() {
+  const svg = $('#p1Diagram');
+  const box = (x) => `<rect x="${x}" y="200" width="200" height="200" class="s-insul"/>
+    <rect x="${x + 8}" y="232" width="184" height="160" class="s-inside"/>
+    <rect x="${x + 8}" y="262" width="184" height="130" class="s-water"/>
+    <rect x="${x + 8}" y="262" width="184" height="3" class="s-water-top"/>`;
+  svg.innerHTML = `
+    <rect x="0" y="0" width="640" height="440" class="s-wall"/>
+    <rect x="0" y="400" width="640" height="40" class="s-bench"/>
+    ${box(60)}${box(380)}
+    <path d="M200 355 L200 110 L440 110 L440 355" fill="none" stroke="#6F7A82" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M200 355 L200 110 L440 110 L440 355" fill="none" stroke="#A9B2B8" stroke-width="22" stroke-linejoin="round"/>
+    <rect x="52" y="196" width="216" height="16" class="s-cover"/>
+    <rect x="372" y="196" width="216" height="16" class="s-cover"/>
+    <g id="p1ThA"></g><g id="p1ThB"></g>
+    <text x="160" y="425" text-anchor="middle" class="s-label-b">Container A</text>
+    <text x="480" y="425" text-anchor="middle" class="s-label-b">Container B</text>
+    <text x="320" y="150" text-anchor="middle" class="s-label halo">Aluminum bar</text>
+    <line x1="320" y1="138" x2="320" y2="118" class="s-dim"/>
+    <text x="320" y="186" text-anchor="middle" class="s-label halo">Cover</text>
+    <line x1="296" y1="190" x2="270" y2="200" class="s-dim"/><line x1="344" y1="190" x2="370" y2="200" class="s-dim"/>`;
+}
+function updateP1() {
+  const t = state.p1t;
+  const A = interp(P1_T, P1_A, t), B = interp(P1_T, P1_B, t);
+  p1MagA.set(A); p1MagB.set(B);
+  $('#p1ThA').innerHTML = drawTherm(110, 360, 'A', A);
+  $('#p1ThB').innerHTML = drawTherm(530, 360, 'B', B);
+  $('#p1Clock').innerHTML = `${(Math.floor(t * 10 + 1e-6) / 10).toFixed(1)} <small>min</small>`;
+  $('#p1Play').textContent = rt.p1Playing ? 'Pause' : (t >= 67 ? 'Replay' : 'Play');
+}
+function setP1Playing(on) { rt.p1Playing = on; updateP1(); }
+$('#p1Play').addEventListener('click', () => {
+  if (!rt.p1Playing && state.p1t >= 67) state.p1t = 0;
+  setP1Playing(!rt.p1Playing); save();
+});
+$('#p1Back').addEventListener('click', () => { setP1Playing(false); state.p1t = clamp(Math.round(state.p1t) - 1, 0, 67); updateP1(); save(); });
+$('#p1Fwd').addEventListener('click', () => { setP1Playing(false); state.p1t = clamp(Math.round(state.p1t) + 1, 0, 67); updateP1(); save(); });
+$('#p1Restart').addEventListener('click', () => { setP1Playing(false); state.p1t = 0; updateP1(); save(); });
+
+// ---------- Setup ----------
+function chip(group, val, title, sub, on, disabled) {
+  return `<button type="button" class="chip" role="radio" data-g="${group}" data-v="${val}" aria-checked="${on}" ${disabled ? 'disabled' : ''}>${title}${sub ? `<small>${sub}</small>` : ''}</button>`;
+}
+function renderSetup() {
+  const s = state.setup;
+  const b = state.bench;
+  const changed = b && (b.liquid !== state.liquid || b.setup.inner !== s.inner || b.setup.outer !== s.outer || b.setup.wrap !== s.wrap);
+  $('#choices').innerHTML = `
+    <div>
+      <h2>Plan your investigation</h2>
+      <p class="small muted" style="margin:0">Choose your materials (step 9). Write your materials list, diagram and procedure in Student Answer Packet 1.</p>
+    </div>
+    <fieldset><legend>Step 6: Which unknown liquid did your teacher give you?</legend>
+      <div class="chips" role="radiogroup" aria-label="Unknown liquid">${chip('liquid', 1, 'Liquid 1', '', state.liquid === 1)}${chip('liquid', 2, 'Liquid 2', '', state.liquid === 2)}</div>
+      <p class="help" style="margin-top:8px"><label>Group number <input class="text-in" id="grpIn" type="text" value="${esc(state.group)}" style="width:5em;margin-left:6px"></label></p>
+    </fieldset>
+    <fieldset><legend>Container for the unknown liquid</legend>
+      <p class="help">This container sits inside the warm water and keeps the two liquids apart.</p>
+      <div class="chips" role="radiogroup" aria-label="Container for the unknown liquid">
+        ${chip('inner', 'can', 'Empty 7.5-oz aluminum soda can', 'aluminum: 890 J/kg•°C', s.inner === 'can')}
+        ${chip('inner', 'beaker', 'Empty 100-mL glass beaker', 'glass: 750 J/kg•°C', s.inner === 'beaker')}
+      </div></fieldset>
+    <fieldset><legend>Container for the warm water</legend>
+      <div class="chips" role="radiogroup" aria-label="Container for the warm water">
+        ${chip('outer', 'paper', 'Nested paper containers', 'with a lid that has 2 thermometer holes', s.outer === 'paper')}
+        ${chip('outer', 'beaker', 'Empty 600-mL glass beaker', 'no lid fits it', s.outer === 'beaker')}
+      </div></fieldset>
+    <fieldset><legend>Wrap around the warm-water container</legend>
+      <div class="chips" role="radiogroup" aria-label="Wrap around the warm-water container">
+        ${chip('wrap', 'none', 'Nothing', '', s.wrap === 'none')}
+        ${chip('wrap', 'foam', 'Foam sheet', '', s.wrap === 'foam')}
+        ${chip('wrap', 'bubble', 'Bubble wrap', '', s.wrap === 'bubble')}
+      </div></fieldset>
+    <div style="display:grid; gap:8px">
+      ${changed ? `<p class="status warn" style="margin:0">Your lab bench still has your old setup. Press the button to set it up with these choices.</p>` : ''}
+      <button type="button" class="btn primary" id="buildBench" ${state.liquid ? '' : 'disabled'}>${b ? 'Set up the lab bench again' : 'Set up the lab bench'}</button>
+      ${state.liquid ? '' : '<p class="help" style="margin:0">Choose Liquid 1 or Liquid 2 first.</p>'}
+    </div>`;
+  $$('#choices .chip').forEach((c) => c.addEventListener('click', () => {
+    const g = c.dataset.g, v = c.dataset.v;
+    if (g === 'liquid') state.liquid = Number(v); else state.setup[g] = v;
+    save(); renderSetup();
+    const again = $(`#choices .chip[data-g="${g}"][data-v="${v}"]`); if (again) again.focus();
+  }));
+  $('#grpIn').addEventListener('input', (e) => { state.group = e.target.value; save(); });
+  $('#buildBench').addEventListener('click', buildBench);
+  renderPreview();
+}
+function renderPreview() {
+  const s = state.setup;
+  const liq = state.liquid || 1;
+  const I = INNER[s.inner], O = OUTER[s.outer];
+  const k = 14, cx = 260, by = 362;
+  const fake = {
+    setup: s, liquid: liq, combined: true, lid: O.hasLid,
+    inner: { m: I.cap * 0.55 * LIQ[liq].rho }, outer: { m: 0 },
+    geom: { hW: Math.min(I.h * 0.45, 4.2) },
+  };
+  const sh = outerShape(s.outer);
+  const topY = by - sh.h * k;
+  const innerHalf = I.d * k / 2;
+  const t1x = cx, t2x = cx + innerHalf + (sh.wb * k / 2 - innerHalf) / 2;
+  const lbl = (x, y, tx, ty, text, anchor) => `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" class="s-dim"/><text x="${tx + (anchor === 'end' ? -4 : 4)}" y="${ty + 4}" text-anchor="${anchor || 'start'}" class="s-label halo">${text}</text>`;
+  let svg = `<rect x="0" y="0" width="560" height="400" class="s-wall"/><rect x="0" y="${by}" width="560" height="38" class="s-bench"/>`;
+  svg += `<defs>${patternDefs()}</defs>`;
+  svg += drawOuter(fake, cx, by, k);
+  svg += drawTherm(t1x, by - 1.0 * k - 6, 1, 22);
+  svg += drawTherm(t2x, by - 0.9 * k, 2, 40);
+  const liqTop = by - 2 - (fake.inner.m / LIQ[liq].rho / area(I.d)) * k;
+  svg += lbl(cx - 12, liqTop + 18, 150, liqTop - 10, `Liquid ${state.liquid || '1 or 2'}`, 'end');
+  svg += lbl(cx - innerHalf + 4, by - I.h * k + 20, 150, by - I.h * k - 20, s.inner === 'can' ? 'Aluminum can' : '100-mL glass beaker', 'end');
+  svg += lbl(t2x + 4, by - fake.geom.hW * k + 14, 380, by - 40, 'Warm water', 'start');
+  svg += lbl(cx + sh.wt * k / 2 - 4, topY + 60, 380, topY + 30, s.outer === 'paper' ? 'Nested paper containers' : '600-mL glass beaker', 'start');
+  if (O.hasLid) svg += lbl(cx + sh.wt * k / 2 - 30, topY - 4, 380, topY - 30, 'Lid with 2 holes', 'start');
+  if (s.wrap !== 'none') svg += lbl(cx + sh.wt * k / 2 + 10, by - 30, 380, by - 14, WRAP[s.wrap].name, 'start');
+  svg += lbl(t1x - 10, by - 1.0 * k - 6 - 279, 150, 60, 'Thermometers', 'end');
+  svg += `<line x1="${t2x - 10}" y1="${by - 0.9 * k - 279}" x2="154" y2="64" class="s-dim"/>`;
+  $('#setupPreview').innerHTML = svg;
+}
+function patternDefs() {
+  return `<pattern id="foamPat" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--wrapfoam)"/><circle cx="2" cy="2" r="0.9" fill="var(--wrapfoam-edge)" opacity="0.5"/><circle cx="6" cy="6" r="0.9" fill="var(--wrapfoam-edge)" opacity="0.5"/></pattern>
+    <pattern id="bubPat" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="var(--wrapfoam)" opacity="0.5"/><circle cx="4.5" cy="4.5" r="3.3" fill="var(--bubble)" stroke="var(--wrapfoam-edge)" stroke-width="0.7"/></pattern>`;
+}
+
+async function buildBench() {
+  if (!state.liquid) return;
+  const b = state.bench;
+  if (b && (b.inner.m > 0 || b.outer.m > 0 || b.combined)) {
+    const ok = await askConfirm('Set up the bench again? Everything on the bench is cleaned up and you start fresh. Your notebook stays.', 'Set it up again');
+    if (!ok) return;
+  }
+  stopPour();
+  state.bench = newBench();
+  if (!state.notebook.liq) state.notebook.liq = String(state.liquid);
+  if (!state.notebook.grp && state.group) state.notebook.grp = state.group;
+  rt.speed = 1; rt.msg = ''; rt.msgWarn = false;
+  save();
+  setTab('bench');
+}
+function newBench() {
+  const s = Object.assign({}, state.setup);
+  const I = INNER[s.inner], O = OUTER[s.outer], L = LIQ[state.liquid];
+  const Tr = r2(rand(21.6, 23.0));
+  return {
+    setup: s, liquid: state.liquid, Troom: Tr,
+    mass: { inner: r2(rand(I.mass[0], I.mass[1])), outer: r2(rand(O.mass[0], O.mass[1])), lid: O.hasLid ? r2(rand(O.lidMass[0], O.lidMass[1])) : 0, liqCup: CUP.mass, hotCup: HOT.mass },
+    liqCup: { m: CUP.start * L.rho, T: Tr },
+    hotCup: { m: HOT.start, T: rand(39.6, 42.0) },
+    inner: { m: 0, T: Tr }, outer: { m: 0, T: Tr },
+    lid: false, combined: false, stir: false, geom: null,
+    onBal: null, tare: 0,
+    th: [{ loc: 'rack', T: Tr }, { loc: 'rack', T: Tr }],
+    t: 0, sw: { run: false, el: 0 }, run: 1,
+  };
+}
+function resetRun(b) {
+  const L = LIQ[b.liquid];
+  b.liqCup = { m: CUP.start * L.rho, T: b.Troom };
+  b.hotCup = { m: HOT.start, T: rand(39.6, 42.0) };
+  b.inner = { m: 0, T: b.Troom }; b.outer = { m: 0, T: b.Troom };
+  b.lid = false; b.combined = false; b.stir = false; b.geom = null;
+  b.onBal = null; b.tare = 0;
+  b.th.forEach((th) => { th.loc = 'rack'; });
+  b.sw = { run: false, el: 0 }; b.run += 1;
+}
+
+// ---------- Bench physics ----------
+function depthOf(b, loc) {
+  const S = b.setup, L = LIQ[b.liquid];
+  switch (loc) {
+    case 'liqCup': return b.liqCup.m / L.rho / area(CUP.d);
+    case 'hotCup': return b.hotCup.m / area(HOT.d);
+    case 'inner': return b.inner.m / L.rho / area(INNER[S.inner].d);
+    case 'outer': return b.combined ? b.geom.hW : b.outer.m / area(OUTER[S.outer].d);
+  }
+  return 0;
+}
+function locT(b, loc) { return loc === 'liqCup' ? b.liqCup.T : loc === 'hotCup' ? b.hotCup.T : loc === 'inner' ? b.inner.T : loc === 'outer' ? b.outer.T : b.Troom; }
+function locMass(b, loc) { return loc === 'liqCup' ? b.liqCup.m : loc === 'hotCup' ? b.hotCup.m : loc === 'inner' ? b.inner.m : loc === 'outer' ? b.outer.m : 0; }
+function thermTarget(b, loc) {
+  if (loc === 'rack') return { T: b.Troom, tau: 40 };
+  const cov = clamp((depthOf(b, loc) - 0.4) / 1.4, 0, 1);
+  const T = cov * locT(b, loc) + (1 - cov) * b.Troom;
+  const thick = (loc === 'liqCup' || loc === 'inner') && b.liquid === 1;
+  return { T, tau: cov < 0.05 ? 40 : (thick ? 8 : 4) };
+}
+function step(b, dt) {
+  const S = b.setup, L = LIQ[b.liquid], I = INNER[S.inner], O = OUTER[S.outer];
+  const Tr = b.Troom;
+  if (b.liqCup.m > 0.01) b.liqCup.T += dt * 0.02 * (Tr - b.liqCup.T) / (b.liqCup.m / 1000 * L.c + 6);
+  if (b.hotCup.m > 0.01) b.hotCup.T += dt * 0.045 * (Tr - b.hotCup.T) / (b.hotCup.m / 1000 * C_WATER + 28);
+  const Ci = b.inner.m / 1000 * L.c + b.mass.inner / 1000 * I.c;
+  const Cw = b.outer.m / 1000 * C_WATER + b.mass.outer / 1000 * O.c;
+  if (!b.combined) {
+    b.inner.T += dt * 0.05 * (Tr - b.inner.T) / Ci;
+    b.outer.T += dt * (b.outer.m > 0.01 ? waterLossG(S, b.lid) : 0.3) * (Tr - b.outer.T) / Cw;
+  } else {
+    const G = couplingG(S, b.geom, b.stir, b.liquid);
+    const q = G * (b.outer.T - b.inner.T);
+    const Gi = innerLossG(S, b.lid, true), Gw = waterLossG(S, b.lid);
+    const dTi = dt * (q + Gi * (Tr - b.inner.T)) / Ci;
+    const dTw = dt * (-q + Gw * (Tr - b.outer.T)) / Cw;
+    b.inner.T += dTi; b.outer.T += dTw;
+  }
+  for (const th of b.th) {
+    const tg = thermTarget(b, th.loc);
+    th.T += (tg.T - th.T) * (1 - Math.exp(-dt / tg.tau));
+  }
+}
+
+// ---------- Bench actions ----------
+const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const word = {
+  inner: (b) => INNER[b.setup.inner].word,
+  outer: (b) => OUTER[b.setup.outer].word,
+};
+function say(msg, warn) { rt.msg = msg; rt.msgWarn = !!warn; updateStatus(); }
+
+function itemMass(b, it) {
+  switch (it) {
+    case 'liqCup': return b.mass.liqCup + b.liqCup.m;
+    case 'hotCup': return b.mass.hotCup + b.hotCup.m;
+    case 'inner': return b.mass.inner + b.inner.m;
+    case 'outer': return b.mass.outer + b.outer.m + (b.lid ? b.mass.lid : 0);
+  }
+  return 0;
+}
+function itemName(b, it) {
+  const S = b.setup;
+  return {
+    liqCup: `Paper cup of Liquid ${b.liquid}`,
+    hotCup: 'Insulated cup of warm water',
+    inner: S.inner === 'can' ? 'Aluminum can' : '100-mL glass beaker',
+    outer: S.outer === 'paper' ? `Paper containers${b.lid ? ' (with lid)' : ''}` : '600-mL glass beaker',
+  }[it];
+}
+function balanceText(b) {
+  const load = b.onBal ? itemMass(b, b.onBal) : 0;
+  if (load > 610) return 'Err';
+  let v = load - b.tare;
+  if (Math.random() < 0.18) v += (Math.random() < 0.5 ? -0.01 : 0.01);
+  if (Math.abs(v) < 0.005) v = 0;
+  return `${v.toFixed(2)} g`;
+}
+$('#balPut').addEventListener('click', () => {
+  const b = state.bench; if (!b) return;
+  const it = $('#balItem').value;
+  if (b.onBal === it) { b.onBal = null; say(`You took the ${lc(itemName(b, it))} off the balance.`); }
+  else {
+    if (b.combined && (it === 'inner' || it === 'outer')) { say('The calorimeter is already put together. Find masses before you lower the inner container into the warm water.', true); return; }
+    if (rt.pour) stopPour();
+    b.onBal = it;
+    say(`The ${lc(itemName(b, it))} is on the balance.`);
+  }
+  rt.lastBal = 0; rt.sceneDirty = true; save(); updateBenchUI();
+});
+$('#balItem').addEventListener('change', updateBenchUI);
+$('#balTare').addEventListener('click', () => {
+  const b = state.bench; if (!b) return;
+  b.tare = b.onBal ? itemMass(b, b.onBal) : 0;
+  rt.lastBal = 0; save();
+  say(b.onBal ? `Tared. The balance now ignores the ${lc(itemName(b, b.onBal))} and reads 0.00 g.` : 'Tared. The empty balance reads 0.00 g.');
+});
+
+// Pouring (press and hold)
+function startPour(kind) {
+  const b = state.bench; if (!b) return;
+  if (rt.speed === 0) { say('The lab is paused. Choose Real time to pour.', true); return; }
+  if (b.combined) { say('The calorimeter is already put together. Pour before you lower the inner container.', true); return; }
+  if (kind === 'liq' && b.onBal === 'liqCup') { say(`Take the cup of Liquid ${b.liquid} off the balance to pour from it.`, true); return; }
+  if (kind === 'water' && b.onBal === 'hotCup') { say('Take the cup of warm water off the balance to pour from it.', true); return; }
+  rt.pour = kind; rt.pourMsg = '';
+  $(kind === 'liq' ? '#pourLiq' : '#pourWater').setAttribute('aria-pressed', 'true');
+  rt.sceneDirty = true;
+}
+function stopPour(msg) {
+  if (!rt.pour) return;
+  const was = rt.pour;
+  rt.pour = null;
+  $('#pourLiq').setAttribute('aria-pressed', 'false');
+  $('#pourWater').setAttribute('aria-pressed', 'false');
+  rt.sceneDirty = true; save();
+  if (msg) say(msg, true);
+  else if (state.bench) say(was === 'liq' ? `You poured Liquid ${state.bench.liquid} into the ${word.inner(state.bench)}.` : `You poured warm water into the ${word.outer(state.bench)}.`);
+  updateBenchUI();
+}
+function doPour(b, dt) {
+  const S = b.setup, L = LIQ[b.liquid], I = INNER[S.inner], O = OUTER[S.outer];
+  if (rt.pour === 'liq') {
+    const cap = I.cap * L.rho * 0.92;
+    const amt = Math.min(L.pour * dt, b.liqCup.m, Math.max(0, cap - b.inner.m));
+    if (amt <= 1e-6) { stopPour(b.liqCup.m <= 0.01 ? `The cup of Liquid ${b.liquid} is empty. Pour some back from the ${word.inner(b)} or start a new run.` : `The ${word.inner(b)} is full.`); return; }
+    const Ci = b.inner.m / 1000 * L.c + b.mass.inner / 1000 * I.c, Ca = amt / 1000 * L.c;
+    b.inner.T = (Ci * b.inner.T + Ca * b.liqCup.T) / (Ci + Ca);
+    b.inner.m += amt; b.liqCup.m -= amt;
+  } else if (rt.pour === 'water') {
+    const cap = O.cap * 0.92;
+    const amt = Math.min(WATER_POUR * dt, b.hotCup.m, Math.max(0, cap - b.outer.m));
+    if (amt <= 1e-6) { stopPour(b.hotCup.m <= 0.01 ? 'The cup of warm water is empty. Get fresh warm water.' : `The ${word.outer(b)} is full.`); return; }
+    const Cw = b.outer.m / 1000 * C_WATER + b.mass.outer / 1000 * O.c, Ca = amt / 1000 * C_WATER;
+    b.outer.T = (Cw * b.outer.T + Ca * b.hotCup.T) / (Cw + Ca);
+    b.outer.m += amt; b.hotCup.m -= amt;
+  }
+  rt.sceneDirty = true;
+}
+function bindHold(btn, kind) {
+  btn.addEventListener('pointerdown', (e) => { if (btn.disabled) return; e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (err) { /* */ } startPour(kind); });
+  const end = () => { if (rt.pour === kind) stopPour(); };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('lostpointercapture', end);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startPour(kind); } else if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); });
+  btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(); } });
+  btn.addEventListener('blur', end);
+}
+bindHold($('#pourLiq'), 'liq');
+bindHold($('#pourWater'), 'water');
+$('#backLiq').addEventListener('click', () => {
+  const b = state.bench; if (!b || b.combined || b.inner.m <= 0) return;
+  const L = LIQ[b.liquid];
+  const C1 = b.liqCup.m * L.c, C2 = b.inner.m * L.c;
+  b.liqCup.T = (C1 * b.liqCup.T + C2 * b.inner.T) / (C1 + C2);
+  b.liqCup.m += b.inner.m; b.inner.m = 0;
+  rt.sceneDirty = true; save(); updateBenchUI();
+  say(`You poured the liquid back into the cup. The ${word.inner(b)} is empty.`);
+});
+$('#backWater').addEventListener('click', () => {
+  const b = state.bench; if (!b || b.combined || b.outer.m <= 0) return;
+  const C1 = b.hotCup.m, C2 = b.outer.m;
+  b.hotCup.T = (C1 * b.hotCup.T + C2 * b.outer.T) / (C1 + C2);
+  b.hotCup.m = Math.min(HOT.start + 50, b.hotCup.m + b.outer.m); b.outer.m = 0;
+  rt.sceneDirty = true; save(); updateBenchUI();
+  say(`You poured the water back into the insulated cup. The ${word.outer(b)} is empty.`);
+});
+$('#freshWater').addEventListener('click', () => {
+  const b = state.bench; if (!b) return;
+  b.hotCup = { m: HOT.start, T: rand(39.6, 42.0) };
+  rt.sceneDirty = true; save(); updateBenchUI();
+  say('You have a fresh cup of warm water, about 40°C.');
+});
+$('#lidBtn').addEventListener('click', () => {
+  const b = state.bench; if (!b || !OUTER[b.setup.outer].hasLid) return;
+  b.lid = !b.lid; rt.sceneDirty = true; save(); updateBenchUI();
+  say(b.lid ? 'The lid is on. The thermometers go through its two holes.' : 'The lid is off.');
+});
+$('#combineBtn').addEventListener('click', () => {
+  const b = state.bench; if (!b || b.combined) return;
+  const iw = word.inner(b), ow = word.outer(b);
+  if (b.onBal === 'inner' || b.onBal === 'outer') { say(`Take the ${b.onBal === 'inner' ? iw : ow} off the balance first.`, true); return; }
+  if (rt.pour) stopPour();
+  const g = combineGeom(b.setup, { liq: b.inner.m, water: b.outer.m, innerMass: b.mass.inner }, b.liquid);
+  const p = g.problems;
+  const msg = p.includes('noliq') ? `Pour some Liquid ${b.liquid} into the ${iw} first.`
+    : p.includes('nowater') ? `Pour warm water into the ${ow} first.`
+    : p.includes('spill') ? `That much warm water would come up over the rim of the ${iw} and mix with the liquid. The liquids must stay separate. Pour some water back.`
+    : p.includes('overflow') ? `The warm water would overflow the ${ow}. Pour some water back.`
+    : p.includes('float') ? `The ${iw} would float and tip over in this much water. Pour some water back, or put more liquid in the ${iw}.`
+    : '';
+  if (msg) { say(msg, true); return; }
+  b.combined = true; b.geom = g;
+  rt.sceneDirty = true; save(); updateBenchUI();
+  say(`The ${iw} is in the warm water. Read both thermometers every 30 seconds. Keep going until neither reading changes for 2 minutes.`);
+});
+$('#stirBox').addEventListener('change', (e) => {
+  const b = state.bench; if (!b || !b.combined) { e.target.checked = false; return; }
+  b.stir = e.target.checked; save();
+  say(b.stir ? 'You are stirring both liquids gently.' : 'You stopped stirring.');
+});
+$('#newRun').addEventListener('click', async () => {
+  const b = state.bench; if (!b) return;
+  if (b.inner.m > 0 || b.outer.m > 0 || b.combined) {
+    const ok = await askConfirm('Clean up this run? The liquids are thrown away and the containers are rinsed and dried. Your notebook stays.', 'Clean up');
+    if (!ok) return;
+  }
+  stopPour();
+  resetRun(b);
+  rt.sceneDirty = true; save(); updateBenchUI(); updateStopwatch();
+  say(`Run ${b.run}: the bench is clean, with a fresh cup of Liquid ${b.liquid} and fresh warm water. The containers are the same ones as before.`);
+});
+$('#toSetup').addEventListener('click', () => setTab('setup'));
+
+// Thermometer placement
+const LOC_KEYS = ['rack', 'liqCup', 'hotCup', 'inner', 'outer'];
+function locLabel(b, loc) {
+  return {
+    rack: 'Rack',
+    liqCup: `Cup of Liquid ${b.liquid}`,
+    hotCup: 'Cup of warm water',
+    inner: b.setup.inner === 'can' ? 'Can' : 'Small beaker',
+    outer: b.setup.outer === 'paper' ? 'Paper containers' : 'Large beaker',
+  }[loc];
+}
+function renderLocSelects() {
+  const b = state.bench;
+  [0, 1].forEach((i) => {
+    const sel = $('#loc' + (i + 1));
+    if (!b) { sel.innerHTML = ''; sel.disabled = true; return; }
+    sel.disabled = false;
+    sel.innerHTML = LOC_KEYS.map((k) => `<option value="${k}" ${b.th[i].loc === k ? 'selected' : ''}>${esc(locLabel(b, k))}</option>`).join('');
+  });
+}
+[0, 1].forEach((i) => {
+  $('#loc' + (i + 1)).addEventListener('change', (e) => {
+    const b = state.bench; if (!b) return;
+    const loc = e.target.value;
+    if (loc !== 'rack' && locMass(b, loc) < 3) {
+      e.target.value = b.th[i].loc;
+      say(`Temperature can be measured for liquids only. The ${loc === 'inner' ? word.inner(b) : loc === 'outer' ? word.outer(b) : 'cup'} is empty.`, true);
+      return;
+    }
+    b.th[i].loc = loc; rt.sceneDirty = true; save();
+    const cov = loc === 'rack' ? 1 : clamp((depthOf(b, loc) - 0.4) / 1.4, 0, 1);
+    say(cov < 0.99 ? `Thermometer ${i + 1} is in, but the liquid is too shallow to cover its bulb completely. Add more liquid for a good reading.` : (loc === 'rack' ? `Thermometer ${i + 1} is back in the rack.` : `Thermometer ${i + 1} is now in the ${lc(locLabel(b, loc))}. Give it a few seconds to settle before you read it.`), cov < 0.99);
+  });
+});
+
+// Speed
+$$('#speedSeg button').forEach((btn) => btn.addEventListener('click', () => {
+  rt.speed = Number(btn.dataset.speed);
+  if (rt.speed === 0 && rt.pour) stopPour();
+  updateSpeed();
+  if (rt.speed === 0) say('The lab is paused. Nothing changes, and the stopwatch stops, until you choose a speed.');
+  else if (rt.msg.startsWith('The lab is paused')) say('');
+}));
+function updateSpeed() { $$('#speedSeg button').forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.speed) === rt.speed))); }
+
+// Stopwatch (runs on lab time)
+function fmtSw(t) { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; }
+function swToggle() {
+  const b = state.bench; if (!b) return;
+  if (rt.speed === 0 && !b.sw.run) { say('The lab is paused. Choose a speed first.', true); return; }
+  b.sw.run = !b.sw.run; save(); updateStopwatch();
+}
+function updateStopwatch() {
+  const b = state.bench;
+  const el = b ? b.sw.el : 0;
+  $('#swText').textContent = fmtSw(Math.floor(el * 10) / 10);
+  $('#swStart').textContent = b && b.sw.run ? 'Stop' : 'Start';
+  const led = b && b.sw.run && (el % 30) < 1.2;
+  $('#swLed').classList.toggle('on', !!led);
+}
+$('#swStart').addEventListener('click', swToggle);
+$('#swReset').addEventListener('click', () => { const b = state.bench; if (!b) return; b.sw = { run: false, el: 0 }; save(); updateStopwatch(); });
+document.addEventListener('keydown', (e) => {
+  if (state.tab !== 'bench' || e.key !== ' ' || e.repeat) return;
+  const t = e.target;
+  if (t && (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(t.tagName))) return;
+  if ($('#refDialog').open || $('#confirmDlg').open) return;
+  e.preventDefault(); swToggle();
+});
+
+// ---------- Bench UI ----------
+function updateStatus() {
+  const s = $('#status');
+  const b = state.bench;
+  let msg = rt.msg, warn = rt.msgWarn;
+  if (!msg && b) {
+    if (!b.combined) msg = `Find your masses, pour your liquids and read the starting temperatures. Read them right before you lower the ${word.inner(b)} into the warm water.`;
+    else msg = 'Record both temperatures every 30 seconds.';
+  }
+  if (!b) msg = 'Set up your bench in Part 2 first.';
+  s.textContent = msg;
+  s.classList.toggle('warn', !!warn);
+}
+function updateBenchUI() {
+  const b = state.bench;
+  const has = !!b;
+  $('#benchEmpty').hidden = has;
+  $('#actions').style.display = has ? '' : 'none';
+  $('#scene').parentElement.style.display = has ? '' : 'none';
+  if (!has) { updateStatus(); renderLocSelects(); return; }
+  const S = b.setup, O = OUTER[S.outer];
+  const iw = word.inner(b), ow = word.outer(b);
+  $('#benchTitle').textContent = `Lab bench: Liquid ${b.liquid}${state.group ? `, group ${state.group}` : ''}, run ${b.run}`;
+  // balance item list
+  const sel = $('#balItem');
+  const cur = sel.value || b.onBal || 'inner';
+  const items = ['inner', 'outer', 'liqCup', 'hotCup'];
+  sel.innerHTML = items.map((it) => `<option value="${it}">${esc(itemName(b, it))}${b.onBal === it ? ' (on the balance)' : ''}</option>`).join('');
+  sel.value = items.includes(cur) ? cur : 'inner';
+  const it = sel.value;
+  $('#balPut').textContent = b.onBal === it ? 'Take it off the balance' : (b.onBal ? 'Put this one on instead' : 'Put it on the balance');
+  $('#balPut').disabled = b.combined && (it === 'inner' || it === 'outer') && b.onBal !== it;
+  // pour
+  $('#pourLiq').textContent = `Hold to pour Liquid ${b.liquid} into the ${iw}`;
+  $('#pourWater').textContent = `Hold to pour warm water into the ${ow}`;
+  $('#pourLiq').disabled = b.combined;
+  $('#pourWater').disabled = b.combined;
+  $('#backLiq').disabled = b.combined || b.inner.m <= 0;
+  $('#backWater').disabled = b.combined || b.outer.m <= 0;
+  // calorimeter
+  const lb = $('#lidBtn');
+  lb.disabled = !O.hasLid;
+  lb.textContent = !O.hasLid ? 'No lid fits the beaker' : (b.lid ? 'Take the lid off' : 'Put the lid on');
+  const cb = $('#combineBtn');
+  cb.textContent = b.combined ? `The ${iw} is in the warm water` : `Lower the ${iw} into the warm water`;
+  cb.disabled = b.combined;
+  $('#stirBox').disabled = !b.combined;
+  $('#stirBox').checked = !!b.stir;
+  renderLocSelects();
+  updateStatus();
+  updateSpeed();
+  updateStopwatch();
+}
+
+// ---------- Scene ----------
+const POS = { bal: 145, liqCup: 318, hotCup: 440, inner: 578, outer: 762, rack: 905 };
+function itemPos(b, it) {
+  if (b.onBal === it) return { cx: POS.bal, by: BENCH_Y - 48 };
+  if (it === 'inner' && b.combined) return { cx: POS.outer, by: BENCH_Y - 2 };
+  return { cx: POS[it], by: BENCH_Y };
+}
+function renderScene() {
+  const b = state.bench; if (!b) return;
+  const S = b.setup, L = LIQ[b.liquid], I = INNER[S.inner], O = OUTER[S.outer];
+  let s = `<defs>${patternDefs()}</defs>`;
+  s += `<rect x="0" y="100" width="980" height="460" class="s-wall"/>`;
+  s += `<rect x="0" y="${BENCH_Y}" width="980" height="16" class="s-bench"/><rect x="0" y="${BENCH_Y + 16}" width="980" height="60" class="s-bench-front"/>`;
+  // balance
+  s += `<rect x="40" y="${BENCH_Y - 36}" width="210" height="36" rx="6" class="s-scale"/>
+    <rect x="135" y="${BENCH_Y - 46}" width="20" height="12" class="s-scale"/>
+    <rect x="62" y="${BENCH_Y - 50}" width="166" height="7" rx="3" class="s-scale"/>
+    <rect x="118" y="${BENCH_Y - 31}" width="122" height="26" rx="3" class="s-lcd"/>
+    <text x="234" y="${BENCH_Y - 10}" text-anchor="end" class="s-lcd-text" style="font-size:19px">${esc(rt.balText)}</text>
+    <circle cx="70" cy="${BENCH_Y - 18}" r="7" fill="var(--scale-edge)"/><text x="84" y="${BENCH_Y - 13}" class="s-label" style="font-size:10px">TARE</text>`;
+  const pouringFrom = rt.pour === 'liq' ? 'liqCup' : rt.pour === 'water' ? 'hotCup' : null;
+  // cups
+  if (pouringFrom !== 'liqCup') { const p = itemPos(b, 'liqCup'); s += drawLiqCup(p.cx, p.by, b.liqCup.m, L.rho, K, `Liquid ${b.liquid}`); }
+  if (pouringFrom !== 'hotCup') { const p = itemPos(b, 'hotCup'); s += drawHotCup(p.cx, p.by, b.hotCup.m, K); }
+  // inner & outer
+  if (!b.combined) { const p = itemPos(b, 'inner'); s += drawInner(S.inner, p.cx, p.by, b.inner.m, L.rho, K); }
+  { const p = itemPos(b, 'outer'); s += drawOuter(b, p.cx, p.by, K); }
+  // labels under home spots
+  const lab = (x, t) => `<text x="${x}" y="${BENCH_Y + 40}" text-anchor="middle" class="s-label-b" style="fill:var(--ink)">${t}</text>`;
+  s += lab(145, 'Mass balance') + lab(POS.liqCup, `Liquid ${b.liquid}`) + lab(POS.hotCup, 'Warm water') + (b.combined ? '' : lab(POS.inner, S.inner === 'can' ? 'Can' : 'Small beaker')) + lab(POS.outer, b.combined ? 'Calorimeter' : (S.outer === 'paper' ? 'Paper containers' : 'Large beaker')) + lab(POS.rack, 'Rack');
+  // rack
+  s += `<rect x="${POS.rack - 36}" y="${BENCH_Y - 8}" width="72" height="8" rx="2" class="s-rack"/><rect x="${POS.rack - 34}" y="${BENCH_Y - 120}" width="6" height="114" class="s-rack"/><rect x="${POS.rack - 36}" y="${BENCH_Y - 124}" width="72" height="7" rx="2" class="s-rack"/>`;
+  // pour stream
+  if (rt.pour) {
+    const tgt = rt.pour === 'liq' ? 'inner' : 'outer';
+    const p = itemPos(b, tgt);
+    const h = rt.pour === 'liq' ? I.h : O.h;
+    const topY = p.by - h * K;
+    const surf = rt.pour === 'liq' ? p.by - (b.inner.m / L.rho / area(I.d)) * K : p.by - (b.outer.m / area(O.d)) * K;
+    const lipX = p.cx - 18, lipY = topY - 46;
+    const cupSvg = rt.pour === 'liq' ? drawLiqCup(0, 0, b.liqCup.m * 0.5, L.rho, 9, '') : drawHotCup(0, 0, b.hotCup.m * 0.5, 9);
+    s += `<g transform="translate(${lipX - 30} ${lipY - 10}) rotate(118)">${cupSvg}</g>`;
+    const wdt = rt.pour === 'liq' ? (b.liquid === 1 ? 4 : 5) : 6;
+    s += `<path d="M${lipX} ${lipY} Q${p.cx - 6} ${lipY + 10} ${p.cx - 6} ${Math.max(surf, lipY + 20)}" class="${rt.pour === 'liq' ? 's-stream-l' : 's-stream-w'}" stroke-width="${wdt}"/>`;
+  }
+  // thermometers
+  const places = {};
+  b.th.forEach((th, i) => { (places[th.loc] = places[th.loc] || []).push(i); });
+  b.th.forEach((th, i) => {
+    let x, bulbY;
+    const group = places[th.loc];
+    const off = group.length > 1 ? (group.indexOf(i) === 0 ? -8 : 8) : 0;
+    if (th.loc === 'rack') { x = POS.rack - 12 + i * 26; bulbY = BENCH_Y - 20; }
+    else if (th.loc === 'outer' && b.combined) {
+      const sh = outerShape(S.outer);
+      x = POS.outer + I.d * K / 2 + (sh.wb * K / 2 - I.d * K / 2) / 2 + off * 0.4; bulbY = BENCH_Y - 1.0 * K;
+    } else if (th.loc === 'outer') { const p = itemPos(b, 'outer'); x = p.cx + off + 14; bulbY = p.by - 1.0 * K; }
+    else { const p = itemPos(b, th.loc); x = p.cx + off; bulbY = p.by - 1.0 * K - (th.loc === 'inner' && b.combined ? 2 : 0); }
+    s += drawTherm(x, bulbY, i + 1, th.T);
+  });
+  $('#scene').innerHTML = s;
+}
+
+// ---------- Notebook ----------
+function tableHTML(key, caption, fixedHead) {
+  const T = state.notebook[key];
+  const rows = key === 'p1' ? T : T.rows;
+  const head = fixedHead || T.head;
+  const numeric = (j) => key !== 'pq' || j > 0;
+  return `<table class="data"><caption>${caption}</caption>
+    <thead><tr>${head.map((h, j) => fixedHead ? `<th scope="col">${h}</th>` : `<th scope="col"><input type="text" data-k="${key}" data-h="${j}" value="${esc(h)}" placeholder="Heading (unit)" aria-label="${esc(caption)}: heading for column ${j + 1}"></th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r, i) => `<tr>${r.map((v, j) => `<td><input type="text" ${numeric(j) ? 'inputmode="decimal"' : ''} data-k="${key}" data-r="${i}" data-c="${j}" value="${esc(v)}" aria-label="${esc(caption)}: row ${i + 1}, column ${j + 1}"></td>`).join('')}</tr>`).join('')}</tbody>
+  </table>${key === 'p1' ? '' : `<div class="tbl-foot"><button type="button" class="btn small quiet" data-add="${key}">Add a row</button></div>`}`;
+}
+function bindTable(host) {
+  $$('input[data-k]', host).forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const k = inp.dataset.k;
+      const T = state.notebook[k];
+      if (inp.dataset.h != null) T.head[Number(inp.dataset.h)] = inp.value;
+      else (k === 'p1' ? T : T.rows)[Number(inp.dataset.r)][Number(inp.dataset.c)] = inp.value;
+      save();
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || inp.dataset.r == null) return;
+      e.preventDefault();
+      const next = $(`input[data-k="${inp.dataset.k}"][data-r="${Number(inp.dataset.r) + 1}"][data-c="${inp.dataset.c}"]`, host);
+      if (next) next.focus();
+    });
+  });
+  $$('[data-add]', host).forEach((btn) => btn.addEventListener('click', () => {
+    const k = btn.dataset.add; const T = state.notebook[k];
+    T.rows.push(Array(T.head.length).fill('')); save();
+    const parent = btn.closest('[data-tbl]');
+    renderOneTable(parent);
+    const last = $$(`input[data-k="${k}"][data-c="0"]`, parent).pop(); if (last) last.focus();
+  }));
+}
+const CAPTIONS = { p1: 'Part 1 readings (Passage 1 replay)', pq: 'Physical quantities', dt: 'Data Table 1: Times and Temperatures' };
+const P1_HEAD = ['Time (min)', 'Container A temperature (°C)', 'Container B temperature (°C)'];
+function renderOneTable(host) {
+  const k = host.dataset.tbl;
+  host.innerHTML = tableHTML(k, CAPTIONS[k], k === 'p1' ? P1_HEAD : null);
+  bindTable(host);
+}
+function mountTable(host, key) { host.dataset.tbl = key; renderOneTable(host); }
+function renderBenchTables() { mountTable($('#benchPQ'), 'pq'); mountTable($('#benchDT'), 'dt'); }
+function renderNotebook() {
+  $('#nbName').value = state.name || '';
+  $('#nbLiq').value = state.notebook.liq;
+  $('#nbGrp').value = state.notebook.grp;
+  mountTable($('#nbP1'), 'p1'); mountTable($('#nbPQ'), 'pq'); mountTable($('#nbDT'), 'dt');
+}
+$('#nbLiq').addEventListener('input', (e) => { state.notebook.liq = e.target.value; save(); });
+$('#nbGrp').addEventListener('input', (e) => { state.notebook.grp = e.target.value; save(); });
+function notebookText() {
+  const nb = state.notebook;
+  const tsv = (head, rows) => [head.join('\t'), ...rows.filter((r) => r.some((v) => String(v).trim() !== '')).map((r) => r.join('\t'))].join('\n');
+  return [
+    'Thermal Tales: lab notebook',
+    `Number of unknown liquid: ${nb.liq}\tGroup number: ${nb.grp}`,
+    '', CAPTIONS.p1, tsv(P1_HEAD, nb.p1),
+    '', CAPTIONS.pq, tsv(nb.pq.head, nb.pq.rows),
+    '', CAPTIONS.dt, tsv(nb.dt.head, nb.dt.rows),
+  ].join('\n');
+}
+$('#copyNb').addEventListener('click', async () => {
+  const text = notebookText();
+  const btn = $('#copyNb');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? 'Copied' : 'Copy failed. Select the tables and copy them by hand.';
+  setTimeout(() => { btn.textContent = 'Copy my notebook'; }, 2500);
+});
+
+// ---------- Reset ----------
+$('#resetAll').addEventListener('click', async () => {
+  const ok = await askConfirm('Erase your setup, your bench and all your notebook entries? This cannot be undone.', 'Erase everything');
+  if (!ok) return;
+  stopPour();
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* */ }
+  state = freshState(); rt.speed = 1; rt.msg = ''; rt.p1Playing = false;
+  PDFX.newSession(TT_KEY); $('#nbName').value = ''; $('#pdfNote').textContent = '';
+  dirty = false;
+  updateP1(); renderSetup(); updateBenchUI(); setTab('part1');
+});
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+// ---------- This lab's PDF ----------
+const TT_KEY = 'thermal-tales';
+const filledRow = (r) => r.some((v) => String(v == null ? '' : v).trim() !== '');
+// one notebook table as a PDF table: only the rows with something in them, numbered
+function nbTable(head, rows) {
+  const keep = rows.map((r, i) => [i + 1, r]).filter(([, r]) => filledRow(r));
+  if (!keep.length) return [{ t: 'p', text: 'No entries yet.', color: 'ink2', after: 12 }];
+  const w = 0.92 / head.length;
+  return [{ t: 'table', head: ['Row', ...head.map((h) => String(h).trim() || '(no heading)')], cols: [0.08, ...head.map(() => w)],
+    rows: keep.map(([n, r]) => [String(n), ...r.map((v) => String(v == null ? '' : v).trim())]) }, { t: 'gap', h: 12 }];
+}
+function setupWords(u, liq) {
+  return `${INNER[u.inner].name}${liq ? ` holding Liquid ${liq}` : ''}, inside the ${OUTER[u.outer].name.toLowerCase()}; wrap: ${WRAP[u.wrap].name.toLowerCase()}`;
+}
+async function buildPdfSpec() {
+  const nb = state.notebook, name = String(state.name || '').trim(), b = state.bench;
+  const date = new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+  const p1n = nb.p1.filter(filledRow).length, pqn = nb.pq.rows.filter(filledRow).length, dtn = nb.dt.rows.filter(filledRow).length;
+  const s = state.setup, differs = b && (b.liquid !== state.liquid || b.setup.inner !== s.inner || b.setup.outer !== s.outer || b.setup.wrap !== s.wrap);
+  const B = [];
+  B.push({ t: 'title', text: 'Thermal Tales Virtual Lab', sub: 'Lab notebook: Part 1 readings, physical quantities and Data Table 1' });
+  B.push({ t: 'meta', rows: [['Name', name || '________________', true], ['Date', date, true],
+    ['Unknown liquid', String(nb.liq || '').trim() || (state.liquid ? `${state.liquid} (chosen in Part 2)` : '(not entered)')],
+    ['Group number', String(nb.grp || '').trim() || String(state.group || '').trim() || '(not entered)'],
+    ['Setup', b ? setupWords(b.setup, b.liquid) : setupWords(s, state.liquid) + ' (planned, bench not set up yet)'],
+    ['Lab bench', b ? `set up, on run ${b.run}` : 'not set up yet']] });
+  B.push({ t: 'table', head: ['Notebook table', 'Rows filled in'], cols: [0.64, 0.36],
+    rows: [[CAPTIONS.p1, `${p1n} of 4`], [CAPTIONS.pq, String(pqn)], [CAPTIONS.dt, String(dtn)]] });
+  try {
+    renderPreview();
+    const pic = await PDFX.svgPic($('#setupPreview'));
+    B.push(Object.assign({ t: 'img', label: 'Setup diagram (Part 2)', note: differs ? 'the setup chosen in Part 2 now; the bench still has the one it was set up with' : 'cutaway view' }, pic));
+  } catch (e) { /* the summary still prints without the picture */ }
+  B.push({ t: 'newpage' }, { t: 'h2', eyebrow: 'Part 1', text: CAPTIONS.p1 }, ...nbTable(P1_HEAD, nb.p1));
+  B.push({ t: 'h2', eyebrow: 'Part 3', text: CAPTIONS.pq }, ...nbTable(nb.pq.head, nb.pq.rows));
+  B.push({ t: 'newpage' }, { t: 'h2', eyebrow: 'Part 3', text: CAPTIONS.dt }, ...nbTable(nb.dt.head, nb.dt.rows));
+  B.push({ t: 'p', text: 'Readings are typed in by the student from the simulated thermometers, balance and stopwatch.', size: 9, color: 'ink2' });
+  return { footer: `Thermal Tales Virtual Lab  ·  ${name}`, blocks: B };
+}
+$('#nbName').addEventListener('input', (e) => { state.name = e.target.value; save(); });
+PDFX.wire({ button: $('#pdfBtn'), note: $('#pdfNote'), title: 'Thermal Tales Virtual Lab', key: TT_KEY, getName: () => state.name || '', nameField: $('#nbName'),
+  nameMsg: 'Type your name at the top of the Lab notebook first, so your teacher knows whose work this is.',
+  fallback: 'Use “Copy my notebook” instead.', make: buildPdfSpec });
+window.__tt = { get state() { return state; }, renderNotebook, setTab, buildPdfSpec };
+
+
+// ---------- Main loop ----------
+const mag1 = makeMag($('#mag1'), 'Thermometer 1');
+const mag2 = makeMag($('#mag2'), 'Thermometer 2');
+let last = performance.now();
+let saveTick = 0;
+function frame(now) {
+  const dtR = Math.min(0.25, Math.max(0, (now - last) / 1000));
+  last = now;
+  const b = state.bench;
+  if (b) {
+    if (rt.speed > 0) {
+      if (rt.pour) doPour(b, dtR);
+      let dts = dtR * rt.speed;
+      while (dts > 1e-9) { const h = Math.min(0.1, dts); step(b, h); b.t += h; if (b.sw.run) b.sw.el += h; dts -= h; }
+      saveTick += dtR;
+      if (saveTick > 2) { saveTick = 0; save(); }
+    }
+    if (state.tab === 'bench') {
+      mag1.set(b.th[0].T); mag2.set(b.th[1].T);
+      updateStopwatch();
+      if (now - rt.lastBal > 350) { rt.lastBal = now; rt.balText = balanceText(b); $('#balRead').textContent = rt.balText; rt.sceneDirty = true; }
+      if (rt.sceneDirty && now - rt.lastScene > (rt.pour ? 60 : 200)) { rt.lastScene = now; rt.sceneDirty = false; renderScene(); }
+    }
+  }
+  if (rt.p1Playing) {
+    state.p1t = Math.min(67, state.p1t + dtR);
+    if (state.p1t >= 67) rt.p1Playing = false;
+    updateP1();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Start ----------
+buildP1Diagram();
+updateP1();
+renderSetup();
+if (state.bench && (state.bench.combined || state.bench.outer.m > 0 || state.bench.inner.m > 0 || state.bench.sw.run)) {
+  rt.speed = 0;
+  rt.msg = 'The lab was paused when you left the page. Choose Real time to continue.';
+}
+updateBenchUI();
+setTab(['part1', 'setup', 'bench', 'notebook'].includes(state.tab) ? state.tab : 'part1');
+requestAnimationFrame(frame);
+})();
+
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
+
+</body></html>

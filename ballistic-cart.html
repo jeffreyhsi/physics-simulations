@@ -1,0 +1,1940 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ballistic Cart Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EDF2EF;
+    --panel: #F8FAF8;
+    --grid: #D6E0DB;
+    --grid-strong: #BACBC3;
+    --ink: #1C2A35;
+    --ink-soft: #4C5D69;
+    --line: #C6D2CC;
+    --cart: #2E5EAA;
+    --cart-dark: #1F427D;
+    --ball: #E8A317;
+    --ball-edge: #9E6A04;
+    --on-ball: #1C2A35;
+    --track: #A3AEB6;
+    --track-dark: #66737D;
+    --bench: #D8C9B0;
+    --bench-edge: #A8957A;
+    --vel: #0E8584;
+    --force: #7B48C4;
+    --good: #2C8A4B;
+    --bad: #C0433B;
+    --focus: #2E5EAA;
+    --on-cart: #FFFFFF;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141D24;
+      --panel: #1A252E;
+      --grid: #1F2C35;
+      --grid-strong: #2C3D49;
+      --ink: #E4ECEF;
+      --ink-soft: #A3B3BC;
+      --line: #2F404B;
+      --cart: #6B9BE8;
+      --cart-dark: #4776C2;
+      --ball: #F4B63A;
+      --ball-edge: #C98A12;
+      --on-ball: #14202A;
+      --track: #8794A0;
+      --track-dark: #5B6873;
+      --bench: #4A4034;
+      --bench-edge: #6E604D;
+      --vel: #33C4BF;
+      --force: #B590F2;
+      --good: #4CC27A;
+      --bad: #F06B62;
+      --focus: #9CBEF7;
+      --on-cart: #0E1820;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #141D24;
+    --panel: #1A252E;
+    --grid: #1F2C35;
+    --grid-strong: #2C3D49;
+    --ink: #E4ECEF;
+    --ink-soft: #A3B3BC;
+    --line: #2F404B;
+    --cart: #6B9BE8;
+    --cart-dark: #4776C2;
+    --ball: #F4B63A;
+    --ball-edge: #C98A12;
+    --on-ball: #14202A;
+    --track: #8794A0;
+    --track-dark: #5B6873;
+    --bench: #4A4034;
+    --bench-edge: #6E604D;
+    --vel: #33C4BF;
+    --force: #B590F2;
+    --good: #4CC27A;
+    --bad: #F06B62;
+    --focus: #9CBEF7;
+    --on-cart: #0E1820;
+    color-scheme: dark;
+  }
+
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px clamp(12px, 3vw, 32px) 48px;
+  }
+  header h1 {
+    font-family: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4.5vw, 3rem);
+    line-height: 1;
+    margin: 0 0 8px;
+  }
+  header p { margin: 0; color: var(--ink-soft); max-width: 68ch; }
+  @media (max-width: 700px) { header { padding-top: 28px; } }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 24px;
+    margin-top: 20px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Stage */
+  .stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  canvas { display: block; width: 100%; max-width: 100%; }
+  .hud {
+    position: absolute;
+    top: 10px; left: 12px; right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .clock {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag {
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .tag.slow { background: var(--vel); border-color: var(--vel); color: var(--on-cart); }
+  .countdown {
+    position: absolute;
+    top: 46px; left: 50%;
+    transform: translateX(-50%);
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    background: var(--ball);
+    color: var(--on-ball);
+    padding: 1px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [hidden] { display: none !important; }
+
+  /* Buttons */
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  button {
+    font: inherit;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 9px 18px;
+    min-height: 44px;
+    border: 1.5px solid var(--cart);
+    background: transparent;
+    color: var(--cart);
+    cursor: pointer;
+  }
+  button.primary { background: var(--cart); color: var(--on-cart); }
+  button.fire { background: var(--ball); border-color: var(--ball-edge); color: var(--on-ball); }
+  button.small { min-height: 36px; padding: 5px 12px; font-size: .9rem; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Readouts */
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 14px 0 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+  .readouts > div { padding: 8px 12px; border-left: 1px solid var(--line); min-width: 0; }
+  .readouts > div:first-child { border-left: 0; }
+  .readouts dt { font-size: .82rem; color: var(--ink-soft); line-height: 1.3; }
+  .readouts dd {
+    margin: 2px 0 0;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--line);
+    background: var(--panel);
+  }
+  .result.ok { border-left-color: var(--good); }
+  .result.miss { border-left-color: var(--bad); }
+  .result strong {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .result.ok strong { color: var(--good); }
+  .result.miss strong { color: var(--bad); }
+
+  .forces {
+    margin-top: 10px;
+    padding: 4px 0 4px 12px;
+    border-left: 3px solid var(--force);
+    font-size: .95rem;
+  }
+  .forces p { margin: 2px 0; }
+
+  /* Control panel */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px 6px;
+  }
+  fieldset { border: 0; margin: 0; padding: 0 0 16px; min-width: 0; }
+  fieldset + fieldset { border-top: 1px solid var(--line); padding-top: 14px; }
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 2px;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+  legend + * { clear: both; }
+  .ctl { margin-top: 10px; }
+  .ctl:first-of-type { margin-top: 4px; }
+  .ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ctl-head label, .ctl-head .lbl { font-weight: 700; font-size: .95rem; }
+  .ctl-head output {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--cart);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--cart); }
+  .hint { font-size: .85rem; color: var(--ink-soft); margin: 4px 0 0; line-height: 1.4; }
+
+  .seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin-top: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .seg label { position: relative; display: block; }
+  .seg input {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    margin: 0; opacity: 0; cursor: pointer;
+  }
+  .seg span {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 40px;
+    padding: 6px 6px;
+    text-align: center;
+    font-size: .9rem;
+    line-height: 1.2;
+    border-left: 1px solid var(--line);
+  }
+  .seg label:first-child span { border-left: 0; }
+  .seg input:checked + span { background: var(--cart); color: var(--on-cart); font-weight: 700; }
+  .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+  fieldset:disabled .seg,
+  fieldset:disabled input[type="range"],
+  input[type="range"]:disabled { opacity: .5; }
+  fieldset:disabled .seg input { cursor: not-allowed; }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: .95rem;
+    cursor: pointer;
+  }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--cart); flex: none; }
+  .sw { width: 20px; height: 4px; border-radius: 2px; display: inline-block; flex: none; }
+  .sw.path { background: var(--ball); }
+  .sw.vel { background: var(--vel); }
+  .sw.force { background: var(--force); }
+  .lock-note { font-size: .85rem; color: var(--ink-soft); margin: 0 0 12px; }
+
+  /* Trial log */
+  .log { margin-top: 28px; }
+  .log-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .log h2 {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  .table-wrap { overflow-x: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-weight: 700; color: var(--ink-soft); }
+  td:last-child { white-space: normal; min-width: 150px; }
+  td.res-ok { color: var(--good); font-weight: 700; }
+  td.res-miss { color: var(--bad); font-weight: 700; }
+  .empty { padding: 14px 12px; color: var(--ink-soft); margin: 0; }
+  .turnin { margin-top: 14px; }
+  .turnin p { margin: 0 0 8px; color: var(--ink-soft); font-size: .95rem; }
+  .turnin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .turnin-row label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+  .turnin-row input { font: inherit; min-height: 44px; padding: 8px 10px; width: 16em; max-width: 100%; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+  #pdfNote { font-size: .9rem; color: var(--ink-soft); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ballistic cart lab</h1>
+    <p>A cart rolls along a track and fires a ball out of its launcher. Set up the cart, ramp, and launcher, predict where the ball will land, then run it. Use slow motion and flash photos to see what really happened.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="stage" id="stage">
+        <canvas id="scene" role="img" aria-label="Side view of a cart on a track with a ball launcher"></canvas>
+        <div class="hud">
+          <div class="clock" id="clock">t = 0.00 s</div>
+          <div class="tags">
+            <span class="tag" id="tagEnd" hidden>Cart at end stop</span>
+            <span class="tag" id="tagPause" hidden>Paused</span>
+            <span class="tag slow" id="tagSlow" hidden>Slow motion</span>
+          </div>
+        </div>
+        <div class="countdown" id="countdown" hidden>Launch in 1.0 s</div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="startBtn" type="button">Start run</button>
+        <button class="fire" id="fireBtn" type="button" disabled>Fire now</button>
+        <button id="pauseBtn" type="button" disabled>Pause</button>
+        <button id="resetBtn" type="button" disabled>Reset</button>
+      </div>
+
+      <dl class="readouts">
+        <div><dt>Cart speed</dt><dd id="roCart">0.00 m/s</dd></div>
+        <div><dt>Ball height above launcher</dt><dd id="roHeight">In launcher</dd></div>
+        <div><dt>Time ball is in the air</dt><dd id="roAir">0.00 s</dd></div>
+      </dl>
+
+      <div class="result" id="result" aria-live="polite">
+        <span id="resultText">Predict first: where will the ball land? Then press Start run.</span>
+      </div>
+
+      <div class="forces" id="forces" hidden>
+        <p id="forceCart"></p>
+        <p id="forceBall"></p>
+      </div>
+
+      <section class="log" aria-labelledby="logTitle">
+        <div class="log-head">
+          <h2 id="logTitle">Trial log</h2>
+          <button class="small" id="clearLog" type="button" disabled>Clear log</button>
+        </div>
+        <div class="table-wrap">
+          <table id="logTable" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Run</th>
+                <th scope="col">Ramp</th>
+                <th scope="col">Cart motion</th>
+                <th scope="col">Cart speed</th>
+                <th scope="col">Launch strength</th>
+                <th scope="col">Launched at</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+          <p class="empty" id="logEmpty">Each launch is added here so you can compare runs.</p>
+        </div>
+        <div class="turnin">
+          <p>When you’re done, download your trial log as a PDF and turn it in. It has every run, with a flash-photo picture of each one.</p>
+          <div class="turnin-row">
+            <label>Your name <input id="nameIn" type="text" autocomplete="name" maxlength="80" placeholder="First and last name"></label>
+            <button class="primary" id="pdfBtn" type="button">Download trial log (PDF)</button>
+            <span id="pdfNote" role="status"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel" aria-label="Experiment settings">
+      <p class="lock-note" id="lockNote" hidden>Settings are locked during a run. Press Reset or wait for the run to end.</p>
+
+      <fieldset id="fsCart">
+        <legend>Cart</legend>
+        <div class="ctl">
+          <div class="ctl-head"><label for="cartSpeed">Starting speed</label><output id="cartSpeedOut" for="cartSpeed">0.50 m/s</output></div>
+          <input type="range" id="cartSpeed" min="0" max="5" step="0.05" value="0.5">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="lbl" id="motionLbl">Cart motion</span></div>
+          <div class="seg" role="radiogroup" aria-labelledby="motionLbl">
+            <label><input type="radio" name="motion" value="free" checked><span>Rolls freely</span></label>
+            <label><input type="radio" name="motion" value="motor"><span>Motor on</span></label>
+          </div>
+          <p class="hint">On a flat track, the motor gives a small push that speeds the cart up by 0.5 m/s every second. On a ramp, it holds the cart at a steady speed.</p>
+        </div>
+      </fieldset>
+
+      <fieldset id="fsRamp">
+        <legend>Ramp</legend>
+        <div class="ctl">
+          <div class="ctl-head"><label for="angle">Angle</label><output id="angleOut" for="angle">Flat</output></div>
+          <input type="range" id="angle" min="-20" max="20" step="1" value="0">
+          <p class="hint">The cart starts at the Start mark and moves to the right. Slide left for downhill, right for uphill.</p>
+        </div>
+      </fieldset>
+
+      <fieldset id="fsLaunch">
+        <legend>Launcher</legend>
+        <div class="ctl">
+          <div class="ctl-head"><label for="launchSpeed">Launch strength</label><output id="launchSpeedOut" for="launchSpeed">2.5 m/s</output></div>
+          <input type="range" id="launchSpeed" min="1" max="8" step="0.1" value="2.5">
+          <p class="hint">How fast the ball leaves the launcher. It always fires perpendicular to the track.</p>
+        </div>
+        <div class="ctl">
+          <label class="check"><input type="checkbox" id="timerOn" checked> Launch automatically with a timer</label>
+          <div class="ctl-head"><label for="delay">Launch after</label><output id="delayOut" for="delay">1.0 s</output></div>
+          <input type="range" id="delay" min="0" max="2.5" step="0.1" value="1">
+          <p class="hint" id="timerHint">The clock starts when you press Start run.</p>
+        </div>
+      </fieldset>
+
+      <fieldset id="fsCam">
+        <legend>Camera</legend>
+        <div class="seg" role="radiogroup" aria-label="Camera view">
+          <label><input type="radio" name="cam" value="follow" checked><span>Close-up</span></label>
+          <label><input type="radio" name="cam" value="wide"><span>Wide</span></label>
+        </div>
+        <p class="hint">Both views follow the cart along the endless track. Close-up zooms in, and zooms out only when the ball flies high. Wide stays zoomed out. You can switch during a run.</p>
+      </fieldset>
+
+      <fieldset id="fsPlay">
+        <legend>Slow motion</legend>
+        <div class="seg" role="radiogroup" aria-label="Playback speed">
+          <label><input type="radio" name="rate" value="1" checked><span>Real time</span></label>
+          <label><input type="radio" name="rate" value="0.5"><span>½×</span></label>
+          <label><input type="radio" name="rate" value="0.25"><span>¼×</span></label>
+          <label><input type="radio" name="rate" value="0.1"><span>⅒×</span></label>
+        </div>
+        <p class="hint">You can change this during a run.</p>
+      </fieldset>
+
+      <fieldset id="fsSound">
+        <legend>Sound</legend>
+        <label class="check"><input type="checkbox" id="soundOn" checked> Play sound effects</label>
+        <p class="hint">A pop when the ball launches, a chime when the launcher catches it, and a thud with a sad “wah-wah” when it misses. You can turn sound off during a run.</p>
+      </fieldset>
+
+      <fieldset id="fsShow">
+        <legend>Show on screen</legend>
+        <label class="check"><input type="checkbox" id="showPath" checked><span class="sw path"></span> Ball’s path</label>
+        <label class="check"><input type="checkbox" id="showStrobe" checked><span class="sw path" style="opacity:.5"></span> Flash photos every 0.1 s</label>
+        <label class="check"><input type="checkbox" id="showVel"><span class="sw vel"></span> Velocity arrows</label>
+        <label class="check"><input type="checkbox" id="showForce"><span class="sw force"></span> Force arrows</label>
+      </fieldset>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Physical setup (meters, seconds) ----------
+  const G = 9.8;
+  const TRACK_T = 0.045;    // track thickness (drawn)
+  const CART_HALF = 0.15;   // half the cart length
+  const WHEEL_R = 0.022;
+  const BODY_BOT = 0.03;
+  const BODY_TOP = 0.085;
+  const CUP_H = 0.17;       // launch point, measured from the track surface
+  const TUBE_HALF = 0.018;
+  const BALL_R = 0.02;
+  const MOTOR_FLAT_A = 0.5; // m/s²: the motor's small forward push on a flat track
+  const CATCH_TOL = 0.04;   // ball lands in the cup if within 4 cm of its center
+  const S0 = 0;             // starting position (the Start mark); the track is endless
+  const STEP = 0.0005;      // physics step
+  const STROBE_DT = 0.1;
+  const FORCE_PX = 80;      // length of the cart's weight arrow on screen (px); other forces are drawn to the same scale
+
+  const $ = id => document.getElementById(id);
+  const rad = d => d * Math.PI / 180;
+
+  // ---------- Settings ----------
+  const settings = {
+    cartSpeed: 0.5, motion: 'free', angle: 0,
+    launchSpeed: 2.5, timerOn: true, delay: 1.0
+  };
+  const view = { path: true, strobe: true, vel: false, force: false, rate: 1, cam: 'follow' };
+
+  function angleText(a) {
+    if (a === 0) return 'Flat';
+    return Math.abs(a) + '° ' + (a > 0 ? 'uphill' : 'downhill');
+  }
+
+  function readSettings() {
+    settings.cartSpeed = parseFloat($('cartSpeed').value);
+    settings.motion = document.querySelector('input[name="motion"]:checked').value;
+    settings.angle = parseInt($('angle').value, 10);
+    settings.launchSpeed = parseFloat($('launchSpeed').value);
+    settings.timerOn = $('timerOn').checked;
+    settings.delay = parseFloat($('delay').value);
+
+    $('cartSpeedOut').textContent = settings.cartSpeed.toFixed(2) + ' m/s';
+    $('angleOut').textContent = angleText(settings.angle);
+    $('launchSpeedOut').textContent = settings.launchSpeed.toFixed(1) + ' m/s';
+    $('delayOut').textContent = settings.timerOn ? settings.delay.toFixed(1) + ' s' : 'Off';
+    $('timerHint').textContent = settings.timerOn
+      ? 'The clock starts when you press Start run.'
+      : 'Timer is off. Press Fire now during the run to launch.';
+  }
+
+  // ---------- Simulation state ----------
+  function freshSim() {
+    return {
+      phase: 'idle', paused: false, t: 0,
+      st: Object.assign({}, settings),
+      cart: { s: S0, v: 0, atEnd: false },
+      ball: { state: 'loaded', s: S0, n: CUP_H, vs: 0, vn: 0, offset: 0, passedCup: false, missDs: 0, missV: 0 },
+      launchT: null, manual: false, resolvedT: null, endDuringFlight: false,
+      trail: [], strobe: [], nextStrobe: 0, nextTrail: 0
+    };
+  }
+  let sim = freshSim();
+  let log = [];
+  let dirty = true;
+
+
+  // ---------- Sound effects ----------
+  // Made in the browser with the Web Audio API, so there are no sound files to load.
+  // Browsers only allow sound after a click, so Start run, Fire now and the Sound checkbox switch it on.
+  const SFX = (() => {
+    const KEY = 'ballistic-cart-sound';
+    let ac = null, out = null, noiseBuf = null, unlocked = false, on = true;
+    try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+
+    function audio() {
+      if (ac) return ac;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ac = new AC(); } catch (e) { ac = null; return null; }
+      // master volume, then a gentle limiter so overlapping sounds never crackle
+      const lim = ac.createDynamicsCompressor();
+      lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 8;
+      lim.attack.value = 0.002; lim.release.value = 0.12;
+      out = ac.createGain();
+      out.gain.value = 0.85;
+      out.connect(lim); lim.connect(ac.destination);
+      const n = Math.floor(ac.sampleRate * 0.5);
+      noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      return ac;
+    }
+    function unlock() {
+      if (!on) return;
+      const a = audio();
+      if (!a) return;
+      unlocked = true;
+      if (a.state === 'suspended' && a.resume) a.resume().catch(() => {});
+    }
+    function ready() {
+      if (!on || !unlocked || !ac || ac.state === 'closed') return null;
+      return ac;
+    }
+    // volume envelope: a quick attack, then a fade to silence over dur seconds
+    function env(a, t, vol, dur, attack) {
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + (attack || 0.004));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.connect(out);
+      return g;
+    }
+    // a pitched tone that slides from f0 to f1
+    function tone(a, t, f0, f1, dur, vol, type, attack) {
+      const o = a.createOscillator();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      o.connect(env(a, t, vol, dur, attack));
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    }
+    // a short burst of filtered noise: pops, clacks and thuds
+    function burst(a, t, dur, freq, q, vol) {
+      const s = a.createBufferSource();
+      s.buffer = noiseBuf;
+      const f = a.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      s.connect(f); f.connect(env(a, t, vol, dur, 0.002));
+      s.start(t, Math.random() * 0.3);
+      s.stop(t + dur + 0.02);
+    }
+    // a small bell: a pure tone plus a quieter, higher overtone
+    function bell(a, t, f, vol) {
+      tone(a, t, f, f, 0.7, vol, 'sine', 0.003);
+      tone(a, t, f * 2.76, f * 2.76, 0.35, vol * 0.18, 'sine', 0.003);
+    }
+    return {
+      unlock,
+      get on() { return on; },
+      set(v) {
+        on = !!v;
+        try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
+        if (on) unlock();
+      },
+      // the spring launcher firing: a sharp pop with a low thump under it
+      launch() {
+        const a = ready(); if (!a) return;
+        const t = a.currentTime + 0.01;
+        burst(a, t, 0.07, 2200, 0.9, 0.9);
+        tone(a, t, 180, 55, 0.16, 0.9, 'sine');
+        tone(a, t + 0.005, 700, 1300, 0.09, 0.08, 'triangle');
+      },
+      // the ball dropping into the launcher cup, then a bright rising chime
+      caught() {
+        const a = ready(); if (!a) return;
+        const t = a.currentTime + 0.01;
+        burst(a, t, 0.04, 3200, 1.2, 0.6);
+        tone(a, t, 520, 380, 0.06, 0.35, 'triangle');
+        bell(a, t + 0.07, 1046.5, 0.11);   // C6, kept soft so it is no louder than the launch pop
+        bell(a, t + 0.19, 1568.0, 0.10);   // G6
+      },
+      // the ball hitting the cart or the track, then a low falling "wah-wah"
+      miss(where) {
+        const a = ready(); if (!a) return;
+        const t = a.currentTime + 0.01;
+        if (where === 'cart') {
+          burst(a, t, 0.06, 1100, 1.4, 0.7);
+          tone(a, t, 340, 200, 0.08, 0.5, 'triangle');
+        } else {
+          burst(a, t, 0.09, 600, 1, 0.8);
+          tone(a, t, 150, 60, 0.14, 0.8, 'sine');
+        }
+        tone(a, t + 0.28, 392, 370, 0.3, 0.32, 'triangle', 0.02);   // G4
+        tone(a, t + 0.62, 330, 247, 0.55, 0.32, 'triangle', 0.02);  // E4 sliding down
+      }
+    };
+  })();
+
+  function launch(manual) {
+    const b = sim.ball, c = sim.cart, st = sim.st;
+    if (sim.phase !== 'running' || b.state !== 'loaded') return;
+    b.state = 'flight';
+    SFX.launch();
+    b.s = c.s; b.n = CUP_H; b.passedCup = false;
+    // Always fires perpendicular to the track; the ball keeps the cart's velocity along the track.
+    b.vs = c.v;
+    b.vn = st.launchSpeed;
+    sim.launchT = sim.t;
+    sim.manual = manual;
+    sim.endDuringFlight = false;
+    sim.trail = [{ s: b.s, n: b.n }];
+    sim.nextTrail = sim.t + 0.006;
+    updateButtons();
+    dirty = true;
+  }
+
+  function dirWords(ds, cartV) {
+    const a = sim.st.angle;
+    if (a !== 0) {
+      const up = (ds > 0) === (a > 0);
+      return up ? { long: 'uphill of', short: 'uphill' } : { long: 'downhill of', short: 'downhill' };
+    }
+    if (Math.abs(cartV) > 0.01) {
+      return ((ds > 0) === (cartV > 0)) ? { long: 'ahead of', short: 'ahead' } : { long: 'behind', short: 'behind' };
+    }
+    return ds > 0 ? { long: 'to the right of', short: 'to the right' } : { long: 'to the left of', short: 'to the left' };
+  }
+
+  function fmtCm(d) {
+    const cm = Math.abs(d) * 100;
+    return (cm < 10 ? cm.toFixed(1) : String(Math.round(cm))) + ' cm';
+  }
+
+  function resolve(kind) {
+    sim.resolvedT = sim.t;
+    const b = sim.ball, st = sim.st;
+    const ok = kind === 'caught';
+    let title, text, short;
+    if (ok) {
+      title = 'Caught!';
+      text = 'The ball came back down right into the launcher.';
+      short = 'Caught';
+    } else {
+      const d = b.missDs;
+      const dw = dirWords(d, b.missV);
+      const where = {
+        cart: 'It hit the top of the cart.',
+        track: 'It landed on the track.',
+        bench: 'It flew past the end of the track and hit the table.'
+      }[kind];
+      title = 'Missed.';
+      text = 'When the ball came back down to the launcher’s height, it was ' + fmtCm(d) + ' ' + dw.long + ' the launcher. ' + where;
+      short = 'Missed, ' + fmtCm(d) + ' ' + dw.short;
+    }
+    if (sim.endDuringFlight) text += ' The cart hit the end stop while the ball was in the air.';
+    setResult(ok ? 'ok' : 'miss', title, text);
+    if (ok) SFX.caught(); else SFX.miss(kind);
+
+    log.push({
+      n: log.length + 1,
+      ramp: angleText(st.angle),
+      motion: st.motion === 'motor' ? (st.angle === 0 ? 'Motor, speeds up' : 'Motor, steady speed') : 'Rolls freely',
+      cartV: st.cartSpeed.toFixed(2) + ' m/s',
+      launchV: st.launchSpeed.toFixed(1) + ' m/s',
+      at: sim.launchT.toFixed(2) + ' s (' + (sim.manual ? 'button' : 'timer') + ')',
+      result: short, ok, air: sim.t - sim.launchT, text, snap: sim
+    });
+    renderLog();
+  }
+
+  function snap() {
+    const b = sim.ball;
+    sim.strobe.push({ cs: sim.cart.s, bs: b.s, bn: b.n, state: b.state });
+    if (sim.strobe.length > 400) sim.strobe.shift();
+  }
+
+  function step(h) {
+    const st = sim.st, th = rad(st.angle);
+    const sn = Math.sin(th), cs = Math.cos(th);
+    const c = sim.cart, b = sim.ball;
+
+    if (b.state === 'loaded' && st.timerOn && sim.t >= st.delay - 1e-9) launch(false);
+
+    // Cart: frictionless track. Rolling freely, gravity's component along the ramp accelerates it.
+    // Motor: on a flat track it gives a small forward push; on a ramp it holds the speed steady.
+    const a = st.motion === 'motor' ? (st.angle === 0 ? MOTOR_FLAT_A : 0) : -G * sn;
+    c.s += c.v * h + 0.5 * a * h * h;
+    c.v += a * h;
+
+    // Ball: only gravity acts while it is in the air (split into along-track and perpendicular parts).
+    if (b.state === 'flight') {
+      const as = -G * sn, an = -G * cs;
+      const prevN = b.n;
+      b.s += b.vs * h + 0.5 * as * h * h;
+      b.n += b.vn * h + 0.5 * an * h * h;
+      b.vs += as * h;
+      b.vn += an * h;
+      const ds = b.s - c.s;
+
+      if (!b.passedCup && b.vn < 0 && prevN > CUP_H && b.n <= CUP_H) {
+        b.passedCup = true;
+        b.missDs = ds;
+        b.missV = c.v;
+        if (Math.abs(ds) <= CATCH_TOL) {
+          b.state = 'caught';
+          b.s = c.s; b.n = CUP_H;
+          resolve('caught');
+        }
+      }
+      if (b.state === 'flight' && b.passedCup) {
+        if (Math.abs(ds) <= CART_HALF && b.n <= BODY_TOP + BALL_R) {
+          b.state = 'onCart'; b.offset = ds; b.n = BODY_TOP + BALL_R;
+          resolve('cart');
+        } else if (b.n <= BALL_R) {
+          b.state = 'track'; b.n = BALL_R;
+          resolve('track');
+        }
+      }
+      if (b.state === 'flight') {
+        if (sim.t >= sim.nextTrail) { sim.trail.push({ s: b.s, n: b.n }); sim.nextTrail = sim.t + 0.006; }
+      } else {
+        sim.trail.push({ s: b.s, n: b.n });
+      }
+    }
+    if (b.state === 'loaded' || b.state === 'caught') { b.s = c.s; b.n = CUP_H; }
+    else if (b.state === 'onCart') { b.s = c.s + b.offset; }
+
+    sim.t += h;
+    if (sim.t >= sim.nextStrobe - 1e-9) { snap(); sim.nextStrobe += STROBE_DT; }
+
+    if (sim.resolvedT !== null && sim.t - sim.resolvedT >= 0.7) finish();
+    else if (sim.t >= 30) finish();
+  }
+
+  function finish() {
+    if (sim.phase !== 'running') return;
+    sim.phase = 'done';
+    sim.paused = false;
+    if (sim.resolvedT === null) {
+      setResult('', 'Run ended.', 'The ball was never launched. Turn on the launch timer, or press Fire now during the run.');
+    }
+    updateButtons();
+    dirty = true;
+  }
+
+  // ---------- UI helpers ----------
+  function setResult(kind, title, text) {
+    const el = $('result');
+    el.className = 'result' + (kind ? ' ' + kind : '');
+    el.textContent = '';
+    if (title) {
+      const s = document.createElement('strong');
+      s.textContent = title;
+      el.appendChild(s);
+    }
+    const span = document.createElement('span');
+    span.textContent = text;
+    el.appendChild(span);
+  }
+
+  function renderLog() {
+    const body = $('logBody');
+    body.textContent = '';
+    for (const r of log) {
+      const tr = document.createElement('tr');
+      const cells = [r.n, r.ramp, r.motion, r.cartV, r.launchV, r.at, r.result];
+      cells.forEach((v, i) => {
+        const td = document.createElement('td');
+        td.textContent = v;
+        if (i === cells.length - 1) td.className = r.ok ? 'res-ok' : 'res-miss';
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    }
+    const has = log.length > 0;
+    $('logTable').hidden = !has;
+    $('logEmpty').hidden = has;
+    $('clearLog').disabled = !has;
+  }
+
+  function updateButtons() {
+    const running = sim.phase === 'running';
+    $('startBtn').disabled = running;
+    $('startBtn').textContent = sim.phase === 'done' ? 'Run again' : 'Start run';
+    $('fireBtn').disabled = !(running && sim.ball.state === 'loaded');
+    $('pauseBtn').disabled = !running;
+    $('pauseBtn').textContent = sim.paused ? 'Resume' : 'Pause';
+    $('resetBtn').disabled = sim.phase === 'idle';
+    for (const id of ['fsCart', 'fsRamp', 'fsLaunch']) $(id).disabled = running;
+    $('delay').disabled = !settings.timerOn;
+    $('lockNote').hidden = !running;
+  }
+
+  function onSettingChange() {
+    readSettings();
+    if (sim.phase !== 'running') {
+      sim = freshSim();
+      computeCamera();
+      updateButtons();
+    }
+    dirty = true;
+  }
+
+  // ---------- Canvas ----------
+  const canvas = $('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 800, Hpx = 420, dpr = 1;
+  let cam = { sc: 200, ox: 0, oy: 0, th: 0 };
+  const C = {};
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const names = ['paper', 'panel', 'grid', 'grid-strong', 'ink', 'ink-soft', 'line', 'cart', 'cart-dark',
+      'ball', 'ball-edge', 'track', 'track-dark', 'bench', 'bench-edge', 'vel', 'force', 'good', 'bad'];
+    for (const n of names) C[n.replace(/-(\w)/g, (m, ch) => ch.toUpperCase())] = cs.getPropertyValue('--' + n).trim();
+    dirty = true;
+  }
+
+  // Whole-track view: fixed framing that fits the whole track and the highest possible flight.
+  // Wide view: follows the cart at a steady zoom that fits about 5 m of track and the highest flight.
+  function wideCamera() {
+    const th = rad(sim.st.angle);
+    const v = sim.st.launchSpeed;
+    const hMax = CUP_H + v * v / (2 * G) + 0.15;
+    const availW = W - 2 * PAD_X, availH = Hpx - PAD_TOP - padBot();
+    const sc = Math.min(availW / 5, availH / (hMax + 0.45));
+    const ref = cartRef(th);
+    const cy = ref.y - 0.4 + availH / 2 / sc;   // cart near the bottom, room above for the ball
+    cam = { sc, ox: W / 2 - ref.x * sc, oy: PAD_TOP + availH / 2 + cy * sc, th };
+  }
+
+  function computeCamera() {
+    if (view.cam === 'follow') updateFollow(0, true);
+    else wideCamera();
+  }
+
+  // Follow view: keeps the cart (and the ball once it leaves the launcher) on screen, zoomed in as far as possible.
+  const FOLLOW_MIN_W = 1.5;   // narrowest view, in meters
+  const PAD_X = 12, PAD_TOP = 44;
+  const follow = { ready: false, sc: 200, offX: 0, offY: 0 };
+  function padBot() { return 8; }
+
+  function cartRef(th) {
+    const s = sim.cart.s, n = 0.1;
+    return { x: s * Math.cos(th) - n * Math.sin(th), y: s * Math.sin(th) + n * Math.cos(th) };
+  }
+
+  function followTarget(th) {
+    const sn = Math.sin(th), cs = Math.cos(th);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const add = (s, n) => {
+      const x = s * cs - n * sn, y = s * sn + n * cs;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    };
+    const c = sim.cart.s;
+    add(c - 0.4, -0.13); add(c + 0.4, -0.13); add(c - 0.4, CUP_H + 0.12); add(c + 0.4, CUP_H + 0.12);
+    const b = sim.ball;
+    if (b.state !== 'loaded' && b.state !== 'caught') {
+      const m = 0.12;
+      add(b.s - m, b.n - m); add(b.s + m, b.n - m); add(b.s - m, b.n + m); add(b.s + m, b.n + m);
+    }
+    if (maxX - minX < FOLLOW_MIN_W) {
+      const mid = (minX + maxX) / 2;
+      minX = mid - FOLLOW_MIN_W / 2; maxX = mid + FOLLOW_MIN_W / 2;
+    }
+    const availW = W - 2 * PAD_X, availH = Hpx - PAD_TOP - padBot();
+    const sc = Math.min(availW / (maxX - minX), availH / (maxY - minY));
+    const ref = cartRef(th);
+    return { sc, offX: (minX + maxX) / 2 - ref.x, offY: (minY + maxY) / 2 - ref.y, box: { minX, maxX, minY, maxY } };
+  }
+
+  // Zooms out right away if anything would leave the frame, and eases back in. Returns true if the view moved.
+  function updateFollow(dt, snap) {
+    const th = rad(sim.st.angle);
+    const t = followTarget(th);
+    const ref = cartRef(th);
+    const availH = Hpx - PAD_TOP - padBot();
+    const prev = [follow.sc, follow.offX, follow.offY];
+    let doSnap = snap || !follow.ready;
+    if (!doSnap) {
+      const cx = ref.x + follow.offX, cy = ref.y + follow.offY;
+      const hw = (W / 2 - PAD_X) / follow.sc, hh = availH / 2 / follow.sc;
+      const bx = t.box;
+      if (bx.minX < cx - hw || bx.maxX > cx + hw || bx.minY < cy - hh || bx.maxY > cy + hh) doSnap = true;
+    }
+    if (doSnap) {
+      follow.sc = t.sc; follow.offX = t.offX; follow.offY = t.offY; follow.ready = true;
+    } else {
+      const k = 1 - Math.exp(-dt * 3.5);
+      follow.sc += (t.sc - follow.sc) * k;
+      follow.offX += (t.offX - follow.offX) * k;
+      follow.offY += (t.offY - follow.offY) * k;
+    }
+    const cx = ref.x + follow.offX, cy = ref.y + follow.offY;
+    cam = { sc: follow.sc, ox: W / 2 - cx * follow.sc, oy: PAD_TOP + availH / 2 + cy * follow.sc, th };
+    return Math.abs(follow.sc - prev[0]) > 0.01 || Math.abs(follow.offX - prev[1]) > 1e-4 || Math.abs(follow.offY - prev[2]) > 1e-4;
+  }
+
+  function resize() {
+    const stage = $('stage');
+    W = Math.max(280, Math.round(stage.clientWidth));
+    Hpx = Math.round(Math.min(540, Math.max(270, W * 0.5)));
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(Hpx * dpr);
+    canvas.style.height = Hpx + 'px';
+    computeCamera();
+    dirty = true;
+  }
+
+  // Local track frame helpers: (s along track, n perpendicular) -> canvas px after translate/rotate
+  const PX = s => s * cam.sc;
+  const PY = n => -n * cam.sc;
+
+  function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawGrid() {
+    const { sc, ox, oy } = cam;
+    const x0 = -ox / sc, x1 = (W - ox) / sc;
+    const yTop = oy / sc, yBot = (oy - Hpx) / sc;
+    ctx.lineWidth = 1;
+    for (let k = Math.floor(x0 * 10); k <= Math.ceil(x1 * 10); k++) {
+      const X = Math.round(ox + (k / 10) * sc) + 0.5;
+      ctx.strokeStyle = (k % 5 === 0) ? C.gridStrong : C.grid;
+      line(X, 0, X, Hpx);
+    }
+    for (let k = Math.floor(yBot * 10); k <= Math.ceil(yTop * 10); k++) {
+      const Y = Math.round(oy - (k / 10) * sc) + 0.5;
+      ctx.strokeStyle = (k % 5 === 0) ? C.gridStrong : C.grid;
+      line(0, Y, W, Y);
+    }
+  }
+
+
+  // Track positions (measured along the track) that are on screen, plus a margin.
+  function visibleS() {
+    const cs = Math.cos(cam.th), sn = Math.sin(cam.th);
+    let lo = Infinity, hi = -Infinity;
+    for (const [X, Y] of [[0, 0], [W, 0], [0, Hpx], [W, Hpx]]) {
+      const x = (X - cam.ox) / cam.sc, y = (cam.oy - Y) / cam.sc;
+      const s = x * cs + y * sn;
+      lo = Math.min(lo, s); hi = Math.max(hi, s);
+    }
+    return [lo - 0.5, hi + 0.5];
+  }
+
+  // Endless track: only the part on screen is drawn.
+  function drawTrack() {
+    const sc = cam.sc;
+    const [s0, s1] = visibleS();
+    const x0 = PX(s0), x1 = PX(s1), t = TRACK_T * sc;
+
+    // ground under the track
+    ctx.fillStyle = C.bench;
+    ctx.fillRect(x0, t, x1 - x0, 5000);
+
+    // the track itself
+    ctx.fillStyle = C.track;
+    ctx.fillRect(x0, 0, x1 - x0, t);
+    ctx.strokeStyle = C.trackDark;
+    ctx.lineWidth = 1.5;
+    line(x0, 0, x1, 0);
+    line(x0, t, x1, t);
+
+    // ruler: ticks every 10 cm, labels spread out so they never crowd
+    let stepK = 5;
+    while ((stepK / 10) * sc < 64) stepK *= 2;
+    const fs = Math.max(10, Math.min(12, sc * 0.045));
+    ctx.font = '600 ' + fs + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.lineWidth = 1;
+    for (let k = Math.ceil(s0 * 10); k <= Math.floor(s1 * 10); k++) {
+      const major = k % 5 === 0;
+      if (!major && sc < 60) continue;
+      const x = PX(k / 10);
+      ctx.strokeStyle = C.trackDark;
+      line(x, 0, x, (major ? 0.7 : 0.35) * t);
+      if (k % stepK === 0) {
+        const label = k === 0 ? 'Start' : ((k / 10).toFixed(stepK >= 10 ? 0 : 1) + ' m').replace('-', '\u2212');
+        ctx.fillStyle = C.inkSoft;
+        ctx.fillText(label, x, t + 4);
+      }
+    }
+
+    // start mark
+    ctx.strokeStyle = C.good;
+    ctx.lineWidth = 3;
+    line(PX(0), 0, PX(0), t);
+  }
+
+  function drawCart(s, v) {
+    const sc = cam.sc;
+    // wheels
+    for (const w of [-0.1, 0.1]) {
+      const cx = PX(s + w), cy = PY(WHEEL_R), r = WHEEL_R * sc;
+      ctx.fillStyle = C.trackDark;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.track;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, Math.PI * 2); ctx.fill();
+      const ang = s / WHEEL_R;
+      ctx.strokeStyle = C.trackDark;
+      ctx.lineWidth = Math.max(1, r * 0.18);
+      line(cx, cy, cx + Math.cos(ang) * r * 0.42, cy + Math.sin(ang) * r * 0.42);
+    }
+    // body
+    ctx.fillStyle = C.cart;
+    roundRect(PX(s - CART_HALF), PY(BODY_TOP), 2 * CART_HALF * sc, (BODY_TOP - BODY_BOT) * sc, Math.min(6, 0.012 * sc));
+    ctx.fill();
+    ctx.fillStyle = C.cartDark;
+    ctx.fillRect(PX(s - CART_HALF + 0.01), PY(BODY_BOT + 0.012), (2 * CART_HALF - 0.02) * sc, 0.012 * sc);
+    // bracket
+    ctx.fillStyle = C.trackDark;
+    ctx.fillRect(PX(s - 0.045), PY(BODY_TOP + 0.012), 0.09 * sc, 0.012 * sc);
+    // tube
+    ctx.fillStyle = C.track;
+    ctx.fillRect(PX(s - TUBE_HALF), PY(CUP_H - 0.01), 2 * TUBE_HALF * sc, (CUP_H - 0.01 - BODY_TOP - 0.012) * sc);
+    ctx.strokeStyle = C.trackDark;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(PX(s - TUBE_HALF), PY(CUP_H - 0.01), 2 * TUBE_HALF * sc, (CUP_H - 0.01 - BODY_TOP - 0.012) * sc);
+    // cup
+    ctx.fillStyle = C.trackDark;
+    ctx.beginPath();
+    ctx.moveTo(PX(s - 0.022), PY(CUP_H - 0.012));
+    ctx.lineTo(PX(s - 0.033), PY(CUP_H + 0.012));
+    ctx.lineTo(PX(s + 0.033), PY(CUP_H + 0.012));
+    ctx.lineTo(PX(s + 0.022), PY(CUP_H - 0.012));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function ballRadiusPx() { return Math.max(BALL_R * cam.sc, 5); }
+
+  function ballDrawPos(s, n, state) {
+    const rv = ballRadiusPx() / cam.sc;
+    if (state === 'track') return { s, n: rv };
+    if (state === 'onCart') return { s, n: BODY_TOP + rv };
+    if (state === 'bench') {
+      const lift = rv - BALL_R;
+      return { s: s + Math.sin(cam.th) * lift, n: n + Math.cos(cam.th) * lift };
+    }
+    return { s, n };
+  }
+
+  function drawBall(s, n, state, alpha) {
+    const p = ballDrawPos(s, n, state);
+    const r = ballRadiusPx();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = C.ball;
+    ctx.beginPath(); ctx.arc(PX(p.s), PY(p.n), r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = C.ballEdge;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (alpha === 1) {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.arc(PX(p.s) - r * 0.35, PY(p.n) - r * 0.35, r * 0.28, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function arrow(s, n, ds, dn, color, opts) {
+    opts = opts || {};
+    const x1 = PX(s), y1 = PY(n), x2 = PX(s + ds), y2 = PY(n + dn);
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 2) return;
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    const head = Math.min(opts.dashed ? 7 : 10, len * 0.6);
+    const hw = head * 0.56;
+    const tx = x2 - ux * head * 0.8, ty = y2 - uy * head * 0.8;
+    const tri = () => {
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * head - uy * hw, y2 - uy * head + ux * hw);
+      ctx.lineTo(x2 - ux * head + uy * hw, y2 - uy * head - ux * hw);
+      ctx.closePath();
+    };
+    // light outline so arrows stay readable on top of the cart and track
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = C.paper;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = (opts.dashed ? 1.6 : 2.8) + 3;
+    line(x1, y1, tx, ty);
+    ctx.lineWidth = 3;
+    tri();
+    ctx.stroke();
+    // the arrow itself
+    ctx.globalAlpha = opts.dashed ? 0.9 : 1;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = opts.dashed ? 1.6 : 2.8;
+    if (opts.dashed) ctx.setLineDash([5, 4]);
+    line(x1, y1, tx, ty);
+    ctx.setLineDash([]);
+    tri();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (opts.label) {
+      // put the label just past the tip so it never covers the arrow
+      const tw = labelWidth(opts.label, opts.sub);
+      const d = Math.abs(ux) * (tw / 2 + 6) + Math.abs(uy) * 13;
+      labelAt(x2 + ux * d, y2 + uy * d, opts.label, opts.sub, color);
+    }
+  }
+
+  function labelWidth(main, sub) {
+    ctx.font = '700 14px "Atkinson Hyperlegible", system-ui, sans-serif';
+    const a = ctx.measureText(main).width;
+    ctx.font = '700 10px "Atkinson Hyperlegible", system-ui, sans-serif';
+    return a + (sub ? ctx.measureText(sub).width + 1 : 0);
+  }
+
+  function labelAt(x, y, main, sub, color) {
+    ctx.font = '700 14px "Atkinson Hyperlegible", system-ui, sans-serif';
+    const wMain = ctx.measureText(main).width;
+    ctx.font = '700 10px "Atkinson Hyperlegible", system-ui, sans-serif';
+    const wSub = sub ? ctx.measureText(sub).width : 0;
+    const total = wMain + (sub ? wSub + 1 : 0);
+    const left = x - total / 2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.paper;
+    ctx.globalAlpha = 0.75;
+    ctx.fillRect(left - 3, y - 9, total + 6, 18);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    ctx.font = '700 14px "Atkinson Hyperlegible", system-ui, sans-serif';
+    ctx.fillText(main, left, y);
+    if (sub) {
+      ctx.font = '700 10px "Atkinson Hyperlegible", system-ui, sans-serif';
+      ctx.fillText(sub, left + wMain + 1, y + 5);
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, Hpx);
+    drawGrid();
+
+    const th = cam.th;
+
+    ctx.save();
+    ctx.translate(cam.ox, cam.oy);
+    ctx.rotate(-th);
+
+    drawTrack();
+
+    const c = sim.cart, b = sim.ball;
+
+    // flash photos
+    if (view.strobe && sim.phase !== 'idle') {
+      for (const g of sim.strobe) {
+        ctx.globalAlpha = 0.3;
+        ctx.strokeStyle = C.cart;
+        ctx.lineWidth = 2;
+        line(PX(g.cs), PY(BODY_TOP), PX(g.cs), PY(CUP_H));
+        line(PX(g.cs - 0.03), PY(CUP_H + 0.012), PX(g.cs + 0.03), PY(CUP_H + 0.012));
+        ctx.globalAlpha = 1;
+        drawBall(g.bs, g.bn, g.state, 0.42);
+      }
+    }
+
+    // ball path
+    if (view.path && sim.trail.length > 1) {
+      ctx.strokeStyle = C.ball;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(PX(sim.trail[0].s), PY(sim.trail[0].n));
+      for (let i = 1; i < sim.trail.length; i++) ctx.lineTo(PX(sim.trail[i].s), PY(sim.trail[i].n));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    drawCart(c.s, c.v);
+    drawBall(b.s, b.n, b.state, 1);
+
+    // launch puff
+    if (sim.launchT !== null && sim.t - sim.launchT < 0.06) {
+      ctx.strokeStyle = C.ball;
+      ctx.lineWidth = 2;
+      const cx = PX(c.s), cy = PY(CUP_H + 0.015);
+      for (let i = 0; i < 7; i++) {
+        const ang = Math.PI + (i / 6) * Math.PI;
+        const r1 = 0.035 * cam.sc, r2 = 0.06 * cam.sc;
+        line(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1, cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+      }
+    }
+
+    const sn = Math.sin(th), cs = Math.cos(th);
+
+    // force arrows, all drawn to the same scale from one point on the cart
+    if (view.force) {
+      // One scale for all the cart's forces. On a ramp it grows so the force along the ramp is long enough to see.
+      const along = Math.abs(sn);
+      const fpx = along > 0.001 ? Math.min(100, Math.max(FORCE_PX, 22 / along)) : FORCE_PX;
+      const FORCE_LEN = fpx / cam.sc;
+      const fx = c.s + 0.075, fn = (BODY_BOT + BODY_TOP) / 2;
+      if (sim.st.angle !== 0) {
+        // gravity split into its part along the ramp and its part into the ramp
+        arrow(fx, fn, -sn * FORCE_LEN, 0, C.force, { dashed: true });
+        arrow(fx, fn, 0, -cs * FORCE_LEN, C.force, { dashed: true });
+      }
+      arrow(fx, fn, 0, cs * FORCE_LEN, C.force, { label: 'F', sub: 'N' });
+      if (sim.st.angle !== 0) {
+        if (sim.st.motion === 'motor') {
+          // the motor pushes up the ramp, exactly cancelling gravity's pull along the ramp
+          arrow(fx, fn, sn * FORCE_LEN, 0, C.force, { label: 'F', sub: 'motor' });
+        } else if (c.atEnd) {
+          const pushesIn = (c.atEnd === 'left' && sn > 0) || (c.atEnd === 'right' && sn < 0);
+          if (pushesIn) arrow(fx, fn, sn * FORCE_LEN, 0, C.force, { label: 'F', sub: 'end stop' });
+        }
+      } else if (sim.st.motion === 'motor') {
+        // Flat track: the motor's small forward push, drawn larger than to scale so it can be seen
+        const push = 28 / cam.sc;
+        arrow(fx, fn, push, 0, C.force, { label: 'F', sub: 'motor' });
+        if (c.atEnd === 'right') arrow(fx, fn, -push, 0, C.force, { label: 'F', sub: 'end stop' });
+      }
+      arrow(fx, fn, -sn * FORCE_LEN, -cs * FORCE_LEN, C.force, { label: 'F', sub: 'g' });
+      ctx.fillStyle = C.force;
+      ctx.strokeStyle = C.paper;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(PX(fx), PY(fn), 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (b.state === 'flight') {
+        arrow(b.s, b.n, -sn * FORCE_PX * 0.6 / cam.sc, -cs * FORCE_PX * 0.6 / cam.sc, C.force, { label: 'F', sub: 'g' });
+      }
+    }
+
+    // velocity arrows
+    if (view.vel) {
+      // Same on-screen scale for cart and ball, so their arrows can be compared directly.
+      const VEL_SCALE = Math.max(18, Math.min(50, 130 / Math.max(sim.st.launchSpeed, sim.st.cartSpeed))) / cam.sc;
+      if (Math.abs(c.v) > 0.005) {
+        const dir = Math.sign(c.v);
+        arrow(c.s + dir * CART_HALF, BODY_TOP + 0.035, c.v * VEL_SCALE, 0, C.vel, { label: 'v', sub: 'cart' });
+      }
+      if (b.state === 'flight') {
+        arrow(b.s, b.n, b.vs * VEL_SCALE, 0, C.vel, { dashed: true });
+        arrow(b.s, b.n, 0, b.vn * VEL_SCALE, C.vel, { dashed: true });
+        arrow(b.s, b.n, b.vs * VEL_SCALE, b.vn * VEL_SCALE, C.vel, { label: 'v', sub: 'ball' });
+      }
+    }
+
+    ctx.restore();
+  }
+
+
+  // ---------- HUD ----------
+  function forceSentences() {
+    const st = sim.st, c = sim.cart, b = sim.ball, a = st.angle;
+    let cart;
+    if (a === 0 && st.motion === 'motor') {
+      cart = c.atEnd === 'right'
+        ? 'Cart: the motor pushes it into the end stop, and the end stop pushes back just as hard. The forces are balanced.'
+        : 'Cart: gravity (F<sub>g</sub>) and the normal force (F<sub>N</sub>) cancel, but nothing cancels the motor’s forward push (F<sub>motor</sub>). The forces are unbalanced, so the cart speeds up. The motor arrow is drawn bigger than to scale so you can see it; the real push is much smaller than gravity.';
+    } else if (a === 0) {
+      cart = 'Cart: gravity and the normal force cancel. The forces are balanced, so the cart’s velocity stays constant.';
+    } else if (st.motion === 'motor') {
+      cart = 'Cart: three forces act on it. Gravity (F<sub>g</sub>) pulls straight down, the normal force (F<sub>N</sub>) pushes out from the ramp, and the motor (F<sub>motor</sub>) pushes up the ramp. They cancel out, so the net force is zero. The forces are balanced, and the cart’s velocity stays constant.';
+    } else {
+      const pushesIn = (c.atEnd === 'left' && a > 0) || (c.atEnd === 'right' && a < 0);
+      cart = pushesIn
+        ? 'Cart: resting against the end stop, which pushes up the ramp and cancels gravity’s pull down the ramp. The forces are balanced.'
+        : 'Cart: only gravity and the normal force act on it. Nothing pushes up the ramp to cancel gravity’s pull along the ramp, so the forces are unbalanced. The cart speeds up going downhill and slows down going uphill.';
+    }
+    if (a !== 0) cart += ' The dashed arrows split gravity into a part along the ramp and a part into the ramp.';
+    let ball;
+    if (b.state === 'flight') ball = 'Ball in the air: gravity is the only force. The forces are unbalanced, so its vertical velocity changes while its horizontal velocity stays the same.';
+    else if (b.state === 'loaded' || b.state === 'caught') ball = 'Ball: riding in the launcher, moving along with the cart.';
+    else ball = 'Ball: landed.';
+    return [cart, ball];
+  }
+
+  const rateLabels = { '1': 'Real time', '0.5': '½×', '0.25': '¼×', '0.1': '⅒×' };
+
+  function updateHud() {
+    const c = sim.cart, b = sim.ball, st = sim.st;
+    $('clock').textContent = 't = ' + sim.t.toFixed(2) + ' s';
+    const pending = sim.phase === 'running' && b.state === 'loaded' && st.timerOn && sim.t < st.delay;
+    const cd = $('countdown');
+    cd.hidden = !pending;
+    if (pending) cd.textContent = 'Launch in ' + Math.max(0, st.delay - sim.t).toFixed(1) + ' s';
+
+    $('tagSlow').hidden = view.rate === 1;
+    $('tagSlow').textContent = 'Slow motion ' + rateLabels[String(view.rate)];
+    $('tagPause').hidden = !sim.paused;
+    $('tagEnd').hidden = !(sim.phase !== 'idle' && c.atEnd);
+
+    $('roCart').textContent = Math.abs(c.v).toFixed(2) + ' m/s';
+    let h;
+    if (b.state === 'flight') h = (b.n - CUP_H).toFixed(2) + ' m';
+    else if (b.state === 'loaded' || b.state === 'caught') h = 'In launcher';
+    else h = 'Landed';
+    $('roHeight').textContent = h;
+    let air = 0;
+    if (sim.launchT !== null) air = (sim.resolvedT !== null ? sim.resolvedT : sim.t) - sim.launchT;
+    $('roAir').textContent = air.toFixed(2) + ' s';
+
+    $('forces').hidden = !view.force;
+    if (view.force) {
+      const [fc, fb] = forceSentences();
+      $('forceCart').innerHTML = fc;   // fixed sentences from this file; some use <sub> tags
+      $('forceBall').textContent = fb;
+    }
+    if (sim.phase === 'running') $('fireBtn').disabled = b.state !== 'loaded';
+  }
+
+  // ---------- Loop ----------
+  let last = performance.now();
+  let acc = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (sim.phase === 'running' && !sim.paused) {
+      acc += dt * view.rate;
+      let n = 0;
+      while (acc >= STEP && n < 400) {
+        step(STEP);
+        acc -= STEP;
+        n++;
+        if (sim.phase !== 'running') { acc = 0; break; }
+      }
+      dirty = true;
+    }
+    if (view.cam === 'follow') { if (updateFollow(dt, false)) dirty = true; }
+    else wideCamera();
+    if (dirty) {
+      draw();
+      updateHud();
+      dirty = false;
+    }
+    requestAnimationFrame(frame);
+  }
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+  /* ---------- this lab's PDF ---------- */
+  const BC_KEY = 'ballistic-cart-lab', NAME_KEY = 'ballistic-cart-name-v1';
+  const nameIn = $('nameIn');
+  try { nameIn.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+  nameIn.addEventListener('input', () => { try { localStorage.setItem(NAME_KEY, nameIn.value); } catch (e) {} });
+  // The trial log lasts only as long as the page is open, so each visit is its own session.
+  PDFX.newSession(BC_KEY);
+
+  // A side view of one finished trial (every flash photo and the ball's path), drawn in the light theme.
+  function trialPic(r) {
+    const s = r.snap, th = rad(s.st.angle), sn = Math.sin(th), cs = Math.cos(th);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const add = (ss, n) => { const x = ss * cs - n * sn, y = ss * sn + n * cs; minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
+    for (const c of [s.cart.s, ...s.strobe.map(g => g.cs)]) { add(c - 0.25, -0.1); add(c + 0.25, -0.1); add(c, CUP_H + 0.08); }
+    for (const p of [...s.trail, ...s.strobe.map(g => ({ s: g.bs, n: g.bn }))]) { add(p.s - 0.05, p.n - 0.06); add(p.s + 0.05, p.n + 0.06); }
+    const w = 720, pad = 16, bw = maxX - minX, bh = maxY - minY;
+    const h = Math.round(Math.min(420, Math.max(200, bh * (w - 2 * pad) / bw + 2 * pad)));
+    const sc = Math.min((w - 2 * pad) / bw, (h - 2 * pad) / bh), cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const keep = { sim, W, Hpx, dpr, cam, cw: canvas.width, ch: canvas.height, view: Object.assign({}, view) };
+    try {
+      sim = s; W = w; Hpx = h; dpr = 2; canvas.width = w * 2; canvas.height = h * 2;
+      cam = { sc, ox: w / 2 - cx * sc, oy: h / 2 + cy * sc, th };
+      Object.assign(view, { path: true, strobe: true, vel: false, force: false });
+      PDFX.light(() => { readColors(); draw(); });
+      return PDFX.canvasPic(canvas, 2);
+    } finally {
+      sim = keep.sim; W = keep.W; Hpx = keep.Hpx; dpr = keep.dpr; cam = keep.cam; canvas.width = keep.cw; canvas.height = keep.ch;
+      Object.assign(view, keep.view); readColors(); draw();
+    }
+  }
+
+  async function buildPdfSpec() {
+    const name = nameIn.value.trim(), date = new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+    const caught = log.filter(r => r.ok).length, B = [];
+    B.push({ t: 'title', text: 'Ballistic Cart Lab', sub: 'Trial log, with flash photos of every run' });
+    B.push({ t: 'meta', rows: [['Name', name || '________________', true], ['Date', date, true],
+      ['Trials', String(log.length)], ['Caught in the launcher', `${caught} of ${log.length}`]] });
+    if (!log.length) B.push({ t: 'p', text: 'No trials yet. Each launch is added to the trial log.', color: 'ink2', after: 8 });
+    else B.push({ t: 'table', head: ['Run', 'Ramp', 'Cart motion', 'Cart speed', 'Launch strength', 'Launched at', 'Time in air', 'Result'],
+      cols: [0.06, 0.11, 0.16, 0.1, 0.11, 0.14, 0.1, 0.22], size: 8,
+      rows: log.map(r => [String(r.n), r.ramp, r.motion, r.cartV, r.launchV, r.at, r.air.toFixed(2) + ' s', r.result]) });
+    B.push({ t: 'p', text: 'The trial log is kept only while the page is open. Reloading the page or pressing Clear log empties it.', size: 9, color: 'ink2' });
+    log.forEach((r, i) => {
+      const pic = trialPic(r);
+      if (i === 0) B.push({ t: 'newpage' }); else B.push({ t: 'keep', h: pic.h * 0.75 + 110 });
+      B.push({ t: 'h2', eyebrow: `Trial ${r.n}`, text: r.result },
+        { t: 'p', text: `${r.ramp} track  ·  ${r.motion}  ·  cart speed ${r.cartV}  ·  launch strength ${r.launchV}  ·  launched at ${r.at}  ·  time in air ${r.air.toFixed(2)} s`, size: 9.5, color: 'ink2', after: 3 },
+        { t: 'p', text: r.text, after: 6 },
+        Object.assign({ t: 'img', label: 'Side view', note: 'flash photos every 0.1 s; the orange line is the ball’s path' }, pic), { t: 'gap', h: 6 });
+    });
+    return { footer: `Ballistic Cart Lab  ·  ${name}`, blocks: B };
+  }
+  PDFX.wire({ button: $('pdfBtn'), note: $('pdfNote'), title: 'Ballistic Cart Lab', key: BC_KEY, getName: () => nameIn.value, nameField: nameIn,
+    nameMsg: 'Type your name in the box first, so your teacher knows whose work this is.', fallback: 'Copy your trial log by hand instead.', make: buildPdfSpec });
+  window.__bc = { get log() { return log; }, get sim() { return sim; }, buildPdfSpec };
+
+
+  // ---------- Events ----------
+  for (const id of ['cartSpeed', 'angle', 'launchSpeed', 'delay']) $(id).addEventListener('input', onSettingChange);
+  $('timerOn').addEventListener('change', () => { onSettingChange(); updateButtons(); });
+  for (const el of document.querySelectorAll('input[name="motion"]')) el.addEventListener('change', onSettingChange);
+  for (const el of document.querySelectorAll('input[name="cam"]')) {
+    el.addEventListener('change', () => {
+      view.cam = el.value;
+      if (view.cam === 'follow') {
+        // Start from the current framing so the camera glides in.
+        const ref = cartRef(cam.th);
+        const availH = Hpx - PAD_TOP - padBot();
+        follow.sc = cam.sc;
+        follow.offX = (W / 2 - cam.ox) / cam.sc - ref.x;
+        follow.offY = (cam.oy - PAD_TOP - availH / 2) / cam.sc - ref.y;
+        follow.ready = true;
+      } else {
+        wideCamera();
+      }
+      dirty = true;
+    });
+  }
+  for (const el of document.querySelectorAll('input[name="rate"]')) {
+    el.addEventListener('change', () => { view.rate = parseFloat(el.value); dirty = true; });
+  }
+  // sound on or off, remembered in this browser
+  $('soundOn').checked = SFX.on;
+  $('soundOn').addEventListener('change', () => SFX.set($('soundOn').checked));
+
+  const toggles = { showPath: 'path', showStrobe: 'strobe', showVel: 'vel', showForce: 'force' };
+  for (const [id, key] of Object.entries(toggles)) {
+    $(id).addEventListener('change', () => { view[key] = $(id).checked; dirty = true; });
+  }
+
+  $('startBtn').addEventListener('click', () => {
+    SFX.unlock();
+    readSettings();
+    sim = freshSim();
+    sim.phase = 'running';
+    sim.cart.v = settings.cartSpeed;
+    acc = 0;
+    computeCamera();
+    setResult('', '', 'Running. Watch where the ball comes down.');
+    updateButtons();
+    dirty = true;
+  });
+  $('fireBtn').addEventListener('click', () => { SFX.unlock(); launch(true); });
+  $('pauseBtn').addEventListener('click', () => {
+    if (sim.phase !== 'running') return;
+    sim.paused = !sim.paused;
+    updateButtons();
+    dirty = true;
+  });
+  $('resetBtn').addEventListener('click', () => {
+    readSettings();
+    sim = freshSim();
+    computeCamera();
+    setResult('', '', 'Predict first: where will the ball land? Then press Start run.');
+    updateButtons();
+    dirty = true;
+  });
+  $('clearLog').addEventListener('click', () => { log = []; renderLog(); PDFX.newSession(BC_KEY); $('pdfNote').textContent = ''; });
+
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
+
+  let rsq = 0;
+  new ResizeObserver(() => { if (!rsq) rsq = requestAnimationFrame(() => { rsq = 0; resize(); }); }).observe($('stage'));
+
+  readColors();
+  readSettings();
+  sim = freshSim();
+  resize();
+  updateButtons();
+  renderLog();
+  requestAnimationFrame(frame);
+})();
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
+
+</body></html>

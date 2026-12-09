@@ -1,0 +1,2577 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Motion Maps and Graphs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+/* Layout: problem picker across the top; below it the problem (scene, clock, strobe data) sits in a sticky left
+   column on wide screens, and the five worked steps run down the right. Colors match Momentum Problem Practice:
+   the cart is red; velocity is blue and acceleration is orange everywhere (motion map, strips and graphs). */
+:root{
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D;
+  --line:#C5D3C9; --grid:#DCE6DF; --grid-strong:#A9BEB0;
+  --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1;
+  --cart:#C42E3A; --cart-fill:rgba(196,46,58,.20);
+  --pos:#155E57; --vel:#1F5FB4; --vel-soft:rgba(31,95,180,.12); --acc:#B5500C; --acc-soft:rgba(181,80,12,.12);
+  --warn:#8A4B00; --warn-soft:#F6E7CF; --ok-soft:#D8EDE6;
+  --rail:#AAB5B1; --stop:#3A4642; --wheel:#2D3835; --velcro:#D9D2BF; --focus:#D18F00;
+  --hero-suit:#1E7A6E; --hero-cape:#E39B1B; --hero-trim:#F4ECD8; --hero-visor:#FFFFFF;
+  --brick:#A8473A; --mortar:#D8CFC4; --shaft:#B9C6BE; --sky:#EDF3EF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+    --line:#31423B; --grid:#24312B; --grid-strong:#3F544A;
+    --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35;
+    --cart:#F2646F; --cart-fill:rgba(242,100,111,.24);
+    --pos:#5DC3B5; --vel:#6CA5F6; --vel-soft:rgba(108,165,246,.14); --acc:#F28C4E; --acc-soft:rgba(242,140,78,.14);
+    --warn:#F2B544; --warn-soft:#3A2E17; --ok-soft:#1F3B35;
+    --rail:#56635E; --stop:#9DAAA5; --wheel:#C7D2CD; --velcro:#6E6858; --focus:#F2B544;
+    --hero-suit:#3DB3A1; --hero-cape:#F2B544; --hero-trim:#F4ECD8; --hero-visor:#0E1A17;
+    --brick:#B5554A; --mortar:#4A423C; --shaft:#3A4A43; --sky:#152019;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+  --line:#31423B; --grid:#24312B; --grid-strong:#3F544A;
+  --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35;
+  --cart:#F2646F; --cart-fill:rgba(242,100,111,.24);
+  --pos:#5DC3B5; --vel:#6CA5F6; --vel-soft:rgba(108,165,246,.14); --acc:#F28C4E; --acc-soft:rgba(242,140,78,.14);
+  --warn:#F2B544; --warn-soft:#3A2E17; --ok-soft:#1F3B35;
+  --rail:#56635E; --stop:#9DAAA5; --wheel:#C7D2CD; --velcro:#6E6858; --focus:#F2B544;
+  --hero-suit:#3DB3A1; --hero-cape:#F2B544; --hero-trim:#F4ECD8; --hero-visor:#0E1A17;
+  --brick:#B5554A; --mortar:#4A423C; --shaft:#3A4A43; --sky:#152019;
+  color-scheme: dark;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;
+}
+.wrap{
+  max-width:1320px; margin:0 auto;
+  padding-block:22px 80px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1{ font-size:clamp(1.6rem, 1.15rem + 1.6vw, 2.3rem); line-height:1.1; margin:0 0 8px; letter-spacing:-0.012em; text-wrap:balance; }
+h2, h3{ text-wrap:balance; }
+.lede{ margin:0; color:var(--ink-2); max-width:74ch; }
+.name-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:16px; }
+.name-row label{ font-weight:700; }
+.text-in{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); width:min(100%, 300px); }
+.sync{ font-size:.9rem; color:var(--ink-2); }
+
+/* problem picker */
+.picker{ margin-top:20px; display:grid; gap:10px; }
+.tabs{ display:flex; flex-wrap:wrap; gap:4px; border-bottom:1.5px solid var(--line); }
+.tabs button{
+  font:inherit; font-weight:700; font-size:1.05rem; padding:10px 16px 9px; border:0; background:transparent; color:var(--ink-2);
+  cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1.5px; border-radius:8px 8px 0 0; white-space:nowrap;
+}
+.tabs button:hover{ color:var(--ink); }
+.tabs button[aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+.tabs .tcount{ font-weight:400; font-size:.86rem; color:var(--ink-2); margin-left:6px; }
+.tab-note{ margin:0; font-size:.92rem; color:var(--ink-2); }
+.pgrid{ display:grid; grid-template-columns:repeat(var(--cols, 10), minmax(0,1fr)); gap:6px; }
+.pbtn{
+  font:inherit; display:grid; justify-items:center; gap:2px; padding:7px 4px 6px; border-radius:10px; cursor:pointer;
+  border:1.5px solid var(--line); background:var(--panel); color:var(--ink); min-height:52px;
+}
+.pbtn .pn{ font-weight:700; font-size:1.08rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.pbtn .ps{ font-size:.72rem; color:var(--ink-2); line-height:1; min-height:.9em; }
+.pbtn[data-state="part"] .ps{ color:var(--acc); }
+.pbtn[data-state="done"]{ border-color:var(--accent); }
+.pbtn[data-state="done"] .ps{ color:var(--accent); font-weight:700; }
+.pbtn[aria-current="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.pbtn[aria-current="true"] .ps{ color:var(--accent-ink); }
+
+/* two columns on wide screens */
+.work{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin-top:16px; align-items:start; }
+@media (min-width:1100px){
+  .work{ grid-template-columns:minmax(360px, 420px) minmax(0,1fr); }
+  .prob{ position:sticky; top:calc(10px + env(safe-area-inset-top, 0px)); max-height:calc(100vh - 20px); overflow:auto; }
+}
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.prob{ padding:14px 16px 14px; display:grid; gap:10px; }
+.eyebrow{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:700; margin:0; }
+.prob h2{ margin:-4px 0 0; font-size:1.2rem; }
+.prob-text{ font-size:1.04rem; margin:0; max-width:70ch; }
+.parts-note{ margin:0; font-size:.92rem; color:var(--ink-2); }
+canvas{ display:block; width:100%; }
+.scene{ border:1px solid var(--line); border-radius:10px; background:var(--sky); overflow:hidden; }
+.scene-ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.check{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:.92rem; user-select:none; }
+.check input{ width:18px; height:18px; accent-color:var(--accent); margin:0; cursor:pointer; }
+.readout{ margin:0; font-size:.95rem; font-variant-numeric:tabular-nums; display:flex; flex-wrap:wrap; gap:2px 16px; }
+.readout b{ font-weight:700; }
+.data-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table.data{ border-collapse:collapse; width:100%; font-size:.9rem; font-variant-numeric:tabular-nums; }
+table.data th, table.data td{ padding:5px 7px; text-align:center; border-left:1px solid var(--line); white-space:nowrap; }
+table.data th:first-child, table.data td:first-child{ border-left:0; text-align:left; font-weight:700; position:sticky; left:0; background:var(--panel-2); }
+table.data thead th{ background:var(--panel-2); border-bottom:1px solid var(--line); }
+table.data tbody tr + tr td{ border-top:1px solid var(--line); }
+table.data td.hid{ color:var(--ink-2); opacity:.55; }
+.data-cap{ margin:0; font-size:.85rem; color:var(--ink-2); }
+
+/* steps */
+.steps{ list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+.step{ padding:14px 18px 16px; }
+.step-h{ display:flex; align-items:center; gap:10px; }
+.step-h h3{ font-size:1.12rem; margin:0; flex:1 1 auto; }
+.badge{ display:inline-grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; background:var(--panel-2); border:1.5px solid var(--line); font-weight:700; font-variant-numeric:tabular-nums; }
+.step[data-state="open"] .badge{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.step[data-state="done"] .badge{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.step[data-state="locked"]{ background:transparent; border-style:dashed; }
+.step[data-state="locked"] h3{ color:var(--ink-2); }
+.step-state{ font-size:.86rem; color:var(--ink-2); white-space:nowrap; }
+.step[data-state="done"] .step-state{ color:var(--accent); font-weight:700; }
+.step-h{ flex-wrap:wrap; }
+.step-h h3{ flex:1 1 12rem; min-width:0; }
+.step-meta{ display:flex; align-items:center; gap:10px; margin-left:auto; }
+.step-h.foldable{ cursor:pointer; }
+.step-tog{ min-height:34px; padding:4px 12px; white-space:nowrap; }
+.step[data-state="done"][data-open="0"]{ padding-block:10px; }
+.step-b{ margin-top:10px; display:grid; gap:12px; min-width:0; }
+.instr{ margin:0; max-width:76ch; }
+.muted{ color:var(--ink-2); }
+.small{ font-size:.9rem; }
+
+/* step 1 choices */
+.dpart{ display:grid; gap:8px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel-2); }
+.dpart h4{ margin:0; font-size:1rem; }
+.chips{ border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-width:0; }
+.chips legend{ float:left; width:100%; padding:0 0 4px; font-size:.9rem; color:var(--ink-2); }
+.chip{ position:relative; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border:1.5px solid var(--line); border-radius:999px; background:var(--panel); cursor:pointer; min-height:40px; font-size:.97rem; }
+.chip input{ position:absolute; opacity:0; width:1px; height:1px; }
+.chip:has(input:checked){ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+.chip:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+.chips[disabled] .chip{ cursor:default; opacity:.55; }
+.chips[disabled] .chip:has(input:checked){ opacity:1; }
+.sentence{ margin:0; padding:10px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); font-size:1.02rem; }
+
+/* motion map tools */
+.toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.seg{ display:inline-flex; flex-wrap:wrap; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.seg button{
+  font:inherit; font-size:.95rem; border:0; background:transparent; color:var(--ink); padding:7px 12px; cursor:pointer; min-height:40px;
+  border-right:1px solid var(--line); display:inline-flex; align-items:center; gap:7px;
+}
+.seg button:last-child{ border-right:0; }
+.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+.seg button:focus-visible{ outline-offset:-3px; }
+.ico{ display:inline-block; flex:none; }
+.ico.dot{ width:10px; height:10px; border-radius:50%; background:currentColor; }
+.ico.v{ width:22px; height:0; border-top:2.5px dashed var(--vel); position:relative; }
+.ico.v::after{ content:""; position:absolute; right:-2px; top:-6.5px; border:5px solid transparent; border-left:7px solid var(--vel); border-right:0; }
+.seg button[aria-pressed="true"] .ico.v{ border-top-color:currentColor; }
+.seg button[aria-pressed="true"] .ico.v::after{ border-left-color:currentColor; }
+.ico.a{ font-family:'Source Serif 4', Georgia, 'Times New Roman', serif; font-style:italic; font-weight:600; color:var(--acc); font-size:1.15rem; line-height:1; }
+.seg button[aria-pressed="true"] .ico.a{ color:currentColor; }
+.prompt{ margin:0; font-size:.95rem; min-height:2.9em; }
+@media (min-width:700px){ .prompt{ min-height:1.45em; } }
+.prompt b{ color:var(--accent); }
+.legend{ display:flex; flex-wrap:wrap; gap:4px 18px; font-size:.88rem; color:var(--ink-2); margin:0; }
+.legend span{ display:inline-flex; align-items:center; gap:7px; }
+.legend .ico.dot{ background:var(--ink); }
+.mapbox, .gbox{ border:1px solid var(--line); border-radius:12px; background:var(--panel); min-width:0; }
+.mapbox{ padding:4px 4px 2px; }
+.mapbox .gread{ margin:2px 8px 4px; }
+.gbox{ padding:8px 8px 6px; display:grid; gap:4px; }
+.gbox h4{ margin:0 4px; font-size:1rem; }
+.gbox .sub{ margin:0 4px; font-size:.86rem; color:var(--ink-2); }
+.gread{ margin:0 4px; font-size:.9rem; color:var(--ink-2); min-height:1.4em; font-variant-numeric:tabular-nums; }
+.gread b{ color:var(--ink); }
+.canvas-cell{ position:relative; min-width:0; }
+.drag{ touch-action:none; cursor:crosshair; border-radius:8px; }
+.drag[data-off="1"]{ cursor:default; touch-action:auto; }
+.gopts{ display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 4px; }
+.stack{ display:grid; gap:10px; }
+
+/* actions and feedback */
+.actions{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.btn{
+  font:inherit; font-weight:700; border-radius:10px; padding:8px 16px; cursor:pointer;
+  border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px;
+}
+.btn.primary{ background:var(--accent); color:var(--accent-ink); min-width:104px; }
+.btn.quiet{ border-color:var(--line); color:var(--ink); font-weight:400; }
+.btn.small{ min-height:36px; padding:5px 12px; font-size:.92rem; }
+.btn[data-armed="1"]{ border-color:var(--warn); color:var(--warn); }
+.btn:hover{ filter:brightness(1.06); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; filter:none; }
+.fb{ border-radius:10px; padding:10px 14px; max-width:80ch; }
+.fb:empty{ display:none; }
+.fb[data-tone="ok"]{ background:var(--ok-soft); border:1px solid var(--accent); }
+.fb[data-tone="bad"]{ background:var(--warn-soft); border:1px solid var(--warn); }
+.fb[data-tone="info"]{ background:var(--panel-2); border:1px solid var(--line); }
+.fb p{ margin:0; }
+.fb p + p{ margin-top:6px; }
+.fb ul{ margin:4px 0 0; padding-left:1.2em; }
+.hints{ display:grid; gap:6px; }
+.hints:empty{ display:none; }
+.hintbox{ padding:8px 12px; border-left:4px solid var(--acc); background:var(--panel-2); border-radius:0 8px 8px 0; }
+.hintbox p{ margin:0; }
+.final{ padding:14px 18px 16px; display:grid; gap:12px; }
+.final h3{ margin:0; font-size:1.15rem; }
+.nav{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:16px; }
+
+/* answer list */
+.answers{ margin-top:22px; padding:16px 18px 18px; display:grid; gap:10px; }
+.answers h2{ margin:0; font-size:1.25rem; }
+.answers p{ margin:0; max-width:72ch; }
+textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical; font:inherit; font-size:.95rem; line-height:1.5; color:var(--ink);
+  background:var(--panel-2); border:1.5px solid var(--line); border-radius:10px; padding:12px 14px; white-space:pre-wrap; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+@media (max-width:700px){
+  .pgrid{ grid-template-columns:repeat(var(--cols-m, 5), minmax(0,1fr)); }
+}
+@media (max-width:560px){
+  header{ padding-top:28px; }
+  .prob, .step, .final{ padding-left:12px; padding-right:12px; }
+  .pgrid{ gap:5px; }
+  .pbtn .ps{ font-size:.66rem; }
+  .seg button{ padding:7px 10px; }
+}
+@media (prefers-reduced-motion: reduce){ *{ scroll-behavior:auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Motion Maps and Graphs</h1>
+    <p class="lede">Watch an object move, then show its motion four ways: a motion map, a position–time graph, a velocity–time graph and an acceleration–time graph. Each step opens when the one before it is right.</p>
+    <div class="name-row">
+      <label for="nameIn">Your name</label>
+      <input type="text" class="text-in" id="nameIn" autocomplete="name" maxlength="80" placeholder="First and last name">
+      <span class="sync">Your work is saved in this browser.</span>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Choose a problem">
+    <div class="tabs" role="tablist" aria-label="Problem sets">
+      <button type="button" role="tab" id="tab-one" aria-controls="pgrid" aria-selected="true" data-tab="one">One motion<span class="tcount" id="cnt-one"></span></button>
+      <button type="button" role="tab" id="tab-two" aria-controls="pgrid" aria-selected="false" data-tab="two">Two motions<span class="tcount" id="cnt-two"></span></button>
+      <button type="button" role="tab" id="tab-ramps" aria-controls="pgrid" aria-selected="false" data-tab="ramps">Ramps<span class="tcount" id="cnt-ramps"></span></button>
+    </div>
+    <p class="tab-note" id="tabNote"></p>
+    <div class="pgrid" id="pgrid" role="group" aria-label="Problems"></div>
+  </nav>
+
+  <div class="work">
+    <section class="card prob" aria-labelledby="probTitle">
+      <p class="eyebrow" id="probEyebrow"></p>
+      <h2 id="probTitle"></h2>
+      <p class="prob-text" id="probText"></p>
+      <p class="parts-note" id="partsNote"></p>
+      <div class="scene" id="sceneWrap"><canvas id="sceneCv" role="img"></canvas></div>
+      <div class="scene-ctl">
+        <button type="button" class="btn primary" id="playBtn">▶ Play</button>
+        <button type="button" class="btn" id="stepBtn">+1 s</button>
+        <button type="button" class="btn quiet" id="resetBtn">Restart</button>
+        <label class="check"><input type="checkbox" id="slowIn"> Slow motion</label>
+        <label class="check"><input type="checkbox" id="strobeIn" checked> Strobe marks</label>
+      </div>
+      <p class="readout" id="readout" aria-live="off"></p>
+      <div class="data-wrap"><table class="data" id="dataTbl" aria-label="Strobe data: position and speed each second"></table></div>
+      <p class="data-cap">The table fills in as you watch. Speed has no sign; the direction comes from watching which way it moves.</p>
+    </section>
+
+    <div class="steps-col">
+      <ol class="steps" id="steps"></ol>
+      <div id="finalBox"></div>
+      <div class="nav">
+        <button type="button" class="btn quiet" id="prevBtn">← Previous problem</button>
+        <button type="button" class="btn" id="nextBtn">Next problem →</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card answers" aria-labelledby="ansHead">
+    <h2 id="ansHead">Your answers</h2>
+    <p class="muted">When you’re done, download your work as a PDF and turn it in. It has your answers and pictures of your motion maps and graphs. You can also show your answers as text and copy them.</p>
+    <div class="actions">
+      <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+      <button type="button" class="btn" id="showAnsBtn">Show all my answers</button>
+      <span class="muted" id="pdfNote" role="status"></span>
+    </div>
+    <div id="ansBox" hidden>
+      <label for="ansText" class="sr-only">All of your answers</label>
+      <textarea class="ans-list" id="ansText" readonly spellcheck="false"></textarea>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" class="btn primary" id="copyAnsBtn">Copy all my answers</button>
+        <span class="muted" id="copyNote" role="status"></span>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+'use strict';
+/* ================= problems =================
+   Each problem is a list of parts with constant acceleration. A part can start with a new velocity (a bounce or a
+   sticky wall). Dots are one second apart, and every position and velocity at a whole second is a clean number.
+   push: +1 = the superhero pushes to the right, −1 = to the left. */
+const RAW = [
+  // ---- one motion ----
+  { id:'o1', tab:'one', scene:'cart', name:'A rolling cart', range:[0, 16], x0:0, v0:3, parts:[{ t1:4, a:0 }],
+    text:'A cart is already rolling along a smooth, level track when the clock starts. Nothing pushes or pulls on it.' },
+  { id:'o2', tab:'one', scene:'cart', name:'Another rolling cart', range:[0, 16], x0:14, v0:-2, parts:[{ t1:4, a:0 }],
+    text:'Another cart is already rolling along the track when the clock starts. Again, nothing pushes or pulls on it.' },
+  { id:'o3', tab:'one', scene:'cart', name:'Push from rest', range:[0, 18], x0:0, v0:0, parts:[{ t1:5, a:1, push:1 }],
+    text:'A cart sits at the 0 m mark. When the clock starts, a superhero pushes it with a steady force.' },
+  { id:'o4', tab:'one', scene:'cart', name:'Push on the front', range:[0, 14], x0:0, v0:5, parts:[{ t1:5, a:-1, push:-1 }],
+    text:'A cart is rolling when the clock starts. A superhero pushes on the front of it with a steady force until the cart stops.' },
+  { id:'o5', tab:'one', scene:'cart', name:'Push from rest again', range:[0, 20], x0:18, v0:0, parts:[{ t1:4, a:-2, push:-1 }],
+    text:'A cart sits at the 18 m mark. When the clock starts, a superhero pushes it with a steady force.' },
+  { id:'o6', tab:'one', scene:'cart', name:'Push on the front again', range:[0, 20], x0:18, v0:-8, parts:[{ t1:4, a:2, push:1 }],
+    text:'A cart is rolling fast when the clock starts. A superhero pushes on the front of it with a steady force until the cart stops.' },
+  { id:'o8', tab:'one', scene:'elevator', name:'A moving elevator', range:[0, 10], x0:8, v0:-2, parts:[{ t1:4, a:0 }],
+    text:'An elevator is already moving when the clock starts. Its position is the height of its floor above the ground.' },
+  { id:'o9', tab:'one', scene:'ball', name:'A dropped ball', range:[0, 50], x0:45, v0:0, parts:[{ t1:3, a:-10 }], snap:1, vSnap:5,
+    text:'A ball is dropped from a ledge 45 m above the ground. Air resistance is too small to matter.' },
+  { id:'o10', tab:'one', scene:'ball', name:'A ball thrown up', range:[0, 50], x0:0, v0:30, parts:[{ t1:3, a:-10 }], snap:1, vSnap:5,
+    text:'A ball is thrown straight up from the ground. Watch it until it reaches its highest point.' },
+  { id:'o11', tab:'one', scene:'rocket', name:'Rocket launch', range:[0, 50], x0:0, v0:0, parts:[{ t1:5, a:4 }], snap:1, vSnap:2,
+    text:'A rocket sits on its launch pad. When the clock starts, its engine fires with a steady thrust. Its position y is the height of the bottom of the rocket.' },
+  // ---- two motions ----
+  { id:'t1', tab:'two', scene:'cart', name:'Push, then let go', range:[0, 24], x0:0, v0:0, parts:[{ t1:3, a:2, push:1 }, { t1:5, a:0 }],
+    text:'A cart sits at the 0 m mark. A superhero pushes it with a steady force, then lets go at 3 s.' },
+  { id:'t2', tab:'two', scene:'cart', name:'Roll, then push against it', range:[0, 18], x0:0, v0:4, parts:[{ t1:3, a:0 }, { t1:5, a:-2, push:-1 }],
+    text:'A cart is rolling along a smooth, level track. At 3 s a superhero starts pushing on the front of it with a steady force, until the cart stops.' },
+  { id:'t11', tab:'two', scene:'rocket', name:'Rocket landing', range:[0, 50], x0:42, v0:-12, parts:[{ t1:2, a:0 }, { t1:5, a:4 }], snap:1, vSnap:2,
+    text:'The rocket is coming back down, tail first, to land on its launch pad. At first its engine pushes up just hard enough to balance its weight. At 2 s the engine pushes harder, and the rocket lands on the pad at 5 s. Its position y is the height of the bottom of the rocket.' },
+  { id:'t4', tab:'two', scene:'cart', name:'Wait, then push', range:[0, 18], x0:16, v0:0, parts:[{ t1:2, a:0 }, { t1:5, a:-2, push:-1 }],
+    text:'A cart sits still at the 16 m mark. At 2 s a superhero starts pushing it with a steady force.' },
+  { id:'t5', tab:'two', scene:'cart', name:'Roll, then push', range:[0, 22], x0:20, v0:-2, parts:[{ t1:3, a:0 }, { t1:5, a:-2, push:-1 }],
+    text:'A cart is rolling along a smooth, level track. At 3 s a superhero starts pushing on the back of it with a steady force.' },
+  { id:'t6', tab:'two', scene:'cart', name:'Push one way, then the other', range:[0, 20], x0:0, v0:0, parts:[{ t1:3, a:2, push:1 }, { t1:6, a:-2, push:-1 }],
+    text:'A superhero pushes a cart that starts at rest. At 3 s the superhero flies around to the other end and pushes the other way until the cart stops.' },
+  { id:'t7', tab:'two', scene:'elevator', name:'Elevator ride', range:[0, 10], x0:0, v0:0, parts:[{ t1:2, a:1 }, { t1:5, a:0 }],
+    text:'An elevator starts at rest on the ground floor and goes up. At 2 s its motor changes what it is doing. Its position is the height of its floor.' },
+  { id:'t8', tab:'two', scene:'cart', name:'Bounce off a bumper', range:[0, 12], x0:0, v0:3, parts:[{ t1:3, a:0 }, { t1:6, a:0, v0:-2, event:'bounce' }],
+    text:'A cart rolls along a smooth, level track toward a spring bumper. It bounces off the bumper at 3 s.' },
+  { id:'t9', tab:'two', scene:'cart', name:'Push against it the whole time', range:[0, 10], x0:0, v0:6, parts:[{ t1:3, a:-2, push:-1 }, { t1:6, a:-2, push:-1 }],
+    text:'A cart is rolling when a superhero starts pushing on the front of it with a steady force. The superhero keeps pushing the whole time.' },
+  { id:'t10', tab:'two', scene:'ball', name:'Up and back down', range:[0, 25], x0:0, v0:20, parts:[{ t1:2, a:-10 }, { t1:4, a:-10 }], snap:1, vSnap:5,
+    text:'A ball is thrown straight up and comes back down to the height it was thrown from. Air resistance is too small to matter.' },
+  // ---- ramps (like 05_U3 ws2): a ball rolls along a track of straight pieces; x is measured along the track in cm.
+  //      ang is each piece's tilt in degrees (+ climbs as x grows); steeper pieces get bigger accelerations. ----
+  { id:'r1', tab:'ramps', scene:'ramp', units:'cm', name:'Down a ramp', range:[0, 50], x0:0, v0:0, parts:[{ t1:5, a:4 }],
+    ramp:[{ to:50, ang:-18 }], snap:1, vSnap:2, aSnap:2,
+    text:'A ball is let go from rest at the top of a ramp, at x = 0 cm. Its position x is measured along the ramp.' },
+  { id:'r2', tab:'ramps', scene:'ramp', units:'cm', name:'Up a ramp, then across the top', range:[0, 50], x0:0, v0:14, parts:[{ t1:2, a:-4 }, { t1:5, a:0 }],
+    ramp:[{ to:20, ang:18 }, { to:50, ang:0 }], snap:1, vSnap:2, aSnap:2,
+    text:'A ball is rolled up a ramp from x = 0 cm. At x = 20 cm the ramp levels off, and the ball rolls across the flat top.' },
+  { id:'r3', tab:'ramps', scene:'ramp', units:'cm', name:'Down two ramps', range:[0, 60], x0:0, v0:0, parts:[{ t1:3, a:4 }, { t1:5, a:8 }],
+    ramp:[{ to:18, ang:-18 }, { to:60, ang:-38 }], snap:1, vSnap:2, aSnap:2,
+    text:'A ball is let go from rest at the top of a gentle ramp. At x = 18 cm it rolls onto a steeper ramp.' },
+  { id:'r4', tab:'ramps', scene:'ramp', units:'cm', name:'Up and back down', range:[0, 25], x0:0, v0:16, parts:[{ t1:2, a:-8 }, { t1:4, a:-8 }],
+    ramp:[{ to:25, ang:38 }], snap:1, vSnap:2, aSnap:2,
+    text:'A ball is rolled up a ramp from the bottom, at x = 0 cm. It goes up the ramp and rolls back down.' },
+  { id:'r5', tab:'ramps', scene:'ramp', units:'cm', name:'Down a ramp, then across the floor', range:[0, 50], x0:0, v0:0, parts:[{ t1:3, a:4 }, { t1:5, a:0 }],
+    ramp:[{ to:18, ang:-18 }, { to:50, ang:0 }], snap:1, vSnap:2, aSnap:2,
+    text:'A ball is let go from rest at the top of a ramp. At x = 18 cm it reaches the level floor and keeps rolling.' },
+  { id:'r6', tab:'ramps', scene:'ramp', units:'cm', name:'Down one ramp and up another', range:[0, 40], x0:0, v0:0, parts:[{ t1:3, a:4 }, { t1:5, a:-6 }],
+    ramp:[{ to:18, ang:-18 }, { to:40, ang:27 }], snap:1, vSnap:2, aSnap:2,
+    text:'A ball is let go from rest at the top of a ramp. At x = 18 cm the track turns and climbs a steeper ramp. Watch the ball for 5 s.' }
+];
+
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const MINUS = '−';
+const FONT = "'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif";
+const SERIF = "'Source Serif 4', Georgia, 'Times New Roman', serif";
+const r3 = x => Math.round(x*1000)/1000;
+const near = (a, b, e) => Math.abs(a - b) < (e || 1e-6);
+const sgnOf = x => Math.abs(x) < 1e-9 ? 0 : Math.sign(x);
+function num(x){ x = r3(x); if (x === 0) return '0'; return (x < 0 ? MINUS : '') + String(Math.abs(x)); }
+function sgn(x){ x = r3(x); return x > 0 ? '+' + num(x) : num(x); }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)){
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+let UID = 0; const uid = p => (p || 'u') + (++UID);
+
+/* the problem's numbers */
+function segAt(P, t, side){
+  const S = P.segs, e = 1e-9;
+  for (const s of S) if (side === 'b' ? (t > s.t0 + e && t <= s.t1 + e) : (t >= s.t0 - e && t < s.t1 - e)) return s;
+  return side === 'b' ? S[0] : S[S.length - 1];
+}
+function xAt(P, t){ const s = segAt(P, t, 'a'), d = t - s.t0; return s.x0 + s.v0*d + 0.5*s.a*d*d; }
+function vAt(P, t, side){ const s = segAt(P, t, side); return s.v0 + s.a*(t - s.t0); }
+function prep(R){
+  const P = Object.assign({ snap:0.5, vSnap:1, aSnap:1 }, R);
+  P.dir = P.scene === 'cart' || P.scene === 'ramp' ? 'h' : 'v';
+  P.ux = P.units === 'cm' ? 'cm' : 'm'; P.uv = P.ux + '/s'; P.ua = P.ux + '/s²';
+  let t0 = 0, x = P.x0, v = P.v0;
+  P.segs = P.parts.map((pt, j) => {
+    const v0 = pt.v0 !== undefined ? pt.v0 : v, d = pt.t1 - t0;
+    const s = { j, t0, t1:pt.t1, x0:x, v0, a:pt.a, push:pt.push || 0, event:pt.event || null };
+    x = r3(x + v0*d + 0.5*pt.a*d*d); v = r3(v0 + pt.a*d);
+    s.x1 = x; s.v1 = v; t0 = pt.t1;
+    const vm = v0 + pt.a*d/2;
+    s.dirc = Math.abs(vm) < 1e-9 ? '0' : vm > 0 ? '+' : '-';
+    s.spd = s.dirc === '0' ? null : Math.abs(pt.a) < 1e-9 ? 'const' : Math.sign(pt.a) === Math.sign(vm) ? 'up' : 'down';
+    return s;
+  });
+  P.T = t0;
+  P.xs = []; P.vB = []; P.vA = []; P.jump = [];
+  for (let i = 0; i <= P.T; i++){
+    P.xs.push(r3(xAt(P, i)));
+    const b = i === 0 ? null : r3(vAt(P, i, 'b')), a = i === P.T ? null : r3(vAt(P, i, 'a'));
+    P.vB.push(b === null ? a : b); P.vA.push(a === null ? b : a);
+    P.jump.push(!near(P.vB[i], P.vA[i]));
+  }
+  const mv = Math.max(...P.vA.map(Math.abs), ...P.vB.map(Math.abs));
+  P.vR = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50].find(r => r >= mv*1.15 + 0.01) || 60;
+  const ma = Math.max(...P.segs.map(s => Math.abs(s.a)));
+  P.aR = [2, 3, 4, 5, 6, 8, 10, 12, 15].find(r => r >= ma*1.15 + 0.01) || 20;
+  const span = P.range[1] - P.range[0];
+  P.vScale = Math.min(0.75, 0.3*span/Math.max(mv, 1e-6));     // answer arrows: metres of map per m/s
+  P.aLen = span*0.1;                                           // answer a-arrows: a fixed length
+  // How close a dot or a position–time point has to be: about 6% of the axis (8% for up-and-down motion, where the
+  // axis is more crowded), rounded down to whole snap steps, and never less than one step.
+  P.posTol = Math.max(P.snap, Math.floor(span*(P.dir === 'v' ? 0.08 : 0.06)/P.snap + 1e-9)*P.snap);
+  // the motion map leaves room past the ends of the axis for arrows that stick out (as on the worksheets)
+  P.mapLo = P.range[0]; P.mapHi = P.range[1];
+  for (let i = 0; i <= P.T; i++) for (const v of [P.vB[i], P.vA[i]]){
+    const st = P.snap/2, tip = P.xs[i] + Math.sign(v)*Math.round(Math.abs(v)*P.vScale/st)*st;
+    P.mapLo = Math.min(P.mapLo, tip); P.mapHi = Math.max(P.mapHi, tip);
+  }
+  // the v–t graph has one point each second, and two (just before, just after) where the velocity jumps
+  P.hs = [];
+  for (let i = 0; i <= P.T; i++){
+    if (P.jump[i]){ P.hs.push({ i, t:i, side:'b', dx:-7, truth:P.vB[i] }); P.hs.push({ i, t:i, side:'a', dx:7, truth:P.vA[i] }); }
+    else P.hs.push({ i, t:i, side:'', dx:0, truth:P.vA[i] });
+  }
+  P.sym = P.dir === 'v' ? 'y' : 'x';
+  P.obj = { cart:'the cart', ball:'the ball', elevator:'the elevator', ramp:'the ball', rocket:'the rocket' }[P.scene];
+  return P;
+}
+const PROBS = RAW.map(prep);
+const TAB_KEYS = ['one', 'two', 'ramps'];
+const TAB_NAMES = { one:'One motion', two:'Two motions', ramps:'Ramps' };
+const TABS = Object.fromEntries(TAB_KEYS.map(k => [k, PROBS.filter(P => P.tab === k)]));
+for (const k in TABS) TABS[k].forEach((P, i) => { P.n = i + 1; P.label = TAB_NAMES[k] + ' · Problem ' + P.n; });
+const U = (P, q) => q === 'x' ? P.ux : q === 'v' ? P.uv : P.ua;
+
+/* words */
+const DIRW = { h:{ '+':'forward (to the right)', '-':'backward (to the left)', '0':'not moving' }, v:{ '+':'up', '-':'down', '0':'not moving' } };
+const ARRW = { h:{ '+':'to the right', '-':'to the left' }, v:{ '+':'up', '-':'down' } };
+const SPDW = { const:'at a constant speed', up:'speeding up', down:'slowing down' };
+const dirWord = (P, d) => DIRW[P.dir][d];
+const arrWord = (P, d) => ARRW[P.dir][d];
+const partName = (P, j) => P.segs.length > 1 ? `part ${j + 1}` : 'the motion';
+const partPre = (P, j) => P.segs.length > 1 ? `In part ${j + 1}, ` : '';
+const sent = (pre, rest) => pre ? pre + rest : cap(rest);
+const tSpan = s => `${s.t0} to ${s.t1} s`;
+function segSentence(P, s, short){
+  const o = short ? 'it' : P.obj;
+  if (s.dirc === '0') return `${o} stays still`;
+  const d = P.dir === 'h' ? (s.dirc === '+' ? 'forward' : 'backward') : (s.dirc === '+' ? 'up' : 'down');
+  return s.spd === 'const' ? `${o} moves ${d} at a constant speed` : `${o} moves ${d} and ${s.spd === 'up' ? 'speeds up' : 'slows down'}`;
+}
+function motionSentence(P){
+  if (P.segs.length === 1) return cap(segSentence(P, P.segs[0])) + '.';
+  const [a, b] = P.segs;
+  if (a.dirc === b.dirc && a.spd === b.spd && a.spd !== 'const' && Math.abs(a.a) !== Math.abs(b.a))   // same kind of motion, different rate
+    return `First ${segSentence(P, a)}. Then it keeps ${a.spd === 'up' ? 'speeding up' : 'slowing down'}, ${Math.abs(b.a) > Math.abs(a.a) ? 'faster' : 'more gently'} than before.`;
+  return `First ${segSentence(P, a)}. Then ${segSentence(P, b, true)}.`;
+}
+
+/* ================= canvas helpers ================= */
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  C = { paper:g('--paper'), panel:g('--panel'), panel2:g('--panel-2'), ink:g('--ink'), ink2:g('--ink-2'), line:g('--line'),
+    grid:g('--grid'), gridStrong:g('--grid-strong'), accent:g('--accent'), cart:g('--cart'), cartFill:g('--cart-fill'),
+    pos:g('--pos'), vel:g('--vel'), velSoft:g('--vel-soft'), acc:g('--acc'), accSoft:g('--acc-soft'),
+    rail:g('--rail'), stop:g('--stop'), wheel:g('--wheel'), velcro:g('--velcro'), focus:g('--focus'),
+    heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
+    brick:g('--brick'), mortar:g('--mortar'), shaft:g('--shaft'), sky:g('--sky') };
+}
+readColors();
+let EXPORT_DPR = 0;                                            // set while drawing pictures for the PDF
+function sizeCanvas(cv, ctx, w, h){
+  const dpr = EXPORT_DPR || Math.min(3, window.devicePixelRatio || 1);
+  cv.style.height = h + 'px';
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function rr(ctx, x, y, w, h, r){
+  if (w < 0){ x += w; w = -w; } if (h < 0){ y += h; h = -h; }
+  r = Math.max(0, Math.min(r, w/2, h/2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function text(ctx, s, x, y, align, color, size, bold, halo, font){
+  ctx.font = `${bold ? '700 ' : '400 '}${size}px ${font || FONT}`;
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+  if (halo){ ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = halo; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function textW(ctx, s, size, bold){ ctx.font = `${bold ? '700 ' : '400 '}${size}px ${FONT}`; return ctx.measureText(s).width; }
+// italic serif "a", as in the motion maps on the worksheets
+function aText(ctx, s, x, y, align, color, size, halo){
+  ctx.font = `italic 600 ${size}px ${SERIF}`; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  if (halo){ ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = halo; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw, head, dashed){
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ux = dx/len, uy = dy/len; head = Math.min(head, len*0.7);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = dashed ? 'butt' : 'round';
+  if (dashed) ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux*head*0.75, y2 - uy*head*0.75); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux*head - uy*head*0.5, y2 - uy*head + ux*head*0.5);
+  ctx.lineTo(x2 - ux*head + uy*head*0.5, y2 - uy*head - ux*head*0.5);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function dot(ctx, x, y, r, color, ring){
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fillStyle = color; ctx.fill();
+  if (ring){ ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.stroke(); }
+}
+function hollow(ctx, x, y, r, color, dashed){
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; if (dashed) ctx.setLineDash([3, 3]); ctx.stroke(); ctx.restore();
+}
+function niceStep(x){
+  if (x <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(x))), f = x/p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10)*p;
+}
+/* Everything drawn on a canvas redraws itself when the theme, the fonts or its width change. */
+const LIVE = new Set();
+function redrawAll(){ readColors(); for (const f of LIVE) f(); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e){}
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class', 'style'] });
+try { document.fonts.ready.then(redrawAll); } catch (e){}
+function watchSize(box, onSize){
+  let last = -1;
+  let raf = 0;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { const w = Math.floor(box.clientWidth); if (w > 0 && w !== last){ last = w; onSize(w); } });
+  });
+  ro.observe(box);
+  return ro;
+}
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= the superhero and the cart (from Collision Carts) ================= */
+function drawHero(ctx, x, y, facing, u){
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(facing, 1);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.fillStyle = C.heroCape;
+  ctx.beginPath();
+  ctx.moveTo(-1.1*u, -0.32*u); ctx.quadraticCurveTo(-2.0*u, -0.72*u, -3.25*u, -0.62*u);
+  ctx.lineTo(-2.95*u, -0.36*u); ctx.lineTo(-3.2*u, -0.12*u); ctx.quadraticCurveTo(-2.2*u, -0.02*u, -1.5*u, 0.02*u);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.heroSuit; ctx.lineWidth = 0.27*u;
+  ctx.beginPath(); ctx.moveTo(-2.0*u, 0.0); ctx.lineTo(-2.8*u, -0.06*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.0*u, 0.12*u); ctx.lineTo(-2.75*u, 0.24*u); ctx.stroke();
+  ctx.strokeStyle = C.heroCape; ctx.lineWidth = 0.25*u;
+  ctx.beginPath(); ctx.moveTo(-2.8*u, -0.06*u); ctx.lineTo(-2.98*u, -0.08*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.75*u, 0.24*u); ctx.lineTo(-2.93*u, 0.28*u); ctx.stroke();
+  ctx.fillStyle = C.heroSuit; rr(ctx, -2.15*u, -0.24*u, 1.12*u, 0.5*u, 0.22*u); ctx.fill();
+  ctx.fillStyle = C.heroTrim; ctx.fillRect(-1.98*u, -0.24*u, 0.1*u, 0.5*u);
+  ctx.beginPath(); ctx.arc(-1.5*u, 0.01*u, 0.16*u, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = C.heroSuit; ctx.lineWidth = 0.2*u;
+  ctx.beginPath(); ctx.moveTo(-1.2*u, -0.12*u); ctx.lineTo(-0.12*u, -0.1*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-1.2*u, 0.05*u); ctx.lineTo(-0.12*u, 0.1*u); ctx.stroke();
+  ctx.fillStyle = C.heroCape;
+  ctx.beginPath(); ctx.arc(-0.1*u, -0.1*u, 0.12*u, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-0.1*u, 0.1*u, 0.12*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.heroSuit; ctx.beginPath(); ctx.arc(-0.92*u, -0.36*u, 0.26*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.heroVisor; rr(ctx, -0.96*u, -0.46*u, 0.28*u, 0.1*u, 0.05*u); ctx.fill();
+  ctx.restore();
+}
+function drawCartAt(ctx, cx, railY, w, alpha){
+  const h = 22, wr = 5, top = railY - 2*wr - h + 2;
+  ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.fillStyle = C.wheel;
+  for (const f of [0.22, 0.78]){ ctx.beginPath(); ctx.arc(cx - w/2 + w*f, railY - wr, wr, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = C.cart; rr(ctx, cx - w/2, top, w, h, 4); ctx.fill();
+  if (alpha == null || alpha > 0.5){ ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(cx - w/2 + 3, top + 2, w - 6, 2); }
+  ctx.restore();
+  return { l:cx - w/2, r:cx + w/2, top, mid:top + h/2, h };
+}
+
+/* ================= the scene ================= */
+const SC = { cv:$('#sceneCv'), ctx:null, W:0, t:0, playing:false, raf:0, last:0 };
+SC.ctx = SC.cv.getContext('2d');
+let CURP = null;
+const sceneH = P => P.scene === 'ramp' ? 230 : P.dir === 'h' ? 166 : (P.range[1] - P.range[0] > 30 ? 340 : 300);
+function drawScene(){
+  const P = CURP; if (!P || !SC.W) return;
+  const ctx = SC.ctx, W = SC.W, H = sceneH(P), t = SC.t;
+  sizeCanvas(SC.cv, ctx, W, H);
+  ctx.clearRect(0, 0, W, H);
+  const strobe = $('#strobeIn').checked, kMax = Math.floor(t + 1e-6);
+  const seg = t >= P.T - 1e-9 ? P.segs[P.segs.length - 1] : segAt(P, t, 'a');
+  const x = xAt(P, t);
+  if (P.scene === 'ramp') drawRampScene(ctx, W, H, P, t, strobe, kMax, x);
+  else if (P.dir === 'h'){
+    // room at each end for the cart, and for the superhero on the side it pushes from
+    const cw = clamp(W*0.12, 48, 78), u = clamp(W/30, 13, 17);
+    const heroL = P.segs.some(g => g.push > 0) ? 3.3*u : 0, heroR = P.segs.some(g => g.push < 0) ? 3.3*u : 0;
+    const lo = P.range[0], hi = P.range[1], l = Math.max(24, cw/2 + 6 + heroL), r = Math.max(24, cw/2 + 6 + heroR);
+    const sx = (W - l - r)/(hi - lo), X = m => l + (m - lo)*sx, railY = 108;
+    // what the cart meets
+    const evs = P.segs.filter(s => s.event);
+    for (const s of evs){
+      const face = X(s.x0) + cw/2;
+      if (s.event === 'wall'){
+        const ww = 26, wh = 74;
+        ctx.fillStyle = C.brick; ctx.fillRect(face + 5, railY - wh, ww, wh + 4);
+        ctx.strokeStyle = C.mortar; ctx.lineWidth = 1.3; ctx.beginPath();
+        for (let rI = 0, y = railY - wh; y < railY; rI++, y += 12){
+          ctx.moveTo(face + 5, y); ctx.lineTo(face + 5 + ww, y);
+          for (let xx = face + 5 + (rI % 2 ? 7 : 14); xx < face + 5 + ww; xx += 14){ ctx.moveTo(xx, y); ctx.lineTo(xx, Math.min(railY + 4, y + 12)); }
+        }
+        ctx.stroke();
+        ctx.fillStyle = C.velcro; rr(ctx, face, railY - 30, 5, 18, 2); ctx.fill();
+        text(ctx, 'sticky wall', face + 18, railY - wh - 7, 'center', C.ink2, 12, true, C.sky);
+      } else if (s.event === 'bounce'){
+        const post = face + 16;
+        ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(post, railY - 22);
+        for (let i = 1; i <= 8; i++) ctx.lineTo(post - 16*i/8, railY - 22 + (i === 8 ? 0 : (i % 2 ? -6 : 6)));
+        ctx.stroke();
+        ctx.fillStyle = C.stop; rr(ctx, post, railY - 46, 8, 50, 2); ctx.fill();
+        text(ctx, 'spring bumper', post + 4, railY - 54, 'center', C.ink2, 12, true, C.sky);
+      }
+    }
+    // rail and ruler
+    ctx.fillStyle = C.rail; rr(ctx, l - 10, railY, W - l - r + 20, 6, 3); ctx.fill();
+    const lab = sx >= 13 ? 2 : 4;
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1;
+    for (let m = Math.ceil(lo); m <= hi; m++){
+      const xx = X(m), major = (m - lo) % lab === 0;
+      ctx.globalAlpha = major ? 0.9 : 0.45;
+      ctx.beginPath(); ctx.moveTo(xx, railY + 9); ctx.lineTo(xx, railY + (major ? 18 : 14)); ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (major) text(ctx, String(m), xx, railY + 32, 'center', C.ink2, 12);
+    }
+    text(ctx, 'x (m)', W - 6, railY + 48, 'right', C.ink2, 12, true);
+    // strobe: a faint cart and a mark at each whole second
+    if (strobe) for (let k = 0; k <= kMax && k <= P.T; k++){
+      if (Math.abs(k - t) < 1e-6) continue;
+      drawCartAt(ctx, X(P.xs[k]), railY, cw, 0.12);
+      dot(ctx, X(P.xs[k]), railY + 3, 3, C.ink);
+    }
+    const cx = X(x), c = drawCartAt(ctx, cx, railY, cw);
+    // the superhero, while pushing
+    if (seg.push){
+      drawHero(ctx, seg.push > 0 ? c.l : c.r, c.mid, seg.push, u);
+    }
+    // where its position is read
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(cx, railY + 8); ctx.lineTo(cx - 6, railY + 1); ctx.lineTo(cx + 6, railY + 1); ctx.closePath(); ctx.fill();
+    dot(ctx, cx, c.mid, 3.2, '#FFFFFF');
+    // + direction
+    arrow(ctx, W - 54, 18, W - 14, 18, C.ink2, 2, 8);
+    text(ctx, '+', W - 60, 23, 'right', C.ink2, 15, true);
+    text(ctx, `t = ${t.toFixed(1)} s`, 10, 22, 'left', C.ink, 15, true);
+  } else {
+    const lo = P.range[0], hi = P.range[1], top = P.scene === 'rocket' ? 92 : 34, bot = H - 30, sy = (bot - top)/(hi - lo), Y = m => bot - (m - lo)*sy;
+    const ox = Math.max(0, (W - 270)/2), rulerX = ox + 58, objX = ox + 150;
+    const gy = bot + (P.scene === 'ball' ? 9 : 0);               // a ball's position is its center, so the ground sits one radius lower
+    // ground
+    ctx.fillStyle = C.rail; ctx.fillRect(ox + 20, gy, 240, 4);
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.globalAlpha = 0.5; ctx.beginPath();
+    for (let xx = ox + 24; xx < ox + 258; xx += 9){ ctx.moveTo(xx, gy + 4); ctx.lineTo(xx - 6, gy + 11); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    // ruler, with + pointing up
+    const tick = sy >= 6 ? 1 : 5, lab = sy >= 6 ? 2 : 5;
+    arrow(ctx, rulerX, Y(lo), rulerX, Y(hi) - 18, C.ink2, 1.4, 8);
+    text(ctx, '+', rulerX + 8, Y(hi) - 10, 'left', C.ink2, 15, true);
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1;
+    for (let m = lo; m <= hi + 1e-9; m += tick){
+      const yy = Y(m), major = Math.abs((m - lo) % lab) < 1e-9 || Math.abs((m - lo) % lab - lab) < 1e-9;
+      ctx.globalAlpha = major ? 0.9 : 0.45;
+      ctx.beginPath(); ctx.moveTo(rulerX, yy); ctx.lineTo(rulerX - (major ? 9 : 5), yy); ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (major) text(ctx, String(m), rulerX - 13, yy + 4, 'right', C.ink2, 12);
+    }
+    text(ctx, 'y (m)', rulerX - 13, Y(hi) - 12, 'right', C.ink2, 12, true);
+    text(ctx, `t = ${t.toFixed(1)} s`, ox + 262, 22, 'right', C.ink, 15, true);
+    const y = x;
+    if (P.scene === 'ball'){
+      if (P.x0 > lo + 1e-9 && P.v0 === 0){                     // the ledge it is dropped from
+        const lt = Y(P.x0) + 9;
+        ctx.fillStyle = C.shaft; ctx.fillRect(objX + 12, lt, 70, bot - lt);
+        ctx.fillStyle = C.stop; ctx.fillRect(objX + 10, lt - 3, 74, 4);
+        text(ctx, 'ledge', objX + 47, lt + 16, 'center', C.ink2, 12, true);
+      }
+      if (strobe) for (let k = 0; k <= kMax && k <= P.T; k++){
+        if (Math.abs(k - t) < 1e-6) continue;
+        ctx.save(); ctx.globalAlpha = 0.2; dot(ctx, objX, Y(P.xs[k]), 8, C.cart); ctx.restore();
+        dot(ctx, rulerX + 5, Y(P.xs[k]), 2.6, C.ink);
+      }
+      dot(ctx, objX, Y(y), 8.5, C.cart);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(objX - 10, Y(y)); ctx.lineTo(rulerX + 6, Y(y)); ctx.stroke(); ctx.restore();
+    } else if (P.scene === 'rocket'){
+      // launch pad and tower
+      ctx.fillStyle = C.stop; ctx.fillRect(objX - 30, bot - 2, 60, 5);
+      ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.4; ctx.beginPath();
+      ctx.moveTo(objX + 26, bot - 2); ctx.lineTo(objX + 26, bot - 70); ctx.moveTo(objX + 34, bot - 2); ctx.lineTo(objX + 34, bot - 70);
+      for (let yy = bot - 2; yy > bot - 70; yy -= 12){ ctx.moveTo(objX + 26, yy); ctx.lineTo(objX + 34, yy - 12); }
+      ctx.stroke();
+      if (strobe) for (let k = 0; k <= kMax && k <= P.T; k++){
+        if (Math.abs(k - t) < 1e-6) continue;
+        drawRocket(ctx, objX, Y(P.xs[k]), 0.2, false);
+        dot(ctx, rulerX + 5, Y(P.xs[k]), 2.6, C.ink);
+      }
+      drawRocket(ctx, objX, Y(y), 1, t < P.T - 1e-9 || SC.playing, t, 1 + 0.15*Math.max(0, seg.a));   // bigger flame when thrust beats weight
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(objX - 11, Y(y)); ctx.lineTo(rulerX + 6, Y(y)); ctx.stroke(); ctx.restore();
+    } else {
+      const sl = objX - 30, sr = objX + 30, hc = Math.max(26, Math.min(42, 2.4*sy));
+      ctx.fillStyle = C.shaft; ctx.globalAlpha = 0.5; ctx.fillRect(sl, Y(hi) - 4, sr - sl, bot - Y(hi) + 4); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sl, Y(hi) - 4); ctx.lineTo(sl, bot); ctx.moveTo(sr, Y(hi) - 4); ctx.lineTo(sr, bot); ctx.stroke();
+      ctx.fillStyle = C.stop; ctx.fillRect(sl - 4, Y(hi) - 8, sr - sl + 8, 5);
+      const carTop = Y(y) - hc;
+      ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(objX, Y(hi) - 3); ctx.lineTo(objX, carTop); ctx.stroke();
+      if (strobe) for (let k = 0; k <= kMax && k <= P.T; k++){
+        if (Math.abs(k - t) < 1e-6) continue;
+        ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = C.cart; ctx.fillRect(sl + 5, Y(P.xs[k]) - hc, sr - sl - 10, hc); ctx.restore();
+        dot(ctx, rulerX + 5, Y(P.xs[k]), 2.6, C.ink);
+      }
+      ctx.fillStyle = C.cart; rr(ctx, sl + 5, carTop, sr - sl - 10, hc, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(objX, carTop + 5); ctx.lineTo(objX, Y(y) - 3); ctx.stroke();
+      ctx.fillStyle = C.ink; ctx.fillRect(sl + 5, Y(y) - 2, sr - sl - 10, 3);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sl, Y(y)); ctx.lineTo(rulerX + 6, Y(y)); ctx.stroke(); ctx.restore();
+    }
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(rulerX + 1, Y(y)); ctx.lineTo(rulerX + 9, Y(y) - 5); ctx.lineTo(rulerX + 9, Y(y) + 5); ctx.closePath(); ctx.fill();
+  }
+  SC.cv.setAttribute('aria-label', `Animation of ${P.obj}. ${P.text}`);
+  syncReadout();
+}
+/* ---- rocket: base at baseY (that is its position), nose 58 px above; a flame while the engine fires, bigger with more thrust ---- */
+function drawRocket(ctx, cx, baseY, alpha, flame, t, power){
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (flame){
+    const f = (16 + 5*Math.sin((t || 0)*40))*(power || 1);
+    ctx.fillStyle = C.heroCape; ctx.beginPath(); ctx.moveTo(cx - 7, baseY); ctx.quadraticCurveTo(cx, baseY + f*1.4, cx + 7, baseY); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C.acc; ctx.beginPath(); ctx.moveTo(cx - 4, baseY); ctx.quadraticCurveTo(cx, baseY + f*0.8, cx + 4, baseY); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = C.cart;                                       // fins
+  ctx.beginPath(); ctx.moveTo(cx - 8, baseY - 16); ctx.lineTo(cx - 15, baseY); ctx.lineTo(cx - 8, baseY); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx + 8, baseY - 16); ctx.lineTo(cx + 15, baseY); ctx.lineTo(cx + 8, baseY); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.panel; ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.4;   // body
+  rr(ctx, cx - 8, baseY - 42, 16, 42, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.cart; ctx.beginPath(); ctx.moveTo(cx - 8, baseY - 41); ctx.quadraticCurveTo(cx - 6, baseY - 54, cx, baseY - 58);
+  ctx.quadraticCurveTo(cx + 6, baseY - 54, cx + 8, baseY - 41); ctx.closePath(); ctx.fill();   // nose cone
+  ctx.fillStyle = C.vel; ctx.beginPath(); ctx.arc(cx, baseY - 28, 3.4, 0, Math.PI*2); ctx.fill();   // window
+  ctx.fillStyle = C.ink; ctx.fillRect(cx - 9, baseY - 1.5, 18, 3);   // the bottom edge: where y is read
+  ctx.restore();
+}
+/* ---- ramps: the track is a chain of straight pieces, drawn steeper than real so students can see them ---- */
+function rampGeom(P, W, H){
+  const pts = [{ d:0, x:0, y:0 }]; let d = 0, x = 0, y = 0;
+  for (const pc of P.ramp){ const len = pc.to - d, a = pc.ang*Math.PI/180; x += len*Math.cos(a); y += len*Math.sin(a); d = pc.to; pts.push({ d, x, y }); }
+  const minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y)), maxX = x;
+  const padX = 30, top = 48, groundY = H - 18, base = groundY - 34;     // the lowest point sits on a short stand, leaving room for the ruler
+  const s = Math.min((W - 2*padX)/maxX, (base - top)/Math.max(1e-6, maxY - minY));
+  const ox = (W - maxX*s)/2;
+  const sp = pts.map(p => ({ x:ox + p.x*s, y:base - (p.y - minY)*s }));
+  function at(dist){
+    let k = 0; while (k < pts.length - 2 && dist > pts[k + 1].d + 1e-9) k++;
+    const a = sp[k], b = sp[k + 1], f = (dist - pts[k].d)/(pts[k + 1].d - pts[k].d);
+    const len = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x)/len, uy = (b.y - a.y)/len;
+    return { x:a.x + (b.x - a.x)*f, y:a.y + (b.y - a.y)*f, ux, uy, nx:uy, ny:-ux };   // n points up, away from the track
+  }
+  return { pts, sp, s, groundY, at };
+}
+function drawRampScene(ctx, W, H, P, t, strobe, kMax, x){
+  const g = rampGeom(P, W, H), r = 8, th = 7;
+  // floor
+  ctx.fillStyle = C.rail; ctx.fillRect(6, g.groundY, W - 12, 3);
+  // stands under the raised joints, like the blocks on the worksheet
+  g.sp.forEach(p => {
+    const top = p.y + th, hgt = g.groundY - top;
+    if (hgt < 14) return;
+    const baseH = Math.min(hgt*0.45, 30);
+    ctx.fillStyle = C.shaft; ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.2;
+    ctx.fillRect(p.x - 12, g.groundY - baseH, 24, baseH); ctx.strokeRect(p.x - 12, g.groundY - baseH, 24, baseH);
+    ctx.fillRect(p.x - 6, top, 12, hgt - baseH); ctx.strokeRect(p.x - 6, top, 12, hgt - baseH);
+  });
+  // the track: a board under the rolling surface
+  for (let k = 0; k < g.sp.length - 1; k++){
+    const a = g.sp[k], b = g.sp[k + 1], len = Math.hypot(b.x - a.x, b.y - a.y), nx = (b.y - a.y)/len, ny = -(b.x - a.x)/len;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x - nx*th, b.y - ny*th); ctx.lineTo(a.x - nx*th, a.y - ny*th); ctx.closePath();
+    ctx.fillStyle = C.panel2; ctx.fill(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.4; ctx.stroke();
+  }
+  // ruler along the track
+  const span = P.range[1] - P.range[0], minor = g.s*5 >= 10 ? 5 : 10;
+  const lab = [5, 10, 20].find(L => L*g.s >= 34 && L % minor === 0) || 20;
+  ctx.strokeStyle = C.ink2; ctx.lineWidth = 1;
+  for (let m = P.range[0]; m <= P.range[1] + 1e-9; m += minor){
+    const q = g.at(m), major = Math.abs(m % lab) < 1e-9, L = major ? 8 : 5;
+    ctx.beginPath(); ctx.moveTo(q.x - q.nx*(th + 1), q.y - q.ny*(th + 1)); ctx.lineTo(q.x - q.nx*(th + 1 + L), q.y - q.ny*(th + 1 + L)); ctx.stroke();
+    if (major) text(ctx, String(m), q.x - q.nx*(th + 18), q.y - q.ny*(th + 18) + 4, 'center', C.ink2, 11.5, false, C.sky);
+  }
+  // strobe: a faint ball and a mark at each whole second
+  if (strobe) for (let k = 0; k <= kMax && k <= P.T; k++){
+    if (Math.abs(k - t) < 1e-6) continue;
+    const q = g.at(P.xs[k]);
+    ctx.save(); ctx.globalAlpha = 0.2; dot(ctx, q.x + q.nx*r, q.y + q.ny*r, r, C.cart); ctx.restore();
+    dot(ctx, q.x, q.y, 2.4, C.ink);
+  }
+  // the ball, with a stripe so you can see it roll
+  const q = g.at(x), cx = q.x + q.nx*r, cy = q.y + q.ny*r, ph = x*g.s/r;
+  ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(cx, cy); ctx.lineTo(q.x - q.nx*(th + 9), q.y - q.ny*(th + 9)); ctx.stroke(); ctx.restore();
+  dot(ctx, cx, cy, r, C.cart);
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.6; ctx.beginPath();
+  ctx.moveTo(cx - Math.cos(ph)*(r - 2), cy - Math.sin(ph)*(r - 2)); ctx.lineTo(cx + Math.cos(ph)*(r - 2), cy + Math.sin(ph)*(r - 2)); ctx.stroke();
+  // + direction and clock
+  arrow(ctx, W - 54, 18, W - 14, 18, C.ink2, 2, 8);
+  text(ctx, '+', W - 60, 23, 'right', C.ink2, 15, true);
+  text(ctx, `x along the track (${P.ux})`, W - 10, 38, 'right', C.ink2, 11.5);
+  text(ctx, `t = ${t.toFixed(1)} s`, 10, 22, 'left', C.ink, 15, true);
+}
+function speedAt(P, t){ return Math.abs(vAt(P, t, 'a')); }
+function syncReadout(){
+  const P = CURP, t = SC.t, nm = P.dir === 'h' ? 'position' : 'height';
+  let spd = speedAt(P, Math.min(t, P.T - 1e-9));
+  const k = Math.round(t);
+  if (Math.abs(t - k) < 1e-6 && P.jump[k]) spd = null;
+  $('#readout').replaceChildren(
+    el('span', {}, 'clock ', el('b', { text:`${t.toFixed(1)} s` })),
+    el('span', {}, `${nm} ${P.sym} = `, el('b', { text:`${num(Math.round(xAt(P, t)*10)/10)} ${P.ux}` })),
+    el('span', {}, 'speed ', el('b', { text:spd === null ? `${num(Math.abs(P.vB[k]))} → ${num(Math.abs(P.vA[k]))} ${P.uv}` : `${num(Math.round(spd*10)/10)} ${P.uv}` })));
+  const pb = $('#playBtn');
+  pb.textContent = SC.playing ? '❚❚ Pause' : t >= P.T - 1e-9 ? '↻ Play again' : t > 0 ? '▶ Resume' : '▶ Play';
+  $('#stepBtn').disabled = t >= P.T - 1e-9;
+}
+function buildTable(){
+  const P = CURP, seen = PS(P.id).seen;
+  const head = el('tr', {}, el('th', { scope:'row', text:'Time (s)' }));
+  const rp = el('tr', {}, el('th', { scope:'row', text:P.dir === 'h' ? `Position (${P.ux})` : `Height (${P.ux})` }));
+  const rv = el('tr', {}, el('th', { scope:'row', text:`Speed (${P.uv})` }));
+  for (let k = 0; k <= P.T; k++){
+    const show = k <= seen;
+    head.append(el('th', { scope:'col', text:String(k) }));
+    rp.append(el('td', { class:show ? '' : 'hid', text:show ? num(P.xs[k]) : '·' }));
+    rv.append(el('td', { class:show ? '' : 'hid', text:show ? (P.jump[k] ? `${num(Math.abs(P.vB[k]))}→${num(Math.abs(P.vA[k]))}` : num(Math.abs(P.vA[k]))) : '·' }));
+  }
+  $('#dataTbl').replaceChildren(el('thead', {}, head), el('tbody', {}, rp, rv));
+}
+function markSeen(){
+  const P = CURP, p = PS(P.id), k = Math.min(P.T, Math.floor(SC.t + 1e-6));
+  if (k > p.seen){ p.seen = k; buildTable(); saveLocal(); renderPicker(); }
+}
+function tick(now){
+  if (!SC.playing) return;
+  const dt = Math.min(0.05, (now - SC.last)/1000); SC.last = now;
+  SC.t = Math.min(CURP.T, SC.t + dt*($('#slowIn').checked ? 0.35 : 1));
+  if (SC.t >= CURP.T - 1e-9){ SC.t = CURP.T; SC.playing = false; }
+  markSeen(); drawScene();
+  if (SC.playing) SC.raf = requestAnimationFrame(tick);
+}
+function playPause(){
+  if (SC.playing){ SC.playing = false; cancelAnimationFrame(SC.raf); syncReadout(); return; }
+  if (SC.t >= CURP.T - 1e-9) SC.t = 0;
+  SC.playing = true; SC.last = performance.now(); SC.raf = requestAnimationFrame(tick); syncReadout();
+}
+function stepSecond(){
+  SC.playing = false; cancelAnimationFrame(SC.raf);
+  SC.t = Math.min(CURP.T, Math.floor(SC.t + 1e-6) + 1);
+  markSeen(); drawScene();
+}
+function resetScene(){ SC.playing = false; cancelAnimationFrame(SC.raf); SC.t = 0; drawScene(); }
+$('#playBtn').addEventListener('click', playPause);
+$('#stepBtn').addEventListener('click', stepSecond);
+$('#resetBtn').addEventListener('click', resetScene);
+$('#strobeIn').addEventListener('change', drawScene);
+LIVE.add(drawScene);
+watchSize($('#sceneWrap'), w => { SC.W = w; drawScene(); });
+
+/* ================= motion maps =================
+   Laid out like the worksheets: dots sit in a row above the x axis (or in a column beside the y axis for up-and-down
+   motion). A new row starts when the object turns around, and a dot that stays in place stacks on the one before it. */
+function mapLayout(xs){
+  const rows = []; let row = 0, last = null, prev = null;
+  for (let i = 0; i < xs.length; i++){
+    const x = xs[i];
+    if (x == null){ rows.push(null); continue; }
+    if (prev != null){
+      const d = x - prev;
+      if (Math.abs(d) < 1e-9){ row++; last = 'stop'; }
+      else { const s = Math.sign(d); if ((last === 1 || last === -1) && s !== last) row++; last = s; }
+    }
+    rows.push(row); prev = x;
+  }
+  return rows;
+}
+function axisSteps(span, pxPerUnit, minPx){
+  const lab = [1, 2, 5, 10, 20, 50].find(L => L*pxPerUnit >= minPx) || 50;
+  const tick = [1, 2, 5, 10].find(t => span/t <= 30 && t*pxPerUnit >= 5 && lab % t === 0) || lab;   // at most about 30 ticks
+  return { tick, lab };
+}
+function mapGeom(P, W, rows){
+  const lo = P.mapLo, hi = P.mapHi, rlo = P.range[0], rhi = P.range[1];
+  const used = rows.filter(r => r != null), nr = Math.min(5, Math.max(1, ...used.map(r => r + 1)));
+  if (P.dir === 'h'){
+    const l = 26, r = 30, sx = (W - l - r)/(hi - lo), rowGap = 96, shown = Math.max(2, nr);
+    const H = 80 + (shown - 1)*rowGap + 42 + 38;
+    const axisY = H - 38, rowY = k => axisY - 42 - Math.min(k, 4)*rowGap, X = m => l + (m - lo)*sx;
+    return { h:true, W, H, s:sx, lo, hi, rlo, rhi, ux:P.ux, X, M:px => lo + (px - l)/sx, axisY, rowY, rows,
+      pt:(i, xs) => ({ x:X(xs[i]), y:rowY(rows[i]) }) };
+  }
+  const H = 400, top = 34, bot = H - 30, sy = (bot - top)/(hi - lo), axisX = 52;
+  const shown = Math.max(2, nr), avail = W - axisX - 96 - 90;
+  const colGap = Math.max(80, Math.min(130, avail/Math.max(1, shown - 1)));
+  const colX = k => axisX + 96 + Math.min(k, 4)*colGap, Y = m => bot - (m - lo)*sy;
+  return { h:false, W, H, s:sy, lo, hi, rlo, rhi, ux:P.ux, Y, M:py => lo + (bot - py)/sy, axisX, colX, top, bot, rows,
+    pt:(i, xs) => ({ x:colX(rows[i]), y:Y(xs[i]) }) };
+}
+function drawMapAxis(ctx, g){
+  const span = g.rhi - g.rlo;
+  if (g.h){
+    const y = g.axisY, st = axisSteps(span, g.s, 40);
+    arrow(ctx, g.X(g.rlo) - 6, y, g.W - 6, y, C.ink, 2, 11);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4;
+    for (let m = g.rlo; m <= g.rhi + 1e-9; m += st.tick){
+      const major = Math.abs(((m - g.rlo) % st.lab)) < 1e-9, x = g.X(m);
+      ctx.beginPath(); ctx.moveTo(x, y - (major ? 6 : 4)); ctx.lineTo(x, y + (major ? 6 : 4)); ctx.stroke();
+      if (major) text(ctx, String(m), x, y + 21, 'center', C.ink, 12.5, true);
+    }
+    text(ctx, `x (${g.ux})`, g.W - 6, y - 10, 'right', C.ink2, 12, true);
+  } else {
+    const x = g.axisX, st = axisSteps(span, g.s, 24);
+    arrow(ctx, x, g.Y(g.rlo) + 6, x, g.top - 22, C.ink, 2, 11);
+    text(ctx, '+', x + 9, g.top - 16, 'left', C.ink2, 15, true);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4;
+    for (let m = g.rlo; m <= g.rhi + 1e-9; m += st.tick){
+      const major = Math.abs(((m - g.rlo) % st.lab)) < 1e-9, yy = g.Y(m);
+      ctx.beginPath(); ctx.moveTo(x - (major ? 6 : 4), yy); ctx.lineTo(x + (major ? 6 : 4), yy); ctx.stroke();
+      if (major) text(ctx, String(m), x - 10, yy + 4.5, 'right', C.ink, 12.5, true);
+    }
+    text(ctx, `y (${g.ux})`, x - 10, g.top - 16, 'right', C.ink2, 12, true);
+  }
+}
+// Where each part's acceleration arrow sits: above (or beside) that part's dots.
+function aAnchors(g, P, V){
+  const out = P.segs.map(s => {
+    const idx = []; for (let i = s.t0; i <= s.t1; i++) if (V.x[i] != null) idx.push(i);
+    if (!idx.length) return null;
+    const topR = Math.max(...idx.map(i => g.rows[i])), inTop = idx.filter(i => g.rows[i] === topR);
+    const mean = a => a.reduce((p, q) => p + q, 0)/a.length;
+    if (g.h) return { x:mean(inTop.map(i => g.X(V.x[i]))), y:g.rowY(topR) - 56, r:topR };
+    return { x:g.colX(topR) + 54, y:mean(inTop.map(i => g.Y(V.x[i]))), r:topR };
+  });
+  const k = P.segs.length;
+  for (let j = 0; j < k; j++) if (!out[j]){
+    const f = (j + 1)/(k + 1);
+    out[j] = g.h ? { x:g.X(g.rlo + (g.rhi - g.rlo)*f), y:g.rowY(0) - 56, r:0 } : { x:g.colX(0) + 54, y:g.Y(g.rhi - (g.rhi - g.rlo)*f), r:0 };
+  }
+  if (k === 2 && out[0].r === out[1].r){                                   // keep two labels on one row apart
+    if (g.h && Math.abs(out[0].x - out[1].x) < 96){ const m = (out[0].x + out[1].x)/2, d = out[0].x <= out[1].x ? -1 : 1; out[0].x = m + d*48; out[1].x = m - d*48; }
+    if (!g.h && Math.abs(out[0].y - out[1].y) < 64){ const m = (out[0].y + out[1].y)/2, d = out[0].y <= out[1].y ? -1 : 1; out[0].y = m + d*32; out[1].y = m - d*32; }
+  }
+  for (const a of out){ if (g.h) a.x = clamp(a.x, 44, g.W - 44); else a.y = clamp(a.y, g.top + 10, g.bot - 10); }
+  return out;
+}
+function aTip(g, a, len){ return g.h ? { x:a.x + len*g.s, y:a.y } : { x:a.x, y:a.y - len*g.s }; }
+function drawA(ctx, g, P, a, len, j, o){
+  const two = P.segs.length > 1;
+  if (o.tag && two) text(ctx, `part ${j + 1}`, g.h ? a.x : a.x + 2, g.h ? a.y - 18 : a.y - 16, g.h ? 'center' : 'left', C.ink2, 11, false, C.panel);
+  if (len == null){
+    if (!o.editable) return;
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.acc; ctx.lineWidth = 1.4;
+    rr(ctx, a.x - (g.h ? 26 : 4), a.y - 13, 52, 22, 6); ctx.stroke(); ctx.restore();
+    aText(ctx, 'a = ?', g.h ? a.x : a.x + 22, a.y + 4, 'center', C.acc, 15);
+  } else if (Math.abs(len) < 1e-9){
+    aText(ctx, 'a = 0', g.h ? a.x : a.x - 2, a.y + 5, g.h ? 'center' : 'left', C.acc, 17, C.panel);
+  } else {
+    const tp = aTip(g, a, len);
+    arrow(ctx, a.x, a.y, tp.x, tp.y, C.acc, 2.4, 10, true);
+    if (g.h) aText(ctx, 'a', len > 0 ? a.x - 6 : a.x + 6, a.y + 6, len > 0 ? 'right' : 'left', C.acc, 19, C.panel);
+    else aText(ctx, 'a', a.x + 8, (a.y + tp.y)/2 + 6, 'left', C.acc, 19, C.panel);
+  }
+  if (o.hot){
+    const tp = len ? aTip(g, a, len) : { x:a.x, y:a.y };
+    if (o.sel){ ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tp.x, tp.y, 11, 0, Math.PI*2); ctx.stroke(); }
+    if (len) dot(ctx, tp.x, tp.y, 5, C.acc, C.panel);
+  }
+}
+const vTipOf = (g, p, x, len) => g.h ? { x:g.X(x + len), y:p.y - 17 } : { x:p.x + 17, y:g.Y(x + len) };
+function drawMapBody(ctx, g, P, V, o){
+  const n = V.x.length;
+  // acceleration arrows
+  const anchors = aAnchors(g, P, V);
+  P.segs.forEach((s, j) => drawA(ctx, g, P, anchors[j], V.a[j], j, { editable:o.editable, tag:o.mode === 'a' && o.editable, hot:o.mode === 'a' && o.editable, sel:o.sel === j && o.mode === 'a' }));
+  // velocity arrows
+  for (let i = 0; i < n; i++){
+    if (V.x[i] == null || !V.v[i]) continue;
+    const p = g.pt(i, V.x), tp = vTipOf(g, p, V.x[i], V.v[i]);
+    if (g.h) arrow(ctx, p.x, tp.y, tp.x, tp.y, C.vel, 2.4, 9, true);
+    else arrow(ctx, tp.x, p.y, tp.x, tp.y, C.vel, 2.4, 9, true);
+  }
+  // dots, with their clock readings
+  const used = {};                                            // label spans already taken, per row and level
+  const free = (key, lv, a, b) => !(used[key + ':' + lv] || []).some(([c, d]) => a < d + 3 && b > c - 3);
+  const take = (key, lv, a, b) => (used[key + ':' + lv] || (used[key + ':' + lv] = [])).push([a, b]);
+  for (let i = 0; i < n; i++){
+    if (V.x[i] == null) continue;
+    const p = g.pt(i, V.x), hiLite = o.hi === i;
+    if (hiLite){ ctx.strokeStyle = C.focus; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI*2); ctx.stroke(); }
+    dot(ctx, p.x, p.y, 6, C.ink);
+    const lab = `${i} s`, w = textW(ctx, lab, 12, true), key = g.rows[i];
+    const [a, b] = g.h ? [p.x - w/2, p.x + w/2] : [p.y - 7, p.y + 7];
+    let lv = free(key, 0, a, b) ? 0 : free(key, 1, a, b) ? 1 : -1;
+    if (hiLite && lv < 0) lv = 1;
+    if (lv < 0) continue;
+    take(key, lv, a, b);
+    if (g.h) text(ctx, lab, p.x, p.y + 21 + lv*13, 'center', hiLite ? C.ink : C.ink2, 12, true, C.panel);
+    else text(ctx, lab, p.x - 11 - lv*32, p.y + 4.5, 'right', hiLite ? C.ink : C.ink2, 12, true, C.panel);
+  }
+  // handles for drawing velocity arrows
+  if (o.editable && o.mode === 'v'){
+    for (let i = 0; i < n; i++){
+      if (V.x[i] == null) continue;
+      const p = g.pt(i, V.x), tp = vTipOf(g, p, V.x[i], V.v[i] || 0);
+      if (V.v[i]) dot(ctx, tp.x, tp.y, 5, C.vel, C.panel); else hollow(ctx, tp.x, tp.y, 5, C.vel, true);
+      if (o.sel === i){ ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tp.x, tp.y, 10, 0, Math.PI*2); ctx.stroke(); }
+    }
+  }
+  return anchors;
+}
+
+function makeMap(o){
+  const P = o.P, V = o.val, n = P.T + 1, span = P.range[1] - P.range[0];
+  const cell = el('div', { class:'canvas-cell' });
+  const cv = el('canvas', o.editable ? { class:'drag', tabindex:'0', role:'application' } : { role:'img' });
+  cell.append(cv);
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, mode = 'dot', enabled = !!o.editable, sel = -1, focused = false, act = null, hov = -1;
+  const G = () => mapGeom(P, W, mapLayout(V.x));
+  const nextIdx = () => V.x.findIndex(x => x == null);
+  const placed = () => V.x.map((x, i) => x == null ? -1 : i).filter(i => i >= 0);
+  const snapX = m => r3(clamp(Math.round(m/P.snap)*P.snap, P.range[0], P.range[1]));
+  const snapL = m => { const st = P.snap/2, v = r3(Math.round(m/st)*st); return Math.abs(v) < st*0.99 ? 0 : clamp(v, -span*0.45, span*0.45); };
+  const fitL = (x, L) => { const g = G(), e = (g.hi - g.lo)*0.03; return r3(clamp(x + L, g.lo - e, g.hi + e) - x); };
+  function changed(){ draw(); if (o.onChange) o.onChange(); status(); }
+  function status(){ if (o.onStatus) o.onStatus(instrHtml(), liveHtml()); }
+  // the instruction above the map stays short and steady, so the map never moves under a finger mid-drag
+  function instrHtml(){
+    if (!enabled) return '';
+    const nx = nextIdx(), np = placed().length;
+    if (mode === 'dot') return nx >= 0 ? `Tap to place the dot for <b>${nx} s</b> (${np} of ${n} placed).` : `All ${n} dots are placed. Drag a dot to move it.`;
+    if (!np) return 'Place the dots first.';
+    if (mode === 'v') return 'Drag from each dot to draw its velocity arrow. Drag back onto the dot to remove it.';
+    return `Drag each <i>a</i> arrow ${P.dir === 'h' ? 'left or right' : 'up or down'}. Tap the <i>a</i> label for <i>a</i> = 0.`;
+  }
+  // what is being changed right now, shown under the map
+  function liveHtml(){
+    if (!enabled) return '';
+    const k = act ? act : null;
+    if (k && k.kind === 'dot') return `Dot for <b>${k.i} s</b>: <b>${num(V.x[k.i])} ${P.ux}</b>`;
+    if (k && k.kind === 'v'){ const L = V.v[k.i]; return `Velocity arrow on the <b>${k.i} s</b> dot: ${L ? `points <b>${arrWord(P, L > 0 ? '+' : '-')}</b>` : '<b>no arrow</b>'}`; }
+    if (k && k.kind === 'a'){ const L = V.a[k.j]; return `Acceleration for ${partName(P, k.j)}: <b>${L == null ? 'not set' : L ? `points ${arrWord(P, L > 0 ? '+' : '-')}` : 'a = 0'}</b>`; }
+    if (mode === 'dot') return nextIdx() < 0 ? 'All dots are placed. Tap an <i>a</i> to draw acceleration, or use Velocity arrows above.' : `${P.dir === 'h' ? 'Each dot sits above its position on the x axis.' : 'Each dot sits beside its height on the y axis.'} Close is fine: within ${num(P.posTol)} ${P.ux}.`;
+    if (mode === 'v') return 'Longer arrow = moving faster. No arrow = not moving. Tap an <i>a</i> to draw acceleration.';
+    return P.segs.length > 1 ? 'One acceleration arrow for each part.' : 'One acceleration arrow for the whole motion.';
+  }
+  function draw(){
+    if (!W) return;
+    const g = G();
+    if (g.H !== H){ H = g.H; sizeCanvas(cv, ctx, W, H); }
+    ctx.clearRect(0, 0, W, H);
+    drawMapAxis(ctx, g);
+    const hiDot = act && act.kind === 'dot' ? act.i : (mode === 'dot' && focused ? sel : -1);
+    if (hiDot >= 0 && V.x[hiDot] != null){                    // a guide down to the axis while a dot moves
+      const p = g.pt(hiDot, V.x);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.focus; ctx.lineWidth = 1.2; ctx.beginPath();
+      if (g.h){ ctx.moveTo(p.x, p.y + 8); ctx.lineTo(p.x, g.axisY); } else { ctx.moveTo(p.x - 8, p.y); ctx.lineTo(g.axisX, p.y); }
+      ctx.stroke(); ctx.restore();
+    }
+    const vsel = mode === 'v' ? (act && act.kind === 'v' ? act.i : focused ? sel : -1) : mode === 'a' ? (act && act.kind === 'a' ? act.j : focused ? sel : -1) : -1;
+    drawMapBody(ctx, g, P, V, { editable:enabled, mode, sel:vsel, hi:hiDot });
+    if (enabled && mode === 'dot' && nextIdx() >= 0 && hov >= 0){
+      // where the next dot would go
+      const g2 = g; const m = hov;
+      ctx.save(); ctx.globalAlpha = 0.35;
+      if (g2.h){ const ry = g2.rowY(0); dot(ctx, g2.X(m), ry, 6, C.ink); }
+      else dot(ctx, g2.colX(0), g2.Y(m), 6, C.ink);
+      ctx.restore();
+    }
+  }
+  function nearDot(g, px, py, r){
+    let best = -1, bd = r;
+    for (const i of placed()){ const p = g.pt(i, V.x), d = Math.hypot(px - p.x, py - p.y); if (d < bd){ bd = d; best = i; } }
+    return best;
+  }
+  function nearV(g, px, py){
+    let best = -1, bd = 22;
+    for (const i of placed()){
+      const p = g.pt(i, V.x), tp = vTipOf(g, p, V.x[i], V.v[i] || 0);
+      const d = Math.min(Math.hypot(px - tp.x, py - tp.y), Math.hypot(px - p.x, py - p.y) + 4);
+      if (d < bd){ bd = d; best = i; }
+    }
+    return best;
+  }
+  function nearA(g, px, py, r){
+    const an = aAnchors(g, P, V); let best = -1, bd = r || 30;
+    an.forEach((a, j) => {
+      const tp = aTip(g, a, V.a[j] || 0);
+      let d = Math.min(Math.hypot(px - tp.x, py - tp.y), Math.hypot(px - a.x, py - a.y));
+      if (V.a[j] == null){                                      // anywhere on the "a = ?" box counts
+        const x0 = g.h ? a.x - 28 : a.x - 6, inBox = px >= x0 && px <= x0 + 56 && py >= a.y - 15 && py <= a.y + 11;
+        if (inBox) d = 0;
+      }
+      if (d < bd){ bd = d; best = j; }
+    });
+    return best < 0 ? null : { j:best, a:an[best] };
+  }
+  // Tapping an a while drawing dots or velocity arrows switches to drawing acceleration; pressing and dragging draws it.
+  function aShortcut(g, px, py){
+    if (mode === 'a') return null;
+    if (mode === 'dot' && nearDot(g, px, py, 16) >= 0) return null;
+    if (mode === 'v' && nearV(g, px, py) >= 0) return null;
+    return nearA(g, px, py, 22);
+  }
+  function switchMode(m){ mode = m; sel = m === 'a' ? 0 : (placed().slice(-1)[0] ?? -1); hov = -1; if (o.onMode) o.onMode(m); }
+  function axisVal(g, px, py){ return g.M(g.h ? px : py); }
+  function setDot(g, i, px, py){ const v = snapX(axisVal(g, px, py)); if (V.x[i] !== v){ V.x[i] = v; draw(); status(); } }
+  function setV(g, i, px, py){ const v = snapL(fitL(V.x[i], axisVal(g, px, py) - V.x[i])); if (V.v[i] !== v){ V.v[i] = v; draw(); status(); } }
+  function setA(g, j, a, px, py){
+    const d = g.h ? px - a.x : a.y - py;
+    const v = Math.abs(d) < 14 ? 0 : r3(clamp(d/g.s, -span*0.25, span*0.25));
+    if (V.a[j] !== v){ V.a[j] = v; draw(); status(); }
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return { px:e.clientX - r.left, py:e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    if (!enabled) return;
+    try { cv.focus({ preventScroll:true }); } catch (err){}      // focusing must not scroll the page under the pointer
+    const { px, py } = pos(e), g = G();
+    const sc = aShortcut(g, px, py);
+    if (sc){
+      switchMode('a');
+      act = { kind:'apick', j:sc.j, a:sc.a, x0:px, y0:py }; sel = sc.j;   // a tap only switches; a drag draws
+    } else if (mode === 'dot'){
+      const nd = nearDot(g, px, py, 16), nx = nextIdx();
+      if (nd >= 0 && nx >= 0) act = { kind:'pending', i:nd, x0:px, y0:py };   // a tap places a new dot; a drag moves this one
+      else if (nd >= 0){ act = { kind:'dot', i:nd }; sel = nd; }
+      else if (nx >= 0){ V.v[nx] = 0; setDot(g, nx, px, py); act = { kind:'dot', i:nx }; sel = nx; }
+      else return;
+    } else if (mode === 'v'){
+      const i = nearV(g, px, py); if (i < 0) return;
+      act = { kind:'v', i }; sel = i; setV(g, i, px, py);
+    } else {
+      const h = nearA(g, px, py); if (!h) return;
+      act = { kind:'a', j:h.j, a:h.a }; sel = h.j; setA(g, h.j, h.a, px, py);
+    }
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err){}
+    draw(); status();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!enabled) return;
+    const { px, py } = pos(e), g = G();
+    if (!act){
+      const nx = nextIdx();
+      if (aShortcut(g, px, py)){ cv.style.cursor = 'pointer'; if (hov !== -1){ hov = -1; draw(); } return; }
+      if (mode === 'dot'){
+        const nd = nearDot(g, px, py, 16);
+        cv.style.cursor = nd >= 0 ? 'grab' : nx >= 0 ? 'crosshair' : 'default';
+        const h = nx >= 0 && nd < 0 ? snapX(axisVal(g, px, py)) : -1;
+        if (h !== hov){ hov = h; draw(); }
+      } else if (mode === 'v') cv.style.cursor = nearV(g, px, py) >= 0 ? 'grab' : 'default';
+      else cv.style.cursor = nearA(g, px, py) ? 'grab' : 'default';
+      return;
+    }
+    if (act.kind === 'pending'){
+      if (Math.hypot(px - act.x0, py - act.y0) < 6) return;
+      act = { kind:'dot', i:act.i }; sel = act.i;
+    }
+    if (act.kind === 'apick'){
+      if (Math.hypot(px - act.x0, py - act.y0) < 6) return;
+      act = { kind:'a', j:act.j, a:act.a };
+    }
+    if (act.kind === 'dot') setDot(g, act.i, px, py);
+    else if (act.kind === 'v') setV(g, act.i, px, py);
+    else if (act.kind === 'a') setA(g, act.j, act.a, px, py);
+  });
+  const end = () => {
+    if (!act) return;
+    if (act.kind === 'pending'){ const nx = nextIdx(), g = G(); if (nx >= 0){ V.v[nx] = 0; setDot(g, nx, act.x0, act.y0); sel = nx; } }
+    act = null; changed();
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (hov !== -1 && !act){ hov = -1; draw(); } });
+  cv.addEventListener('focus', () => { focused = true; if (sel < 0) sel = mode === 'a' ? 0 : Math.max(0, placed().slice(-1)[0] || 0); draw(); });
+  cv.addEventListener('blur', () => { focused = false; draw(); });
+  cv.addEventListener('keydown', e => {
+    if (!enabled) return;
+    const pick = P.dir === 'h' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    const move = P.dir === 'h' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowDown', 'ArrowUp'];
+    const items = mode === 'a' ? P.segs.map((s, j) => j) : placed();
+    if (e.key === 'Enter' && mode === 'dot'){ api.addNext(); e.preventDefault(); return; }
+    if ((e.key === 'Backspace' || e.key === 'Delete') && mode === 'dot'){ api.undo(); e.preventDefault(); return; }
+    if (!items.length) return;
+    let k = items.indexOf(sel); if (k < 0) k = items.length - 1;
+    if (pick.includes(e.key)){ k = (k + (e.key === pick[1] ? 1 : -1) + items.length) % items.length; sel = items[k]; draw(); e.preventDefault(); return; }
+    if (!move.includes(e.key)) return;
+    const d = e.key === move[1] ? 1 : -1;
+    if (mode === 'dot'){ V.x[sel] = snapX(V.x[sel] + d*P.snap); }
+    else if (mode === 'v'){ V.v[sel] = snapL(fitL(V.x[sel], (V.v[sel] || 0) + d*P.snap/2)); }
+    else { const cur = V.a[sel] || 0, step = span*0.06; let nv = r3(cur + d*step); if (Math.abs(nv) < step*0.5) nv = 0; V.a[sel] = clamp(nv, -span*0.25, span*0.25); }
+    e.preventDefault(); changed();
+  });
+  cv.setAttribute('aria-label', o.editable
+    ? `Motion map editor. Tap to place each dot in order; drag to move. Keyboard: Enter adds the next dot, ${P.dir === 'h' ? 'up and down arrows pick a dot, left and right arrows move it' : 'left and right arrows pick a dot, up and down arrows move it'}, Backspace removes the last dot.`
+    : 'Motion map');
+  if (o.fixedW){ W = o.fixedW; draw(); }                       // a one-off picture for the PDF
+  else { watchSize(cell, w => { W = w; H = 0; draw(); }); LIVE.add(draw); }
+  const api = {
+    el:cell, draw,
+    setMode(m){ mode = m; act = null; sel = m === 'a' ? 0 : (placed().slice(-1)[0] ?? -1); draw(); status(); },
+    setEnabled(b){ enabled = b; cv.dataset.off = b ? '' : '1'; cv.tabIndex = b ? 0 : -1; draw(); },
+    addNext(){ const nx = nextIdx(); if (nx < 0) return; V.x[nx] = nx > 0 ? V.x[nx - 1] : snapX(P.range[0]); V.v[nx] = 0; sel = nx; mode === 'dot' || api.setMode('dot'); changed(); },
+    undo(){ const pl = placed(); if (!pl.length) return; const i = pl[pl.length - 1]; V.x[i] = null; V.v[i] = 0; sel = pl.length > 1 ? pl[pl.length - 2] : -1; changed(); },
+    clear(){ V.x.fill(null); V.v.fill(0); V.a.fill(null); sel = -1; changed(); },
+    status, dispose(){ LIVE.delete(draw); }
+  };
+  return api;
+}
+
+/* ================= graphs =================
+   One time axis for every graph, so the stacks line up. Students set a point for each second (position, velocity)
+   or a level for each part (acceleration) by tapping or dragging; points snap to the grid. */
+function graphRange(P, q){ return q === 'x' ? P.range : q === 'v' ? [-P.vR, P.vR] : [-P.aR, P.aR]; }
+function graphSnap(P, q){ return q === 'x' ? P.snap : q === 'v' ? P.vSnap : P.aSnap; }
+const isMult = (a, b) => Math.abs(a/b - Math.round(a/b)) < 1e-9;
+function graphSteps(P, q){
+  const [lo, hi] = graphRange(P, q), span = hi - lo, snap = graphSnap(P, q);
+  let lab = Math.max(niceStep(span/8), snap);
+  if (!isMult(lab, snap)) lab = Math.max(snap, snap*Math.floor(lab/snap));   // e.g. 4s instead of 5s when points snap to 2s
+  const grid = [snap, 1, 2, 5, 10, 20].filter(g => g >= snap - 1e-9).find(g => span/g <= 26 && isMult(lab, g)) || lab;
+  return { lab, grid };
+}
+const qColor = q => q === 'x' ? C.pos : q === 'v' ? C.vel : C.acc;
+const qLabel = (P, q) => q === 'x' ? `${P.sym} (${P.ux})` : q === 'v' ? `v (${P.uv})` : `a (${P.ua})`;
+function graphHandles(P, q){
+  if (q === 'x') return Array.from({ length:P.T + 1 }, (_, i) => ({ i, t:i, dx:0, side:'' }));
+  if (q === 'v') return P.hs;
+  return P.segs.map((s, j) => ({ j, t:(s.t0 + s.t1)/2, dx:0, s }));
+}
+function crPath(ctx, pts){
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let k = 0; k < pts.length - 1; k++){
+    const p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(pts.length - 1, k + 2)];
+    ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0])/6, p1[1] + (p2[1] - p0[1])/6, p2[0] - (p3[0] - p1[0])/6, p2[1] - (p3[1] - p1[1])/6, p2[0], p2[1]);
+  }
+}
+const PAD_L = 62, PAD_R = 30;
+function makeGraph(o){
+  // o: { P, q:'x'|'v'|'a', val:[...], editable, strip:'map'|'v'|'a'|null, mapVal, compact, onChange, onRead }
+  const P = o.P, q = o.q, T = P.T, two = P.segs.length > 1;
+  const [lo, hi] = graphRange(P, q), snap = graphSnap(P, q), st = graphSteps(P, q), hs = graphHandles(P, q);
+  const stripW = o.strip === 'map' ? 78 : 0, padL = PAD_L + stripW, padR = PAD_R;
+  const stripH = o.strip === 'v' ? (P.dir === 'v' ? 84 : 60) : o.strip === 'a' ? (P.dir === 'v' ? 70 : 52) : 0;
+  const plotH = o.compact ? 132 : q === 'x' ? 250 : q === 'v' ? 230 : 190;
+  const top = stripH + 26, H = top + plotH + 32 + (two ? 16 : 0);
+  const cell = el('div', { class:'canvas-cell' });
+  const cv = el('canvas', o.editable ? { class:'drag', tabindex:'0', role:'application' } : { role:'img' });
+  cell.append(cv);
+  const ctx = cv.getContext('2d');
+  let W = 0, enabled = !!o.editable, sel = -1, focused = false, act = -1, hov = -1, guides = false;
+  const sx = () => (W - padL - padR)/T;
+  const X = t => padL + t*sx(), Y = y => top + (hi - y)/(hi - lo)*plotH, Vy = py => hi - (py - top)/plotH*(hi - lo);
+  const baseY = () => Y(q === 'x' ? lo : 0);
+  const col = qColor;
+  function readText(k){
+    if (k < 0) return '';
+    const h = hs[k], v = o.val[k];
+    const when = q === 'a' ? `${cap(partName(P, h.j))} (${tSpan(h.s)})` : `${h.t} s${h.side === 'b' ? ', just before' : h.side === 'a' ? ', just after' : ''}`;
+    return `${when}: ${v == null ? 'not plotted yet' : `<b>${q === 'x' ? P.sym : q} = ${q === 'x' ? num(v) : sgn(v)} ${U(P, q)}</b>`}`;
+  }
+  // The line under the graph shows the point being plotted or last plotted. It never changes on hover, leave or blur,
+  // because a change while the Check button is being pressed can move the button out from under the click.
+  function read(){ if (o.onRead) o.onRead(readText(act >= 0 ? act : sel)); }
+  function draw(){
+    if (!W) return;
+    sizeCanvas(cv, ctx, W, H);
+    ctx.clearRect(0, 0, W, H);
+    const C0 = col(q), x0 = X(0), xT = X(T), yB = top + plotH;
+    // grid
+    const gs = o.compact ? st.lab : st.grid;
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let y = Math.ceil(lo/gs - 1e-9)*gs; y <= hi + 1e-9; y += gs){ const yy = Math.round(Y(y)) + .5; ctx.moveTo(x0, yy); ctx.lineTo(xT, yy); }
+    for (let t = 1; t <= T; t++){ const xx = Math.round(X(t)) + .5; ctx.moveTo(xx, top); ctx.lineTo(xx, yB); }
+    ctx.stroke();
+    // where the motion changes (dashed, as on the worksheets)
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const s of P.segs.slice(1)){ const xx = Math.round(X(s.t0)) + .5; if (stripH){ ctx.moveTo(xx, 4); ctx.lineTo(xx, stripH - 22); } ctx.moveTo(xx, top - 4); ctx.lineTo(xx, yB + 3); }
+    ctx.stroke(); ctx.restore();
+    // axes and labels
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.moveTo(x0, top - 4); ctx.lineTo(x0, yB); const y0 = Y(clamp(0, lo, hi)); ctx.moveTo(x0, y0); ctx.lineTo(xT + 8, y0); ctx.stroke();
+    for (let y = Math.ceil(lo/st.lab - 1e-9)*st.lab; y <= hi + 1e-9; y += st.lab) text(ctx, q === 'x' ? num(y) : (y > 1e-9 ? '+' : '') + num(y), x0 - 7, Y(y) + 4, 'right', C.ink2, 11.5);
+    for (let t = 0; t <= T; t++) text(ctx, String(t), X(t), yB + 15, 'center', C.ink2, 11.5);
+    text(ctx, qLabel(P, q), x0 - 4, top - 10, 'left', C.ink, 12.5, true, C.panel);
+    text(ctx, 't (s)', W - 2, yB + 28, 'right', C.ink2, 12, true);
+    if (two) P.segs.forEach((s, j) => text(ctx, `part ${j + 1}`, (X(s.t0) + X(s.t1))/2, yB + 31, 'center', C.ink2, 11.5, true));
+    if (o.strip === 'map') drawMapStrip();
+    if (o.strip === 'v') drawVStrip();
+    if (o.strip === 'a') drawAStrip();
+    // the student's graph
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 2, top - 3, xT - x0 + 4, plotH + 6); ctx.clip();
+    ctx.strokeStyle = C0; ctx.lineWidth = o.compact ? 2.4 : 2.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (q === 'x'){
+      for (const s of P.segs){
+        let run = [];
+        const flush = () => { if (run.length >= 2){ ctx.beginPath(); crPath(ctx, run); ctx.stroke(); } run = []; };
+        for (let i = s.t0; i <= s.t1; i++){ const v = o.val[i]; if (v == null) flush(); else run.push([X(i), Y(v)]); }
+        flush();
+      }
+    } else if (q === 'v'){
+      let started = false; ctx.beginPath();
+      hs.forEach((h, k) => { const v = o.val[k]; if (v == null){ started = false; return; } if (!started){ ctx.moveTo(X(h.t), Y(v)); started = true; } else ctx.lineTo(X(h.t), Y(v)); });
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      hs.forEach((h, k) => { const v = o.val[k]; if (v == null) return; ctx.moveTo(X(h.s.t0), Y(v)); ctx.lineTo(X(h.s.t1), Y(v)); });
+      ctx.stroke();
+      ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let k = 1; k < hs.length; k++){ const a = o.val[k - 1], b = o.val[k]; if (a == null || b == null) continue; ctx.moveTo(X(hs[k].s.t0), Y(a)); ctx.lineTo(X(hs[k].s.t0), Y(b)); }
+      ctx.stroke();
+    }
+    ctx.restore();
+    // points
+    const hot = act >= 0 ? act : focused ? sel : hov;
+    hs.forEach((h, k) => {
+      const v = o.val[k];
+      const px = q === 'a' ? X(h.t) : X(h.t) + h.dx;
+      if (v == null){ if (enabled) hollow(ctx, px, baseY(), 5, C0, true); }
+      else if (q !== 'a' || enabled) dot(ctx, px, Y(v), enabled ? 5.5 : 3.6, C0, C.panel);
+      if (enabled && k === hot){
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, v == null ? baseY() : Y(v), 10, 0, Math.PI*2); ctx.stroke();
+      }
+    });
+  }
+  // the student's motion map, turned so position runs up the side of the position–time graph
+  function drawMapStrip(){
+    const mv = o.mapVal, rows = mapLayout(mv.x), nr = Math.max(1, ...rows.filter(r => r != null).map(r => r + 1));
+    const right = padL - 44, gap = Math.min(20, (right - 14)/Math.max(1, nr));
+    const cx = r => right - 6 - r*gap;
+    text(ctx, 'your dots', (cx(nr - 1) + right)/2 - 6, top - 10, 'center', C.ink2, 11.5, true);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(right + 4, top); ctx.lineTo(right + 4, top + plotH); ctx.stroke();
+    const hot = act >= 0 ? act : focused ? sel : hov;
+    // guide lines straight across to each dot's time
+    for (let i = 0; i <= T; i++){
+      if (mv.x[i] == null || !(guides || i === hot)) continue;
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = i === hot ? C.focus : C.ink2; ctx.globalAlpha = i === hot ? 1 : 0.55; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(cx(rows[i]) + 6, Y(mv.x[i])); ctx.lineTo(X(i), Y(mv.x[i])); ctx.stroke(); ctx.restore();
+    }
+    let lastY = [-1e9, -1e9];
+    for (let i = 0; i <= T; i++){
+      if (mv.x[i] == null) continue;
+      const x = cx(rows[i]), y = Y(mv.x[i]);
+      if (i === hot){ ctx.strokeStyle = C.focus; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.stroke(); }
+      dot(ctx, x, y, 4.5, C.ink);
+      if (nr === 1 || i === hot){
+        const lv = i === hot ? 0 : Math.abs(y - lastY[0]) >= 13 ? 0 : -1;
+        if (lv === 0){ lastY[0] = y; text(ctx, `${i} s`, cx(nr - 1) - 9, y + 4, 'right', i === hot ? C.ink : C.ink2, 11, i === hot, C.panel); }
+      }
+    }
+  }
+  // the student's velocity arrows from step 2, one over each second, with the speed under each
+  function drawVStrip(){
+    const mv = o.mapVal, maxL = Math.max(1e-9, ...mv.v.map(Math.abs)), cw = sx();
+    const room = P.dir === 'h' ? Math.min(cw*0.8, 56) : Math.min(stripH - 34, 46);
+    const fs = cw < 34 ? 10.5 : 12;
+    ctx.fillStyle = C.velSoft; rr(ctx, X(0) - Math.min(cw/2, 26), 2, X(T) - X(0) + Math.min(cw, 52), stripH - 4, 8); ctx.fill();
+    for (let i = 0; i <= T; i++){
+      const L = mv.v[i] || 0, px = L/maxL*room, x = X(i);
+      if (P.dir === 'h'){ if (Math.abs(px) > 1) arrow(ctx, x - px/2, 20, x + px/2, 20, C.vel, 2.4, 8, true); else dot(ctx, x, 20, 2.5, C.vel); }
+      else { const yc = (stripH - 18)/2 + 2; if (Math.abs(px) > 1) arrow(ctx, x, yc + px/2, x, yc - px/2, C.vel, 2.4, 8, true); else dot(ctx, x, yc, 2.5, C.vel); }
+      const lab = P.jump[i] ? `${num(Math.abs(P.vB[i]))}→${num(Math.abs(P.vA[i]))}` : num(Math.abs(P.vA[i]));
+      text(ctx, lab, x, stripH - 8, 'center', C.ink, fs, true);
+    }
+    text(ctx, P.uv, X(0) - Math.min(cw/2, 26) - 4, stripH - 8, 'right', C.ink2, 11);
+  }
+  // the student's acceleration arrows from step 2, one over each part
+  function drawAStrip(){
+    const mv = o.mapVal;
+    ctx.fillStyle = C.accSoft; rr(ctx, X(0), 2, X(T) - X(0), stripH - 4, 8); ctx.fill();
+    P.segs.forEach((s, j) => {
+      const L = mv.a[j] || 0, xc = (X(s.t0) + X(s.t1))/2, yc = stripH/2 + 1;
+      if (Math.abs(L) < 1e-9){ aText(ctx, 'a = 0', xc, yc + 6, 'center', C.acc, 17); return; }
+      const d = Math.sign(L)*17;
+      if (P.dir === 'h'){ arrow(ctx, xc - d, yc, xc + d, yc, C.acc, 2.4, 9, true); aText(ctx, 'a', d > 0 ? xc - d - 5 : xc - d + 5, yc + 6, d > 0 ? 'right' : 'left', C.acc, 18); }
+      else { arrow(ctx, xc, yc + d, xc, yc - d, C.acc, 2.4, 9, true); aText(ctx, 'a', xc + 8, yc + 6, 'left', C.acc, 18); }
+    });
+  }
+  function hit(px, py){
+    if (!enabled || !W) return -1;
+    if (px < padL - 16 || px > W - padR + 12 || py < top - 16 || py > top + plotH + 16) return -1;
+    const t = (px - padL)/sx();
+    if (q === 'a'){ const j = P.segs.findIndex(s => t <= s.t1 + 1e-9); return j < 0 ? P.segs.length - 1 : j; }
+    const i = clamp(Math.round(t), 0, T);
+    if (q === 'v' && P.jump[i]) return hs.findIndex(h => h.i === i && h.side === (px < X(i) ? 'b' : 'a'));
+    return hs.findIndex(h => h.i === i);
+  }
+  function setVal(k, py){
+    const v = r3(clamp(Math.round(Vy(py)/snap)*snap, lo, hi));
+    if (o.val[k] === v) return;
+    o.val[k] = v; draw(); read(); if (o.onChange) o.onChange();
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return { px:e.clientX - r.left, py:e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    const { px, py } = pos(e), k = hit(px, py);
+    if (k < 0) return;
+    try { cv.focus({ preventScroll:true }); } catch (err){}
+    act = k; sel = k; e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err){}
+    setVal(k, py); draw(); read();
+  });
+  cv.addEventListener('pointermove', e => {
+    const { px, py } = pos(e);
+    if (act >= 0){ setVal(act, py); return; }
+    if (!enabled) return;
+    const k = hit(px, py); cv.style.cursor = k >= 0 ? 'pointer' : 'default';
+    if (k !== hov){ hov = k; draw(); }
+  });
+  const end = () => { if (act >= 0){ act = -1; draw(); read(); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (hov >= 0 && act < 0){ hov = -1; draw(); } });
+  cv.addEventListener('focus', () => { focused = true; if (sel < 0) sel = 0; draw(); read(); });
+  cv.addEventListener('blur', () => { focused = false; draw(); });
+  cv.addEventListener('keydown', e => {
+    if (!enabled) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ sel = (sel + (e.key === 'ArrowRight' ? 1 : -1) + hs.length) % hs.length; draw(); read(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || ((e.key === 'Enter' || e.key === ' ') && o.val[sel] == null)){
+      const base = q === 'x' ? lo : 0, d = e.key === 'ArrowUp' ? snap : e.key === 'ArrowDown' ? -snap : 0;
+      o.val[sel] = r3(clamp((o.val[sel] == null ? base : o.val[sel]) + d, lo, hi)); draw(); read(); if (o.onChange) o.onChange(); e.preventDefault();
+    }
+  });
+  const what = { x:'position–time', v:'velocity–time', a:'acceleration–time' }[q];
+  cv.setAttribute('aria-label', o.editable
+    ? `${cap(what)} graph. Tap or drag in a ${q === 'a' ? 'part' : 'second'}’s column to set its ${q === 'a' ? 'level' : 'point'}. Keyboard: left and right arrows pick, up and down arrows move, Enter plots a point at zero.`
+    : `${cap(what)} graph`);
+  if (o.fixedW){ W = o.fixedW; draw(); }                       // a one-off picture for the PDF
+  else { watchSize(cell, w => { W = w; draw(); }); LIVE.add(draw); }
+  return {
+    el:cell, draw,
+    setEnabled(b){ enabled = b; cv.dataset.off = b ? '' : '1'; cv.tabIndex = b ? 0 : -1; draw(); },
+    setGuides(b){ guides = b; draw(); },
+    dispose(){ LIVE.delete(draw); }
+  };
+}
+
+/* ================= saved work (this browser only) ================= */
+const LS_KEY = 'motion-maps-graphs-v1';
+let ST = { name:'', tab:'one', cur:{ one:0, two:0, ramps:0 }, probs:{} };
+const okIdx = (x, n) => Number.isInteger(x) && x >= 0 && x < n ? x : 0;
+function loadLocal(){
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (s && typeof s === 'object'){
+      ST.name = String(s.name || '');
+      ST.tab = TAB_KEYS.includes(s.tab) ? s.tab : 'one';
+      ST.cur = Object.fromEntries(TAB_KEYS.map(k => [k, okIdx(s.cur && s.cur[k], TABS[k].length)]));
+      ST.probs = s.probs && typeof s.probs === 'object' ? s.probs : {};
+      for (const P of PROBS){                                  // a problem that changed length starts over
+        const p = ST.probs[P.id];
+        if (!p || !p.steps || typeof p.steps !== 'object') continue;
+        if (STEPS.some(k => p.steps[k] && p.steps[k].val != null && !goodVal(P, k, p.steps[k].val))){ delete ST.probs[P.id]; continue; }
+        if (typeof p.seen === 'number' && p.seen > P.T) p.seen = P.T;
+      }
+    }
+  } catch (e){}
+}
+let saveT = 0;
+function saveLocal(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e){} }, 200); refreshAnswersSoon(); }
+function PS(pid){
+  const p = ST.probs[pid] || (ST.probs[pid] = { seen:0, steps:{} });
+  if (!p.steps || typeof p.steps !== 'object') p.steps = {};
+  if (typeof p.seen !== 'number') p.seen = 0;
+  return p;
+}
+function SS(pid, key){
+  const p = PS(pid);
+  let s = p.steps[key];
+  if (!s || typeof s !== 'object') s = p.steps[key] = { done:false, tries:0, hints:0, shown:false, val:null };
+  return s;
+}
+const STEPS = ['desc', 'map', 'xt', 'vt', 'at'];
+const TITLES = { desc:'Describe the motion', map:'Draw the motion map', xt:'Plot the position–time graph', vt:'Plot the velocity–time graph', at:'Plot the acceleration–time graph' };
+function defaultVal(P, key){
+  const n = P.T + 1, ns = P.segs.length;
+  switch (key){
+    case 'desc': return { parts:P.segs.map(() => ({ dir:null, spd:null })) };
+    case 'map': return { x:Array(n).fill(null), v:Array(n).fill(0), a:Array(ns).fill(null) };
+    case 'xt': return { x:Array(n).fill(null) };
+    case 'vt': return { v:Array(P.hs.length).fill(null) };
+    case 'at': return { a:Array(ns).fill(null) };
+  }
+}
+function goodVal(P, key, v){
+  if (!v || typeof v !== 'object') return false;
+  const n = P.T + 1, ns = P.segs.length, ok = x => x === null || (typeof x === 'number' && isFinite(x));
+  const arr = (a, k) => Array.isArray(a) && a.length === k && a.every(ok);
+  switch (key){
+    case 'desc': return Array.isArray(v.parts) && v.parts.length === ns && v.parts.every(p => p && typeof p === 'object');
+    case 'map': return arr(v.x, n) && arr(v.v, n) && v.v.every(x => x !== null) && arr(v.a, ns);
+    case 'xt': return arr(v.x, n);
+    case 'vt': return arr(v.v, P.hs.length);
+    case 'at': return arr(v.a, ns);
+  }
+  return false;
+}
+function valOf(P, key){ const s = SS(P.id, key); if (!goodVal(P, key, s.val)) s.val = defaultVal(P, key); return s; }
+
+/* ================= answers ================= */
+function mapAnswer(P){
+  const st = P.snap/2;
+  return {
+    x:P.xs.slice(),
+    v:P.xs.map((_, i) => r3(Math.sign(P.vB[i])*Math.round(Math.abs(P.vB[i])*P.vScale/st)*st)),
+    a:P.segs.map(s => s.a === 0 ? 0 : r3(Math.sign(s.a)*P.aLen))
+  };
+}
+
+/* ================= checking ================= */
+function descIssues(P, V){
+  const out = [];
+  P.segs.forEach((s, j) => {
+    const v = V.parts[j], pre = partPre(P, j);
+    if (!v.dir){ out.push(sent(pre, `pick which way ${P.obj} moves.`)); return; }
+    if (v.dir !== '0' && !v.spd){ out.push(sent(pre, 'pick what happens to its speed.')); return; }
+    if (v.dir !== s.dirc){
+      if (s.dirc === '0') out.push(sent(pre, `${P.obj} stays in the same place, so it is not moving.`));
+      else if (v.dir === '0') out.push(sent(pre, `${P.obj} does move. Watch which way it goes.`));
+      else out.push(sent(pre, P.dir === 'h'
+        ? `${P.obj} moves toward ${s.dirc === '+' ? 'bigger' : 'smaller'} numbers on the ruler, so it moves ${dirWord(P, s.dirc)}.`
+        : `${P.obj}’s height ${s.dirc === '+' ? 'grows' : 'shrinks'}, so it moves ${s.dirc === '+' ? 'up' : 'down'}.`));
+      return;
+    }
+    if (s.dirc !== '0' && v.spd !== s.spd) out.push(sent(pre, `${P.obj} ${{
+      const:'covers the same distance every second (look at the strobe marks or the table), so its speed is constant.',
+      up:'covers more distance each second than the second before, so it is speeding up.',
+      down:'covers less distance each second than the second before, so it is slowing down.' }[s.spd]}`));
+  });
+  return out;
+}
+function accMsg(P, j){
+  const s = P.segs[j], pre = partPre(P, j);
+  if (s.dirc === '0') return sent(pre, `${P.obj} is not moving at all, so its velocity isn’t changing: a = 0.`);
+  if (s.spd === 'const') return sent(pre, `${P.obj}’s velocity stays the same, so a = 0 (no arrow, just “a = 0”).`);
+  const opp = s.dirc === '+' ? '-' : '+';
+  if (s.spd === 'up') return sent(pre, `${P.obj} speeds up while moving ${dirWord(P, s.dirc)}, so the acceleration points the same way as the velocity: ${arrWord(P, s.dirc)}.`);
+  return sent(pre, `${P.obj} slows down while moving ${dirWord(P, s.dirc)}, so the acceleration points the opposite way to the velocity: ${arrWord(P, opp)}.`);
+}
+// Dots and position–time points only need to be close, but the spacing still has to tell the right story:
+// it moves, stays put or turns around when the object does, and the gaps grow when it speeds up and shrink
+// when it slows down.
+function posIssues(P, xs, kind){
+  const n = P.T + 1, map = kind === 'dot', thing = map ? 'dot' : 'point';
+  const far = [];
+  for (let i = 0; i < n; i++) if (Math.abs(xs[i] - P.xs[i]) > P.posTol + 1e-9) far.push(i);
+  if (far.length){
+    const out = far.slice(0, 3).map(i => map
+      ? `The dot for ${i} s is at ${num(xs[i])} ${P.ux}, but ${P.obj} was at ${num(P.xs[i])} ${P.ux} at ${i} s.`
+      : `At ${i} s your point is at ${num(xs[i])} ${P.ux}, but ${P.obj} was at ${num(P.xs[i])} ${P.ux}. Slide straight across from your ${i} s dot.`);
+    if (far.length > 3) out.push(`${far.length - 3} more ${far.length - 3 === 1 ? thing + ' is' : thing + 's are'} off too.${map ? ' The strobe table has every position.' : ''}`);
+    out.push(`Close is fine: each ${thing} only needs to be within ${num(P.posTol)} ${P.ux}.`);
+    return out;
+  }
+  const where = d => map ? (P.dir === 'h' ? (d > 0 ? 'to the right of' : 'to the left of') : (d > 0 ? 'above' : 'below')) : (d > 0 ? 'higher than' : 'lower than');
+  for (let i = 0; i < n - 1; i++){
+    const tg = sgnOf(r3(P.xs[i + 1] - P.xs[i])), sg = sgnOf(r3(xs[i + 1] - xs[i]));
+    if (tg === sg) continue;
+    const span = `From ${i} s to ${i + 1} s`;
+    if (tg === 0) return [`${span} ${P.obj} stays put, so the ${i + 1} s ${thing} goes in the same place as the ${i} s ${thing}${map ? ' (use “Next dot in the same place”)' : ', at the same height'}.`];
+    if (sg === 0) return [`${span} ${P.obj} moves, so the ${i + 1} s ${thing} should not be in the same place as the ${i} s ${thing}.`];
+    return [`${span} ${P.obj} moves ${P.dir === 'h' ? (tg > 0 ? 'forward' : 'backward') : (tg > 0 ? 'up' : 'down')}, so the ${i + 1} s ${thing} goes ${where(tg)} the ${i} s ${thing}.`];
+  }
+  for (const s of P.segs){
+    if (s.spd !== 'up' && s.spd !== 'down') continue;
+    for (let i = s.t0 + 1; i < s.t1; i++){
+      const g0 = Math.abs(xs[i] - xs[i - 1]), g1 = Math.abs(xs[i + 1] - xs[i]);
+      const pre = partPre(P, s.j);
+      if (s.spd === 'up' && g1 < g0 - 1e-9) return [sent(pre, map
+        ? `${P.obj} speeds up, so the gaps between dots keep growing. Your gap from ${i} s to ${i + 1} s is smaller than the gap before it.`
+        : `${P.obj} speeds up, so the graph keeps getting steeper. Your jump from ${i} s to ${i + 1} s is smaller than the jump before it.`)];
+      if (s.spd === 'down' && g1 > g0 + 1e-9) return [sent(pre, map
+        ? `${P.obj} slows down, so the gaps between dots keep shrinking. Your gap from ${i} s to ${i + 1} s is bigger than the gap before it.`
+        : `${P.obj} slows down, so the graph keeps leveling off. Your jump from ${i} s to ${i + 1} s is bigger than the jump before it.`)];
+    }
+  }
+  return [];
+}
+function mapIssues(P, V){
+  const n = P.T + 1, O = cap(P.obj);
+  const np = V.x.filter(x => x != null).length;
+  if (np < n) return [`Place all ${n} dots, one for each second from 0 s to ${P.T} s. You have placed ${np}.`];
+  const pos = posIssues(P, V.x, 'dot');
+  if (pos.length) return pos;
+  // velocity arrows: direction first
+  const out = [];
+  for (let i = 0; i < n && out.length < 3; i++){
+    const allowed = P.jump[i] ? [P.vB[i], P.vA[i]] : [P.vA[i]], ss = sgnOf(V.v[i]);
+    if (allowed.some(v => sgnOf(v) === ss)) continue;
+    const mov = allowed.find(v => sgnOf(v) !== 0), d = mov > 0 ? '+' : '-';
+    if (mov === undefined) out.push(`At ${i} s ${P.obj} is not moving, so the dot for ${i} s gets no velocity arrow.`);
+    else if (ss === 0) out.push(P.jump[i]
+      ? `At ${i} s ${P.obj} bounces. Give the ${i} s dot an arrow for the way it moves just before or just after the bounce.`
+      : `At ${i} s ${P.obj} is moving ${dirWord(P, d)}, so the dot for ${i} s needs a velocity arrow.`);
+    else out.push(`At ${i} s ${P.obj} moves ${dirWord(P, d)}, so its velocity arrow should point ${arrWord(P, d)}.`);
+  }
+  if (out.length) return out;
+  // velocity arrows: longer where it moves faster
+  const L = V.v.map(Math.abs), sp = P.vA.map(Math.abs), okI = i => !P.jump[i] && sp[i] > 1e-9;
+  // Arrows are only compared inside the same part (the dot where the parts meet belongs to both); comparing
+  // across parts was too nitpicky.
+  const samePart = (i, j) => P.segs.some(s => i >= s.t0 && j <= s.t1);
+  const pairs = [];
+  for (let i = 0; i < n - 1; i++) pairs.push([i, i + 1]);
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) pairs.push([i, j]);
+  pairs.splice(0, pairs.length, ...pairs.filter(([i, j]) => samePart(i, j)));
+  for (const [i, j] of pairs){
+    if (!okI(i) || !okI(j)) continue;
+    const a = L[i], b = L[j], u = sp[i], w = sp[j];
+    if (w > u + 1e-9 && !(b > a + P.snap*0.2)) return [`${O} moves faster at ${j} s (${num(w)} ${P.uv}) than at ${i} s (${num(u)} ${P.uv}), so the arrow on the ${j} s dot should be longer than the arrow on the ${i} s dot.`];
+    if (w < u - 1e-9 && !(b < a - P.snap*0.2)) return [`${O} moves slower at ${j} s (${num(w)} ${P.uv}) than at ${i} s (${num(u)} ${P.uv}), so the arrow on the ${j} s dot should be shorter than the arrow on the ${i} s dot.`];
+    if (near(u, w) && Math.abs(a - b) > Math.max(P.snap*0.6, 0.2*Math.max(a, b))) return [`${O} has the same speed at ${i} s and ${j} s (${num(u)} ${P.uv}), so those two velocity arrows should be the same length.`];
+  }
+  // acceleration
+  // a part with no acceleration may be left alone: an untouched a counts as a = 0 there
+  P.segs.forEach((s, j) => { if (V.a[j] == null && s.a !== 0) out.push(`Draw the acceleration for ${partName(P, j)}: press its a on the motion map and drag the arrow the way the acceleration points.`); });
+  if (out.length) return out;
+  P.segs.forEach((s, j) => { if (sgnOf(V.a[j]) !== sgnOf(s.a)) out.push(accMsg(P, j)); });
+  return out;
+}
+function xtIssues(P, V){
+  const miss = V.x.filter(x => x == null).length;
+  if (miss) return [`Plot a point for every second, 0 s to ${P.T} s. ${miss} still ${miss === 1 ? 'needs' : 'need'} plotting.`];
+  return posIssues(P, V.x, 'point');
+}
+function vtIssues(P, V){
+  const miss = V.v.filter(x => x == null).length;
+  if (miss) return [`Plot a point for every second, 0 s to ${P.T} s${P.jump.some(Boolean) ? ' (two points where the velocity jumps)' : ''}. ${miss} still ${miss === 1 ? 'needs' : 'need'} plotting.`];
+  const out = [];
+  P.hs.forEach((h, k) => {
+    if (out.length >= 3) return;
+    const v = V.v[k], tv = h.truth;
+    if (Math.abs(v - tv) <= P.vSnap*0.51) return;
+    const when = `At ${h.t} s${h.side === 'b' ? ' (just before the change)' : h.side === 'a' ? ' (just after the change)' : ''}`;
+    if (sgnOf(v) !== sgnOf(tv)){
+      if (sgnOf(tv) === 0) out.push(`${when} ${P.obj} is not moving, so its velocity is 0: put the point on the zero line.`);
+      else { const d = tv > 0 ? '+' : '-'; out.push(`${when} ${P.obj} moves ${P.dir === 'h' ? (d === '+' ? 'forward' : 'backward') : (d === '+' ? 'up' : 'down')} and its arrow points ${arrWord(P, d)}, so its velocity is ${tv > 0 ? 'positive: above' : 'negative: below'} zero.`); }
+    } else out.push(`${when} the speed is ${num(Math.abs(tv))} ${P.uv}, so the point goes at ${sgn(tv)} ${P.uv}. Yours is at ${sgn(v)} ${P.uv}.`);
+  });
+  return out;
+}
+function atIssues(P, V){
+  const out = [];
+  P.segs.forEach((s, j) => { if (V.a[j] == null) out.push(`Set the acceleration for ${partName(P, j)}: tap or drag in its part of the graph. Put it on the zero line for a = 0.`); });
+  if (out.length) return out;
+  P.segs.forEach((s, j) => {
+    const v = V.a[j], pre = partPre(P, j);
+    if (Math.abs(v - s.a) <= P.aSnap*0.51) return;
+    if (s.a === 0) out.push(sent(pre, s.dirc === '0' ? `${P.obj} is not moving, so a = 0: put the line on the zero line.` : `the velocity stays at ${sgn(s.v0)} ${P.uv}, so a = 0: put the line on the zero line.`));
+    else if (sgnOf(v) !== sgnOf(s.a)) out.push(sent(pre, `the a arrow points ${arrWord(P, s.a > 0 ? '+' : '-')}, so the acceleration is ${s.a > 0 ? 'positive: above' : 'negative: below'} zero.`));
+    else { const d = s.t1 - s.t0; out.push(sent(pre, `the velocity goes from ${sgn(s.v0)} to ${sgn(s.v1)} ${P.uv} in ${d} s. That is a change of ${sgn(s.a)} ${P.uv} every second, so a = ${sgn(s.a)} ${P.ua}.`)); }
+  });
+  return out;
+}
+
+/* what each finished step means, shown once it is right */
+function mapPattern(P, s){
+  if (s.dirc === '0') return 'the dots stack in one place with no velocity arrows, so a = 0';
+  if (s.spd === 'const') return 'the dots are evenly spaced and the velocity arrows are all the same length, so a = 0';
+  if (s.spd === 'up') return 'the dots spread farther apart and the velocity arrows grow, so a points the same way as the velocity';
+  return 'the dots bunch closer together and the velocity arrows shrink, so a points the opposite way to the velocity';
+}
+function xtShape(P, s){
+  const d = s.dirc === '+' ? 'up' : 'down';
+  if (s.dirc === '0') return 'flat, because the position doesn’t change';
+  if (s.spd === 'const') return `a straight line sloping ${d}, because the dots are evenly spaced`;
+  if (s.spd === 'up') return `a curve sloping ${d} that gets steeper, because the dots spread apart`;
+  return `a curve sloping ${d} that levels off, because the dots bunch together`;
+}
+function vtShape(P, s){
+  if (s.dirc === '0') return 'flat on the zero line';
+  if (s.spd === 'const') return `flat at ${sgn(s.v0)} ${P.uv}`;
+  return `a straight line from ${sgn(s.v0)} to ${sgn(s.v1)} ${P.uv}, ${s.spd === 'up' ? 'moving away from' : 'moving toward'} zero`;
+}
+const sameA = P => P.segs.length > 1 && P.segs.every(s => s.a === P.segs[0].a && s.a !== 0) && P.segs[0].dirc !== P.segs[1].dirc;
+function byPart(P, f){
+  if (P.segs.length === 1) return cap(f(P, P.segs[0])) + '.';
+  return P.segs.map((s, j) => `Part ${j + 1}: ${f(P, s)}.`).join(' ');
+}
+function okLine(P, key){
+  switch (key){
+    case 'desc': return `Right. ${motionSentence(P)}`;
+    case 'map': {
+      const [a, b] = P.segs, more = b && a.spd === b.spd && a.dirc === b.dirc && a.spd !== 'const' && Math.abs(a.a) !== Math.abs(b.a);
+      return `Right. ${byPart(P, mapPattern)}${sameA(P) ? ' Notice that a points the same way in both parts, even though the motion turns around.' : ''}${more ? ` The acceleration is bigger in part ${Math.abs(b.a) > Math.abs(a.a) ? 2 : 1}, so the gaps change faster there.` : ''}`;
+    }
+    case 'xt': return `Right. ${byPart(P, xtShape)}`;
+    case 'vt': return `Right. ${byPart(P, vtShape)} ${P.segs.some(s => s.a !== 0) ? 'Each part is a straight line because the velocity changes by the same amount every second.' : ''}`.trim();
+    case 'at': return `Right. ${byPart(P, (P, s) => s.a === 0 ? 'the acceleration is 0, on the zero line' : `the acceleration is ${sgn(s.a)} ${P.ua} the whole time`)}${sameA(P) ? ` The acceleration stays ${sgn(P.segs[0].a)} ${P.ua} even at ${P.segs[1].t0} s, when ${P.obj} stops for an instant and turns around.` : ''}`;
+  }
+  return 'Right.';
+}
+
+/* ================= building the steps ================= */
+const MEMFB = {};
+function chips(legend, name, opts, cur, onPick){
+  const fs = el('fieldset', { class:'chips' }, el('legend', { text:legend }));
+  const radios = opts.map(([val, lab]) => {
+    const r = el('input', { type:'radio', name, value:val });
+    r.checked = cur === val;
+    r.addEventListener('change', () => { if (r.checked) onPick(val); });
+    fs.append(el('label', { class:'chip' }, r, el('span', { text:lab })));
+    return r;
+  });
+  return { el:fs, set(v){ radios.forEach(r => { r.checked = r.value === v; }); }, disable(b){ fs.disabled = b; } };
+}
+function buildDesc(P){
+  const s = valOf(P, 'desc'), V = s.val, groups = [];
+  const nodes = [el('p', { class:'instr', text:`Play the motion. Then describe it: which way ${P.obj} moves, and what happens to its speed.` })];
+  P.segs.forEach((g, j) => {
+    const v = V.parts[j], box = el('div', { class:'dpart' }), nm = uid('d');
+    box.append(el('h4', { text:P.segs.length > 1 ? `Part ${j + 1} (${tSpan(g)})` : `The whole motion (${tSpan(g)})` }));
+    const dirOpts = P.dir === 'h' ? [['+', '→ Forward (right)'], ['-', '← Backward (left)'], ['0', 'Not moving']] : [['+', '↑ Up'], ['-', '↓ Down'], ['0', 'Not moving']];
+    const spd = chips('What happens to its speed?', nm + 's', [['const', 'Constant speed'], ['up', 'Speeding up'], ['down', 'Slowing down']], v.spd, x => { v.spd = x; saveLocal(); });
+    const dir = chips(`Which way does ${P.obj} move?`, nm + 'd', dirOpts, v.dir, x => { v.dir = x; if (x === '0'){ v.spd = null; spd.set(null); } spd.disable(x === '0'); saveLocal(); });
+    spd.disable(v.dir === '0');
+    groups.push(dir, spd);
+    box.append(dir.el, spd.el);
+    nodes.push(box);
+  });
+  return {
+    nodes, widgets:[],
+    lock(){ groups.forEach(g => g.disable(true)); },
+    check(){ return descIssues(P, V); },
+    show(){ V.parts = P.segs.map(g => ({ dir:g.dirc, spd:g.spd })); },
+    hints:['Play the motion with the strobe marks on. Equal gaps between the marks mean constant speed. Gaps that grow mean speeding up, and gaps that shrink mean slowing down.',
+      P.dir === 'h' ? 'Forward means toward bigger numbers on the ruler (to the right). Backward means toward smaller numbers (to the left).' : 'Up means the height is getting bigger. Down means the height is getting smaller.']
+  };
+}
+function buildMap(P){
+  const s = valOf(P, 'map'), V = s.val;
+  const prompt = el('p', { class:'prompt', 'aria-live':'polite' }), live = el('p', { class:'gread' });
+  const mp = makeMap({ P, val:V, editable:true, onChange:() => { saveLocal(); sync(); }, onStatus:(h, l) => { prompt.innerHTML = h; live.innerHTML = l; },
+    onMode:m => { mode = m; btns.forEach((x, k) => x.setAttribute('aria-pressed', modes[k][0] === m ? 'true' : 'false')); sync(); } });
+  let mode = V.x.every(x => x != null) ? 'v' : 'dot';
+  const segBox = el('div', { class:'seg', role:'group', 'aria-label':'What to draw' });
+  const modes = [['dot', 'Dots', 'dot'], ['v', 'Velocity arrows', 'v'], ['a', 'Acceleration', 'a']];
+  const btns = modes.map(([m, lab, ic]) => {
+    const b = el('button', { type:'button', 'aria-pressed':m === mode ? 'true' : 'false' }, el('span', { class:'ico ' + ic, text:ic === 'a' ? 'a' : null }), lab);
+    b.addEventListener('click', () => { mode = m; btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); mp.setMode(m); sync(); });
+    segBox.append(b);
+    return b;
+  });
+  const sameBtn = el('button', { type:'button', class:'btn small quiet', text:'Next dot in the same place' });
+  const undoBtn = el('button', { type:'button', class:'btn small quiet', text:'Undo last dot' });
+  const clearBtn = el('button', { type:'button', class:'btn small quiet', text:'Clear all' });
+  sameBtn.addEventListener('click', () => mp.addNext());
+  undoBtn.addEventListener('click', () => mp.undo());
+  clearBtn.addEventListener('click', () => {
+    if (clearBtn.dataset.armed === '1'){ clearBtn.dataset.armed = ''; clearBtn.textContent = 'Clear all'; mp.clear(); return; }
+    clearBtn.dataset.armed = '1'; clearBtn.textContent = 'Tap again to clear';
+    setTimeout(() => { clearBtn.dataset.armed = ''; clearBtn.textContent = 'Clear all'; }, 3000);
+  });
+  function sync(){
+    const np = V.x.filter(x => x != null).length, n = V.x.length;
+    sameBtn.hidden = mode !== 'dot' || !np || np >= n;
+    undoBtn.hidden = mode !== 'dot' || !np;
+  }
+  const toolbar = el('div', { class:'toolbar' }, segBox, el('div', { class:'actions' }, sameBtn, undoBtn, clearBtn));
+  const legend = el('p', { class:'legend' },
+    el('span', {}, el('i', { class:'ico dot' }), 'where it is each second'),
+    el('span', {}, el('i', { class:'ico v' }), 'velocity: which way, longer = faster'),
+    el('span', {}, el('i', { class:'ico a', text:'a' }), 'acceleration, one for each part'));
+  const nodes = [
+    el('p', { class:'instr', text:`Make a motion map like a strobe photo: one dot for where ${P.obj} is at each second, a velocity arrow on each dot, and an acceleration arrow for ${P.segs.length > 1 ? 'each part' : 'the motion'}.` }),
+    toolbar, prompt, el('div', { class:'mapbox' }, mp.el, live), legend
+  ];
+  mp.setMode(mode); sync();
+  return {
+    nodes, widgets:[mp],
+    lock(){ mp.setEnabled(false); toolbar.hidden = true; prompt.hidden = true; live.hidden = true; },
+    check(){ const out = mapIssues(P, V); if (!out.length) V.a = V.a.map(a => a == null ? 0 : a); return out; },   // save untouched a's as a = 0
+    show(){ const a = mapAnswer(P); V.x = a.x; V.v = a.v; V.a = a.a; },
+    hints:[`Dots: put one dot where ${P.obj} is at each second. The strobe table has each position. If it stays in place, use “Next dot in the same place” and the new dot stacks on top.`,
+      `Velocity arrows point the way ${P.obj} moves, and are longer when it moves faster. A dot gets no arrow when ${P.obj} is not moving at that instant.`,
+      'Acceleration: speeding up means a points the same way as the velocity. Slowing down means a points the opposite way. Constant speed or not moving means a = 0.']
+  };
+}
+function gbox(title, sub, child, extra){
+  return el('div', { class:'gbox' }, el('h4', { text:title }), sub ? el('p', { class:'sub', html:sub }) : null, child, ...(extra || []));
+}
+function buildXT(P){
+  const s = valOf(P, 'xt'), mapV = valOf(P, 'map').val;
+  const rd = el('p', { class:'gread', 'aria-live':'polite' });
+  const idle = `Tap or drag in a second’s column to plot its point. Close is fine: within ${num(P.posTol)} ${P.ux}.`;
+  const g = makeGraph({ P, q:'x', val:s.val.x, editable:true, strip:'map', mapVal:mapV, onChange:saveLocal, onRead:h => { rd.innerHTML = h || idle; } });
+  rd.textContent = idle;
+  const gl = el('input', { type:'checkbox', id:uid('gl') });
+  gl.addEventListener('change', () => g.setGuides(gl.checked));
+  const opts = el('div', { class:'gopts' }, el('label', { class:'check' }, gl, 'Guide lines from the dots'));
+  const nodes = [
+    el('p', { class:'instr', text:'Plot where the object is at each second. Your dots from step 2 run up the left side of the graph: each point goes straight across from its dot, at its own time.' }),
+    gbox('Position–time graph', P.dir === 'h' ? 'Higher on the graph means farther to the right.' : 'Higher on the graph means higher up.', g.el, [rd, opts])
+  ];
+  return {
+    nodes, widgets:[g],
+    lock(){ g.setEnabled(false); rd.hidden = true; opts.hidden = true; },
+    check(){ return xtIssues(P, s.val); },
+    show(){ s.val.x = P.xs.slice(); },
+    hints:['Start with the dot for 0 s. Slide straight across to the 0 s line and plot the point there. Then do 1 s, 2 s, and so on.',
+      'Turn on “Guide lines from the dots” under the graph. Each point goes where its guide line meets its time.']
+  };
+}
+function buildVT(P){
+  const s = valOf(P, 'vt'), mapV = valOf(P, 'map').val;
+  const rd = el('p', { class:'gread', 'aria-live':'polite' });
+  const idle = 'Tap or drag in a second’s column to plot its point.';
+  const g = makeGraph({ P, q:'v', val:s.val.v, editable:true, strip:'v', mapVal:mapV, onChange:saveLocal, onRead:h => { rd.innerHTML = h || idle; } });
+  rd.textContent = idle;
+  const jumps = P.jump.some(Boolean);
+  const nodes = [
+    el('p', { class:'instr', text:`Plot the velocity at each second. Your velocity arrows from step 2 sit above the graph, one over each second, with the speed under each. The arrow’s direction gives the sign: ${P.dir === 'h' ? 'right' : 'up'} is +, ${P.dir === 'h' ? 'left' : 'down'} is −.` }),
+    gbox('Velocity–time graph', `Top row: your velocity arrows from step 2, with the speed in ${P.uv} under each.${jumps ? ' Where the velocity changes all at once, there are two points at that time: the left one for just before, the right one for just after.' : ''}`, g.el, [rd])
+  ];
+  return {
+    nodes, widgets:[g],
+    lock(){ g.setEnabled(false); rd.hidden = true; },
+    check(){ return vtIssues(P, s.val); },
+    show(){ s.val.v = P.hs.map(h => h.truth); },
+    hints:[`Each arrow tells you two things. Its direction gives the sign: an arrow pointing ${P.dir === 'h' ? 'right' : 'up'} means + (above zero), and ${P.dir === 'h' ? 'left' : 'down'} means − (below zero). The speed under it tells you how far from zero to plot.`,
+      'The slope of your position–time graph from step 3 is the velocity. Where that graph is steep, the velocity is far from zero. Where it is flat, the velocity is zero.']
+  };
+}
+function buildAT(P){
+  const s = valOf(P, 'at'), mapV = valOf(P, 'map').val;
+  const rd = el('p', { class:'gread', 'aria-live':'polite' });
+  const idle = 'Tap or drag in a part to set its acceleration.';
+  const g = makeGraph({ P, q:'a', val:s.val.a, editable:true, strip:'a', mapVal:mapV, onChange:saveLocal, onRead:h => { rd.innerHTML = h || idle; } });
+  rd.textContent = idle;
+  const nodes = [
+    el('p', { class:'instr', text:`Set the acceleration for ${P.segs.length > 1 ? 'each part' : 'the motion'}. Your a arrows from step 2 are above the graph. Use your velocity–time graph from step 4 to find how big the acceleration is.` }),
+    gbox('Acceleration–time graph', `Top row: your <i>a</i> arrows from step 2, one for ${P.segs.length > 1 ? 'each part' : 'the motion'}.`, g.el, [rd])
+  ];
+  return {
+    nodes, widgets:[g],
+    lock(){ g.setEnabled(false); rd.hidden = true; },
+    check(){ return atIssues(P, s.val); },
+    show(){ s.val.a = P.segs.map(x => x.a); },
+    hints:['The acceleration is how much the velocity changes each second. On your velocity–time graph from step 4, find how much the velocity changes in one second.',
+      `The a arrows give the sign: an a arrow pointing ${P.dir === 'h' ? 'right' : 'up'} means + (above zero), and ${P.dir === 'h' ? 'left' : 'down'} means − (below zero). a = 0 goes on the zero line.`]
+  };
+}
+const BUILDERS = { desc:buildDesc, map:buildMap, xt:buildXT, vt:buildVT, at:buildAT };
+function showFb(box, tone, lines){
+  box.replaceChildren();
+  if (!lines || !lines.length){ box.removeAttribute('data-tone'); return; }
+  box.dataset.tone = tone;
+  if (lines.length === 1) box.append(el('p', { text:lines[0] }));
+  else { box.append(el('p', { text:tone === 'bad' ? 'Not quite yet:' : '' })); box.append(el('ul', {}, ...lines.map(t => el('li', { text:t })))); }
+}
+const CUR = { widgets:[] };
+// Finished steps fold up so the open step is easy to find; students can open any of them again.
+// A step whose answer was just shown stays open so it can be compared; finishing the next step folds it.
+const EXPANDED = new Set();
+function stepDone(P, key){ return !!SS(P.id, key).done; }
+function renderSteps(P, focusKey){
+  for (const w of CUR.widgets) w.dispose && w.dispose();
+  CUR.widgets = [];
+  const ol = $('#steps'); ol.replaceChildren();
+  STEPS.forEach((key, idx) => {
+    const done = stepDone(P, key), open = idx === 0 || stepDone(P, STEPS[idx - 1]);
+    const state = done ? 'done' : open ? 'open' : 'locked';
+    const li = el('li', { class:'card step', 'data-state':state, id:'step-' + key });
+    const hid = uid('sh'), bid = uid('sb'), s = SS(P.id, key), ek = P.id + ':' + key;
+    const body = el('div', { class:'step-b', id:bid });
+    const head = el('div', { class:'step-h' }, el('span', { class:'badge', 'aria-hidden':'true', text:String(idx + 1) }),
+      el('h3', { id:hid, tabindex:'-1', text:`Step ${idx + 1}: ${TITLES[key]}` }),
+      el('div', { class:'step-meta' }, el('span', { class:'step-state', text:done ? (s.shown ? 'Shown' : 'Done ✓') : state === 'locked' ? 'Locked' : '' })));
+    li.append(head);
+    li.setAttribute('aria-labelledby', hid);
+    if (state === 'locked'){ li.append(el('p', { class:'step-b muted', style:'margin:8px 0 0', text:`Finish step ${idx} to open this step.` })); ol.append(li); return; }
+    if (done){
+      const tog = el('button', { type:'button', class:'btn small quiet step-tog', 'aria-controls':bid });
+      const setOpen = on => {
+        body.hidden = !on; li.dataset.open = on ? '1' : '0';
+        tog.setAttribute('aria-expanded', on ? 'true' : 'false'); tog.textContent = on ? 'Hide ▴' : 'Show ▾';
+        if (on) EXPANDED.add(ek); else EXPANDED.delete(ek);
+      };
+      setOpen(EXPANDED.has(ek));
+      tog.addEventListener('click', e => { e.stopPropagation(); setOpen(body.hidden); });
+      head.addEventListener('click', () => setOpen(body.hidden));
+      head.classList.add('foldable');
+      head.querySelector('.step-meta').append(tog);
+    }
+    const spec = BUILDERS[key](P);
+    CUR.widgets.push(...spec.widgets);
+    body.append(...spec.nodes);
+    const hintsBox = el('div', { class:'hints' });
+    const showHints = () => hintsBox.replaceChildren(...spec.hints.slice(0, s.hints).map((h, i) => el('div', { class:'hintbox' }, el('p', {}, el('strong', { text:`Hint ${i + 1}: ` }), h))));
+    const fb = el('div', { class:'fb', role:'status', 'aria-live':'polite' });
+    const mem = MEMFB[P.id + ':' + key];
+    if (done){
+      spec.lock();
+      showFb(fb, mem ? mem.tone : 'ok', mem ? mem.lines : [s.shown ? `This step was shown to you. ${okLine(P, key).replace(/^Right\. /, '')}` : okLine(P, key)]);
+      body.append(fb);
+    } else {
+      showHints();
+      const checkBtn = el('button', { type:'button', class:'btn primary', text:'Check' });
+      const hintBtn = el('button', { type:'button', class:'btn', text:'Hint' });
+      const showBtn = el('button', { type:'button', class:'btn quiet', text:'Show me the answer' });
+      const syncBtns = () => { hintBtn.hidden = s.hints >= spec.hints.length; showBtn.hidden = s.tries < 3; };
+      syncBtns();
+      checkBtn.addEventListener('click', () => {
+        s.tries++;
+        const msgs = spec.check();
+        if (!msgs.length){
+          s.done = true; s.at = s.tries;
+          MEMFB[P.id + ':' + key] = { tone:'ok', lines:[okLine(P, key)] };
+          for (const k of STEPS) EXPANDED.delete(P.id + ':' + k);
+          saveLocal(); renderPicker(); renderSteps(P, idx + 1 < STEPS.length ? STEPS[idx + 1] : 'final');
+        } else { showFb(fb, 'bad', msgs.slice(0, 4)); syncBtns(); saveLocal(); }
+      });
+      hintBtn.addEventListener('click', () => { s.hints = Math.min(spec.hints.length, s.hints + 1); showHints(); syncBtns(); saveLocal(); });
+      showBtn.addEventListener('click', () => {
+        spec.show(); s.shown = true; s.done = true;
+        for (const k of STEPS) EXPANDED.delete(P.id + ':' + k);
+        EXPANDED.add(ek);
+        MEMFB[P.id + ':' + key] = { tone:'info', lines:[`Here is the answer. Compare it with what you had before you go on. ${okLine(P, key).replace(/^Right\. /, '')}`] };
+        saveLocal(); renderPicker(); renderSteps(P, key);
+      });
+      body.append(hintsBox, el('div', { class:'actions' }, checkBtn, hintBtn, showBtn), fb);
+      if (mem) showFb(fb, mem.tone, mem.lines);
+    }
+    li.append(body); ol.append(li);
+  });
+  renderFinal(P);
+  refreshAnswers();
+  if (focusKey){
+    const target = focusKey === 'final' ? $('#finalCard') : $('#step-' + focusKey);
+    if (target) requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior:reduceMotion() ? 'auto' : 'smooth', block:'start' });
+      const h = target.querySelector('h3'); if (h) h.focus({ preventScroll:true });
+    });
+  }
+}
+// Once all five steps are done: the four representations together, lined up like a stack of graphs.
+function renderFinal(P){
+  const box = $('#finalBox'); box.replaceChildren();
+  if (!STEPS.every(k => stepDone(P, k))) return;
+  const mapV = valOf(P, 'map').val;
+  const mp = makeMap({ P, val:mapV, editable:false });
+  const gx = makeGraph({ P, q:'x', val:valOf(P, 'xt').val.x, editable:false, compact:true });
+  const gv = makeGraph({ P, q:'v', val:valOf(P, 'vt').val.v, editable:false, compact:true });
+  const ga = makeGraph({ P, q:'a', val:valOf(P, 'at').val.a, editable:false, compact:true });
+  CUR.widgets.push(mp, gx, gv, ga);
+  const list = TABS[P.tab], i = list.indexOf(P);
+  const next = i < list.length - 1
+    ? el('button', { type:'button', class:'btn primary', text:`Go to Problem ${P.n + 1} →`, onclick:() => selectProblem(P.tab, i + 1) })
+    : P.tab !== 'ramps' ? (nt => el('button', { type:'button', class:'btn primary', text:`Go to ${TAB_NAMES[nt]} →`, onclick:() => selectProblem(nt, ST.cur[nt]) }))(TAB_KEYS[TAB_KEYS.indexOf(P.tab) + 1])
+      : el('p', { class:'instr', text:'That was the last problem. Nice work. Download your work as a PDF below and turn it in.' });
+  box.append(el('section', { class:'card final', id:'finalCard', 'aria-labelledby':'finalH' },
+    el('h3', { id:'finalH', tabindex:'-1', text:'All four representations' }),
+    el('p', { class:'instr', text:motionSentence(P) }),
+    el('div', { class:'stack' },
+      gbox('Motion map', null, el('div', { class:'mapbox' }, mp.el)),
+      gbox('Position–time', null, gx.el), gbox('Velocity–time', null, gv.el), gbox('Acceleration–time', null, ga.el)),
+    el('div', { class:'actions' }, next)));
+}
+
+/* ================= problem picker ================= */
+function probState(P){
+  const p = ST.probs[P.id];
+  if (!p) return '';
+  if (STEPS.every(k => p.steps[k] && p.steps[k].done)) return 'done';
+  if (Object.values(p.steps).some(s => s && (s.done || s.tries)) || p.seen > 0) return 'part';
+  return '';
+}
+function renderPicker(){
+  for (const t of TAB_KEYS){
+    const b = $('#tab-' + t), on = ST.tab === t;
+    b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+    $('#cnt-' + t).textContent = `${TABS[t].filter(P => probState(P) === 'done').length}/${TABS[t].length}`;
+  }
+  $('#tabNote').textContent = {
+    one:'One kind of motion the whole time: constant speed, speeding up or slowing down, sideways or up and down.',
+    two:'The motion changes partway through. A dashed line on the graphs marks the change.',
+    ramps:'A ball rolls along ramps. Its position x is measured along the track, and some tracks change steepness partway through.' }[ST.tab];
+  const box = $('#pgrid'); box.replaceChildren();
+  const nP = TABS[ST.tab].length;
+  box.style.setProperty('--cols', nP); box.style.setProperty('--cols-m', nP <= 6 ? nP : 5);
+  TABS[ST.tab].forEach((P, i) => {
+    const st = probState(P), cur = i === ST.cur[ST.tab];
+    const b = el('button', { type:'button', class:'pbtn', 'data-state':st, 'aria-current':cur ? 'true' : 'false',
+      'aria-label':`Problem ${P.n}, ${P.name}${st === 'done' ? ', done' : st === 'part' ? ', started' : ''}`, title:P.name },
+      el('span', { class:'pn', text:String(P.n) }), el('span', { class:'ps', text:st === 'done' ? '✓ done' : st === 'part' ? 'started' : '' }));
+    b.addEventListener('click', () => selectProblem(ST.tab, i));
+    box.append(b);
+  });
+}
+for (const t of TAB_KEYS) $('#tab-' + t).addEventListener('click', () => { if (ST.tab !== t) selectProblem(t, ST.cur[t]); });
+$('.tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const k = TAB_KEYS.indexOf(ST.tab), t = TAB_KEYS[(k + (e.key === 'ArrowRight' ? 1 : TAB_KEYS.length - 1)) % TAB_KEYS.length];
+  selectProblem(t, ST.cur[t]); $('#tab-' + t).focus(); e.preventDefault();
+});
+function selectProblem(tab, i, noScroll){
+  ST.tab = tab; ST.cur[tab] = clamp(i, 0, TABS[tab].length - 1); saveLocal();
+  const P = TABS[tab][ST.cur[tab]];
+  CURP = P; EXPANDED.clear();
+  SC.playing = false; cancelAnimationFrame(SC.raf); SC.t = 0;
+  $('#probEyebrow').textContent = P.label;
+  $('#probTitle').textContent = P.name;
+  $('#probText').textContent = P.text;
+  $('#partsNote').textContent = `${P.scene === 'ramp' ? 'x is measured along the track, and right is +.' : P.dir === 'h' ? 'Right is +.' : 'Up is +.'} ${P.segs.length > 1
+    ? `The motion changes at ${P.segs[1].t0} s: part 1 is ${tSpan(P.segs[0])}, part 2 is ${tSpan(P.segs[1])}.`
+    : `Watch it from 0 to ${P.T} s.`}${P.scene === 'ramp' ? ' The ramps are drawn steeper than they really are.' : ''}`;
+  buildTable(); drawScene();
+  renderPicker(); renderSteps(P);
+  $('#prevBtn').disabled = ST.cur[tab] === 0; $('#nextBtn').disabled = ST.cur[tab] === TABS[tab].length - 1;
+  try { history.replaceState(null, '', `#${tab}-${P.n}`); } catch (e){}
+  if (!noScroll) requestAnimationFrame(() => $('.picker').scrollIntoView({ behavior:reduceMotion() ? 'auto' : 'smooth', block:'start' }));
+}
+$('#prevBtn').addEventListener('click', () => selectProblem(ST.tab, ST.cur[ST.tab] - 1));
+$('#nextBtn').addEventListener('click', () => selectProblem(ST.tab, ST.cur[ST.tab] + 1));
+function fromHash(){ const m = location.hash.match(/^#(one|two|ramps)-(\d+)$/); return m && +m[2] >= 1 && +m[2] <= TABS[m[1]].length ? { tab:m[1], i:+m[2] - 1 } : null; }
+window.addEventListener('hashchange', () => { const h = fromHash(); if (h && (h.tab !== ST.tab || h.i !== ST.cur[h.tab])) selectProblem(h.tab, h.i); });
+
+/* ================= the answer list =================
+   Students show all their answers as plain text and copy them onto their answer sheet. */
+const ANS_LABEL = { desc:'Step 1, description', map:'Step 2, motion map', xt:'Step 3, position–time points', vt:'Step 4, velocity–time points', at:'Step 5, acceleration–time' };
+const ARROW = { h:{ '1':'→', '-1':'←' }, v:{ '1':'↑', '-1':'↓' } };
+const ARROW_W = { h:{ '1':'right', '-1':'left' }, v:{ '1':'up', '-1':'down' } };
+function arrowWords(P, V, words){
+  let prev = null;
+  return V.x.map((x, i) => {
+    const L = V.v[i] || 0;
+    if (!L){ prev = null; return `${i} s none`; }
+    const sym = (words ? ARROW_W : ARROW)[P.dir][String(Math.sign(L))];
+    let rel = '';
+    if (prev && Math.sign(prev) === Math.sign(L)) rel = Math.abs(L) > Math.abs(prev) + 1e-9 ? ' longer' : Math.abs(L) < Math.abs(prev) - 1e-9 ? ' shorter' : ' same';
+    prev = L;
+    return `${i} s ${sym}${rel}`;
+  }).join(', ');
+}
+function stepAnswer(P, key, words){
+  const s = ST.probs[P.id] && ST.probs[P.id].steps[key], label = ANS_LABEL[key];
+  if (!s || !s.done) return [`${label}: not finished`];
+  const how = s.shown ? ` (answer was shown after ${s.tries} ${s.tries === 1 ? 'try' : 'tries'})` : ` (right on try ${s.at || s.tries || 1})`;
+  const V = s.val;
+  const pre = j => P.segs.length > 1 ? `part ${j + 1} ` : '';
+  if (key === 'desc') return [`${label}: ${V.parts.map((p, j) => `${pre(j)}${dirWord(P, p.dir)}${p.dir === '0' ? '' : ', ' + SPDW[p.spd]}`).join('; ')}${how}`];
+  if (key === 'map') return [
+    `${label}${how}`,
+    `    dots: ${V.x.map((x, i) => `${i} s at ${num(x)} ${P.ux}`).join(', ')}`,
+    `    velocity arrows: ${arrowWords(P, V, words)}`,
+    `    acceleration: ${V.a.map((a, j) => `${pre(j)}${!a ? 'a = 0' : `a points ${arrWord(P, a > 0 ? '+' : '-')}`}`).join('; ')}`];
+  if (key === 'xt') return [`${label}: ${V.x.map((x, i) => `(${i} s, ${num(x)} ${P.ux})`).join(' ')}${how}`];
+  if (key === 'vt') return [`${label}: ${P.hs.map((h, k) => `(${h.t} s${h.side === 'b' ? ' before' : h.side === 'a' ? ' after' : ''}, ${sgn(V.v[k])} ${P.uv})`).join(' ')}${how}`];
+  return [`${label}: ${V.a.map((a, j) => `${pre(j)}a = ${sgn(a)} ${P.ua}`).join('; ')}${how}`];
+}
+function answerText(){
+  const L = ['Motion Maps and Graphs', `Name: ${ST.name.trim() || '________________'}`,
+    `Date: ${new Date().toLocaleDateString([], { year:'numeric', month:'short', day:'numeric' })}`,
+    `Problems finished: ${TAB_KEYS.map(t => `${TAB_NAMES[t]} ${TABS[t].filter(P => probState(P) === 'done').length} of ${TABS[t].length}`).join(', ')}`];
+  for (const t of TAB_KEYS){
+    L.push('', TAB_NAMES[t].toUpperCase());
+    for (const P of TABS[t]){
+      const head = `Problem ${P.n}: ${P.name}`;
+      const p = ST.probs[P.id];
+      if (!p || !Object.values(p.steps).some(s => s && (s.done || s.tries))){ L.push(`${head}: not started`); continue; }
+      L.push(head);
+      for (const key of STEPS) for (const line of stepAnswer(P, key)) L.push('  ' + line);
+    }
+  }
+  return L.join('\n');
+}
+let ansT = 0;
+function refreshAnswersSoon(){ clearTimeout(ansT); ansT = setTimeout(refreshAnswers, 250); }
+function refreshAnswers(){
+  const box = $('#ansBox');
+  if (!box || box.hidden) return;
+  const ta = $('#ansText');
+  ta.value = answerText();
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight + 6, Math.max(320, window.innerHeight*0.75)) + 'px';
+}
+$('#showAnsBtn').addEventListener('click', () => {
+  $('#ansBox').hidden = false; $('#copyNote').textContent = '';
+  $('#showAnsBtn').textContent = 'Update my answers';
+  refreshAnswers();
+  $('#ansText').scrollIntoView({ behavior:reduceMotion() ? 'auto' : 'smooth', block:'nearest' });
+});
+$('#copyAnsBtn').addEventListener('click', () => {
+  refreshAnswers();
+  const ta = $('#ansText'), note = $('#copyNote');
+  const fallback = () => { ta.focus(); ta.select(); note.textContent = 'Your answers are selected. Press Ctrl+C (⌘C on a Mac) to copy them.'; };
+  try { navigator.clipboard.writeText(ta.value).then(() => { note.textContent = 'Copied. Paste them onto your answer sheet.'; }, fallback); }
+  catch (e){ fallback(); }
+});
+$('#nameIn').addEventListener('input', () => { ST.name = $('#nameIn').value; saveLocal(); });
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* ================= this simulation's PDF ================= */
+// the light palette, so pictures in the PDF look the same in light and dark mode
+const LIGHT_C = { paper:'#E3EBE5', panel:'#FAFCFA', panel2:'#F0F5F1', ink:'#1B2925', ink2:'#53625D', line:'#C5D3C9',
+  grid:'#DCE6DF', gridStrong:'#A9BEB0', accent:'#155E57', cart:'#C42E3A', cartFill:'rgba(196,46,58,.20)',
+  pos:'#155E57', vel:'#1F5FB4', velSoft:'rgba(31,95,180,.12)', acc:'#B5500C', accSoft:'rgba(181,80,12,.12)',
+  rail:'#AAB5B1', stop:'#3A4642', wheel:'#2D3835', velcro:'#D9D2BF', focus:'#D18F00',
+  heroSuit:'#1E7A6E', heroCape:'#E39B1B', heroTrim:'#F4ECD8', heroVisor:'#FFFFFF',
+  brick:'#A8473A', mortar:'#D8CFC4', shaft:'#B9C6BE', sky:'#EDF3EF' };
+// Draws one picture off screen (light colors, 2× sharp) and returns it as a JPEG on white.
+function snapshot(make, w){
+  const keep = C; C = LIGHT_C; EXPORT_DPR = 2;
+  try {
+    const wdg = make(w), cv = wdg.el.querySelector('canvas');
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c2 = out.getContext('2d'); c2.fillStyle = '#FFFFFF'; c2.fillRect(0, 0, out.width, out.height); c2.drawImage(cv, 0, 0);
+    if (wdg.dispose) wdg.dispose();
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/2, h:cv.height/2 };
+  } finally { C = keep; EXPORT_DPR = 0; }
+}
+const PIC_W = 680;
+function stepNote(s){
+  if (s.done) return s.shown ? `answer was shown after ${s.tries} ${s.tries === 1 ? 'try' : 'tries'}` : `right on try ${s.at || s.tries || 1}`;
+  return s.tries ? `not finished yet (${s.tries} ${s.tries === 1 ? 'try' : 'tries'} so far)` : 'not finished yet';
+}
+function probSummary(P){
+  const p = ST.probs[P.id];
+  if (!p || !Object.values(p.steps).some(s => s && (s.done || s.tries))) return 'Not started';
+  const done = STEPS.filter(k => p.steps[k] && p.steps[k].done), shown = done.filter(k => p.steps[k].shown).length;
+  const sh = shown ? `, ${shown} ${shown === 1 ? 'answer' : 'answers'} shown` : '';
+  return done.length === STEPS.length ? `Done${sh}` : `Started: ${done.length} of ${STEPS.length} steps done${sh}`;
+}
+async function buildPdfSpec(){
+  const name = ST.name.trim();
+  const date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
+  const B = [];
+  B.push({ t:'title', text:'Motion Maps and Graphs', sub:'Student work: motion maps, position–time, velocity–time and acceleration–time graphs' });
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true],
+    ['Problems finished', TAB_KEYS.map(t => `${TAB_NAMES[t]} ${TABS[t].filter(P => probState(P) === 'done').length} of ${TABS[t].length}`).join(',  ')]] });
+  B.push({ t:'table', head:['Problem', 'Status'], cols:[0.58, 0.42],
+    rows:TAB_KEYS.flatMap(t => TABS[t].map(P => [`${TAB_NAMES[t]} ${P.n}: ${P.name}`, probSummary(P)])) });
+  const started = PROBS.filter(P => probSummary(P) !== 'Not started');
+  if (!started.length) B.push({ t:'p', text:'No problems started yet.', color:'ink2' });
+  for (const P of started){
+    await new Promise(r => setTimeout(r, 0));                    // let the page breathe between problems
+    const steps = ST.probs[P.id].steps;
+    // each problem starts a new page: the problem, the student's description, their pictures, then the exact values
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:P.label, text:P.name }, { t:'p', text:P.text, after:6 });
+    B.push({ t:'p', text:stepAnswer(P, 'desc', true)[0], after:10 });
+    const has = key => { const s = steps[key]; return s && goodVal(P, key, s.val) ? s : null; };
+    const any = a => a.some(x => x != null);
+    let s;
+    if ((s = has('map')) && any(s.val.x)){
+      const pic = snapshot(w => makeMap({ P, val:s.val, editable:false, fixedW:w }), P.dir === 'h' ? PIC_W : 440);
+      B.push(Object.assign({ t:'img', label:'Step 2 · Motion map', note:stepNote(s) }, pic));
+    }
+    const graphs = [['xt', 'x', 'x', 'Step 3 · Position–time graph'], ['vt', 'v', 'v', 'Step 4 · Velocity–time graph'], ['at', 'a', 'a', 'Step 5 · Acceleration–time graph']];
+    for (const [key, q, field, label] of graphs){
+      if (!(s = has(key)) || !any(s.val[field])) continue;
+      const pic = snapshot(w => makeGraph({ P, q, val:s.val[field], editable:false, compact:true, fixedW:w }), PIC_W);
+      B.push(Object.assign({ t:'img', label, note:stepNote(s) }, pic));
+    }
+    B.push({ t:'p', text:'The values behind the pictures', size:9, bold:true, color:'ink2', after:2 });
+    for (const key of STEPS.slice(1)) for (const line of stepAnswer(P, key, true))
+      B.push({ t:'p', text:line.trim(), size:9, color:'ink2', indent:/^\s{3,}/.test(line) ? 14 : 0, after:1 });
+  }
+  return { footer:`Motion Maps and Graphs  ·  ${name}`, blocks:B };
+}
+PDFX.wire({ button:$('#pdfBtn'), note:$('#pdfNote'), title:'Motion Maps and Graphs', getName:() => ST.name, nameField:$('#nameIn'),
+  nameMsg:'Type your name at the top of the page first, so your teacher knows whose work this is.',
+  fallback:'Use “Show all my answers” and copy them instead.', make:buildPdfSpec });
+const buildPdfBlob = async () => PDFX.build(await buildPdfSpec());
+
+/* ================= start ================= */
+loadLocal();
+$('#nameIn').value = ST.name;
+{
+  const h = fromHash();
+  if (h){ ST.tab = h.tab; ST.cur[h.tab] = h.i; }
+}
+selectProblem(ST.tab, ST.cur[ST.tab], true);
+window.__mm = { buildPdfBlob, get ST(){ return ST; }, PROBS, TABS, selectProblem, mapIssues, xtIssues, vtIssues, atIssues, descIssues, mapAnswer, answerText, valOf, SS, renderSteps, get CURP(){ return CURP; } };
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+
+</body></html>

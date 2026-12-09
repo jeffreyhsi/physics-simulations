@@ -1,0 +1,2338 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spring Oscillators</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+/* VOICE everyday classroom lab, same family as Collision Carts and the Energy Bar Graph Challenge
+   IDEA a lab bench: a block on a spring on a table with a ruler built in, and a mass hanging from a support
+   PICTURE the live scene with force and velocity arrows, then live graphs underneath
+   COLOUR sage paper, teal accent; block terracotta; energy colours KE green, GPE blue, EPE yellow, internal coral, work purple
+   TYPE Atkinson Hyperlegible throughout
+   LAYOUT tabs; scene + graphs in the main column, setup panel on the right; stacks on phones */
+:root{
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D;
+  --line:#C5D3C9; --grid:#D6E2D9; --grid-strong:#A9BEB0; --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1; --focus:#D18F00;
+  --block:#C4523A; --block-2:#8E3424; --block-ink:#FFFFFF; --coil:#4F5C58;
+  --wood:#C49A6C; --wood-2:#8A6140; --wood-3:#DDBB92; --ruler:#F4E3A1; --ruler-ink:#3A3320;
+  --wall:#9AA6AB; --wall-2:#5E6B70; --floor:#C3CFC6; --rough:#7E6A55;
+  --vel:#2456C9; --f-spring:#B36B00; --f-grav:#2E7D4F; --f-normal:#0F7C8C; --f-fric:#C42E3A; --f-hand:#6E7E8A; --f-net:#B0247A;
+  --ke:#8CC79B; --ke-s:#3B7F4E; --gpe:#62C4DD; --gpe-s:#1A7489; --epe:#F2D766; --epe-s:#8F740C;
+  --du:#EE8466; --du-s:#A9432A; --work:#A47AD8; --work-s:#663D9E;
+  --bad:#B0412B;
+  --q-g:#7449B4; --q-n:#8A5E00; --q-f:#C93A28; --q-a:#2160BC; --q-t:#AD2A79; --q-s:#2E7D4F; --q-ink:#FFFFFF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+    --line:#31423B; --grid:#25332D; --grid-strong:#3F544A; --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --focus:#F2B544;
+    --block:#E2775E; --block-2:#F3A894; --block-ink:#1A0E0A; --coil:#AEBBB6;
+    --wood:#8A6140; --wood-2:#5E4329; --wood-3:#A57A52; --ruler:#5C5230; --ruler-ink:#F2E7C2;
+    --wall:#56635E; --wall-2:#8B9893; --floor:#2B3933; --rough:#B59C80;
+    --vel:#7EA2F7; --f-spring:#F2B544; --f-grav:#6FCF97; --f-normal:#5BC8D6; --f-fric:#F2646F; --f-hand:#A2B2AB; --f-net:#F07CC0;
+    --ke:#5FA872; --ke-s:#A6DDB4; --gpe:#2E98B3; --gpe-s:#93DEF0; --epe:#C2A63A; --epe-s:#F5E08A;
+    --du:#C6614A; --du-s:#F6AE98; --work:#8059B6; --work-s:#CDAEF5;
+    --bad:#F2917A;
+    --q-g:#B791F0; --q-n:#E4B24D; --q-f:#FF7A66; --q-a:#6CA6FF; --q-t:#F27DB8; --q-s:#6FCF97; --q-ink:#0B1712;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+  --line:#31423B; --grid:#25332D; --grid-strong:#3F544A; --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --focus:#F2B544;
+  --block:#E2775E; --block-2:#F3A894; --block-ink:#1A0E0A; --coil:#AEBBB6;
+  --wood:#8A6140; --wood-2:#5E4329; --wood-3:#A57A52; --ruler:#5C5230; --ruler-ink:#F2E7C2;
+  --wall:#56635E; --wall-2:#8B9893; --floor:#2B3933; --rough:#B59C80;
+  --vel:#7EA2F7; --f-spring:#F2B544; --f-grav:#6FCF97; --f-normal:#5BC8D6; --f-fric:#F2646F; --f-hand:#A2B2AB; --f-net:#F07CC0;
+  --ke:#5FA872; --ke-s:#A6DDB4; --gpe:#2E98B3; --gpe-s:#93DEF0; --epe:#C2A63A; --epe-s:#F5E08A;
+  --du:#C6614A; --du-s:#F6AE98; --work:#8059B6; --work-s:#CDAEF5;
+  --bad:#F2917A;
+  --q-g:#B791F0; --q-n:#E4B24D; --q-f:#FF7A66; --q-a:#6CA6FF; --q-t:#F27DB8; --q-s:#6FCF97; --q-ink:#0B1712;
+  color-scheme:dark;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif; font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%; overflow-x:clip; }
+.wrap{ max-width:1280px; margin:0 auto; padding-block:22px 84px; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); }
+header h1{ font-size:clamp(1.65rem, 1.15rem + 1.7vw, 2.4rem); line-height:1.08; margin:0 0 8px; letter-spacing:-0.012em; }
+header p{ margin:0; color:var(--ink-2); max-width:72ch; }
+.tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-top:16px; border-bottom:1.5px solid var(--line); }
+.tabs button{ font:inherit; font-weight:700; font-size:1.05rem; padding:10px 16px 9px; border:0; background:transparent; color:var(--ink-2); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1.5px; border-radius:8px 8px 0 0; white-space:nowrap; }
+.tabs button:hover{ color:var(--ink); }
+.tabs button[aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+.layout{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:18px; margin-top:20px; align-items:start; }
+.main{ display:grid; gap:18px; min-width:0; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.track-card{ padding:10px 10px 12px; }
+.canvas-wrap{ position:relative; width:100%; }
+canvas{ display:block; }
+.scene{ border-radius:10px; width:100%; }
+.grab{ position:absolute; left:0; top:0; width:0; height:0; touch-action:none; cursor:grab; border-radius:8px; }
+.grab.dragging{ cursor:grabbing; }
+.grab:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.controls{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:10px 6px 2px; }
+.btn{ font:inherit; font-weight:700; border-radius:10px; padding:9px 18px; cursor:pointer; border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px; }
+.btn.primary{ background:var(--accent); color:var(--accent-ink); min-width:128px; }
+.btn.ghost{ border-color:var(--line); color:var(--ink-2); }
+.btn.small{ min-height:36px; padding:5px 12px; font-size:.92rem; }
+.redo{ display:grid; gap:8px; padding:12px 14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--panel); }
+.redo h3{ margin:0; font-size:1rem; }
+.redo p{ margin:0; color:var(--ink-2); font-size:.95rem; }
+.redo .big{ font-weight:700; color:var(--ink); }
+.redo .btn.go{ background:var(--accent); color:var(--accent-ink); }
+.redo .btn:disabled{ opacity:.5; cursor:default; }
+.btn:hover:not(:disabled){ filter:brightness(1.06); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+.btn[data-armed="1"]{ border-color:var(--bad); color:var(--bad); }
+.seg{ display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.seg button{ font:inherit; font-size:.95rem; border:0; background:transparent; color:var(--ink); padding:7px 11px; cursor:pointer; min-height:38px; border-right:1px solid var(--line); }
+.seg button:last-child{ border-right:0; }
+.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+.group-label{ font-size:.92rem; color:var(--ink-2); }
+.inline{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.clock{ font-weight:700; font-variant-numeric:tabular-nums; min-width:6.6em; white-space:nowrap; }
+.controls .save{ margin-left:auto; }
+.check{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:.95rem; user-select:none; }
+.check input{ width:18px; height:18px; accent-color:var(--accent); margin:0; cursor:pointer; flex:none; }
+.status{ min-height:1.45em; padding:6px 8px 0; color:var(--ink-2); font-size:.95rem; }
+
+.chart-card{ padding:14px 14px 16px; }
+.chart-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:12px; }
+.chart-head h2{ font-size:1.18rem; margin:0 4px 0 2px; min-width:0; max-width:100%; }
+.select{ font:inherit; font-size:.98rem; width:100%; min-height:42px; padding:8px 36px 8px 12px; border-radius:10px; border:1.5px solid var(--line); background-color:var(--panel-2); color:var(--ink); cursor:pointer; appearance:none; -webkit-appearance:none; max-width:100%;
+  background-image:linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position:calc(100% - 18px) 52%, calc(100% - 12px) 52%; background-size:6px 6px, 6px 6px; background-repeat:no-repeat; }
+.chart-head .view-select{ width:auto; max-width:100%; text-overflow:ellipsis; font-size:1.1rem; font-weight:700; min-height:40px; padding:6px 38px 6px 12px; }
+.sys-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:-2px 2px 12px; }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{ font:inherit; font-size:.95rem; border-radius:999px; padding:6px 14px; min-height:38px; border:1.5px dashed var(--grid-strong); background:var(--panel-2); color:var(--ink-2); cursor:pointer; }
+.chip[aria-pressed="true"]{ border-style:solid; border-color:var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:700; }
+.chip[aria-pressed="true"]::before{ content:"✓ "; }
+.chip.locked{ cursor:default; }
+.chart-scroll{ overflow-x:auto; overflow-y:hidden; border-radius:10px; }
+.eq{ margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); font-size:1.02rem; overflow-x:auto; }
+.eq .sym{ font-size:1.1rem; white-space:nowrap; }
+.eq .num{ white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--ink-2); padding-top:2px; }
+.eq .bal{ font-size:.94rem; font-weight:700; color:var(--accent); padding-top:4px; }
+.eq .note{ font-size:.94rem; color:var(--ink-2); padding-top:6px; white-space:normal; }
+.eq sub{ font-size:.7em; }
+.t-ke{ color:var(--ke-s); font-weight:700; } .t-gpe{ color:var(--gpe-s); font-weight:700; } .t-epe{ color:var(--epe-s); font-weight:700; }
+.t-du{ color:var(--du-s); font-weight:700; } .t-w{ color:var(--work-s); font-weight:700; }
+
+aside.card{ padding:16px 16px 18px; }
+aside h2{ font-size:1.18rem; margin:0 0 12px; }
+.sect{ padding:12px 0 14px; border-top:1px solid var(--line); }
+.sect:first-of-type{ border-top:0; padding-top:0; }
+.sect h3{ font-size:1rem; margin:0 0 8px; }
+.field{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0; flex-wrap:wrap; }
+.flabel{ font-size:.95rem; }
+.stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.stepper button{ font:inherit; font-size:1.15rem; font-weight:700; width:38px; height:38px; border:0; background:transparent; color:var(--accent); cursor:pointer; }
+.stepper input{ font:inherit; width:62px; height:38px; text-align:right; border:0; border-left:1px solid var(--line); background:var(--panel); color:var(--ink); padding:0 4px; font-variant-numeric:tabular-nums; }
+.stepper .unit{ height:38px; display:inline-flex; align-items:center; padding:0 8px 0 4px; background:var(--panel); color:var(--ink-2); font-size:.9rem; border-right:1px solid var(--line); min-width:44px; }
+.hint{ font-size:.88rem; color:var(--ink-2); margin:6px 0 0; }
+.slider-row{ margin-top:10px; }
+.slider-row label{ display:flex; justify-content:space-between; gap:8px; font-size:.95rem; }
+.slider-row output{ font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.slider-row input[type=range]{ width:100%; accent-color:var(--accent); margin:6px 0 0; }
+.stack{ display:grid; gap:8px; }
+
+.work-card{ margin-top:18px; padding:16px 18px 18px; }
+.work-card h2{ font-size:1.18rem; margin:0 0 6px; }
+.work-card > p{ margin:0 0 12px; color:var(--ink-2); max-width:80ch; }
+.name-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 6px; }
+.name-row label{ font-weight:700; }
+.text-in{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); width:min(100%, 320px); }
+.snaps{ display:grid; gap:10px; margin-top:10px; }
+.snap{ padding:12px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); }
+.snap-top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+.snap-top b{ font-size:1.02rem; }
+.snap-meta{ color:var(--ink-2); font-size:.92rem; }
+.snap-btns{ margin-left:auto; display:flex; gap:6px; }
+.snap label{ display:block; font-size:.92rem; font-weight:700; margin:8px 0 4px; }
+.snap textarea{ display:block; width:100%; min-height:72px; resize:vertical; font:inherit; line-height:1.45; color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:10px; padding:8px 12px; }
+.empty-work{ color:var(--ink-2); font-style:italic; margin:6px 0 0; }
+.work-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:14px; }
+#pdfNote{ color:var(--ink-2); font-size:.95rem; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.seg button:focus-visible, .stepper button:focus-visible, .stepper input:focus-visible{ outline-offset:-3px; }
+[hidden]{ display:none !important; }
+/* challenge questions */
+.ch-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:20px; }
+.ch-bar .view-select{ width:auto; max-width:100%; font-size:1.05rem; font-weight:700; min-height:42px; padding:6px 38px 6px 12px; }
+.score{ display:inline-flex; align-items:baseline; gap:6px; padding:7px 14px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.score b{ font-size:1.2rem; color:var(--accent); }
+.ch-main{ display:grid; gap:18px; margin-top:14px; }
+.sym{ display:inline-flex; align-items:baseline; justify-content:center; min-width:40px; padding:3px 8px 4px; border-radius:999px; background:var(--fc); color:var(--q-ink); font-style:italic; font-weight:700; font-size:15px; line-height:1.1; white-space:nowrap; }
+.sym sub{ font-style:normal; font-size:.68em; line-height:0; margin-left:1px; position:relative; top:.3em; vertical-align:baseline; }
+.fbdq{ display:grid; gap:10px; }
+.loctabs{ display:flex; width:100%; }
+.loctabs button{ flex:1 1 0; font-weight:700; }
+.loctabs button[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent); }
+.fbdq .tray{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.tok{ display:flex; border:1px solid var(--line); border-radius:9px; background:var(--panel-2); min-width:0; }
+.tok-main{ flex:1 1 auto; min-width:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px; align-items:center; padding:6px 8px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; border-radius:8px; }
+.tok-main:disabled{ cursor:default; }
+.tok-main b{ display:block; font-size:.92rem; line-height:1.2; }
+.tok-main small{ display:block; font-size:.78rem; line-height:1.25; color:var(--ink-2); }
+.tok.placed{ border-color:var(--fc); background:color-mix(in srgb, var(--fc) 10%, var(--panel)); }
+.tok.placed small{ color:var(--ink); }
+.tok.armed{ outline:2px solid var(--fc); outline-offset:1px; }
+.tok-x{ flex:none; width:30px; border:0; border-left:1px solid var(--line); background:none; color:var(--ink-2); font-size:17px; cursor:pointer; border-radius:0 8px 8px 0; padding:0; }
+.sizer{ display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:.95rem; margin-left:auto; }
+.sizer .sym{ font-size:13px; min-width:36px; padding:2px 7px 3px; }
+.sizer button{ width:34px; height:34px; border-radius:8px; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); font-weight:700; font-size:18px; line-height:1; cursor:pointer; padding:0; }
+.sizer button:disabled{ opacity:.4; cursor:not-allowed; }
+.sznum{ min-width:2.2ch; text-align:center; font-variant-numeric:tabular-nums; font-size:1.05rem; }
+.hint b{ color:var(--ink); }
+.ch-actions{ margin-top:14px; display:flex; gap:10px; align-items:center; }
+.ch-fb{ margin-top:10px; }
+.ch-fb p{ margin:6px 0; max-width:85ch; }
+.ok{ color:var(--ke-s); } .no{ color:var(--bad); }
+.fbmsgs{ list-style:none; padding:0; margin:8px 0 0; display:grid; gap:4px; font-size:.95rem; }
+.tray{ display:flex; flex-wrap:wrap; gap:6px; }
+.fchip{ display:inline-flex; align-items:center; gap:7px; border-style:solid; }
+.fchip::before{ content:none !important; }
+.fchip[aria-pressed="true"]{ outline:2px solid var(--ink); }
+.fchip .sw{ width:14px; height:14px; border-radius:4px; flex:none; }
+.chip:disabled{ opacity:.5; cursor:default; }
+.fbd-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-top:10px; }
+.fbd-cell h3{ font-size:1rem; margin:0 0 6px; }
+canvas.fbd{ touch-action:none; cursor:crosshair; max-width:100%; }
+.flist{ list-style:none; padding:0; margin:8px 0 0; display:grid; gap:6px; }
+.flist li{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.flist .fname{ min-width:9em; font-size:.95rem; }
+.stepper.mini button{ width:32px; height:32px; font-size:1rem; }
+.stepper.mini output{ min-width:28px; text-align:center; font-weight:700; }
+.xbtn{ font:inherit; border:1px solid var(--line); background:transparent; color:var(--ink-2); border-radius:8px; width:32px; height:32px; cursor:pointer; }
+.sg{ display:grid; gap:10px; }
+.sg-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.sg-l{ min-width:14em; }
+.seg button:disabled{ opacity:.5; cursor:not-allowed; }
+.ebq{ display:grid; grid-template-columns:minmax(0, 1fr) 150px minmax(0, 1fr); gap:12px; align-items:start; }
+.eb-side, .eb-mid{ background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:10px; min-width:0; }
+.eb-side h3, .eb-mid h3{ font-size:1rem; margin:0 0 8px; }
+.eb-side h3 span{ font-weight:400; color:var(--ink-2); }
+.eb-mid{ text-align:center; background:transparent; border:0; }
+.eb-sys{ width:110px; height:110px; margin:0 auto; border:2px solid var(--ink); border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:.9rem; line-height:1.3; background:var(--panel); }
+.eb-mid p{ font-size:.88rem; color:var(--ink-2); }
+.eb-chart{ display:flex; justify-content:space-around; gap:6px; }
+.eb-col{ display:grid; justify-items:center; gap:2px; }
+.eb-stack{ display:grid; gap:2px; }
+.eb-cell{ display:block; width:46px; height:24px; border:1.5px dashed var(--grid-strong); border-radius:4px; background:transparent; padding:0; }
+button.eb-cell{ cursor:pointer; }
+button.eb-cell:disabled{ cursor:not-allowed; }
+.eb-cell.on[data-k="KE"]{ background:var(--ke); border:1.5px solid var(--ke-s); }
+.eb-cell.on[data-k="GPE"]{ background:var(--gpe); border:1.5px solid var(--gpe-s); }
+.eb-cell.on[data-k="EPE"]{ background:var(--epe); border:1.5px solid var(--epe-s); }
+.eb-lbl{ font-weight:700; margin-top:4px; }
+.eb-sub{ font-size:.78rem; color:var(--ink-2); }
+.eb-step{ display:flex; align-items:center; gap:2px; }
+.eb-step button{ font:inherit; font-weight:700; width:28px; height:30px; border:1px solid var(--line); background:var(--panel); color:var(--accent); border-radius:7px; cursor:pointer; }
+.eb-step output{ min-width:18px; text-align:center; font-weight:700; }
+.eb-tot{ margin:8px 0 0; font-weight:700; color:var(--ink-2); text-align:center; }
+.eb-tot.ok{ color:var(--accent); }
+table.res{ border-collapse:collapse; font-size:.95rem; min-width:420px; }
+table.res th, table.res td{ border-bottom:1px solid var(--line); padding:6px 10px; text-align:left; white-space:nowrap; }
+@media (max-width:640px){ .fbdq .tray{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:700px){ .ebq{ grid-template-columns:minmax(0, 1fr); } .fbd-grid{ grid-template-columns:minmax(0, 1fr); } .eb-cell{ width:40px; } }
+@media (max-width:1023px){ .layout{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:560px){
+  .track-card{ padding:6px 6px 10px; }
+  .chart-card{ padding:12px 10px 14px; }
+  .btn.primary{ min-width:104px; }
+  .seg button{ padding:7px 9px; }
+  .controls .save{ margin-left:0; }
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Spring Oscillators</h1>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Choose a spring">
+    <button type="button" role="tab" id="tab-h" aria-controls="panel-h" aria-selected="true">Horizontal spring</button>
+    <button type="button" role="tab" id="tab-v" aria-controls="panel-v" aria-selected="false" tabindex="-1">Vertical spring</button>
+    <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">Challenge Questions</button>
+  </div>
+
+  <div id="panel-h" role="tabpanel" aria-labelledby="tab-h"></div>
+  <div id="panel-v" role="tabpanel" aria-labelledby="tab-v" hidden></div>
+  <div id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+    <div class="ch-bar">
+      <label class="sr-only" for="cSel">Challenge question</label>
+      <select class="select view-select" id="cSel"></select>
+      <span class="score" id="cScore"></span>
+      <button type="button" class="btn small ghost" id="cReset">Start over</button>
+    </div>
+    <div class="ch-main">
+      <section class="card track-card" aria-label="The spring, running on its own">
+        <div class="canvas-wrap" id="cSceneWrap"><canvas class="scene" id="cScene" role="img" aria-label="The block oscillating on its spring"></canvas></div>
+        <div class="controls">
+          <span class="inline"><span class="group-label">Speed</span>
+            <span class="seg" id="cSpeed" role="group" aria-label="Playback speed">
+              <button type="button" data-v="1" aria-pressed="false">1×</button>
+              <button type="button" data-v="0.5" aria-pressed="true">½×</button>
+              <button type="button" data-v="0.25" aria-pressed="false">¼×</button>
+            </span></span>
+          <button type="button" class="btn small" id="cReplay">Replay last swing</button>
+          <span class="clock" id="cStop"></span>
+          <span class="sizer" id="cSizer" hidden><span class="sym" id="cSzSym"></span><span>Size</span>
+            <button type="button" id="cSzDn" aria-label="Make this arrow shorter">−</button><b class="sznum" id="cSzNum"></b>
+            <button type="button" id="cSzUp" aria-label="Make this arrow longer">+</button></span>
+        </div>
+        <div class="status" id="cStatus" aria-live="polite"></div>
+      </section>
+      <section class="card chart-card" aria-label="Your answer">
+        <div id="cBody"></div>
+        <div class="ch-actions"><button type="button" class="btn primary" id="cSubmit">Submit</button></div>
+        <div class="ch-fb" id="cFb" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card work-card" aria-labelledby="workH">
+    <h2 id="workH">My work</h2>
+    <p>Your Challenge Questions points are saved here too. Press <b>Save to my work</b> under either spring to keep a run: its setup, the moment you saved, and all of its graphs. Write what you noticed, then download everything as one PDF and turn it in.</p>
+    <div class="name-row">
+      <label for="nameIn">Your name</label>
+      <input type="text" id="nameIn" class="text-in" placeholder="First and last name" autocomplete="name" maxlength="80">
+    </div>
+    <div class="redo" id="redoBox" aria-labelledby="redoH">
+      <h3 id="redoH">Finished? Redo the ones you missed</h3>
+      <p class="big" id="redoScore" aria-live="polite"></p>
+      <p id="redoInfo"></p>
+      <div class="work-actions"><button type="button" class="btn go" id="redoBtn">Redo the ones I missed</button></div>
+    </div>
+    <div class="snaps" id="snapList"></div>
+    <div class="work-actions">
+      <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+      <button type="button" class="btn ghost" id="clearBtn">Clear all</button>
+      <span id="pdfNote" role="status"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== Redo for half credit (shared H·S·I block) =====
+   A scored item is MISSED when the student checked it (or looked at the answer) but never got it right, and it hasn't been redone.
+   "Redo" wipes each missed item (answer + checks + hints), marks it redone, and a correct redo is worth HALF the item's points.
+   Each item can be redone once. Items never tried stay open for full credit. Status objects live in bag.status[key]; the student's
+   work lives in bag[data][key] (a blank is rebuilt lazily when the entry is deleted). */
+window.HSI_REDO = (() => {
+  const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+  const ptsOf = (t, v) => t && t.done === 'correct' ? (t.half ? 0.5 : 1)*(v == null ? 1 : v) : 0;
+  const isMissed = t => !!t && t.done !== 'correct' && !t.redone && (t.done === 'shown' || t.checks > 0);
+  const isWaiting = t => !!t && t.redone && !t.done;
+  const mark = t => !t ? '' : t.done === 'correct' ? (t.half ? '  ✓ (½)' : '  ✓') : t.done === 'shown' ? '  (shown)' : t.redone ? '  ↻ redo' : '';
+  const resText = (t, base) => !t ? base : t.done === 'correct' && t.half ? `Correct on redo, half credit (check ${t.at})` : t.done === 'shown' && t.redone ? 'Answer shown again on redo' : t.redone && !t.checks && !t.done ? `Reset for redo (was: ${t.first})` : base;
+  let cfg = null, armed = 0, timer = 0;
+  const $ = id => document.getElementById(id);
+  const keysOf = (bag, f) => Object.keys(bag.status || {}).filter(k => f(bag.status[k]));
+  const count = f => cfg.bags.reduce((n, b) => n + keysOf(b.bag, f).length, 0);
+  const nMissed = () => cfg.missedCount ? cfg.missedCount() : count(isMissed), nWaiting = () => cfg.waitingCount ? cfg.waitingCount() : count(isWaiting);
+  function refresh(){
+    if (!cfg || !$('redoBox')) return;
+    const m = nMissed(), w = nWaiting(), n = cfg.noun, pl = k => k === 1 ? n : n + 's', pts = cfg.points();
+    $('redoScore').textContent = `Your score: ${fmt(pts)} of ${cfg.max()} points`;
+    $('redoInfo').textContent = m ? `You checked ${m} ${pl(m)} but didn’t get ${m === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${m === 1 ? 'it' : 'them'} from a clean start and earn half credit for each one you get right. You can redo each ${n} once.`
+      : w ? `${w} ${pl(w)} ${w === 1 ? 'is' : 'are'} waiting for your redo. Find ${w === 1 ? 'it' : 'them'} in the lists at the top (marked ↻ redo). A correct redo earns half credit.`
+      : `Nothing to redo right now. Anything you haven’t tried yet is still worth full credit.`;
+    $('redoBtn').disabled = !m; if (!armed) $('redoBtn').textContent = 'Redo the ones I missed';
+  }
+  function redo(){
+    const done = [];
+    cfg.bags.forEach((b, bi) => keysOf(b.bag, isMissed).forEach(k => { const old = b.bag.status[k];
+      b.bag.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' };
+      delete b.bag[b.data || 'st'][k]; done.push({ bag:bi, key:k }); }));
+    return done;
+  }
+  function wire(c){
+    cfg = c; const b = $('redoBtn'); if (!b) return;
+    b.addEventListener('click', () => { const m = nMissed(); if (!m) return;
+      if (!armed){ armed = 1; b.textContent = `Click again to reset ${m} ${m === 1 ? cfg.noun : cfg.noun + 's'}`; clearTimeout(timer); timer = setTimeout(() => { armed = 0; refresh(); }, 5000); return; }
+      armed = 0; clearTimeout(timer); const list = cfg.doRedo ? cfg.doRedo() : redo(); cfg.onRedo(list); refresh();
+      $('redoInfo').textContent = `${list.length} ${list.length === 1 ? cfg.noun + ' was' : cfg.noun + 's were'} reset. ${list.length === 1 ? 'It is' : 'They are'} marked ↻ redo in the lists at the top.`; });
+    refresh();
+  }
+  return { fmt, ptsOf, isMissed, isWaiting, mark, resText, wire, refresh, redo, count:f => cfg ? count(f) : 0 };
+})();
+</script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const G = 9.8, MINUS = '−', L0V = 0.25, VDOWN = 0.30, HMAX = 0.40, SEQMAX = 0.98;
+const FONT = "'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif";
+const OBJ = { block:'Block', spring:'Spring', table:'Table', wall:'Wall', earth:'Earth', air:'Air', support:'Support' };
+const OBJS = { h:['block', 'spring', 'table', 'wall', 'earth'], v:['block', 'spring', 'earth', 'air', 'support'] };
+const KNAME = { h:'Horizontal spring', v:'Vertical spring' };
+const VIEWS = { motion:'Motion graphs', force:'Force and acceleration graphs', ebar:'Energy bar graphs', egraph:'Energy vs. time and position graphs' };
+const DEF = { h:{ m:1, k:40, x0:0.20, fric:false, mu:0.10, damp:false, b:0.4 }, v:{ m:1, k:40, x0:-0.15, fric:false, mu:0.10, damp:false, b:0.4 } };
+const WINS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30];
+const KEY = 'hsi-spring-oscillators';
+const TITLE = 'Spring Oscillators';
+
+/* ---------- colours (read from the page's tokens, so light and dark both work) ---------- */
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  C = {};
+  ['paper', 'panel', 'panel-2', 'ink', 'ink-2', 'line', 'grid', 'grid-strong', 'accent', 'accent-soft', 'block', 'block-2', 'block-ink', 'coil',
+   'wood', 'wood-2', 'wood-3', 'ruler', 'ruler-ink', 'wall', 'wall-2', 'floor', 'rough', 'vel', 'f-spring', 'f-grav', 'f-normal', 'f-fric', 'f-hand', 'f-net',
+   'ke', 'ke-s', 'gpe', 'gpe-s', 'epe', 'epe-s', 'du', 'du-s', 'work', 'work-s', 'q-g', 'q-n', 'q-f', 'q-a', 'q-t', 'q-s', 'q-ink'].forEach(n => { C[n.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = g('--' + n); });
+}
+
+/* ---------- numbers ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fmt(v, dp){
+  dp = dp == null ? 2 : dp;
+  if (!isFinite(v)) return '—';
+  const s = Math.abs(v).toFixed(dp);
+  if (+s === 0) return (0).toFixed(dp);
+  return (v < 0 ? MINUS : '') + s;
+}
+function fmtS(v, dp){ const s = fmt(v, dp); return s[0] === MINUS || +s === 0 ? s : '+' + s; }
+function fmtE(v){ return fmt(v, Math.abs(v) >= 10 ? 1 : 2); }
+function niceStep(x){
+  if (!(x > 0)) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(x))), f = x/e;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10)*e;
+}
+function tickDp(step){ let dp = 0; while (dp < 4 && Math.abs(Math.round(step*10**dp) - step*10**dp) > 1e-6) dp++; return dp; }
+function symRange(m){ m = Math.max(m, 1e-6); const st = niceStep(m/2), M = Math.ceil(m*1.08/st - 1e-9)*st; return [-M, M]; }
+function spanRange(lo, hi){
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  const st = niceStep((hi - lo)/5 || 1);
+  return [Math.floor((lo - 0.05*(hi - lo))/st - 1e-9)*st, Math.ceil((hi + 0.05*(hi - lo))/st + 1e-9)*st];
+}
+function eRange(E){ E = Math.max(E, 1e-4); const st = niceStep(E/4); return [0, Math.ceil(E*1.06/st - 1e-9)*st]; }
+
+/* ---------- canvas helpers ---------- */
+const font = (s, b, it) => `${it ? 'italic ' : ''}${b ? '700' : '400'} ${s}px ${FONT}`;
+// parts: [{ t, b, it, sub, col }]
+function drawRich(ctx, parts, x, y, align, color, size, halo){
+  let w = 0;
+  const ms = parts.map(p => { const s = p.sub ? size*0.72 : size; ctx.font = font(s, p.b, p.it); const mw = ctx.measureText(p.t).width; w += mw; return { p, s, mw }; });
+  let cx = align === 'right' ? x - w : align === 'center' ? x - w/2 : x;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (const m of ms){
+    ctx.font = font(m.s, m.p.b, m.p.it);
+    const yy = y + (m.p.sub ? size*0.3 : 0);
+    if (halo){ ctx.lineWidth = 4; ctx.strokeStyle = halo; ctx.lineJoin = 'round'; ctx.strokeText(m.p.t, cx, yy); }
+    ctx.fillStyle = m.p.col || color; ctx.fillText(m.p.t, cx, yy);
+    cx += m.mw;
+  }
+  return w;
+}
+function text(ctx, s, x, y, align, color, size, bold, halo){ return drawRich(ctx, [{ t:s, b:bold }], x, y, align, color, size, halo); }
+function rr(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+// a force or velocity arrow; returns false when it is too short to draw
+function arrow(ctx, x1, y1, x2, y2, col, o){
+  o = o || {};
+  const lw = o.w || 4, len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 3) return false;
+  const hl = Math.min(o.head || 14, len*0.65), hw = o.hw || 7.5;
+  const ux = (x2 - x1)/len, uy = (y2 - y1)/len, bx = x2 - ux*hl, by = y2 - uy*hl;
+  const head = () => { ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(bx - uy*hw, by + ux*hw); ctx.lineTo(bx + uy*hw, by - ux*hw); ctx.closePath(); };
+  ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  if (o.halo){
+    ctx.strokeStyle = o.halo; ctx.lineWidth = lw + 4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+    head(); ctx.lineWidth = 3.5; ctx.stroke();
+  }
+  ctx.strokeStyle = col; ctx.lineWidth = lw; if (o.dash) ctx.setLineDash(o.dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+  head(); ctx.fillStyle = col; ctx.fill();
+  ctx.restore();
+  return true;
+}
+function coil(ctx, x1, y1, x2, y2, n, amp, col){
+  const len = Math.max(1, Math.hypot(x2 - x1, y2 - y1)), ux = (x2 - x1)/len, uy = (y2 - y1)/len, nx = -uy, ny = ux;
+  const lead = Math.min(9, len*0.12), a = lead, b = len - lead, N = n*2;
+  const path = () => {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + ux*a, y1 + uy*a);
+    for (let i = 1; i < N; i++){ const s = a + (b - a)*i/N, sd = i % 2 ? 1 : -1; ctx.lineTo(x1 + ux*s + nx*amp*sd, y1 + uy*s + ny*amp*sd); }
+    ctx.lineTo(x1 + ux*b, y1 + uy*b); ctx.lineTo(x2, y2);
+  };
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  path(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+  ctx.globalAlpha = 0.45; path(); ctx.strokeStyle = C.panel; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+}
+function dashedBox(ctx, x, y, w, h){
+  ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; rr(ctx, x, y, w, h, 8); ctx.stroke(); ctx.restore();
+}
+function hline(ctx, x1, x2, y, col, dash, lw){
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw || 1.4; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, Math.round(y) + 0.5); ctx.lineTo(x2, Math.round(y) + 0.5); ctx.stroke(); ctx.restore();
+}
+const F = (sub, extra) => [{ t:'F', it:true, b:true }, { t:sub, sub:true, b:true }].concat(extra || []);
+
+/* ---------- physics ----------
+   Horizontal: x = position of the block's center, 0 at equilibrium, + to the right. Released from rest at x0.
+     No friction: x = x0 cos(wt). Kinetic friction (mu): each half swing is SHM about a center shifted by d = mu m g / k
+     toward the start side; the block stops for good once |x| <= d at a turning point (static friction holds it).
+   Vertical: y = displacement of the block from equilibrium, + up. The spring is stretched seq = mg/k at equilibrium.
+     Damping is a drag force -b v (air resistance): y = y0 e^(-gt)(cos wd t + (g/wd) sin wd t).
+     GPE = 0 at the lowest point of the motion, y = -|y0|. EPE = 1/2 k (stretch from the spring's natural length)^2. */
+function makePlan(kind, P){
+  const m = P.m, k = P.k, w = Math.sqrt(k/m), T = 2*Math.PI/w, x0 = P.x0;
+  const p = { kind, m, k, w, T, x0, tStop:Infinity, fr:false, dp:false, mu:0, b:0, d:0, seq:0, yLow:0, gam:0, wd:w };
+  if (kind === 'h'){
+    p.fr = !!P.fric; p.mu = p.fr ? P.mu : 0; p.d = p.mu*m*G/k;
+    if (p.fr){
+      const segs = []; let xs = x0, t0 = 0;
+      while (Math.abs(xs) > p.d + 1e-9 && segs.length < 4000){ const c = Math.sign(xs)*p.d; segs.push({ t0, xs, c }); xs = 2*c - xs; t0 += Math.PI/w; }
+      p.segs = segs; p.tStop = t0; p.xStop = xs;
+    }
+  } else {
+    p.dp = !!P.damp; p.b = p.dp ? P.b : 0; p.seq = m*G/k; p.yLow = -Math.abs(x0);
+    p.gam = p.b/(2*m); p.wd = Math.sqrt(Math.max(1e-9, w*w - p.gam*p.gam));
+    if (p.dp){ const env = Math.abs(x0)*w/p.wd; p.tStop = env > 0.0015 ? Math.log(env/0.0015)/p.gam : 0; }
+  }
+  const s0 = stateAt(p, 0);
+  p.E0 = s0.KE + s0.GPE + s0.EPE; p.Etot = Math.max(p.E0, 0.02);
+  p.tWin = WINS.find(v => v >= 3.5*T) || 30;
+  const tS = isFinite(p.tStop) ? Math.min(1.5*T, Math.max(p.tStop, 1e-3)) : 1.5*T;
+  let xm = 0, vm = 0, am = 0, flo = 0, fhi = 0;
+  for (let i = 0; i <= 480; i++){
+    const s = stateAt(p, tS*i/480);
+    xm = Math.max(xm, Math.abs(s.x)); vm = Math.max(vm, Math.abs(s.v)); am = Math.max(am, Math.abs(s.a));
+    for (const key of forceKeys(p)){ const f = key === 'net' ? s.net : s.F[key]; flo = Math.min(flo, f); fhi = Math.max(fhi, f); }
+  }
+  p.xm = Math.max(xm, 0.02); p.vm = Math.max(vm, 0.05); p.am = Math.max(am, 0.1);
+  p.flo = Math.min(flo, -0.2); p.fhi = Math.max(fhi, 0.2);
+  p.FRef = kind === 'h' ? Math.max(k*HMAX, m*G) : m*G + k*VDOWN;   // force-arrow scale: fixed for each mass and spring
+  p.vRef = (kind === 'h' ? HMAX : VDOWN)*w;                         // velocity-arrow scale
+  return p;
+}
+function forceKeys(p){ return p.kind === 'h' ? ['spring'].concat(p.fr ? ['fric'] : [], ['net']) : ['spring', 'grav'].concat(p.dp ? ['air'] : [], ['net']); }
+function stateAt(p, t){
+  const m = p.m, k = p.k, w = p.w;
+  if (p.kind === 'h'){
+    let x, v, Ff = 0;
+    if (p.fr){
+      if (t >= p.tStop){ x = p.xStop; v = 0; Ff = k*x; }       // stuck: static friction balances the spring
+      else {
+        const sg = p.segs[Math.min(p.segs.length - 1, Math.floor(t*w/Math.PI))], tau = t - sg.t0, A = sg.xs - sg.c;
+        x = sg.c + A*Math.cos(w*tau); v = -A*w*Math.sin(w*tau); Ff = Math.sign(sg.xs)*p.mu*m*G;
+      }
+    } else { x = p.x0*Math.cos(w*t); v = -p.x0*w*Math.sin(w*t); }
+    const Fs = -k*x, net = Fs + Ff, KE = 0.5*m*v*v, EPE = 0.5*k*x*x;
+    return { x, v, a:net/m, net, F:{ spring:Fs, fric:Ff, grav:-m*G, normal:m*G, air:0, hand:0 }, KE, GPE:0, EPE,
+      dU:p.E0 == null ? 0 : Math.max(0, p.E0 - KE - EPE) };
+  }
+  let y, v;
+  if (p.dp){
+    const e = Math.exp(-p.gam*t), c = Math.cos(p.wd*t), s = Math.sin(p.wd*t);
+    y = p.x0*e*(c + p.gam/p.wd*s); v = -p.x0*(w*w/p.wd)*e*s;
+  } else { y = p.x0*Math.cos(w*t); v = -p.x0*w*Math.sin(w*t); }
+  const Fs = k*(p.seq - y), Fg = -m*G, Fa = -p.b*v, net = Fs + Fg + Fa;
+  const KE = 0.5*m*v*v, GPE = Math.max(0, m*G*(y - p.yLow)), EPE = 0.5*k*(p.seq - y)**2;
+  return { x:y, v, a:net/m, net, F:{ spring:Fs, grav:Fg, air:Fa, fric:0, normal:0, hand:0 }, KE, GPE, EPE,
+    dU:p.E0 == null ? 0 : Math.max(0, p.E0 - KE - GPE - EPE) };
+}
+// the block held still at its start position by a hand
+function heldState(p){
+  const s = stateAt(p, 0), F = Object.assign({}, s.F);
+  if (p.kind === 'h'){ F.fric = 0; F.hand = -F.spring; } else { F.air = 0; F.hand = -(F.spring + F.grav); }
+  return Object.assign({}, s, { v:0, a:0, net:0, F, held:true, dU:0 });
+}
+const isLive = M => M.mode === 'run' || M.mode === 'paused' || M.mode === 'done';
+const curState = M => isLive(M) ? stateAt(M.p, M.t) : heldState(M.p);
+const initState = M => isLive(M) ? stateAt(M.p, 0) : heldState(M.p);
+
+/* Energy account for the chosen system (the block is always inside).
+   Stores: KE (block), GPE (block + Earth), EPE (spring), internal energy from rubbing (block + table, or block + air).
+   An object left outside that pushes or pulls on the system along its motion does work instead. */
+function account(M, s0, s){
+  const kind = M.kind, p = M.p, has = o => M.sys.has(o), rub = kind === 'h' ? 'table' : 'air', diss = kind === 'h' ? p.fr : p.dp;
+  const inc = { KE:true, GPE:has('earth'), EPE:has('spring'), dU:has(rub) };
+  const work = [], zero = [];
+  if (!has('spring')) work.push({ who:'spring', W:s0.EPE - s.EPE });
+  if (!has('earth')){ if (kind === 'v') work.push({ who:'earth', W:s0.GPE - s.GPE }); else zero.push('earth'); }
+  if (!has(rub)){ if (diss) work.push({ who:rub, W:-s.dU }); else zero.push(rub); }
+  const fixed = kind === 'h' ? 'wall' : 'support';
+  if (!has(fixed)) zero.push(fixed);
+  const i = { KE:s0.KE, GPE:inc.GPE ? s0.GPE : 0, EPE:inc.EPE ? s0.EPE : 0 };
+  const f = { KE:s.KE, GPE:inc.GPE ? s.GPE : 0, EPE:inc.EPE ? s.EPE : 0, dU:inc.dU ? s.dU : 0 };
+  const Wsum = work.reduce((a, w) => a + w.W, 0);
+  return { inc, work, zero, i, f, left:i.KE + i.GPE + i.EPE + Wsum, right:f.KE + f.GPE + f.EPE + f.dU };
+}
+const ZERO_WHY = {
+  wall:'the wall (it doesn’t move)', support:'the support (it doesn’t move)',
+  earth:'Earth (its pull is at right angles to the motion)',
+  table:'the table (no friction, and its push is at right angles to the motion)',
+  air:'the air (damping is off)'
+};
+
+/* ---------- scene: horizontal spring on a table with a ruler built in ---------- */
+function hGeom(W, H){
+  const pad = 8, L = -0.80, R = 0.60, ppm = (W - 2*pad)/(R - L);
+  const X = x => pad + (x - L)*ppm;
+  const topY = Math.round(H*0.62), slabH = 32, floorY = H - 16;
+  const bh = Math.round(clamp(0.09*ppm, 30, 54)), bw = 0.16*ppm;
+  return { pad, L, R, ppm, X, topY, slabH, floorY, bh, bw, wallX:X(-0.68), cy:topY - bh/2, Lmax:Math.max(50, Math.min(120, topY - bh/2 - 34)) };
+}
+function drawSceneH(ctx, W, H, M){
+  const g = hGeom(W, H), p = M.p, st = curState(M), X = g.X, sys = M.sys, energy = M.view === 'ebar' || M.view === 'egraph';
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.panel2; ctx.fillRect(0, 0, W, H);
+  // floor (Earth)
+  ctx.fillStyle = C.floor; ctx.fillRect(0, g.floorY, W, H - g.floorY);
+  // table legs and slab
+  const legW = Math.max(10, 0.03*g.ppm), tL = X(-0.80), tR = X(0.60);
+  ctx.fillStyle = C.wood2;
+  [X(-0.74), X(0.54) - legW].forEach(lx => ctx.fillRect(lx, g.topY + g.slabH, legW, g.floorY - g.topY - g.slabH));
+  ctx.fillStyle = C.wood; ctx.fillRect(tL, g.topY, tR - tL, g.slabH);
+  ctx.fillStyle = C.wood3; ctx.fillRect(tL, g.topY, tR - tL, 4);
+  // friction: a rough strip along the top of the table
+  if (p.fr){
+    ctx.fillStyle = C.rough; ctx.globalAlpha = 0.55;
+    for (let x = X(-0.66); x < X(0.58); x += 3){ const h = 1.5 + ((x*7.3) % 2.2); ctx.fillRect(x, g.topY - h + 1.5, 1.8, h); }
+    ctx.globalAlpha = 1;
+  }
+  // the ruler built into the front of the table: 0 at equilibrium
+  const rT = g.topY + 6, rH = g.slabH - 10, r0 = X(-0.50), r1 = X(0.55);
+  ctx.fillStyle = C.ruler; ctx.fillRect(r0, rT, r1 - r0, rH);
+  ctx.strokeStyle = C.rulerInk; ctx.lineWidth = 1; ctx.strokeRect(r0 + .5, rT + .5, r1 - r0 - 1, rH - 1);
+  const fine = g.ppm*0.01 >= 3.5;
+  ctx.beginPath();
+  for (let i = -50; i <= 55; i++){
+    if (!fine && i % 5) continue;
+    const x = Math.round(X(i/100)) + .5, len = i % 10 === 0 ? rH*0.5 : i % 5 === 0 ? rH*0.32 : rH*0.18;
+    ctx.moveTo(x, rT); ctx.lineTo(x, rT + len);
+  }
+  ctx.strokeStyle = C.rulerInk; ctx.stroke();
+  for (let i = -4; i <= 5; i++){
+    if (i === 5){ text(ctx, 'm', X(0.5) + 4, rT + rH - 3, 'left', C.rulerInk, 11); continue; }
+    const s = i === 0 ? '0' : (i < 0 ? MINUS : '') + '0.' + Math.abs(i);
+    if (g.ppm < 330 && i % 2) continue;
+    text(ctx, s, X(i/10), rT + rH - 3, 'center', C.rulerInk, 11, i === 0);
+  }
+  // equilibrium mark
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.gridStrong; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(Math.round(X(0)) + .5, g.topY - g.bh - 30); ctx.lineTo(Math.round(X(0)) + .5, g.topY); ctx.stroke(); ctx.restore();
+  // wall
+  const wallH = Math.max(g.bh*1.9, 66), wl = X(-0.80);
+  ctx.fillStyle = C.wall; ctx.fillRect(wl, g.topY - wallH, g.wallX - wl, wallH);
+  ctx.save(); ctx.beginPath(); ctx.rect(wl, g.topY - wallH, g.wallX - wl, wallH); ctx.clip();
+  ctx.strokeStyle = C.wall2; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let k = -wallH; k < g.wallX - wl + wallH; k += 9){ ctx.moveTo(wl + k, g.topY); ctx.lineTo(wl + k + wallH, g.topY - wallH); }
+  ctx.stroke(); ctx.restore();
+  ctx.fillStyle = C.wall2; ctx.fillRect(g.wallX - 3, g.topY - wallH, 3, wallH);
+  // spring
+  const x = st.x, bl = X(x) - g.bw/2, bt = g.topY - g.bh, amp = clamp(g.bh*0.28, 7, 13);
+  coil(ctx, g.wallX, g.cy, bl, g.cy, 13, amp, C.coil);
+  // block
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(bl + 3, g.topY - 3, g.bw - 2, 3);
+  ctx.fillStyle = C.block; rr(ctx, bl, bt, g.bw, g.bh, 5); ctx.fill();
+  ctx.strokeStyle = C.block2; ctx.lineWidth = 1.5; ctx.stroke();
+  if (g.bw >= 80) text(ctx, fmt(p.m, 2).replace(/0$/, '') + ' kg', bl + 6, bt + 15, 'left', C.blockInk, 12, true);
+  // pointer on the ruler
+  ctx.fillStyle = C.block; ctx.beginPath(); ctx.moveTo(X(x), rT + 1); ctx.lineTo(X(x) - 6, rT - 7 + 2); ctx.lineTo(X(x) + 6, rT - 7 + 2); ctx.closePath(); ctx.fill();
+  // which objects are in the system
+  if (energy){
+    const lab = (o, x, y, al) => text(ctx, OBJ[o].toLowerCase() + (sys.has(o) ? ' ✓' : ''), x, y, al || 'center', sys.has(o) ? C.accent : C.ink2, 12, sys.has(o), C.panel2);
+    dashedBox(ctx, bl - 5, bt - 5, g.bw + 10, g.bh + 10);
+    if (sys.has('spring')) dashedBox(ctx, g.wallX + 2, g.cy - amp - 7, Math.max(8, bl - g.wallX - 6), 2*amp + 14);
+    if (sys.has('wall')) dashedBox(ctx, wl - 2 + 6, g.topY - wallH - 5, g.wallX - wl + 4 - 6, wallH + 5);
+    if (sys.has('table')) dashedBox(ctx, tL + 2, g.topY - 1, tR - tL - 4, g.floorY - g.topY - 3);
+    if (sys.has('earth')) dashedBox(ctx, 4, g.floorY + 2, W - 8, H - g.floorY - 4);
+    lab('wall', (wl + g.wallX)/2 + 3, g.topY - wallH - 9);
+    lab('spring', (g.wallX + bl)/2, g.cy - amp - 12);
+    lab('table', X(0.12), g.topY + g.slabH + 16);
+    lab('earth', 12, g.floorY + 12.5, 'left');
+  }
+  // arrows on the block
+  const sc = g.Lmax/p.FRef, cx = X(x), cy = g.cy, o = M.opt, live = isLive(M), halo = C.panel;
+  const lblH = (parts, x2, y, dir, col) => drawRich(ctx, parts, x2 + (dir > 0 ? 7 : -7), y + 5, dir > 0 ? 'left' : 'right', col, 14, halo);
+  if (o.vel && live){
+    const sv = Math.min(140, W*0.2)/p.vRef, yv = bt - 16, x2 = cx + st.v*sv;
+    if (arrow(ctx, cx, yv, x2, yv, C.vel, { w:4, halo })) drawRich(ctx, [{ t:'v', it:true, b:true }], x2 + (st.v > 0 ? 7 : -7), yv + 5, st.v > 0 ? 'left' : 'right', C.vel, 15, halo);
+  }
+  if (o.forces){
+    if (o.vert){
+      const ln = st.F.normal*sc;
+      if (arrow(ctx, cx, cy, cx, cy - ln, C.fNormal, { w:3.5, halo })) drawRich(ctx, F('normal'), cx + 7, cy - ln + 10, 'left', C.fNormal, 14, halo);
+      if (arrow(ctx, cx, cy, cx, cy + ln, C.fGrav, { w:3.5, halo })) drawRich(ctx, F('gravity'), cx + 7, cy + ln - 2, 'left', C.fGrav, 14, halo);
+    }
+    const fs = st.F.spring*sc;
+    if (arrow(ctx, cx, cy, cx + fs, cy, C.fSpring, { w:4, halo })) lblH(F('spring'), cx + fs, cy - 9, Math.sign(fs), C.fSpring);
+    if (p.fr && live){ const ff = st.F.fric*sc, fy = g.topY - 5; if (arrow(ctx, cx, fy, cx + ff, fy, C.fFric, { w:3.5, halo })) lblH(F('friction'), cx + ff, fy + 4, Math.sign(ff), C.fFric); }
+    if (!live){ const fh = st.F.hand*sc, hy = cy + 8; if (arrow(ctx, cx, hy, cx + fh, hy, C.fHand, { w:3.5, halo })) lblH(F('hand'), cx + fh, hy + 6, Math.sign(fh), C.fHand); }
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 2*Math.PI); ctx.fill();
+  }
+  if (o.net && live){
+    const fn = st.net*sc, yn = bt - 40;
+    if (arrow(ctx, cx, yn, cx + fn, yn, C.fNet, { w:3.5, dash:[7, 4], halo })) lblH(F('net'), cx + fn, yn, Math.sign(fn), C.fNet);
+    else text(ctx, 'net force = 0', cx, yn + 4, 'center', C.fNet, 13, true, halo);
+  }
+  return { x:bl, y:bt, w:g.bw, h:g.bh };
+}
+
+/* ---------- scene: vertical spring hanging from a support, with a meter stick ---------- */
+// The scale is fixed (pixels per meter), so a heavier block or softer spring visibly hangs lower; the canvas grows to fit.
+// side = true puts the spring next to the meter stick at the left, leaving the right side free (challenge graphs and diagrams)
+function vGeom(W, p, side){
+  const beamY = 26, bh = 46, bw = 72, ppm = W < 520 ? 230 : 260, Lmax = 130;
+  const bottomRoom = clamp(p.m*G*Lmax/p.FRef - bh/2 + 30, 56, 130);
+  const H = Math.round(beamY + (L0V + p.seq + VDOWN)*ppm + bh + bottomRoom);
+  const rulerW = 38, cx = side ? 8 + rulerW + 26 + bw/2 : Math.round(W*0.5 + Math.min(30, W*0.04));
+  const eqC = beamY + (L0V + p.seq)*ppm + bh/2, Y = y => eqC - y*ppm;
+  const rulerX = side ? 8 : Math.max(8, cx - bw/2 - 92 - rulerW);
+  return { beamY, bh, bw, ppm, cx, eqC, Y, rulerX, rulerW, H, floorY:H - 16, Lmax };
+}
+function drawSceneV(ctx, W, H, M){
+  const p = M.p, g = vGeom(W, p, M.side), st = curState(M), sys = M.sys, energy = M.view === 'ebar' || M.view === 'egraph', Y = g.Y, cx = g.cx;
+  g.floorY = H - 16;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.panel2; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.floor; ctx.fillRect(0, g.floorY, W, H - g.floorY);
+  // support beam
+  ctx.fillStyle = C.wall; ctx.fillRect(0, 0, W, g.beamY - 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, g.beamY - 6); ctx.clip(); ctx.strokeStyle = C.wall2; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let k = -40; k < W + 40; k += 10){ ctx.moveTo(k, g.beamY - 6); ctx.lineTo(k + 20, 0); } ctx.stroke(); ctx.restore();
+  ctx.fillStyle = C.wall2; ctx.fillRect(0, g.beamY - 7, W, 2.5);
+  ctx.fillStyle = C.wall2; rr(ctx, cx - 9, g.beamY - 6, 18, 7, 2); ctx.fill();
+  // reference lines
+  const right = M.side ? cx + g.bw/2 + 16 : W - 10, left = g.rulerX + g.rulerW + 4;
+  hline(ctx, left, right, Y(0), C.accent, [7, 5], 1.5);
+  if (!M.side) text(ctx, 'equilibrium (y = 0)', right, Y(0) + 16, 'right', C.accent, 12.5, true, C.panel2);
+  hline(ctx, left, right, Y(p.seq), C.gridStrong, [3, 4], 1.3);
+  if (!M.side) text(ctx, 'spring unstretched', left + 2, Y(p.seq) - 6, 'left', C.ink2, 12, false, C.panel2);
+  if (energy || M.gpeLine){
+    hline(ctx, left, right, Y(p.yLow) + g.bh/2, C.gpeS, [2, 4], 1.5);
+    text(ctx, 'GPE = 0 (block at its lowest)', right, Y(p.yLow) + g.bh/2 + 15, 'right', C.gpeS, 12, true, C.panel2);
+  }
+  // meter stick, zeroed at equilibrium (+ up)
+  const rTop = Math.max(g.beamY + 4, Y(0.42)), rBot = Math.min(g.floorY - 6, Y(-0.42));
+  ctx.fillStyle = C.ruler; ctx.fillRect(g.rulerX, rTop, g.rulerW, rBot - rTop);
+  ctx.strokeStyle = C.rulerInk; ctx.lineWidth = 1; ctx.strokeRect(g.rulerX + .5, rTop + .5, g.rulerW - 1, rBot - rTop - 1);
+  ctx.beginPath();
+  for (let i = -42; i <= 42; i++){
+    const y = Math.round(Y(i/100)) + .5; if (y < rTop + 2 || y > rBot - 2) continue;
+    if (g.ppm*0.01 < 3.5 && i % 5) continue;
+    const len = i % 10 === 0 ? 10 : i % 5 === 0 ? 7 : 4;
+    ctx.moveTo(g.rulerX + g.rulerW, y); ctx.lineTo(g.rulerX + g.rulerW - len, y);
+  }
+  ctx.strokeStyle = C.rulerInk; ctx.stroke();
+  for (let i = -4; i <= 4; i++){
+    const y = Y(i/10); if (y < rTop + 8 || y > rBot - 6) continue;
+    text(ctx, i === 0 ? '0' : (i < 0 ? MINUS : '+') + '0.' + Math.abs(i), g.rulerX + 2, y + 4, 'left', C.rulerInk, 10.5, i === 0);
+  }
+  text(ctx, 'y (m), + up', g.rulerX, rTop - 6 > g.beamY + 6 ? rTop - 6 : rBot + 14, 'left', C.ink2, 12);
+  // spring and block
+  const cyc = Y(st.x), top = cyc - g.bh/2, bl = cx - g.bw/2;
+  coil(ctx, cx, g.beamY - 1, cx, top - 4, 15, 13, C.coil);
+  ctx.strokeStyle = C.coil; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, top - 5); ctx.lineTo(cx, top + 1); ctx.stroke();
+  ctx.fillStyle = C.block; rr(ctx, bl, top, g.bw, g.bh, 6); ctx.fill(); ctx.strokeStyle = C.block2; ctx.lineWidth = 1.5; ctx.stroke();
+  text(ctx, fmt(p.m, 2).replace(/0$/, '') + ' kg', cx, top + 16, 'center', C.blockInk, 12.5, true);
+  // pointer on the meter stick
+  ctx.fillStyle = C.block; ctx.beginPath(); ctx.moveTo(g.rulerX + g.rulerW + 1, cyc); ctx.lineTo(g.rulerX + g.rulerW + 9, cyc - 6); ctx.lineTo(g.rulerX + g.rulerW + 9, cyc + 6); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.globalAlpha = 0.35; hline(ctx, g.rulerX + g.rulerW + 9, bl - 2, cyc, C.block, [2, 3], 1.2); ctx.restore();
+  if (!M.side) text(ctx, 'g = 9.8 N/kg', W - 10, g.floorY - 8, 'right', C.ink2, 12);
+  const sv = 95/p.vRef;
+  // air: streaks behind the moving block when damping is on
+  if (p.dp && isLive(M) && Math.abs(st.v) > 0.02){
+    const sy = Math.sign(st.v), L = Math.min(34, Math.abs(st.v)/p.vRef*60 + 6);   // streaks trail behind the motion
+    ctx.save(); ctx.globalAlpha = 0.4; ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.5; ctx.beginPath();
+    [-26, 0, 26].forEach(dx => { if (dx === 0 && sy < 0) return; const y0 = sy > 0 ? top + g.bh + 4 : top - 4; ctx.moveTo(cx + dx, y0); ctx.lineTo(cx + dx, y0 + sy*L); });
+    ctx.stroke(); ctx.restore();
+  }
+  if (energy){
+    const lab = (o, x, y, al) => text(ctx, OBJ[o].toLowerCase() + (sys.has(o) ? ' ✓' : ''), x, y, al || 'left', sys.has(o) ? C.accent : C.ink2, 12, sys.has(o), C.panel2);
+    dashedBox(ctx, bl - 5, top - 5, g.bw + 10, g.bh + 10);
+    if (sys.has('spring')) dashedBox(ctx, cx - 20, g.beamY + 1, 40, Math.max(10, top - g.beamY - 6));
+    if (sys.has('support')) dashedBox(ctx, 3, 2, W - 6, g.beamY - 4);
+    if (sys.has('earth')) dashedBox(ctx, 4, g.floorY + 2, W - 8, H - g.floorY - 4);
+    const ax = W - 52, ay = g.beamY + 32;
+    ctx.save(); ctx.strokeStyle = C.ink2; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let i = 0; i < 3; i++){ ctx.moveTo(ax - 4, ay - 8 + i*7); ctx.bezierCurveTo(ax + 6, ay - 13 + i*7, ax + 14, ay - 3 + i*7, ax + 24, ay - 8 + i*7); }
+    ctx.stroke(); ctx.restore();
+    lab('air', ax - 2, ay + 22);
+    if (sys.has('air')) dashedBox(ctx, ax - 12, ay - 18, 52, 46);
+    lab('support', 12, g.beamY + 15, 'left');
+    lab('spring', cx - 22, g.beamY + Math.max(16, (top - g.beamY)/2), 'right');
+    lab('earth', 12, g.floorY + 12.5);
+  }
+  // arrows
+  const sc = g.Lmax/p.FRef, o = M.opt, live = isLive(M), halo = C.panel;
+  const lblV = (parts, x, yEnd, side, col, up) => drawRich(ctx, parts, x + side*8, yEnd + (up ? 12 : -2), side > 0 ? 'left' : 'right', col, 14, halo);
+  if (o.vel && live){
+    const xv = bl - 22, y2 = cyc - st.v*sv;
+    if (arrow(ctx, xv, cyc, xv, y2, C.vel, { w:4, halo })) drawRich(ctx, [{ t:'v', it:true, b:true }], xv - 8, y2 + (st.v > 0 ? 12 : -2), 'right', C.vel, 15, halo);
+  }
+  if (o.forces){
+    const fs = st.F.spring*sc, xs = cx + 24;
+    if (arrow(ctx, xs, top, xs, top - fs, C.fSpring, { w:4, halo })) lblV(F('spring'), xs, top - fs, 1, C.fSpring, fs > 0);
+    const fg = st.F.grav*sc;
+    if (arrow(ctx, cx, cyc, cx, cyc - fg, C.fGrav, { w:4, halo })) lblV(F('gravity'), cx, cyc - fg, 1, C.fGrav, false);
+    if (p.dp && live){ const fa = st.F.air*sc, xa = cx - 20; if (arrow(ctx, xa, cyc, xa, cyc - fa, C.fFric, { w:3.5, halo })) lblV(F('air'), xa, cyc - fa, -1, C.fFric, fa > 0); }
+    if (!live){ const fh = st.F.hand*sc, xh = cx - 20; if (arrow(ctx, xh, cyc, xh, cyc - fh, C.fHand, { w:3.5, halo })) lblV(F('hand'), xh, cyc - fh, -1, C.fHand, fh > 0); }
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cyc, 3, 0, 2*Math.PI); ctx.fill();
+  }
+  if (o.net && live){
+    const fn = st.net*sc, xn = bl + g.bw + 16;
+    if (arrow(ctx, xn, cyc, xn, cyc - fn, C.fNet, { w:3.5, dash:[7, 4], halo })) lblV(F('net'), xn, cyc - fn, 1, C.fNet, fn > 0);
+    else text(ctx, 'net force = 0', xn, cyc + 4, 'left', C.fNet, 13, true, halo);
+  }
+  return { x:bl, y:top, w:g.bw, h:g.bh };
+}
+const drawScene = (ctx, W, H, M) => M.kind === 'h' ? drawSceneH(ctx, W, H, M) : drawSceneV(ctx, W, H, M);
+const sceneHeight = (kind, W, p) => kind === 'h' ? Math.round(clamp(W*0.40, 230, 320)) : vGeom(W, p).H;
+
+/* ---------- graphs ---------- */
+function graphLayout(W){
+  if (W >= 600){ const gap = 16, pw = (W - gap)/2, ph = Math.round(clamp(W*0.33, 260, 330)); return { W, H:ph, panels:[{ x:0, y:0, w:pw, h:ph }, { x:pw + gap, y:0, w:pw, h:ph }] }; }
+  const ph = 250, gap = 12;
+  return { W, H:2*ph + gap, panels:[{ x:0, y:0, w:W, h:ph }, { x:0, y:ph + gap, w:W, h:ph }] };
+}
+const chartLayout = (view, W) => view === 'ebar' ? { W:Math.max(W, 620), H:440 } : graphLayout(W);
+function drawPanel(ctx, pan, o){
+  ctx.fillStyle = C.panel2; rr(ctx, pan.x + .5, pan.y + .5, pan.w - 1, pan.h - 1, 10); ctx.fill();
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+  text(ctx, o.title, pan.x + 14, pan.y + 24, 'left', C.ink, 16, true);
+  if (o.sub) text(ctx, o.sub, pan.x + 14, pan.y + 42, 'left', C.ink2, 12.5);
+  const l = pan.x + 54, r = pan.x + pan.w - 18, t = pan.y + 66, b = pan.y + pan.h - 42;
+  const X = v => l + (v - o.xa)/(o.xb - o.xa)*(r - l), Y = v => b - (v - o.lo)/(o.hi - o.lo)*(b - t);
+  const ys = niceStep((o.hi - o.lo)/5), xs = niceStep((o.xb - o.xa)/(pan.w < 400 ? 4 : 6));
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let v = Math.ceil(o.lo/ys - 1e-9)*ys; v <= o.hi + 1e-9; v += ys){ const y = Math.round(Y(v)) + .5; ctx.moveTo(l, y); ctx.lineTo(r, y); }
+  for (let v = Math.ceil(o.xa/xs - 1e-9)*xs; v <= o.xb + 1e-9; v += xs){ const x = Math.round(X(v)) + .5; ctx.moveTo(x, t); ctx.lineTo(x, b); }
+  ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(l, t - 4); ctx.lineTo(l, b); ctx.lineTo(r + 4, b); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.beginPath();
+  if (o.lo < 0 && o.hi > 0){ ctx.moveTo(l, Math.round(Y(0)) + .5); ctx.lineTo(r, Math.round(Y(0)) + .5); }
+  if (o.xa < 0 && o.xb > 0){ ctx.moveTo(Math.round(X(0)) + .5, t); ctx.lineTo(Math.round(X(0)) + .5, b); }
+  ctx.stroke();
+  if (o.numbers){
+    const dy = tickDp(ys), dx = tickDp(xs);
+    for (let v = Math.ceil(o.lo/ys - 1e-9)*ys; v <= o.hi + 1e-9; v += ys) text(ctx, fmt(v, dy), l - 6, Y(v) + 4, 'right', C.ink2, 11.5);
+    for (let v = Math.ceil(o.xa/xs - 1e-9)*xs; v <= o.xb + 1e-9; v += xs) text(ctx, fmt(v, dx), X(v), b + 17, 'center', C.ink2, 11.5);
+  }
+  drawRich(ctx, o.yParts, l - 4, t - 10, 'left', C.ink2, 12.5);
+  drawRich(ctx, o.xParts, r, b + 34, 'right', C.ink2, 12.5);
+  if (!o.live){ text(ctx, o.empty, (l + r)/2, t + 0.32*(b - t), 'center', C.ink2, 13, false, C.panel2); return; }
+  ctx.save(); ctx.beginPath(); ctx.rect(l, t - 6, r - l + 6, b - t + 12); ctx.clip();
+  for (const s of o.series){
+    ctx.strokeStyle = s.col; ctx.lineWidth = s.lw || 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (s.dash) ctx.setLineDash(s.dash);
+    ctx.beginPath(); s.pts.forEach(([a, v], i) => { const x = X(a), y = Y(v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+  const ends = [];
+  if (!o.noEnd) for (const s of o.series){
+    const last = s.pts[s.pts.length - 1]; if (!last) continue;
+    const x = X(last[0]), y = clamp(Y(last[1]), t - 4, b + 4);
+    ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2*Math.PI); ctx.fill();
+    ends.push({ x, y, s });
+  }
+  if (o.series.length > 1){
+    ends.sort((p, q) => p.y - q.y);
+    let prev = -Infinity;
+    for (const e of ends){
+      const y = Math.max(e.y + 4, prev + 14), toLeft = e.x > r - 60; prev = y;
+      drawRich(ctx, [{ t:e.s.name, b:true }], toLeft ? e.x - 9 : e.x + 9, y, toLeft ? 'right' : 'left', e.s.col, 12.5, C.panel2);
+    }
+  }
+  if (o.notes) o.notes.forEach((n, i) => drawRich(ctx, n.parts, r - 4, t + 12 + i*17, 'right', n.col, 13, C.panel2));
+}
+function timeWindow(M){ const tw = M.p.tWin; return M.t <= tw ? [0, tw] : [M.t - tw, M.t]; }
+// samples on a fixed time grid, so the curves don't shimmer as the window scrolls
+function timeSamples(M){
+  const [a] = timeWindow(M), dt = M.p.tWin/420, out = [];
+  for (let k = Math.ceil(a/dt - 1e-9); k*dt < M.t - 1e-9; k++) out.push([k*dt, stateAt(M.p, k*dt)]);
+  out.push([M.t, stateAt(M.p, M.t)]);
+  return out;
+}
+function drawChart(ctx, lay, M){
+  ctx.clearRect(0, 0, lay.W, lay.H);
+  if (M.view === 'ebar') return drawEBars(ctx, lay, M);
+  const p = M.p, live = isLive(M), [ta, tb] = live ? timeWindow(M) : [0, p.tWin], S = live ? timeSamples(M) : [];
+  const now = live ? S[S.length - 1][1] : null, pos = M.kind === 'h' ? 'x' : 'y', plus = M.kind === 'h' ? '+ is to the right' : '+ is up';
+  const base = { xa:ta, xb:tb, numbers:M.numbers, live, xParts:[{ t:'t', it:true }, { t:' (s)' }], empty:'Drag the block and let go. The graph draws as it moves.' };
+  const note = (parts, col) => live && M.numbers ? [{ parts, col }] : null;
+  const [P1, P2] = lay.panels;
+  if (M.view === 'motion'){
+    const [xlo, xhi] = symRange(p.xm), [vlo, vhi] = symRange(p.vm);
+    drawPanel(ctx, P1, Object.assign({}, base, { title:'Position–time', sub:`${pos} = 0 at equilibrium, ${plus}`, yParts:[{ t:pos, it:true }, { t:' (m)' }], lo:xlo, hi:xhi,
+      series:[{ name:pos, col:C.block, pts:S.map(([t, s]) => [t, s.x]) }], notes:note([{ t:pos, it:true }, { t:' = ' + fmtS(now && now.x) + ' m' }], C.block) }));
+    drawPanel(ctx, P2, Object.assign({}, base, { title:'Velocity–time', sub:plus, yParts:[{ t:'v', it:true }, { t:' (m/s)' }], lo:vlo, hi:vhi,
+      series:[{ name:'v', col:C.vel, pts:S.map(([t, s]) => [t, s.v]) }], notes:note([{ t:'v', it:true }, { t:' = ' + fmtS(now && now.v) + ' m/s' }], C.vel) }));
+  } else if (M.view === 'force'){
+    const [flo, fhi] = spanRange(p.flo, p.fhi), [alo, ahi] = symRange(p.am);
+    const def = { spring:['spring', C.fSpring], fric:['friction', C.fFric], grav:['gravity', C.fGrav], air:['air', C.fFric], net:['net', C.fNet] };
+    const series = forceKeys(p).map(k => ({ name:def[k][0], col:def[k][1], lw:k === 'net' ? 3.4 : 2.2,
+      pts:S.map(([t, s]) => [t, k === 'net' ? s.net : s.F[k]]) }));
+    drawPanel(ctx, P1, Object.assign({}, base, { title:'Force–time', sub:(M.kind === 'h' ? 'horizontal forces on the block, ' : 'forces on the block, ') + plus,
+      yParts:[{ t:'F', it:true }, { t:' (N)' }], lo:flo, hi:fhi, series, notes:note(F('net', [{ t:' = ' + fmtS(now && now.net) + ' N', b:false }]), C.fNet) }));
+    drawPanel(ctx, P2, Object.assign({}, base, { title:'Acceleration–time', sub:'a = net force ÷ mass, ' + plus, yParts:[{ t:'a', it:true }, { t:' (m/s²)' }], lo:alo, hi:ahi,
+      series:[{ name:'a', col:C.fNet, pts:S.map(([t, s]) => [t, s.a]) }], notes:note([{ t:'a', it:true }, { t:' = ' + fmtS(now && now.a) + ' m/s²' }], C.fNet) }));
+  } else {
+    const acc = account(M, initState(M), curState(M)), inc = acc.inc;
+    const ek = [['KE', C.keS], ['GPE', C.gpeS], ['EPE', C.epeS], ['dU', C.duS]].filter(([k]) => inc[k]);
+    const nm = { KE:'KE', GPE:'GPE', EPE:'EPE', dU:'ΔU int' };
+    const [elo, ehi] = eRange(p.Etot);
+    const sysTxt = 'system: ' + OBJS[M.kind].filter(o => M.sys.has(o)).map(o => OBJ[o].toLowerCase()).join(', ');
+    const tser = ek.map(([k, col]) => ({ name:nm[k], col, lw:2.6, pts:S.map(([t, s]) => [t, s[k]]) }));
+    tser.push({ name:'total', col:C.ink, lw:2.2, dash:[7, 5], pts:S.map(([t, s]) => [t, ek.reduce((a, [k]) => a + s[k], 0)]) });
+    drawPanel(ctx, P1, Object.assign({}, base, { title:'Energy–time', sub:sysTxt, yParts:[{ t:'E', it:true }, { t:' (J)' }], lo:elo, hi:ehi, series:tser,
+      notes:note([{ t:'total = ' + fmtE(acc.right) + ' J', b:true }], C.ink) }));
+    // energy–position: traced from release until now
+    let PS = [];
+    if (live){
+      let dt = p.T/90; if (M.t/dt > 3000) dt = M.t/3000;
+      for (let tt = 0; tt < M.t; tt += dt) PS.push(stateAt(p, tt));
+      PS.push(stateAt(p, M.t));
+    }
+    const [plo, phi] = symRange(Math.max(Math.abs(p.x0), 0.05));
+    const pser = ek.filter(([k]) => k !== 'dU').map(([k, col]) => ({ name:nm[k], col, lw:2.6, pts:PS.map(s => [s.x, s[k]]) }));
+    drawPanel(ctx, P2, Object.assign({}, base, { title:'Energy–position', sub:'traced since release; ' + plus, xa:plo, xb:phi, xParts:[{ t:pos, it:true }, { t:' (m)' }],
+      yParts:[{ t:'E', it:true }, { t:' (J)' }], lo:elo, hi:ehi, series:pser, notes:note([{ t:pos, it:true }, { t:' = ' + fmtS(now && now.x) + ' m' }], C.ink) }));
+  }
+}
+
+/* ---------- energy bar graphs (LOL style: initial bars | system circle with work | final bars) ---------- */
+const ECOL = () => ({ KE:[C.ke, C.keS], GPE:[C.gpe, C.gpeS], EPE:[C.epe, C.epeS], dU:[C.du, C.duS] });
+const ELBL = { KE:'KE', GPE:'GPE', EPE:'EPE', dU:'ΔU' };
+const ENAME = { KE:'kinetic', GPE:'gravitational', EPE:'elastic', dU:'internal' };
+function blockArrow(ctx, ax, y0, L, into){
+  const hw = 10, Hw = 18, hl = Math.min(16, L);
+  ctx.beginPath();
+  if (into){ ctx.moveTo(ax, y0); ctx.lineTo(ax + Hw, y0 + hl); ctx.lineTo(ax + hw, y0 + hl); ctx.lineTo(ax + hw, y0 + L); ctx.lineTo(ax - hw, y0 + L); ctx.lineTo(ax - hw, y0 + hl); ctx.lineTo(ax - Hw, y0 + hl); }
+  else { ctx.moveTo(ax - hw, y0); ctx.lineTo(ax + hw, y0); ctx.lineTo(ax + hw, y0 + L - hl); ctx.lineTo(ax + Hw, y0 + L - hl); ctx.lineTo(ax, y0 + L); ctx.lineTo(ax - Hw, y0 + L - hl); ctx.lineTo(ax - hw, y0 + L - hl); }
+  ctx.closePath(); ctx.fillStyle = C.work; ctx.fill(); ctx.strokeStyle = C.workS; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
+}
+function drawEBars(ctx, lay, M){
+  const W = lay.W, H = lay.H, p = M.p, live = isLive(M);
+  const acc = account(M, initState(M), curState(M)), col = ECOL();
+  const unit = niceStep(p.Etot/5), Eref = Math.max(unit, Math.ceil(p.Etot/unit - 1e-6)*unit);
+  const wM = clamp(W*0.28, 200, 270), side = W - wM, lw = side*3/7, rw = side*4/7, xM = lw, xR = lw + wM;
+  const base = H - 68, r = 52, cyC = 44 + r, arrowTop = cyC + r + 12;
+  const hMax = Math.min(base - 60, H - 52 - arrowTop), sc = hMax/Eref;
+  const box = (x, w) => { ctx.fillStyle = C.panel2; rr(ctx, x + 4, 4, w - 8, H - 8, 10); ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke(); };
+  box(0, lw); box(xR, rw);
+  drawRich(ctx, [{ t:'Initial', b:true }, { t:'  at release', col:C.ink2 }], 18, 30, 'left', C.ink, 15);
+  drawRich(ctx, [{ t:'Final', b:true }, { t:live ? `  now, t = ${fmt(M.t)} s` : '  now', col:C.ink2 }], xR + 18, 30, 'left', C.ink, 15);
+  const grid = (x, w, labels) => {
+    const gl = x + (labels && M.numbers ? 48 : 18), gr = x + w - 16;
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let e = unit; e <= Eref + 1e-9; e += unit){ const y = Math.round(base - e*sc) + .5; ctx.moveTo(gl, y); ctx.lineTo(gr, y); }
+    ctx.stroke();
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(gl, base); ctx.lineTo(gr, base); ctx.stroke();
+    if (labels && M.numbers){
+      const dp = tickDp(unit);
+      for (let e = 0; e <= Eref + 1e-9; e += unit) text(ctx, fmt(e, dp), gl - 6, base - e*sc + 4, 'right', C.ink2, 11.5);
+      text(ctx, 'J', gl - 6, base - Eref*sc - 14, 'right', C.ink2, 11.5, true);
+    }
+    return [gl, gr];
+  };
+  const bar = (cx, bw, key, val, inc, sfx) => {
+    const [fill, stroke] = col[key];
+    if (!inc){
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.gridStrong; ctx.lineWidth = 1.3; rr(ctx, cx - bw/2, base - hMax, bw, hMax, 6); ctx.stroke(); ctx.restore();
+      text(ctx, 'not in', cx, base - 34, 'center', C.ink2, 11.5); text(ctx, 'system', cx, base - 20, 'center', C.ink2, 11.5);
+    } else {
+      const h = Math.max(0, val)*sc;
+      if (h > 0.6){ ctx.fillStyle = fill; ctx.fillRect(cx - bw/2, base - h, bw, h); ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.strokeRect(cx - bw/2 + .8, base - h + .8, bw - 1.6, Math.max(0, h - 1.6)); }
+      if (M.numbers) text(ctx, fmtE(val) + ' J', cx, base - h - 7, 'center', C.ink, 12, true, C.panel2);
+    }
+    drawRich(ctx, [{ t:ELBL[key], b:true }, { t:sfx, sub:true, b:true }], cx, base + 21, 'center', inc ? stroke : C.ink2, 15);
+    text(ctx, ENAME[key], cx, base + 38, 'center', C.ink2, 11.5);
+  };
+  const cols = ([gl, gr], keys, vals, sfx) => { const cw = (gr - gl)/keys.length; keys.forEach((k, i) => bar(gl + cw*(i + .5), Math.min(62, cw - 14), k, vals[k], acc.inc[k], k === 'dU' ? 'int' : sfx)); };
+  cols(grid(0, lw, true), ['KE', 'GPE', 'EPE'], acc.i, 'i');
+  cols(grid(xR, rw, false), ['KE', 'GPE', 'EPE', 'dU'], acc.f, 'f');
+  // the system
+  const mx = xM + wM/2;
+  text(ctx, 'System', mx, 30, 'center', C.ink, 15, true);
+  ctx.fillStyle = C.panel; ctx.beginPath(); ctx.arc(mx, cyC, r, 0, 2*Math.PI); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2; ctx.stroke();
+  const names = OBJS[M.kind].filter(o => M.sys.has(o)).map(o => OBJ[o]), lh = 15, y0 = cyC - (names.length - 1)*lh/2 + 4;
+  names.forEach((n, i) => text(ctx, n, mx, y0 + i*lh, 'center', C.ink, 12.5, true));
+  // work done by objects outside the system: up into the circle = positive, down out of it = negative
+  if (!acc.work.length){
+    text(ctx, 'No work from', mx, arrowTop + 24, 'center', C.ink2, 13, true);
+    text(ctx, 'outside the system', mx, arrowTop + 41, 'center', C.ink2, 13, true);
+  }
+  const slot = (wM - 12)/Math.max(1, acc.work.length);
+  acc.work.forEach((w, i) => {
+    const ax = xM + 6 + slot*(i + .5), L = Math.abs(w.W)*sc;
+    if (L >= 1.5) blockArrow(ctx, ax, arrowTop, L, w.W > 0);
+    else text(ctx, '0', ax, arrowTop + 14, 'center', C.workS, 14, true);
+    const ly = arrowTop + Math.max(L, 16) + 18;
+    drawRich(ctx, [{ t:'W', it:true, b:true }, { t:OBJ[w.who].toLowerCase(), sub:true, b:true }], ax, ly, 'center', C.workS, 14, C.panel);
+    if (M.numbers) text(ctx, fmtS(w.W) + ' J', ax, ly + 16, 'center', C.workS, 12, false, C.panel);
+  });
+}
+function eqHTML(M){
+  const acc = account(M, initState(M), curState(M));
+  const T = { KE:['KE', 'ke'], GPE:['GPE', 'gpe'], EPE:['EPE', 'epe'] };
+  const term = (k, s) => `<span class="t-${T[k][1]}">${T[k][0]}<sub>${s}</sub></span>`;
+  const L = [term('KE', 'i')], Ln = [acc.i.KE], R = [term('KE', 'f')], Rn = [acc.f.KE];
+  if (acc.inc.GPE){ L.push(term('GPE', 'i')); Ln.push(acc.i.GPE); R.push(term('GPE', 'f')); Rn.push(acc.f.GPE); }
+  if (acc.inc.EPE){ L.push(term('EPE', 'i')); Ln.push(acc.i.EPE); R.push(term('EPE', 'f')); Rn.push(acc.f.EPE); }
+  acc.work.forEach(w => { L.push(`<span class="t-w">W<sub>${OBJ[w.who].toLowerCase()}</sub></span>`); Ln.push(w.W); });
+  if (acc.inc.dU){ R.push('<span class="t-du">ΔU<sub>int</sub></span>'); Rn.push(acc.f.dU); }
+  const num = v => (v < -0.005 ? '(' + fmtE(v) + ' J)' : fmtE(v) + ' J');
+  let h = `<div class="sym">${L.join(' + ')} = ${R.join(' + ')}</div>`;
+  if (M.numbers) h += `<div class="num">${Ln.map(num).join(' + ')} = ${Rn.map(num).join(' + ')}</div><div class="bal">Both sides add up to ${fmtE(acc.left)} J.</div>`;
+  if (acc.zero.length){
+    const z = acc.zero.map(o => ZERO_WHY[o]);
+    h += `<div class="note">No work is done by ${z.length > 1 ? z.slice(0, -1).join(', ') + ' or ' + z[z.length - 1] : z[0]}.</div>`;
+  }
+  return h;
+}
+
+/* ---------- canvas sizing ---------- */
+function fitCanvas(cv, w, h){
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(w*dpr), H = Math.round(h*dpr);
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+/* ---------- one tab ---------- */
+function stepperHTML(id, unit, aria, mode){
+  return `<span class="stepper"><button type="button" class="dec" data-for="${id}" aria-label="Decrease ${aria}">−</button>`
+    + `<input type="text" inputmode="${mode || 'decimal'}" id="${id}" aria-label="${aria}"><span class="unit">${unit}</span>`
+    + `<button type="button" class="inc" data-for="${id}" aria-label="Increase ${aria}">+</button></span>`;
+}
+function panelHTML(k){
+  const H = k === 'h', pos = H ? 'x' : 'y';
+  return `<div class="layout">
+  <div class="main">
+    <section class="card track-card" aria-label="${H ? 'Block on a spring, on a table with a ruler' : 'Block hanging from a spring, with a meter stick'}">
+      <div class="canvas-wrap" id="${k}-sceneWrap">
+        <canvas class="scene" id="${k}-scene" role="img" aria-label="${H ? 'Side view: a wall, a spring and a block on a table. The ruler on the table reads 0 at equilibrium.' : 'Side view: a support, a spring and a hanging block, beside a meter stick that reads 0 at equilibrium.'}"></canvas>
+        <div class="grab" id="${k}-grab" tabindex="0" role="slider" aria-label="Block position: drag it, or use the arrow keys, then press Enter to let go"></div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn primary" id="${k}-play">Release</button>
+        <button type="button" class="btn" id="${k}-reset">Reset</button>
+        <span class="inline"><span class="group-label">Speed</span>
+          <span class="seg" id="${k}-speed" role="group" aria-label="Playback speed">
+            <button type="button" data-v="1" aria-pressed="true">1×</button>
+            <button type="button" data-v="0.5" aria-pressed="false">½×</button>
+            <button type="button" data-v="0.25" aria-pressed="false">¼×</button>
+            <button type="button" data-v="0.1" aria-pressed="false">⅒×</button>
+          </span>
+        </span>
+        <span class="clock" id="${k}-clock" aria-label="Time since release">t = 0.00 s</span>
+        <button type="button" class="btn small save" id="${k}-save">Save to my work</button>
+      </div>
+      <div class="status" id="${k}-status" aria-live="polite"></div>
+    </section>
+    <section class="card chart-card" aria-label="Graphs">
+      <div class="chart-head">
+        <h2><label class="sr-only" for="${k}-view">Graphs to show</label><select class="select view-select" id="${k}-view">
+          <option value="motion">Motion graphs</option>
+          <option value="force">Force and acceleration graphs</option>
+          <option value="ebar">Energy bar graphs</option>
+          <option value="egraph">Energy vs. time and position graphs</option>
+        </select></h2>
+        <label class="check"><input type="checkbox" id="${k}-num" checked> Numbers</label>
+      </div>
+      <div class="sys-row" id="${k}-sysRow" hidden>
+        <span class="group-label">System: click objects to put them in or take them out</span>
+        <span class="chips" id="${k}-chips"></span>
+        <button type="button" class="btn small ghost" id="${k}-all">Everything</button>
+      </div>
+      <div class="chart-scroll" id="${k}-chartScroll"><canvas id="${k}-chart" role="img" aria-label="Motion graphs"></canvas></div>
+      <div class="eq" id="${k}-eq" aria-live="off" hidden></div>
+    </section>
+  </div>
+  <aside class="card" aria-label="Setup">
+    <h2>Setup</h2>
+    <div class="sect"><h3>Block</h3>
+      <div class="field"><span class="flabel">Mass</span>${stepperHTML(k + '-m', 'kg', 'mass of the block in kilograms')}</div></div>
+    <div class="sect"><h3>Spring</h3>
+      <div class="field"><span class="flabel">Spring constant <i>k</i></span>${stepperHTML(k + '-k', 'N/m', 'spring constant in newtons per meter')}</div></div>
+    <div class="sect"><h3>Start position</h3>
+      <div class="field"><span class="flabel">Pull to <i>${pos}</i> =</span>${stepperHTML(k + '-x0', 'm', 'start position in meters', 'text')}</div>
+      <p class="hint">${H ? 'Or drag the block on the table. 0 is equilibrium; + is to the right.' : 'Or drag the block up or down. 0 is equilibrium; + is up.'}</p></div>
+    <div class="sect"><h3>${H ? 'Friction' : 'Damping'}</h3>
+      <label class="check"><input type="checkbox" id="${k}-diss"> ${H ? 'Friction between the block and the table' : 'Damping (air resistance on the block)'}</label>
+      <div class="slider-row" id="${k}-dissRow" hidden>
+        <label for="${k}-dissR"><span>${H ? 'Coefficient of friction <i>μ</i>' : 'Damping constant <i>b</i>'}</span><output id="${k}-dissV"></output></label>
+        <input type="range" id="${k}-dissR" ${H ? 'min="0.02" max="0.30" step="0.01"' : 'min="0.1" max="1.5" step="0.1"'}>
+        <p class="hint">${H ? 'Friction force = <i>μ</i> × <i>m</i> × <i>g</i>, against the motion.' : 'Air force = <i>b</i> × speed, against the motion.'}</p>
+      </div></div>
+    <div class="sect"><h3>Arrows on the block</h3>
+      <div class="stack">
+        <label class="check"><input type="checkbox" id="${k}-oVel" checked> Velocity arrow</label>
+        <label class="check"><input type="checkbox" id="${k}-oF" checked> Force arrows</label>
+        ${H ? `<label class="check"><input type="checkbox" id="${k}-oVert" checked> Include gravity and the normal force</label>` : ''}
+        <label class="check"><input type="checkbox" id="${k}-oNet"> Net force arrow</label>
+      </div></div>
+  </aside>
+</div>`;
+}
+
+let active = null, rafId = 0, last = 0;
+function schedule(){ if (!rafId) rafId = requestAnimationFrame(loop); }
+function loop(now){
+  rafId = 0;
+  const dt = Math.min(0.05, Math.max(0, (now - last)/1000)); last = now;
+  const s = active; if (!s) return;
+  const wasRun = s.mode === 'run';
+  if (wasRun) s.advance(dt*s.speed);
+  if (wasRun || s.needs) s.render();
+  if (s.mode === 'run') schedule();
+}
+
+function makeSim(kind){
+  const H = kind === 'h', el = n => $(kind + '-' + n);
+  $('panel-' + kind).innerHTML = panelHTML(kind);
+  const S = { kind, P:Object.assign({}, DEF[kind]), mode:'run', t:0, speed:1, view:'motion', numbers:true, sys:new Set(OBJS[kind]),
+    opt:{ vel:true, forces:true, net:false, vert:true }, needs:true };
+  S.p = makePlan(kind, S.P);
+  const sceneCv = el('scene'), chartCv = el('chart'), grab = el('grab'), wrap = el('sceneWrap'), scroll = el('chartScroll');
+  const playBtn = el('play'), statusEl = el('status'), clock = el('clock'), eqEl = el('eq');
+  const kick = () => { S.needs = true; schedule(); };
+  S.kick = kick;
+  const status = msg => { statusEl.textContent = msg || ''; };
+  const vUp = () => Math.min(VDOWN, S.P.m*G/S.P.k + 0.12);
+  const x0Lim = () => H ? [-HMAX, HMAX] : [-VDOWN, vUp()];
+  const setupMsg = () => H ? 'Drag the block to pull or push it, then let go. Or set the start position and press Release.'
+    : 'Drag the block up or down, then let go. Or set the start position and press Release.';
+  function stuckMsg(){
+    return `Static friction holds the block: the spring pulls with ${fmt(S.P.k*Math.abs(S.P.x0))} N, and friction can hold up to μmg = ${fmt(S.P.mu*S.P.m*G)} N.`;
+  }
+  function doneMsg(){
+    const p = S.p;
+    if (H) return p.segs && p.segs.length === 0 ? stuckMsg() : `The block stopped at x = ${fmtS(p.xStop)} m. Static friction balances the spring’s pull there.`;
+    return 'The oscillation has died out: the block is at rest at equilibrium.';
+  }
+  function updateButtons(){
+    playBtn.textContent = { setup:'Release', drag:'Release', run:'Pause', paused:'Play', done:'Release again' }[S.mode];
+  }
+  function release(){
+    if (Math.abs(S.P.x0) < 0.005){ S.mode = 'setup'; updateButtons(); status('Pull the block away from 0 first: drag it, or set a start position.'); kick(); return; }
+    S.p = makePlan(kind, S.P); S.t = 0; S.mode = 'run'; last = performance.now();
+    status(H && S.p.fr && S.p.segs.length === 0 ? stuckMsg() : '');
+    updateButtons(); kick();
+  }
+  S.release = release;
+  S.advance = dt => {
+    S.t += dt;
+    const p = S.p;
+    if (isFinite(p.tStop) && S.t >= p.tStop + 1){ S.t = p.tStop + 1; S.mode = 'done'; updateButtons(); status(doneMsg()); }
+    else if (S.t > 900){ S.mode = 'paused'; updateButtons(); }
+  };
+  // hold the block at a new start position
+  function hold(x0){
+    const [a, b] = x0Lim();
+    S.P.x0 = clamp(Math.round(x0*100)/100, a, b);
+    S.p = makePlan(kind, S.P);
+    if (S.mode !== 'drag') S.mode = 'setup';
+    S.t = 0; updateButtons(); syncInputs(); kick();
+  }
+  function changed(){
+    const [a, b] = x0Lim(); S.P.x0 = clamp(S.P.x0, a, b);
+    S.p = makePlan(kind, S.P);
+    if (S.mode !== 'setup'){ S.mode = 'setup'; S.t = 0; updateButtons(); }
+    status(setupMsg()); syncInputs(); kick();
+  }
+  S.load = snap => {
+    Object.assign(S.P, snap.P); S.sys = new Set(snap.sys); Object.assign(S.opt, snap.opt || {});
+    S.p = makePlan(kind, S.P); S.t = snap.t; S.mode = 'paused';
+    syncInputs(); renderChips(); updateButtons(); status(`Showing a saved run at t = ${fmt(snap.t)} s. Press Play to keep going.`); kick();
+  };
+  // steppers
+  const SPEC = { m:[0.25, 2, 0.25, 2], k:[20, 100, 5, 0], x0:[null, null, 0.05, 2] };
+  function syncInputs(){
+    el('m').value = fmt(S.P.m, 2); el('k').value = fmt(S.P.k, 0); el('x0').value = fmtS(S.P.x0, 2);
+    el('diss').checked = H ? S.P.fric : S.P.damp; el('dissRow').hidden = !el('diss').checked;
+    el('dissR').value = H ? S.P.mu : S.P.b; el('dissV').textContent = H ? fmt(S.P.mu, 2) : fmt(S.P.b, 1) + ' kg/s';
+    el('oVel').checked = S.opt.vel; el('oF').checked = S.opt.forces; el('oNet').checked = S.opt.net; if (H) el('oVert').checked = S.opt.vert;
+    const [a, b] = x0Lim();
+    grab.setAttribute('aria-valuemin', a.toFixed(2)); grab.setAttribute('aria-valuemax', b.toFixed(2));
+    grab.setAttribute('aria-valuenow', S.P.x0.toFixed(2)); grab.setAttribute('aria-valuetext', `${H ? 'x' : 'y'} = ${fmtS(S.P.x0)} m`);
+  }
+  function setKey(key, v){
+    const [mn, mx, st] = SPEC[key], [a, b] = key === 'x0' ? x0Lim() : [mn, mx];
+    if (!isFinite(v)) { syncInputs(); return; }
+    v = clamp(Math.round(v/0.01)*0.01, a, b);
+    if (key === 'x0') hold(v); else { S.P[key] = v; changed(); }
+  }
+  ['m', 'k', 'x0'].forEach(key => {
+    const inp = el(key), st = SPEC[key][2];
+    inp.addEventListener('change', () => setKey(key, parseFloat(inp.value.replace(MINUS, '-').replace(',', '.'))));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+    document.querySelectorAll(`[data-for="${kind}-${key}"]`).forEach(btn => btn.addEventListener('click', () => {
+      const cur = S.P[key];   // step to the next value on the step grid
+      setKey(key, btn.classList.contains('inc') ? (Math.floor(cur/st + 1e-6) + 1)*st : (Math.ceil(cur/st - 1e-6) - 1)*st);
+    }));
+  });
+  el('diss').addEventListener('change', e => { if (H) S.P.fric = e.target.checked; else S.P.damp = e.target.checked; changed(); });
+  el('dissR').addEventListener('input', e => { const v = parseFloat(e.target.value); if (H) S.P.mu = v; else S.P.b = v; changed(); });
+  const optMap = { oVel:'vel', oF:'forces', oNet:'net', oVert:'vert' };
+  Object.keys(optMap).forEach(id => { const c = el(id); if (c) c.addEventListener('change', () => { S.opt[optMap[id]] = c.checked; kick(); }); });
+  // play, reset, speed
+  playBtn.addEventListener('click', () => {
+    if (S.mode === 'setup' || S.mode === 'drag' || S.mode === 'done') return release();
+    if (S.mode === 'run') S.mode = 'paused'; else { S.mode = 'run'; last = performance.now(); }
+    updateButtons(); kick();
+  });
+  el('reset').addEventListener('click', () => { S.mode = 'setup'; S.t = 0; S.p = makePlan(kind, S.P); updateButtons(); status(setupMsg()); kick(); });
+  el('speed').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.speed = parseFloat(b.dataset.v);
+    el('speed').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  // graphs menu, numbers and system
+  const view = el('view');
+  view.addEventListener('change', () => {
+    S.view = view.value; const en = S.view === 'ebar' || S.view === 'egraph';
+    el('sysRow').hidden = !en; eqEl.hidden = S.view !== 'ebar';
+    chartCv.setAttribute('aria-label', VIEWS[S.view]); kick();
+  });
+  el('num').addEventListener('change', e => { S.numbers = e.target.checked; kick(); });
+  function renderChips(){
+    const box = el('chips'); box.textContent = '';
+    OBJS[kind].forEach(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = OBJ[o];
+      b.setAttribute('aria-pressed', String(S.sys.has(o)));
+      if (o === 'block'){ b.classList.add('locked'); b.title = 'The block is always in the system.'; b.setAttribute('aria-disabled', 'true'); }
+      else b.addEventListener('click', () => { if (S.sys.has(o)) S.sys.delete(o); else S.sys.add(o); renderChips(); kick(); });
+      box.appendChild(b);
+    });
+  }
+  el('all').addEventListener('click', () => { S.sys = new Set(OBJS[kind]); renderChips(); kick(); });
+  // dragging the block
+  let drag = null;
+  function pointerPos(e){
+    const r = sceneCv.getBoundingClientRect(), W = r.width, Hh = r.height, px = e.clientX - r.left, py = e.clientY - r.top;
+    if (H){ const g = hGeom(W, Hh); return (px - g.pad)/g.ppm + g.L; }
+    const g = vGeom(W, S.p); return (g.eqC - py)/g.ppm;
+  }
+  grab.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { grab.setPointerCapture(e.pointerId); } catch (err){}
+    const cur = curState(S).x;
+    drag = { off:pointerPos(e) - cur };
+    S.mode = 'drag'; grab.classList.add('dragging'); status('Let go to release the block.');
+    hold(cur);
+  });
+  grab.addEventListener('pointermove', e => { if (drag) hold(pointerPos(e) - drag.off); });
+  const endDrag = () => { if (!drag) return; drag = null; grab.classList.remove('dragging'); release(); };
+  grab.addEventListener('pointerup', endDrag);
+  grab.addEventListener('pointercancel', endDrag);
+  grab.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 0.05 : 0.01, up = H ? ['ArrowRight', 'ArrowUp'] : ['ArrowUp', 'ArrowRight'], dn = H ? ['ArrowLeft', 'ArrowDown'] : ['ArrowDown', 'ArrowLeft'];
+    if (up.includes(e.key) || dn.includes(e.key)){
+      e.preventDefault();
+      const cur = S.mode === 'setup' ? S.P.x0 : curState(S).x;
+      hold(cur + (up.includes(e.key) ? step : -step)); status(setupMsg());
+    } else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); release(); }
+  });
+  let gbox = '';
+  function placeGrab(b){
+    const k = [b.x - 8, b.y - 8, b.w + 16, b.h + 16].map(Math.round), s = k.join();
+    if (s === gbox) return; gbox = s;
+    Object.assign(grab.style, { left:k[0] + 'px', top:k[1] + 'px', width:k[2] + 'px', height:k[3] + 'px' });
+  }
+  // save to my work
+  el('save').addEventListener('click', () => {
+    if (!isLive(S)){ status('Release the block first, then save the run.'); return; }
+    const snap = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, P:Object.assign({}, S.P), t:Math.round(S.t*10000)/10000,
+      sys:[...S.sys], opt:Object.assign({}, S.opt), notes:'', at:Date.now() };
+    WORK.snaps.push(snap); saveWork(); renderWork();
+    status(`Saved as snapshot ${WORK.snaps.length} in “My work” below (t = ${fmt(snap.t)} s). Write what you noticed there.`);
+  });
+  S.render = () => {
+    S.needs = false;
+    const W = wrap.clientWidth; if (!W) return;
+    const sh = sceneHeight(kind, W, S.p), ctx = fitCanvas(sceneCv, W, sh);
+    placeGrab(drawScene(ctx, W, sh, S));
+    const lay = chartLayout(S.view, scroll.clientWidth || W), c2 = fitCanvas(chartCv, lay.W, lay.H);
+    drawChart(c2, lay, S);
+    clock.textContent = 't = ' + fmt(isLive(S) ? S.t : 0) + ' s';
+    if (S.view === 'ebar') eqEl.innerHTML = eqHTML(S);
+  };
+  let rq = 0;
+  const ro = new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; if (active === S) kick(); }); });
+  ro.observe(wrap); ro.observe(scroll);
+  syncInputs(); renderChips(); updateButtons(); status(setupMsg());
+  return S;
+}
+
+/* ---------- saved work ---------- */
+let WORK = { name:'', snaps:[], ch:{}, chv:3 };
+const okNum = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b;
+function validSnap(s){
+  return s && (s.kind === 'h' || s.kind === 'v') && s.P && okNum(s.P.m, 0.1, 5) && okNum(s.P.k, 5, 500) && okNum(s.P.x0, -1, 1)
+    && okNum(s.t, 0, 1e4) && Array.isArray(s.sys);
+}
+function loadWork(){
+  try {
+    const j = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (j && Array.isArray(j.snaps)) WORK = { name:String(j.name || '').slice(0, 80), snaps:j.snaps.filter(validSnap).map(s => Object.assign(s, {
+      sys:s.sys.filter(o => OBJS[s.kind].includes(o)).concat(s.sys.includes('block') ? [] : ['block']), notes:String(s.notes || ''),
+      P:Object.assign({}, DEF[s.kind], s.P, { mu:okNum(s.P.mu, 0.01, 1) ? s.P.mu : 0.1, b:okNum(s.P.b, 0.01, 5) ? s.P.b : 0.4 }) })), ch:{} };
+    WORK.chv = 3;
+    if (j && j.chv === 3 && j.ch && typeof j.ch === 'object') Object.keys(j.ch).forEach(id => {
+      const r = j.ch[id]; if (!r || typeof r !== 'object') return;
+      WORK.ch[id] = { stops:Array.isArray(r.stops) ? r.stops.filter(x => x && x.ans != null).slice(0, 8) : [], fbd:r.fbd && Array.isArray(r.fbd.A) && Array.isArray(r.fbd.B) ? r.fbd : undefined, res:r.res || undefined, gt:r.gt };
+    });
+  } catch (e){}
+}
+function saveWork(){ try { localStorage.setItem(KEY, JSON.stringify(WORK)); } catch (e){} }
+const dissTxt = s => s.kind === 'h' ? (s.P.fric ? `friction on, μ = ${fmt(s.P.mu, 2)}` : 'no friction') : (s.P.damp ? `damping on, b = ${fmt(s.P.b, 1)} kg/s` : 'no damping');
+const setupTxt = s => `m = ${fmt(s.P.m, 2)} kg, k = ${fmt(s.P.k, 0)} N/m, start ${s.kind === 'h' ? 'x' : 'y'} = ${fmtS(s.P.x0)} m, ${dissTxt(s)}`;
+const sysTxt = s => OBJS[s.kind].filter(o => s.sys.includes(o)).map(o => OBJ[o]).join(', ');
+function renderWork(){
+  const list = $('snapList'); list.textContent = '';
+  if (!WORK.snaps.length){
+    const p = document.createElement('p'); p.className = 'empty-work';
+    p.textContent = 'Nothing saved yet. Release the block, then press “Save to my work” at any moment.';
+    list.appendChild(p); return;
+  }
+  WORK.snaps.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'snap';
+    const top = document.createElement('div'); top.className = 'snap-top';
+    const b = document.createElement('b'); b.textContent = `Snapshot ${i + 1}: ${KNAME[s.kind]}`;
+    const meta = document.createElement('span'); meta.className = 'snap-meta'; meta.textContent = `${setupTxt(s)} · saved at t = ${fmt(s.t)} s`;
+    const btns = document.createElement('span'); btns.className = 'snap-btns';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'btn small ghost'; open.textContent = 'Show';
+    open.addEventListener('click', () => { showTab(s.kind, false); SIMS[s.kind].load(s); $('panel-' + s.kind).scrollIntoView({ behavior:'smooth', block:'start' }); });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn small ghost'; del.textContent = 'Remove';
+    del.addEventListener('click', () => {
+      if (del.dataset.armed !== '1'){ del.dataset.armed = '1'; del.textContent = 'Click again to remove'; setTimeout(() => { del.dataset.armed = ''; del.textContent = 'Remove'; }, 3500); return; }
+      WORK.snaps = WORK.snaps.filter(x => x !== s); saveWork(); renderWork();
+    });
+    btns.append(open, del); top.append(b, meta, btns);
+    const lab = document.createElement('label'); lab.htmlFor = 'note-' + s.id; lab.textContent = 'What I noticed';
+    const ta = document.createElement('textarea'); ta.id = 'note-' + s.id; ta.value = s.notes; ta.maxLength = 3000;
+    ta.placeholder = 'Describe the graphs at this moment. What is the block doing? Which way is the net force? Where is the energy?';
+    ta.addEventListener('input', () => { s.notes = ta.value; saveWork(); });
+    d.append(top, lab, ta); list.appendChild(d);
+  });
+}
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•', '÷':'/', '⅒':'1/10', '½':'1/2', '¼':'1/4', '×':'x' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+/* pictures of one saved run, redrawn from its setup and time (the motion is exact, so nothing else needs storing) */
+function renderPic(w, h, fn){
+  const cv = document.createElement('canvas'); cv.width = w*2; cv.height = h*2;
+  const ctx = cv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0); fn(ctx);
+  return PDFX.canvasPic(cv, 2);
+}
+function snapPics(s){
+  const M = { kind:s.kind, P:s.P, p:makePlan(s.kind, s.P), mode:'paused', t:s.t, sys:new Set(s.sys), opt:Object.assign({ vel:true, forces:true, net:false, vert:true }, s.opt), numbers:true, view:'motion' };
+  const out = [];
+  try {
+    PDFX.light(() => {
+      readColors();
+      const sw = s.kind === 'h' ? 760 : 600, sh = sceneHeight(s.kind, sw, M.p);
+      out.push({ label:'The simulation at this moment', pic:renderPic(sw, sh, ctx => drawScene(ctx, sw, sh, M)) });
+      ['motion', 'force', 'ebar', 'egraph'].forEach(v => {
+        const lay = chartLayout(v, 760), MM = Object.assign({}, M, { view:v });
+        out.push({ label:VIEWS[v], note:v === 'ebar' || v === 'egraph' ? 'System: ' + sysTxt(s) : '', pic:renderPic(lay.W, lay.H, ctx => drawChart(ctx, lay, MM)) });
+      });
+    });
+  } finally { readColors(); }
+  return out;
+}
+// one page per challenge question the student started: their diagrams or answers, the correct ones, and the points
+function challengePdf(B){
+  CQ.forEach((q, qi) => {
+    const r = (WORK.ch || {})[q.id]; if (!r) return;
+    const started = (r.stops || []).length || (r.fbd && (r.fbd.A.length || r.fbd.B.length)); if (!started) return;
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Challenge question ${qi + 1} of ${CQ.length}`, text:`${q.title}: ${HSI_REDO.fmt(CHAL.ptsOf(q))} of ${q.max} points` });
+    const pos = q.kind === 'h' ? 'x' : 'y', pm = v => v > 0 ? '+' : v < 0 ? '-' : '0';
+    if (q.type === 'fbd'){
+      let pic;
+      try { PDFX.light(() => { readColors(); pic = renderPic(640, 330, ctx => {
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 640, 330);
+        ['A', 'B'].forEach((L, i) => { ctx.save(); ctx.translate(i*325 + 5, 25); drawFBD(ctx, 300, r.fbd[L], ''); ctx.restore(); text(ctx, FBD_LOC[q.kind][L], i*325 + 5, 16, 'left', C.ink, 13, true); });
+      }); }); } finally { readColors(); }
+      B.push({ t:'keep', h:270 }, { t:'img', url:pic.url, w:pic.w, h:pic.h, label:'My free-body diagrams' });
+      B.push({ t:'table', head:['Force', 'At A', 'At B'], cols:[0.3, 0.35, 0.35], rows:Object.keys(FT).filter(k => fbdMap(r.fbd.A)[k] || fbdMap(r.fbd.B)[k]).map(k => [FT[k],
+        ...['A', 'B'].map(L => { const f = fbdMap(r.fbd[L])[k]; return f ? `${DW[f.dir]}, size ${f.size}` : '-'; })]) });
+      if (r.res){
+        [['A', r.res.A, r.res.pA], ['B', r.res.B, r.res.pB], ['Sizes', r.res.size, r.res.pS]].forEach(([L, msgs, ok]) =>
+          B.push({ t:'p', text:`${L}: ${ok ? 'correct (+1)' : 'not yet: ' + msgs.join(' ')}`, color:ok ? 'accent' : 'warn', after:3 }));
+      } else B.push({ t:'p', text:'Not checked yet.', color:'ink2' });
+    } else if (q.type === 'sign'){
+      B.push({ t:'table', head:['Stop', 'F', pos, 'v', 'a', 'Points'], cols:[0.1, 0.18, 0.18, 0.18, 0.18, 0.18],
+        rows:r.stops.map((s, i) => [String(i + 1), ...['F', 'x', 'v', 'a'].map(k => s.ans[k] === s.cor[k] ? `${pm(s.ans[k])} correct` : `${pm(s.ans[k])} (answer ${pm(s.cor[k])})`), `${s.pts} of 4`]) });
+    } else if (q.type === 'graph'){
+      B.push({ t:'table', head:['Stop', 'Graph shown', 'My tap', 'Result', 'Points'], cols:[0.1, 0.3, 0.2, 0.22, 0.18],
+        rows:r.stops.map((s, i) => [String(i + 1), GNAME[s.k] || '', `t = ${fmt(s.ans)} s`, s.ok ? 'correct' : 'not a match', `${s.pts} of 1`]) });
+    } else {
+      B.push({ t:'table', head:['Stop', 'Where', 'My bars', 'Correct bars', 'Points'], cols:[0.08, 0.3, 0.22, 0.22, 0.18],
+        rows:r.stops.map((s, i) => [String(i + 1), EN[q.kind].where[i], ['KE', 'GPE', 'EPE'].map(k => `${k} ${s.ans[k] || 0}`).join(', '), ['KE', 'GPE', 'EPE'].map(k => `${k} ${s.cor[k]}`).join(', '), `${s.pts} of 1`]) });
+    }
+  });
+}
+async function buildPdfSpec(){
+  const name = $('nameIn').value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
+  const S = WORK.snaps, written = S.filter(s => s.notes.trim()).length, B = [];
+  B.push({ t:'title', text:TITLE, sub:'Simple harmonic motion: challenge questions, saved runs, graphs and what I noticed' });
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true], ['Challenge points', `${HSI_REDO.fmt(CHAL.total())} of ${CMAX}`],
+    ['Snapshots saved', String(S.length)], ['Notes written', `${written} of ${S.length}`]] });
+  B.push({ t:'p', text:'Challenge Questions', bold:true, after:3 });
+  B.push({ t:'table', head:['#', 'Question', 'Status', 'Points'], cols:[0.06, 0.56, 0.2, 0.18],
+    rows:CQ.map((q, i) => { const r = (WORK.ch || {})[q.id], st = CHAL.isDone(q) ? (r && r.redone ? 'done (redo, half credit)' : 'done') : r && ((r.stops || []).length || (r.fbd && (r.fbd.A.length || r.fbd.B.length))) ? 'started' : 'not started';
+      return [String(i + 1), q.title, st, `${HSI_REDO.fmt(CHAL.ptsOf(q))} of ${q.max}`]; }) });
+  B.push({ t:'p', text:'Saved runs', bold:true, after:3 });
+  if (!S.length) B.push({ t:'p', text:'No runs were saved. Release the block, then press "Save to my work" to keep a run.', color:'ink2' });
+  else B.push({ t:'table', head:['#', 'Spring', 'Setup', 'Saved at', 'Notes'], cols:[0.06, 0.17, 0.51, 0.13, 0.13],
+    rows:S.map((s, i) => [String(i + 1), KNAME[s.kind], setupTxt(s), `t = ${fmt(s.t)} s`, s.notes.trim() ? 'written' : 'blank']) });
+  challengePdf(B);
+  S.forEach((s, i) => {
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Snapshot ${i + 1} of ${S.length}`, text:`${KNAME[s.kind]} at t = ${fmt(s.t)} s` });
+    const pos = s.kind === 'h' ? 'x' : 'y';
+    B.push({ t:'table', head:['Setting', 'Value'], cols:[0.4, 0.6], rows:[
+      ['Mass of the block', `${fmt(s.P.m, 2)} kg`], ['Spring constant k', `${fmt(s.P.k, 0)} N/m`],
+      ['Start position', `${pos} = ${fmtS(s.P.x0)} m (0 = equilibrium, + is ${s.kind === 'h' ? 'to the right' : 'up'})`],
+      [s.kind === 'h' ? 'Friction' : 'Damping', dissTxt(s)], ['System for the energy graphs', sysTxt(s)], ['Moment saved', `t = ${fmt(s.t)} s after release`]] });
+    snapPics(s).forEach(({ label, note, pic }) => {
+      const wpt = Math.min(512, pic.w*0.75), hpt = pic.h*wpt/pic.w;
+      B.push({ t:'keep', h:hpt + 30 }, { t:'img', url:pic.url, w:pic.w, h:pic.h, label, note });
+    });
+    B.push({ t:'keep', h:70 }, { t:'p', text:'What I noticed', bold:true, after:3 }, { t:'p', text:s.notes.trim() || '(blank)', after:10 });
+  });
+  return { footer:`${TITLE}  ·  ${name}`, blocks:B };
+}
+
+/* ================= Challenge Questions ================= */
+// Fixed setups. Horizontal: let go from x = +0.30 m. Vertical: let go from rest where the spring is unstretched (y = +mg/k).
+const CP = { h:{ m:1, k:20, x0:0.30, fric:false, mu:0.1, damp:false, b:0.4 }, v:{ m:1, k:40, x0:G/40, fric:false, mu:0.1, damp:false, b:0.4 } };
+const CPLAN = { h:makePlan('h', CP.h), v:makePlan('v', CP.v) };
+// freeze points, as fractions of a cycle. 0 = right/top turning point (v = 0), 0.5 = left/bottom turning point (v = 0), 0.25 and 0.75 = equilibrium (F = a = 0)
+const SIGN_F = [0.12, 0.25, 0.62, 0.5, 0.36, 0.75, 0.88, 0];
+const GRAPH_F = [0.12, 0.25, 0.62, 0, 0.88, 0.75, 0.5];
+const EN = {
+  h:{ f:[0.25, 0, 1/6], init:{ KE:0, GPE:0, EPE:4 },
+    ans:[{ KE:4, GPE:0, EPE:0 }, { KE:0, GPE:0, EPE:4 }, { KE:3, GPE:0, EPE:1 }],
+    where:['the middle (equilibrium)', 'full extension to the right', 'halfway out (x = +0.15 m)'],
+    why:['At equilibrium the spring is not stretched or squeezed, so EPE = 0. All 4 blocks are kinetic energy: the block moves fastest here.',
+      'At full extension the block stops for an instant, so KE = 0, and the spring is stretched the most. All 4 blocks are elastic energy.',
+      'Halfway out, the spring is stretched half as far. Elastic energy depends on the stretch squared (½kx²), so it is ½ × ½ = ¼ of the 4 blocks: 1 block. The other 3 blocks are kinetic energy.'] },
+  v:{ f:[0.5, 0.25, 0], init:{ KE:0, GPE:4, EPE:0 },
+    ans:[{ KE:0, GPE:0, EPE:4 }, { KE:1, GPE:2, EPE:1 }, { KE:0, GPE:4, EPE:0 }],
+    where:['the bottom', 'the middle (equilibrium)', 'the top'],
+    why:['At the bottom the block stops for an instant at the GPE = 0 level. All 4 blocks are elastic energy in the stretched spring.',
+      'At equilibrium the block is halfway down, so half of its GPE is left: 2 blocks. The spring is stretched half as far as at the bottom, so its elastic energy is ¼ of 4 = 1 block. The last block is kinetic energy.',
+      'At the top the block stops for an instant and the spring is unstretched. All 4 blocks are gravitational energy.'] }
+};
+const CQ = [
+  { id:'fbdH', kind:'h', type:'fbd', max:3, title:'Forces: horizontal spring' },
+  { id:'fbdV', kind:'v', type:'fbd', max:3, title:'Forces: vertical spring' },
+  { id:'signH', kind:'h', type:'sign', max:32, title:'+ or −: horizontal spring' },
+  { id:'signV', kind:'v', type:'sign', max:32, title:'+ or −: vertical spring' },
+  { id:'graphH', kind:'h', type:'graph', max:7, title:'Graph match: horizontal spring' },
+  { id:'graphV', kind:'v', type:'graph', max:7, title:'Graph match: vertical spring' },
+  { id:'energyH', kind:'h', type:'energy', max:3, title:'Energy bars: horizontal spring' },
+  { id:'energyV', kind:'v', type:'energy', max:3, title:'Energy bars: vertical spring' }
+];
+const CMAX = CQ.reduce((a, q) => a + q.max, 0);
+const nStops = q => q.type === 'energy' ? 3 : q.type === 'fbd' ? 0 : q.type === 'sign' ? SIGN_F.length : GRAPH_F.length;
+const stopFracs = q => q.type === 'energy' ? EN[q.kind].f : q.type === 'graph' ? GRAPH_F : SIGN_F;
+function stopTimes(q){
+  const T = CPLAN[q.kind].T; let prev = 0;
+  return stopFracs(q).map(f => { const n = Math.ceil(prev/T + 1 - f - 1e-9); prev = (n + f)*T; return prev; });
+}
+const sgn = (v, eps = 1e-3) => Math.abs(v) < eps ? 0 : v > 0 ? 1 : -1;   // 3-way: + , 0 , −
+const sg3 = v => v > 0 ? '+' : v < 0 ? '−' : '0';
+const cycDist = (a, b) => { const d = Math.abs(((a - b) % 1 + 1) % 1); return Math.min(d, 1 - d); };
+const GTOL = 0.09;   // a click counts if it is within 0.09 of a cycle of a matching point
+const GNAME = { x:'Position–time', v:'Velocity–time', a:'Acceleration–time' };
+
+/* free-body diagrams, drawn straight onto the simulation (same look as the Free-Body Diagram Challenge) */
+const FT = { g:'Gravity', n:'Normal', s:'Spring', f:'Friction', a:'Applied', t:'Tension' };
+const FS = { g:['g', 'Gravity', 'Earth’s pull (weight)'], n:['N', 'Normal force', 'A surface pushing'], s:['s', 'Spring force', 'A spring pushing or pulling'],
+  f:['f', 'Friction', 'Rubbing or gripping'], a:['app', 'Applied force', 'A person or object pushing'], t:['T', 'Tension', 'A rope or cable pulling'] };
+const QC = () => ({ g:C.qG, n:C.qN, s:C.qS, f:C.qF, a:C.qA, t:C.qT });
+const DV = { up:[0, -1], down:[0, 1], left:[-1, 0], right:[1, 0] };
+const DW = { up:'up', down:'down', left:'to the left', right:'to the right' };
+const DTIP = { up:'straight up', down:'straight down', left:'to the left', right:'to the right' };
+const FMAX = 10;
+const FBD_EXP = { h:{ A:{ g:'down', n:'up', s:'right' }, B:{ g:'down', n:'up', s:'left' } }, v:{ A:{ g:'down', s:'up' }, B:{ g:'down', s:'up' } } };
+const FBD_LOC = { h:{ A:'A: x = −0.30 m', B:'B: x = +0.15 m' }, v:{ A:'A: middle', B:'B: bottom' } };
+const DIRWHY = {
+  h:{ A:{ s:'At A the block is left of equilibrium, so the spring is squeezed and pushes the block to the right, back toward equilibrium.', g:'Gravity always pulls down.', n:'The table pushes up on the block.' },
+      B:{ s:'At B the block is right of equilibrium, so the spring is stretched and pulls the block to the left, back toward equilibrium.', g:'Gravity always pulls down.', n:'The table pushes up on the block.' } },
+  v:{ A:{ s:'At equilibrium the spring is stretched, so it pulls the block up.', g:'Gravity always pulls down.' },
+      B:{ s:'At the bottom the spring is stretched the most, so it pulls the block up.', g:'Gravity always pulls down.' } }
+};
+const EXTRA = {
+  h:{ f:'There is no friction: the table is frictionless.', a:'Nothing pushes or pulls the block by hand after it is let go.', t:'No rope or string pulls the block. The spring’s push or pull is the spring force.' },
+  v:{ n:'Nothing touches the hanging block except the spring, so there is no normal force.', f:'Nothing rubs on the block: there is no damping.', a:'Nothing pushes or pulls the block by hand after it is let go.', t:'No rope or string pulls the block. The spring’s pull is the spring force.' }
+};
+function fbdMap(list){ const m = {}; (list || []).forEach(f => { m[f.type] = f; }); return m; }
+function fbdCheck(kind, fbd){
+  const res = { A:[], B:[], size:[], pA:0, pB:0, pS:0 };
+  ['A', 'B'].forEach(L => {
+    const exp = FBD_EXP[kind][L], got = fbdMap(fbd[L]), msgs = res[L];
+    Object.keys(exp).forEach(k => { if (!got[k]) msgs.push(`Missing: the ${FT[k].toLowerCase()} force.`); else if (got[k].dir !== exp[k]) msgs.push(DIRWHY[kind][L][k]); });
+    Object.keys(got).forEach(k => { if (!exp[k]) msgs.push(EXTRA[kind][k] || `Remove the ${FT[k].toLowerCase()} force.`); });
+    if (!msgs.length){
+      if (kind === 'h' && got.g.size !== got.n.size) msgs.push('The block doesn’t move up or down, so the normal force must be the same size as gravity.');
+      if (kind === 'v' && L === 'A' && got.s.size !== got.g.size) msgs.push('At equilibrium the forces are balanced, so the spring force must be the same size as gravity.');
+      if (kind === 'v' && L === 'B' && got.s.size <= got.g.size) msgs.push('At the bottom the block slows down and turns around, so the net force points up: the spring force must be bigger than gravity.');
+    }
+    if (!msgs.length) res['p' + L] = 1;
+  });
+  const A = fbdMap(fbd.A), B = fbdMap(fbd.B);
+  if (A.s && B.s && A.g && B.g){
+    const sOk = kind === 'h' ? A.s.size === 2*B.s.size : B.s.size === 2*A.s.size, gOk = A.g.size === B.g.size;
+    if (!sOk) res.size.push(kind === 'h' ? 'The spring force at B must be half the size of the spring force at A. Spring force = k × stretch, and B (0.15 m) is half as far from equilibrium as A (0.30 m).'
+      : 'The spring force at the bottom (B) must be twice the spring force at the middle (A). The block was let go where the spring is unstretched, so at the bottom the spring is stretched twice as far as at equilibrium.');
+    if (!gOk) res.size.push('Gravity on the block is the same everywhere, so draw it the same size at A and B.');
+    if (sOk && gOk) res.pS = 1;
+  } else res.size.push('Draw the spring force and gravity on both diagrams so their sizes can be compared.');
+  return res;
+}
+// one force arrow with its label pill at the tip ("F_N 10"), as in the Free-Body Diagram Challenge
+function forceArrow(ctx, x, y, f, u, alpha){
+  const col = QC()[f.type], [dx, dy] = DV[f.dir], L = f.size*u, x2 = x + dx*L, y2 = y + dy*L;
+  ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+  arrow(ctx, x, y, x2, y2, col, { w:4, head:13, hw:7.5, halo:C.panel });
+  const parts = [{ t:'F', it:true, b:true }, { t:FS[f.type][0], sub:true, b:true }, { t:' ' + f.size, b:true }];
+  ctx.font = font(14, true, true);
+  let w = 0; parts.forEach(p => { ctx.font = font(p.sub ? 14*0.72 : 14, true, p.it); w += ctx.measureText(p.t).width; });
+  const pw = w + 18, ph = 24, cx = x2 + dx*(pw/2 + 3), cy = y2 + dy*(ph/2 + 3);
+  ctx.fillStyle = C.panel; rr(ctx, cx - pw/2 - 2.5, cy - ph/2 - 2.5, pw + 5, ph + 5, 15); ctx.fill();
+  ctx.fillStyle = col; rr(ctx, cx - pw/2, cy - ph/2, pw, ph, 12); ctx.fill();
+  drawRich(ctx, parts, cx, cy + 5, 'center', C.qInk, 14);
+  ctx.restore();
+  return { x:cx, y:cy, w:pw, h:ph };
+}
+// the separate grid diagrams used in the PDF
+function drawFBD(ctx, S, list, label){
+  const c = S/2, u = S/2/(FMAX + 2.5);
+  ctx.fillStyle = C.panel2; rr(ctx, .5, .5, S - 1, S - 1, 10); ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = C.grid; ctx.beginPath();
+  for (let i = -12; i <= 12; i++){ const p = Math.round(c + i*u) + .5; if (p < 6 || p > S - 6) continue; ctx.moveTo(p, 6); ctx.lineTo(p, S - 6); ctx.moveTo(6, p); ctx.lineTo(S - 6, p); }
+  ctx.stroke();
+  if (label) text(ctx, label, 10, 20, 'left', C.ink, 13, true, C.panel2);
+  (list || []).forEach(f => forceArrow(ctx, c, c, f, u*0.8));
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(c, c, 5, 0, 2*Math.PI); ctx.fill();
+}
+
+/* the challenge tab */
+function makeChallenge(){
+  const el = id => $('c' + id);
+  const CH = { mode:'run', t:0, speed:0.5, needs:true, q:CQ[0], target:null, targets:[], cur:{}, fb:null, loc:'A', armed:null, selF:null, drag:null, lay:null, timer:0 };
+  const REC = q => { WORK.ch = WORK.ch || {}; return WORK.ch[q.id] || (WORK.ch[q.id] = { stops:[] }); };
+  const rawOf = q => { const r = (WORK.ch || {})[q.id]; return r ? (q.type === 'fbd' ? (r.res ? r.res.pA + r.res.pB + r.res.pS : 0) : (r.stops || []).reduce((a, s) => a + (s.pts || 0), 0)) : 0; };
+  const ptsOf = q => { const r = (WORK.ch || {})[q.id]; return r && r.redone ? Math.max(r.firstPts || 0, rawOf(q)*0.5) : rawOf(q); };   // a redo earns half, and the student keeps the higher of that and the first score
+  const isDone = q => { const r = (WORK.ch || {})[q.id]; return !!r && (q.type === 'fbd' ? !!r.res : (r.stops || []).length >= nStops(q)); };
+  CH.total = () => CQ.reduce((a, q) => a + ptsOf(q), 0);
+  /* redo for half credit: a finished question that lost points can be redone once; the new attempt counts half */
+  const recOf = q => (WORK.ch || {})[q.id];
+  CH.isMissed = q => { const r = recOf(q); return !!r && !r.redone && isDone(q) && rawOf(q) < q.max; };
+  CH.waiting = q => { const r = recOf(q); return !!r && !!r.redone && !isDone(q); };
+  CH.redoMissed = () => { const out = []; for (const q of CQ) if (CH.isMissed(q)){ const old = rawOf(q); WORK.ch[q.id] = { stops:[], redone:true, firstPts:old, first:`${old} of ${q.max}` }; out.push(q.id); } saveWork(); return out; };
+  CH.ptsOf = ptsOf; CH.isDone = isDone;
+  const sel = el('Sel'), body = el('Body'), fbEl = el('Fb'), submit = el('Submit'), sceneCv = el('Scene');
+  function fillSel(){
+    const v = sel.value;
+    sel.innerHTML = CQ.map((q, i) => `<option value="${q.id}">${i + 1}. ${q.title}${isDone(q) ? ` ✓ ${HSI_REDO.fmt(ptsOf(q))}/${q.max}${recOf(q).redone ? ' (redo ½)' : ''}` : recOf(q) && recOf(q).redone ? '  ↻ redo' : ''}</option>`).join('');
+    if (v) sel.value = v;
+    el('Score').innerHTML = `Points: <b>${HSI_REDO.fmt(CH.total())}</b> of ${CMAX}`;
+    HSI_REDO.refresh();
+  }
+  CH.refresh = fillSel;
+  // each graph question shows one graph per stop, picked at random, with no graph used more than twice
+  function graphTypes(rec){
+    if (!Array.isArray(rec.gt) || rec.gt.length !== GRAPH_F.length || !rec.gt.every(k => GNAME[k])){
+      const pool = ['x', 'x', 'v', 'v', 'v', 'a', 'a'];   // 2 position, 3 velocity, 2 acceleration graphs
+      for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      rec.gt = pool.slice(); saveWork();
+    }
+    return rec.gt;
+  }
+  const status = m => { el('Status').textContent = m || ''; };
+  const stopIdx = () => (REC(CH.q).stops || []).length;
+
+  /* ----- layout of the scene canvas for the open question ----- */
+  function layoutFor(W){
+    const q = CH.q, p = CPLAN[q.kind], L = { W, off:0, side:false, kind:q.kind };
+    if (q.kind === 'h'){
+      const sh = sceneHeight('h', W), g = hGeom(W, sh);
+      L.sceneH = sh;
+      if (q.type === 'fbd'){
+        const xA = g.X(-0.30), xB = g.X(0.15);
+        L.narrow = W < 600; L.u = L.narrow ? 12 : clamp((xB - xA)/15, 7, 15);   // on a phone only the chosen point's arrows are drawn
+        const reach = FMAX*L.u + 34;
+        L.off = Math.max(0, Math.round(reach - g.cy)); L.H = L.off + Math.max(sh, Math.round(g.cy + reach));
+        L.dots = { A:{ x:xA, y:L.off + g.cy }, B:{ x:xB, y:L.off + g.cy } };
+        L.ghost = { w:g.bw, h:g.bh };
+      } else if (q.type === 'graph'){
+        const band = Math.round(clamp(W*0.26, 200, 240)), free = Math.max(0, g.topY - Math.max(g.bh*1.9, 66) - 10);
+        L.off = band - Math.min(free, 80); L.H = L.off + sh;
+        L.pan = { x:6, y:6, w:W - 12, h:band - 8 };
+      } else L.H = sh;
+    } else {
+      const side = false, g = vGeom(W, p, side);   // the vertical spring stays in the normal centered layout for every question
+      L.side = side; L.sceneH = g.H; L.H = g.H; L.fill = C.panel2;
+      if (q.type === 'fbd'){
+        L.narrow = W < 600; L.u = L.narrow ? 11 : 15;
+        const yB = g.Y(-Math.abs(p.x0));   // B: the right edge of the block at the bottom of the motion
+        L.dots = { A:{ x:g.cx, y:g.Y(0) }, B:{ x:g.cx + g.bw/2, y:yB } };
+        L.ghostAt = { A:{ x:g.cx, y:g.Y(0) }, B:{ x:g.cx, y:yB } };
+        L.ghost = { w:g.bw, h:g.bh };
+        L.H = Math.max(g.H, Math.round(L.dots.B.y + FMAX*L.u + 40)); L.sceneH = L.H;
+      } else if (q.type === 'graph'){
+        const gx = g.cx + g.bw/2 + 26;
+        if (W - gx >= 300) L.pan = { x:gx, y:g.beamY + 6, w:W - gx - 6, h:Math.max(240, g.H - g.beamY - 46) };
+        else { const band = 230; L.pan = { x:6, y:g.H + 4, w:W - 12, h:band - 10 }; L.H = g.H + band; }
+      }
+    }
+    return L;
+  }
+  const model = () => ({ kind:CH.q.kind, P:CP[CH.q.kind], p:CPLAN[CH.q.kind], mode:'paused', t:CH.t, sys:new Set(OBJS[CH.q.kind]),
+    opt:{ vel:false, forces:false, net:false, vert:false }, numbers:true, view:'motion', side:CH.lay && CH.lay.side,
+    gpeLine:CH.q.type === 'energy' && CH.q.kind === 'v' });
+
+  function openQ(id){
+    clearTimeout(CH.timer);
+    CH.q = CQ.find(q => q.id === id) || CQ[0]; sel.value = CH.q.id;
+    const q = CH.q, rec = REC(q);
+    if (q.type === 'graph') graphTypes(rec);
+    CH.targets = stopTimes(q); CH.cur = {}; CH.fb = null; fbEl.innerHTML = ''; CH.armed = null; CH.selF = null; CH.loc = 'A';
+    const i = stopIdx();
+    if (q.type === 'fbd' || isDone(q)){ CH.target = null; CH.t = 0; }
+    else { CH.target = CH.targets[i]; CH.t = i > 0 ? CH.targets[i - 1] : 0; }
+    CH.mode = 'run'; last = performance.now();
+    el('Replay').hidden = q.type === 'fbd';
+    sceneCv.style.touchAction = q.type === 'fbd' ? 'none' : 'pan-y';
+    buildBody(); updateUI(); CH.needs = true; schedule();
+  }
+  function hint(){
+    const q = CH.q, done = isDone(q), frozen = CH.mode === 'frozen', plus = q.kind === 'h' ? '+ is right' : '+ is up';
+    if (q.type === 'fbd'){
+      if (done) return 'Checked. Your arrows stay on the diagram.';
+      return CH.armed ? `Drag from the dot at ${CH.loc} the way the force points. Farther = bigger.` : `Pick a force, then drag from the dot at ${CH.loc}. Tap a dot to switch.`;
+    }
+    if (done) return 'Done. The block keeps going.';
+    if (!frozen) return 'Watch. It will freeze…';
+    if (q.type === 'sign') return `Frozen. +, 0 or − for each? (${plus})`;
+    if (q.type === 'graph') return 'Frozen. Tap the matching point on the graph.';
+    return 'Frozen. Build the bar graph: 4 blocks total.';
+  }
+  function updateUI(){
+    const q = CH.q, done = isDone(q), frozen = CH.mode === 'frozen';
+    if (q.type === 'fbd'){
+      const fb = REC(q).fbd || {};
+      el('Stop').textContent = done ? `${HSI_REDO.fmt(ptsOf(q))} of ${q.max} points` : '';
+      submit.textContent = 'Check my diagrams'; submit.hidden = done;
+      submit.disabled = !(fb.A || []).length || !(fb.B || []).length;
+    } else {
+      const i = stopIdx(), n = nStops(q);
+      el('Stop').textContent = done ? `${HSI_REDO.fmt(ptsOf(q))} of ${q.max} points` : `Stop ${i + 1} of ${n}`;
+      submit.textContent = 'Submit'; submit.hidden = done || !!CH.waiting;
+      submit.disabled = !(frozen && ready());
+      el('Replay').disabled = !frozen || !!CH.waiting;
+    }
+    status(CH.waiting ? 'Check your answer…' : hint());
+    body.querySelectorAll('[data-live]').forEach(b => { b.disabled = done || !!CH.waiting || (q.type !== 'fbd' && !frozen); });
+    syncSizer();
+  }
+  function ready(){
+    const q = CH.q, a = CH.cur;
+    if (q.type === 'sign') return ['F', 'x', 'v', 'a'].every(k => a[k] !== undefined);
+    if (q.type === 'graph') return a.t != null;
+    if (q.type === 'energy') return (a.KE || 0) + (a.GPE || 0) + (a.EPE || 0) > 0;
+    return false;
+  }
+  CH.advance = dt => {
+    CH.t += dt;
+    if (CH.target != null && CH.t >= CH.target){
+      CH.t = CH.target; CH.mode = 'frozen';
+      if (!CH.replay){ CH.cur = {}; CH.fb = null; fbEl.innerHTML = ''; buildBody(); }
+      CH.replay = false; updateUI(); CH.needs = true;
+    }
+  };
+  el('Replay').addEventListener('click', () => {
+    if (CH.mode !== 'frozen' || CH.waiting) return;
+    CH.replay = true; CH.t = Math.max(0, CH.target - CPLAN[CH.q.kind].T); CH.mode = 'run'; last = performance.now(); updateUI(); schedule();
+  });
+  el('Speed').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    CH.speed = parseFloat(b.dataset.v);
+    el('Speed').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
+  /* ----- free-body diagrams on the scene ----- */
+  const fbdOf = () => { const r = REC(CH.q); r.fbd = r.fbd || { A:[], B:[] }; return r.fbd; };
+  function buildFBD(q){
+    const done = !!REC(q).res, fbd = fbdOf();
+    const d = document.createElement('div'); d.className = 'fbdq';
+    d.innerHTML = `<div class="seg loctabs" role="group" aria-label="Where on the motion">${['A', 'B'].map(L => `<button type="button" data-loc="${L}" aria-pressed="${CH.loc === L}">${FBD_LOC[q.kind][L]}</button>`).join('')}</div>
+      <div class="tray" role="group" aria-label="Forces">${Object.keys(FS).map(k => {
+        const f = fbdMap(fbd[CH.loc])[k], cls = 'tok' + (f ? ' placed' : '') + (CH.armed === k ? ' armed' : '');
+        return `<div class="${cls}" style="--fc:var(--q-${k})"><button type="button" class="tok-main" data-f="${k}" ${done ? 'disabled' : ''}><span class="sym">F<sub>${FS[k][0]}</sub></span><span><b>${FS[k][1]}</b><small>${f ? DTIP[f.dir] : FS[k][2]}</small></span></button>${f && !done ? `<button type="button" class="tok-x" data-x="${k}" aria-label="Remove ${FS[k][1]} at ${CH.loc}">×</button>` : ''}</div>`;
+      }).join('')}</div>`;
+    d.addEventListener('click', e => {
+      const lb = e.target.closest('[data-loc]'), tb = e.target.closest('[data-f]'), xb = e.target.closest('[data-x]');
+      if (lb){ CH.loc = lb.dataset.loc; CH.armed = null; CH.selF = null; rebuild(); return; }
+      if (xb){ fbd[CH.loc] = fbd[CH.loc].filter(f => f.type !== xb.dataset.x); if (CH.selF === xb.dataset.x) CH.selF = null; saveWork(); rebuild(); return; }
+      if (tb && !tb.disabled){ const k = tb.dataset.f; CH.armed = CH.armed === k ? null : k; if (fbdMap(fbd[CH.loc])[k]) CH.selF = k; rebuild(); }
+    });
+    body.appendChild(d);
+  }
+  function rebuild(){ buildBody(); updateUI(); CH.needs = true; schedule(); }
+  function syncSizer(){
+    const z = el('Sizer'), q = CH.q;
+    const f = q.type === 'fbd' && CH.selF && !REC(q).res ? fbdMap(fbdOf()[CH.loc])[CH.selF] : null;
+    z.hidden = !f; if (!f) return;
+    z.style.setProperty('--fc', `var(--q-${f.type})`);
+    el('SzSym').innerHTML = `F<sub>${FS[f.type][0]}</sub>`; el('SzNum').textContent = f.size;
+    el('SzDn').disabled = f.size <= 1; el('SzUp').disabled = f.size >= FMAX;
+  }
+  const bump = d => { const f = fbdMap(fbdOf()[CH.loc])[CH.selF]; if (!f) return; f.size = clamp(f.size + d, 1, FMAX); saveWork(); syncSizer(); CH.needs = true; schedule(); };
+  el('SzDn').addEventListener('click', () => bump(-1)); el('SzUp').addEventListener('click', () => bump(1));
+  const canvasPt = e => { const r = sceneCv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+  function aim(pt){
+    const L = CH.lay, o = L.dots[CH.loc], dx = pt.x - o.x, dy = pt.y - o.y, d = Math.hypot(dx, dy);
+    if (d < L.u*0.6) return null;
+    return { dir:Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy < 0 ? 'up' : 'down'), size:clamp(Math.round(d/L.u), 1, FMAX) };
+  }
+  function setForce(k, a){
+    const fbd = fbdOf(), list = fbd[CH.loc].filter(f => f.type !== k), old = fbdMap(fbd[CH.loc])[k];
+    list.push({ type:k, dir:a.dir, size:a.size }); fbd[CH.loc] = list;
+    if (!old || old.dir !== a.dir) buildBody();
+  }
+  sceneCv.addEventListener('pointerdown', e => {
+    const q = CH.q, L = CH.lay; if (!L) return;
+    const pt = canvasPt(e);
+    if (q.type === 'graph'){ graphClick(pt); return; }
+    if (q.type !== 'fbd' || REC(q).res) return;
+    e.preventDefault();
+    if (!CH.armed){
+      // tap a dot to switch location, or grab a placed arrow's label to re-aim it
+      const near = ['A', 'B'].find(Lc => Math.hypot(pt.x - L.dots[Lc].x, pt.y - L.dots[Lc].y) < 24);
+      const hit = (CH.pills || []).find(h => h.loc === CH.loc && Math.abs(pt.x - h.x) < h.w/2 + 6 && Math.abs(pt.y - h.y) < h.h/2 + 6);
+      if (hit){ CH.selF = hit.type; CH.drag = { k:hit.type }; }
+      else if (near && near !== CH.loc){ CH.loc = near; CH.selF = null; rebuild(); return; }
+      else return;
+    } else CH.drag = { k:CH.armed };
+    try { sceneCv.setPointerCapture(e.pointerId); } catch (err){}
+    const a = aim(pt); if (a) setForce(CH.drag.k, a);
+    CH.selF = CH.drag.k; updateUI(); CH.needs = true; schedule();
+  });
+  sceneCv.addEventListener('pointermove', e => {
+    if (!CH.drag) return;
+    const a = aim(canvasPt(e)); if (!a) return;
+    setForce(CH.drag.k, a); syncSizer(); CH.needs = true; schedule();
+  });
+  const endDrag = () => { if (!CH.drag) return; CH.drag = null; CH.armed = null; saveWork(); rebuild(); };
+  sceneCv.addEventListener('pointerup', endDrag); sceneCv.addEventListener('pointercancel', endDrag);
+  function drawFBDOverlay(ctx){
+    const L = CH.lay, q = CH.q, fbd = fbdOf(), done = !!REC(q).res;
+    CH.pills = [];
+    ['A', 'B'].forEach(Lc => {
+      const o = (L.ghostAt || L.dots)[Lc], gw = L.ghost.w, gh = L.ghost.h;
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; rr(ctx, o.x - gw/2, o.y - gh/2, gw, gh, 5); ctx.stroke(); ctx.restore();
+      text(ctx, Lc, o.x - gw/2 - 6, o.y - gh/2 + 4, 'right', C.accent, 17, true, C.panel2);
+    });
+    ['A', 'B'].forEach(Lc => {
+      const o = L.dots[Lc], on = Lc === CH.loc;
+      if (L.narrow && !on) return;
+      (fbd[Lc] || []).forEach(f => { const b = forceArrow(ctx, o.x, o.y, f, L.u, on || done ? 1 : 0.4); CH.pills.push(Object.assign({ loc:Lc, type:f.type }, b)); });
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(o.x, o.y, 6, 0, 2*Math.PI); ctx.fill();
+      ctx.strokeStyle = C.panel; ctx.lineWidth = 2; ctx.stroke();
+      if (on && !done){ ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(o.x, o.y, 12, 0, 2*Math.PI); ctx.stroke(); }
+    });
+  }
+  function showFBDResult(res){
+    const line = (ok, m) => `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${m}</li>`;
+    const q = CH.q, exp = FBD_EXP[q.kind];
+    fbEl.innerHTML = `<p><b>${res.pA + res.pB + res.pS} of 3 points</b></p><ul class="fbmsgs">`
+      + line(res.pA, res.pA ? 'A is correct.' : 'A: ' + res.A.join(' '))
+      + line(res.pB, res.pB ? 'B is correct.' : 'B: ' + res.B.join(' '))
+      + line(res.pS, res.pS ? 'Sizes match.' : res.size.join(' ')) + '</ul>'
+      + `<p class="hint">Correct: ${['A', 'B'].map(L => `<b>${L}</b> ` + Object.keys(exp[L]).map(k => `${FT[k].toLowerCase()} ${DW[exp[L][k]]}`).join(', ')).join('; ')}. `
+      + (q.kind === 'h' ? 'Normal = gravity; spring at B = half of A.' : 'Spring at A = gravity; spring at B = 2 × A.') + '</p>';
+  }
+
+  /* ----- plus or minus ----- */
+  const SROW = { F:'Net force <i>F</i>', x:'Position <i>X</i>', v:'Velocity <i>v</i>', a:'Acceleration <i>a</i>' };
+  function buildSign(q){
+    const d = document.createElement('div'); d.className = 'sg';
+    d.innerHTML = ['F', 'x', 'v', 'a'].map(k => `<div class="sg-row"><span class="sg-l">${SROW[k].replace('X', q.kind === 'h' ? 'x' : 'y')}</span>
+      <span class="seg" role="group" aria-label="${k} sign"><button type="button" data-live data-k="${k}" data-v="1" aria-pressed="false">+</button><button type="button" data-live data-k="${k}" data-v="0" aria-pressed="false">0</button><button type="button" data-live data-k="${k}" data-v="-1" aria-pressed="false">−</button></span></div>`).join('');
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
+      CH.cur[b.dataset.k] = +b.dataset.v;
+      d.querySelectorAll(`button[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      updateUI();
+    });
+    body.appendChild(d);
+  }
+  function signWhy(kind, s, k){
+    const H = kind === 'h', P = H ? 'to the right' : 'up', N = H ? 'to the left' : 'down', sg = v => v > 0 ? '+' : '−';
+    if (k === 'x' && Math.abs(s.x) < 1e-3) return `The block is at equilibrium, so ${H ? 'x' : 'y'} is 0.`;
+    if (k === 'v' && Math.abs(s.v) < 1e-3) return 'The block stops for an instant at its turning point, so v is 0.';
+    if (k === 'F' && Math.abs(s.net) < 1e-2) return 'At equilibrium the forces balance, so the net force is 0.';
+    if (k === 'a' && Math.abs(s.a) < 1e-2) return 'The net force is 0, so a is 0.';
+    if (k === 'x') return H ? `The block is ${s.x > 0 ? 'right' : 'left'} of equilibrium, so x is ${sg(s.x)}.` : `The block is ${s.x > 0 ? 'above' : 'below'} equilibrium, so y is ${sg(s.x)}.`;
+    if (k === 'v') return `It is moving ${s.v > 0 ? P : N}, so v is ${sg(s.v)}.`;
+    if (k === 'F') return `The net force points back toward equilibrium (${s.net > 0 ? P : N}), so F is ${sg(s.net)}.`;
+    return `Acceleration points the same way as the net force, so a is ${sg(s.a)}.`;
+  }
+
+  /* ----- one motion graph on the scene, to tap ----- */
+  const plotBox = pan => ({ l:pan.x + 54, r:pan.x + pan.w - 18, t:pan.y + 66, b:pan.y + pan.h - 42 });
+  function graphShown(){ const rec = REC(CH.q), gt = graphTypes(rec); return CH.fb ? CH.fb.k : gt[Math.min(stopIdx(), GRAPH_F.length - 1)]; }
+  function graphClick(pt){
+    const q = CH.q, L = CH.lay; if (!L.pan) return;
+    if (isDone(q) || CH.waiting) return;
+    if (CH.mode !== 'frozen'){ status('Wait for it to freeze.'); return; }
+    const B = plotBox(L.pan);
+    if (pt.x < B.l - 8 || pt.x > B.r + 8 || pt.y < L.pan.y || pt.y > L.pan.y + L.pan.h) return;
+    CH.cur.t = clamp((pt.x - B.l)/(B.r - B.l), 0, 1)*2*CPLAN[q.kind].T;
+    updateUI(); CH.needs = true; schedule();
+  }
+  function drawGraphOverlay(ctx){
+    const L = CH.lay, q = CH.q, p = CPLAN[q.kind], T2 = 2*p.T, k = graphShown(), pan = L.pan, A = Math.abs(p.x0);
+    const D = { x:[[{ t:q.kind === 'h' ? 'x' : 'y', it:true }, { t:' (m)' }], A, C.block, s => s.x], v:[[{ t:'v', it:true }, { t:' (m/s)' }], A*p.w, C.vel, s => s.v],
+      a:[[{ t:'a', it:true }, { t:' (m/s²)' }], A*p.w*p.w, C.fNet, s => s.a] };
+    const [yParts, m, col, fn] = D[k], [lo, hi] = symRange(m), pts = [];
+    for (let i = 0; i <= 400; i++){ const t = T2*i/400; pts.push([t, fn(stateAt(p, t))]); }
+    drawPanel(ctx, pan, { title:GNAME[k], sub:q.kind === 'h' ? '+ is to the right' : '+ is up', xa:0, xb:T2, lo, hi, numbers:true, live:true, noEnd:true,
+      xParts:[{ t:'t', it:true }, { t:' (s)' }], yParts, series:[{ name:'', col, lw:2.8, pts }] });
+    const B = plotBox(pan), X = t => B.l + t/T2*(B.r - B.l), Y = v => B.b - (v - lo)/(hi - lo)*(B.b - B.t);
+    const fb = CH.fb;
+    if (fb) for (let n = 0; (n + fb.f)*p.T <= T2 + 1e-9; n++){ const tt = (n + fb.f)*p.T; ctx.strokeStyle = C.keS; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(tt), Y(fn(stateAt(p, tt))), 11, 0, 2*Math.PI); ctx.stroke(); }
+    const tc = fb ? fb.ans : CH.cur.t;
+    if (tc != null){
+      const ok = fb ? fb.ok : null, mc = ok == null ? C.ink : ok ? C.keS : C.fFric, x = X(tc), y = Y(fn(stateAt(p, tc)));
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = mc; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, B.t); ctx.lineTo(x, B.b); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(x, y, 7, 0, 2*Math.PI); ctx.fill(); ctx.strokeStyle = C.panel; ctx.lineWidth = 2; ctx.stroke();
+      if (ok != null) text(ctx, ok ? '✓' : '✗', x + 11, y - 9, 'left', mc, 16, true, C.panel2);
+    }
+  }
+
+  /* ----- energy bar graphs (whole blocks, 0–6) ----- */
+  const EK = ['KE', 'GPE', 'EPE'], EKN = { KE:'kinetic', GPE:'gravitational', EPE:'elastic' };
+  function barsHTML(vals, edit){
+    return `<div class="eb-chart">${EK.map(k => `<div class="eb-col"><div class="eb-stack">${[6, 5, 4, 3, 2, 1].map(i =>
+      edit ? `<button type="button" class="eb-cell${i <= (vals[k] || 0) ? ' on' : ''}" data-live data-k="${k}" data-i="${i}" aria-label="${k}: ${i} block${i > 1 ? 's' : ''}"></button>`
+        : `<span class="eb-cell${i <= (vals[k] || 0) ? ' on' : ''}" data-k="${k}"></span>`).join('')}</div>
+      <div class="eb-lbl t-${k.toLowerCase()}">${k}</div><div class="eb-sub">${EKN[k]}</div>${edit ? `<div class="eb-step"><button type="button" data-live data-k="${k}" data-d="-1" aria-label="Remove a ${k} block">−</button><output>${vals[k] || 0}</output><button type="button" data-live data-k="${k}" data-d="1" aria-label="Add a ${k} block">+</button></div>` : ''}</div>`).join('')}</div>`;
+  }
+  function buildEnergy(q){
+    const d = document.createElement('div'); d.className = 'ebq';
+    const render = () => {
+      const tot = EK.reduce((a, k) => a + (CH.cur[k] || 0), 0);
+      d.innerHTML = `<div class="eb-side"><h3>Initial <span>release</span></h3>${barsHTML(EN[q.kind].init, false)}</div>
+        <div class="eb-mid"><div class="eb-sys">Block<br>Spring<br>Earth</div><p>No work</p></div>
+        <div class="eb-side"><h3>Final <span>frozen</span></h3>${barsHTML(CH.cur, true)}<p class="eb-tot${tot === 4 ? ' ok' : ''}">${tot} of 4 blocks</p></div>`;
+      updateUI();
+    };
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
+      const k = b.dataset.k, v = CH.cur[k] || 0;
+      if (b.dataset.d) CH.cur[k] = clamp(v + +b.dataset.d, 0, 6);
+      else { const i = +b.dataset.i; CH.cur[k] = v === i ? i - 1 : i; }
+      render();
+    });
+    body.appendChild(d); render();
+  }
+  function resultsTable(q){
+    const rec = REC(q), wrap = document.createElement('div'), pos = q.kind === 'h' ? 'x' : 'y';
+    const rows = rec.stops.map((s, i) => {
+      if (q.type === 'sign') return `<tr><td>${i + 1}</td>${['F', 'x', 'v', 'a'].map(k => `<td class="${s.ans[k] === s.cor[k] ? 'ok' : 'no'}">${sg3(s.ans[k])}${s.ans[k] === s.cor[k] ? ' ✓' : ` ✗ (${sg3(s.cor[k])})`}</td>`).join('')}<td>${s.pts}/4</td></tr>`;
+      if (q.type === 'graph') return `<tr><td>${i + 1}</td><td>${GNAME[s.k]}</td><td class="${s.ok ? 'ok' : 'no'}">${s.ok ? '✓' : '✗'} t = ${fmt(s.ans)} s</td><td>${s.pts}/1</td></tr>`;
+      return `<tr><td>${i + 1}</td><td>${EN[q.kind].where[i]}</td><td class="${s.pts ? 'ok' : 'no'}">${EK.map(k => `${k} ${s.ans[k] || 0}`).join(', ')}</td><td>${EK.map(k => `${k} ${s.cor[k]}`).join(', ')}</td><td>${s.pts}/1</td></tr>`;
+    }).join('');
+    const head = q.type === 'sign' ? `<th>Stop</th><th>F</th><th>${pos}</th><th>v</th><th>a</th><th>Pts</th>` : q.type === 'graph' ? '<th>Stop</th><th>Graph</th><th>Your tap</th><th>Pts</th>'
+      : '<th>Stop</th><th>Where</th><th>Yours</th><th>Correct</th><th>Pts</th>';
+    wrap.innerHTML = `<p><b>Done: ${HSI_REDO.fmt(ptsOf(q))} of ${q.max} points.</b></p><div class="chart-scroll"><table class="res"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return wrap;
+  }
+  function buildBody(){
+    const q = CH.q;
+    body.textContent = '';
+    if (q.type === 'fbd') return buildFBD(q);
+    if (isDone(q) && !CH.waiting){ body.appendChild(resultsTable(q)); return; }
+    if (q.type === 'sign') return buildSign(q);
+    if (q.type === 'energy') return buildEnergy(q);
+  }
+  submit.addEventListener('click', () => {
+    const q = CH.q, rec = REC(q);
+    if (q.type === 'fbd'){
+      if (rec.res) return;
+      rec.res = fbdCheck(q.kind, fbdOf()); CH.armed = null; CH.selF = null; saveWork(); fillSel(); showFBDResult(rec.res); rebuild(); return;
+    }
+    if (CH.mode !== 'frozen' || !ready() || CH.waiting) return;
+    const i = rec.stops.length, tS = CH.targets[i], p = CPLAN[q.kind], s = stateAt(p, tS), a = CH.cur;
+    let entry, fbHTML;
+    if (q.type === 'sign'){
+      const cor = { F:sgn(s.net, 1e-2), x:sgn(s.x), v:sgn(s.v), a:sgn(s.a, 1e-2) };
+      entry = { t:tS, ans:Object.assign({}, a), cor, pts:['F', 'x', 'v', 'a'].filter(k => a[k] === cor[k]).length };
+      fbHTML = `<p><b>Stop ${i + 1}: ${entry.pts} of 4</b></p><ul class="fbmsgs">` + ['F', 'x', 'v', 'a'].map(k => `<li class="${a[k] === cor[k] ? 'ok' : 'no'}">${a[k] === cor[k] ? '✓' : '✗'} ${signWhy(q.kind, s, k)}</li>`).join('') + '</ul>';
+    } else if (q.type === 'graph'){
+      const f = stopFracs(q)[i], k = graphTypes(rec)[i], ok = cycDist(a.t/p.T, f) <= GTOL;
+      entry = { t:tS, f, k, ans:a.t, ok, pts:ok ? 1 : 0 };
+      CH.fb = entry;
+      fbHTML = `<p class="${ok ? 'ok' : 'no'}"><b>Stop ${i + 1}: ${ok ? '✓ correct' : '✗ not quite'}.</b> Green rings mark every matching point.</p>`;
+    } else {
+      const cor = EN[q.kind].ans[i], ans = { KE:a.KE || 0, GPE:a.GPE || 0, EPE:a.EPE || 0 };
+      entry = { t:tS, ans, cor, pts:EK.every(k => ans[k] === cor[k]) ? 1 : 0 };
+      fbHTML = `<p class="${entry.pts ? 'ok' : 'no'}"><b>Stop ${i + 1}, ${EN[q.kind].where[i]}: ${entry.pts ? '✓ correct' : `✗ answer: ${EK.map(k => `${k} ${cor[k]}`).join(', ')}`}.</b> ${EN[q.kind].why[i]}</p>`;
+    }
+    rec.stops.push(entry); saveWork(); fillSel();
+    fbEl.innerHTML = fbHTML;
+    if (isDone(q)){
+      // the last stop: keep it frozen for a few seconds so the student sees the result first
+      CH.waiting = true; updateUI(); CH.needs = true; schedule();
+      CH.timer = setTimeout(() => {
+        CH.waiting = false; CH.target = null; CH.cur = {}; buildBody();
+        fbEl.insertAdjacentHTML('beforeend', `<p><b>All done: ${HSI_REDO.fmt(ptsOf(q))} of ${q.max} points.</b></p>`);
+        CH.mode = 'run'; last = performance.now(); updateUI(); CH.needs = true; schedule();
+      }, 3500);
+      return;
+    }
+    CH.cur = {}; CH.target = CH.targets[i + 1];
+    body.querySelectorAll('[aria-pressed="true"]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    if (q.type === 'energy') buildBody();
+    CH.mode = 'run'; last = performance.now(); updateUI(); CH.needs = true; schedule();
+  });
+  sel.addEventListener('change', () => openQ(sel.value));
+  const resetBtn = el('Reset');
+  resetBtn.addEventListener('click', () => {
+    if (resetBtn.dataset.armed !== '1'){ resetBtn.dataset.armed = '1'; resetBtn.textContent = 'Tap again to erase'; setTimeout(() => { resetBtn.dataset.armed = ''; resetBtn.textContent = 'Start over'; }, 3500); return; }
+    resetBtn.dataset.armed = ''; resetBtn.textContent = 'Start over';
+    WORK.ch = {}; saveWork(); if (!WORK.snaps.length) PDFX.newSession(KEY); fillSel(); openQ(CQ[0].id);
+  });
+  CH.render = () => {
+    CH.needs = false;
+    const wrap = el('SceneWrap'), W = wrap.clientWidth; if (!W) return;
+    const L = layoutFor(W); CH.lay = L;
+    const M = model(), ctx = fitCanvas(sceneCv, W, L.H);
+    ctx.fillStyle = C.panel2; ctx.fillRect(0, 0, W, L.H);
+    ctx.save(); ctx.translate(0, L.off); drawScene(ctx, W, L.sceneH, M); ctx.restore();
+    if (L.off + L.sceneH < L.H){ ctx.fillStyle = L.fill || C.floor; ctx.fillRect(0, L.off + L.sceneH, W, L.H - L.off - L.sceneH); }
+    if (CH.q.type === 'fbd') drawFBDOverlay(ctx);
+    if (CH.q.type === 'graph') drawGraphOverlay(ctx);
+    if (CH.mode === 'frozen'){ const by = L.kind === 'h' ? L.off + 8 : 32; ctx.fillStyle = C.accent; rr(ctx, W - 86, by, 76, 26, 13); ctx.fill(); text(ctx, 'Frozen', W - 48, by + 18, 'center', C.panel, 13.5, true); }
+  };
+  let rq = 0;
+  new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; if (active === CH){ CH.needs = true; schedule(); } }); }).observe(el('SceneWrap'));
+  CH.open = openQ;
+  fillSel(); openQ(CQ[0].id);
+  return CH;
+}
+
+/* ---------- tabs and start-up ---------- */
+readColors();
+loadWork();
+const SIMS = { h:makeSim('h'), v:makeSim('v') };
+const CHAL = makeChallenge();
+const TABS = { h:$('tab-h'), v:$('tab-v'), c:$('tab-c') }, HASH = { h:'horizontal', v:'vertical', c:'challenge' }, ORDER = ['h', 'v', 'c'];
+function showTab(k, focus){
+  Object.keys(TABS).forEach(x => {
+    const on = x === k;
+    TABS[x].setAttribute('aria-selected', String(on)); TABS[x].tabIndex = on ? 0 : -1;
+    $('panel-' + x).hidden = !on;
+  });
+  if (focus) TABS[k].focus();
+  active = k === 'c' ? CHAL : SIMS[k]; last = performance.now(); active.needs = true; schedule();
+  if (k === 'c') CHAL.fbdResize = true;
+  try { history.replaceState(null, '', '#' + HASH[k]); } catch (e){}
+}
+Object.keys(TABS).forEach(k => {
+  TABS[k].addEventListener('click', () => showTab(k, false));
+  TABS[k].addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); const i = ORDER.indexOf(k); showTab(ORDER[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3], true); }
+  });
+});
+const fromHash = () => location.hash === '#vertical' ? 'v' : location.hash === '#challenge' ? 'c' : 'h';
+window.addEventListener('hashchange', () => showTab(fromHash(), false));
+const nameIn = $('nameIn');
+nameIn.value = WORK.name;
+nameIn.addEventListener('input', () => { WORK.name = nameIn.value; saveWork(); });
+const clearBtn = $('clearBtn');
+clearBtn.addEventListener('click', () => {
+  if (clearBtn.dataset.armed !== '1'){ clearBtn.dataset.armed = '1'; clearBtn.textContent = 'Click again to clear everything'; setTimeout(() => { clearBtn.dataset.armed = ''; clearBtn.textContent = 'Clear all'; }, 3500); return; }
+  clearBtn.dataset.armed = ''; clearBtn.textContent = 'Clear all';
+  WORK.snaps = []; WORK.ch = {}; saveWork(); renderWork(); PDFX.newSession(KEY); CHAL.refresh(); CHAL.open(CQ[0].id); $('pdfNote').textContent = 'All saved runs and challenge answers were cleared.';
+});
+PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:TITLE, key:KEY, getName:() => nameIn.value, nameField:nameIn,
+  nameMsg:'Type your name in the box above first, so your teacher knows whose work this is.', fallback:'', make:buildPdfSpec });
+HSI_REDO.wire({ bags:[], noun:'question', points:() => CHAL.total(), max:() => CMAX,
+  missedCount:() => CQ.filter(q => CHAL.isMissed(q)).length, waitingCount:() => CQ.filter(q => CHAL.waiting(q)).length,
+  doRedo:() => CHAL.redoMissed(), onRedo(){ const cur = CHAL.q ? CHAL.q.id : CQ[0].id; CHAL.refresh(); CHAL.open(cur); } });
+renderWork();
+const themeChanged = () => { readColors(); Object.values(SIMS).forEach(s => { s.needs = true; }); CHAL.needs = true; CHAL.fbdResize = true; schedule(); };
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged); } catch (e){}
+new MutationObserver(themeChanged).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Object.values(SIMS).forEach(s => { s.needs = true; }); schedule(); });
+showTab(fromHash(), false);
+window.__lab = { SIMS, CHAL, CQ, CPLAN, fbdCheck, WORK:() => WORK, buildPdfSpec, stateAt, makePlan, account, snapPics };
+}
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
+
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+SAVEBADGE.init();
+</script>
+</body></html>
