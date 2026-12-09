@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feed the Monkey — Interactive Projectile Physics Simulation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF & AutoTable for client-side PDF Lab Report export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0f2419;
+      --bg-card: #163324;
+      --bg-input: #10271b;
+      --border-subtle: #264d38;
+      --accent-gold: #f5b82e;
+      --accent-gold-hover: #ffc84d;
+      --text-primary: #f1f7f3;
+      --text-muted: #9bb5a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #2c4f3d;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      border: 2px solid #163324;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: var(--accent-gold-hover);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      border: 2px solid #163324;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    /* Custom Checkbox */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background-color: var(--bg-input);
+      border: 2px solid #3c6950;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .custom-checkbox:checked {
+      background-color: var(--accent-gold);
+      border-color: var(--accent-gold);
+    }
+
+    .custom-checkbox:checked::after {
+      content: "";
+      width: 5px;
+      height: 10px;
+      border: solid #12241a;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* Subtle dark scrollbar for data table */
+    .table-scroll::-webkit-scrollbar {
+      height: 7px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #10271b;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #2f5e45;
+      border-radius: 999px;
+    }
+
+    /* Clean Print / Fallback PDF Stylesheet */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      main {
+        max-width: 100% !important;
+        gap: 12px !important;
+      }
+      .card-panel {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        color: #111827 !important;
+        break-inside: avoid;
+      }
+      .no-print {
+        display: none !important;
+      }
+      h1, h2, th, td, span, p, label {
+        color: #111827 !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #d1d5db !important;
+        padding: 4px 6px !important;
+        font-size: 10px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6">
+
+  <!-- Centered Responsive Single-Column Vertical Flow (max-width: 820px) -->
+  <main class="mx-auto flex flex-col gap-5" style="max-width: 820px;">
+
+    <!-- 1. App Header -->
+    <header class="px-1">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl" aria-hidden="true">🍌</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--accent-gold);">
+          Feed the Monkey
+        </h1>
+      </div>
+      <p class="text-sm sm:text-base mt-1" style="color: var(--text-muted);">
+        Explore gravity and projectile motion by launching bananas at any speed, angle, or height.
+      </p>
+    </header>
+
+    <!-- 2. Interactive HTML5 Canvas Animation Scene -->
+    <section class="relative w-full aspect-[16/10] rounded-[20px] overflow-hidden shadow-2xl border bg-[#8ad2eb]"
+             style="border-color: var(--border-subtle);">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- Post-Shot Outcome Banner ONLY (Hidden until shot resolves) -->
+      <div id="outcomeBanner"
+           class="hidden absolute top-3 left-3 right-3 sm:left-5 sm:right-5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-mono-num font-semibold shadow-lg backdrop-blur-md pointer-events-none text-center"
+           style="background: rgba(245, 184, 46, 0.94); color: #12241a;">
+      </div>
+    </section>
+
+    <!-- 3. Simulation Parameters Panel (Directly Under Animation) -->
+    <section class="card-panel p-5 no-print">
+      <!-- Top Action Row: FIRE, Reset, Hits Counter -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <button id="fireBtn"
+                  type="button"
+                  class="px-6 py-2.5 rounded-xl font-extrabold text-base tracking-wide shadow-lg active:scale-95 transition-all cursor-pointer"
+                  style="background: var(--accent-gold); color: #12241a;">
+            FIRE
+          </button>
+          <button id="resetBtn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl font-semibold text-sm border transition-colors hover:bg-[#1e422f] active:scale-95 cursor-pointer"
+                  style="background: transparent; color: var(--text-primary); border-color: #36634a;">
+            Reset
+          </button>
+        </div>
+        <div class="font-mono-num text-sm">
+          <span style="color: var(--text-muted);">Hits </span>
+          <span id="scoreDisplay" class="font-bold text-white">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Sliders: 2-column grid on sm+, 1-column on mobile -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+        <!-- 1. Muzzle speed -->
+        <div>
+          <div class="flex justify-between items-center text-sm mb-1.5">
+            <label for="speedSlider" style="color: var(--text-muted);">Muzzle speed</label>
+            <span id="speedVal" class="font-mono-num font-semibold">32 m/s</span>
+          </div>
+          <input id="speedSlider" type="range" min="5" max="80" step="1" value="32" />
+        </div>
+
+        <!-- 2. Launch angle (Strictly manual, defaults to 0.0° horizontal) -->
+        <div>
+          <div class="flex justify-between items-center text-sm mb-1.5">
+            <label for="angleSlider" style="color: var(--text-muted);">Launch angle</label>
+            <span id="angleVal" class="font-mono-num font-semibold" style="color: var(--accent-gold);">0.0&deg;</span>
+          </div>
+          <input id="angleSlider" type="range" min="-30" max="85" step="0.5" value="0" />
+        </div>
+
+        <!-- 3. Hunter height -->
+        <div>
+          <div class="flex justify-between items-center text-sm mb-1.5">
+            <label for="hunterHeightSlider" style="color: var(--text-muted);">Hunter height</label>
+            <span id="hunterHeightVal" class="font-mono-num font-semibold">0.0 m</span>
+          </div>
+          <input id="hunterHeightSlider" type="range" min="0" max="15" step="0.5" value="0" />
+        </div>
+
+        <!-- 4. Distance to tree -->
+        <div>
+          <div class="flex justify-between items-center text-sm mb-1.5">
+            <label for="distanceSlider" style="color: var(--text-muted);">Distance to tree</label>
+            <span id="distanceVal" class="font-mono-num font-semibold">28 m</span>
+          </div>
+          <input id="distanceSlider" type="range" min="10" max="50" step="1" value="28" />
+        </div>
+
+        <!-- 5. Monkey height -->
+        <div>
+          <div class="flex justify-between items-center text-sm mb-1.5">
+            <label for="monkeyHeightSlider" style="color: var(--text-muted);">Monkey height</label>
+            <span id="monkeyHeightVal" class="font-mono-num font-semibold">12.0 m</span>
+          </div>
+          <input id="monkeyHeightSlider" type="range" min="1" max="25" step="0.5" value="12" />
+        </div>
+
+        <!-- 6. Playback speed -->
+        <div>
+          <div class="flex justify-between items-center text-sm mb-1.5">
+            <label for="playbackSlider" style="color: var(--text-muted);">Playback speed</label>
+            <span id="playbackVal" class="font-mono-num font-semibold">0.90&times;</span>
+          </div>
+          <input id="playbackSlider" type="range" min="0.1" max="1.0" step="0.05" value="0.9" />
+        </div>
+      </div>
+
+      <!-- Gravity Dropdown & Checkboxes -->
+      <div class="mt-5 pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-4 items-start"
+           style="border-color: var(--border-subtle);">
+        <!-- Gravity -->
+        <div>
+          <label for="gravitySelect" class="block text-sm mb-1.5" style="color: var(--text-muted);">Gravity</label>
+          <div class="relative">
+            <select id="gravitySelect"
+                    class="w-full appearance-none rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none cursor-pointer"
+                    style="background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-subtle);">
+              <option value="9.81" selected>Earth &middot; 9.81 m/s&sup2;</option>
+              <option value="1.62">Moon &middot; 1.62 m/s&sup2;</option>
+              <option value="3.71">Mars &middot; 3.71 m/s&sup2;</option>
+              <option value="24.79">Jupiter &middot; 24.79 m/s&sup2;</option>
+              <option value="0">Zero-G &middot; 0.00 m/s&sup2;</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs" style="color: var(--text-muted);">
+              &#9662;
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="flex flex-col gap-2.5 sm:pt-1">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="letsGoCheck" type="checkbox" class="custom-checkbox" checked />
+            <span class="text-sm font-medium">Monkey lets go at the flash</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="strobeCheck" type="checkbox" class="custom-checkbox" checked />
+            <span class="text-sm font-medium">Show strobe snapshots</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="soundCheck" type="checkbox" class="custom-checkbox" checked />
+            <span class="text-sm font-medium">Sound</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Subtle Keyboard/Tap Hint -->
+      <div class="mt-4 pt-3 border-t text-center text-xs font-mono-num"
+           style="border-color: rgba(38, 77, 56, 0.65); color: var(--text-muted);">
+        Space or tap sky to fire &middot; Drag handles on scene to adjust angle &amp; heights &middot; R to reset
+      </div>
+    </section>
+
+    <!-- 4. Live Physics Panel (Directly Under Simulation Parameters) -->
+    <section class="card-panel p-5">
+      <h2 class="text-lg sm:text-xl font-bold tracking-tight mb-3" style="color: var(--text-primary);">
+        Live physics
+      </h2>
+
+      <div class="divide-y text-sm" style="border-color: var(--border-subtle);">
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">Time since shot</span>
+          <span id="statTime" class="font-mono-num font-semibold">0.000 s</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">Aim angle</span>
+          <span id="statLaunchAngle" class="font-mono-num font-semibold">0.0&deg;</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">Banana drop below aim line</span>
+          <span id="statBananaDrop" class="font-mono-num font-semibold">0.00 m</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">Monkey drop from branch</span>
+          <span id="statMonkeyDrop" class="font-mono-num font-semibold">0.00 m</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">&frac12;&middot;g&middot;t&sup2; (both should match)</span>
+          <span id="statHalfGt2" class="font-mono-num font-semibold" style="color: var(--accent-gold);">0.00 m</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">Banana reaches tree in</span>
+          <span id="statTreeTime" class="font-mono-num font-semibold">0.875 s</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);">Monkey reaches ground in</span>
+          <span id="statGroundTime" class="font-mono-num font-semibold">1.564 s</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Shot Data Log Table Card -->
+    <section class="card-panel p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight" style="color: var(--text-primary);">
+            Shot Data Log
+          </h2>
+          <span id="logCountBadge"
+                class="font-mono-num text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                style="background: var(--bg-input); color: var(--accent-gold); border: 1px solid var(--border-subtle);">
+            0 shots
+          </span>
+        </div>
+        <button id="clearLogBtn"
+                type="button"
+                class="no-print px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors hover:bg-[#1e422f] active:scale-95 cursor-pointer"
+                style="color: var(--text-muted); border-color: #36634a;">
+          Clear Log
+        </button>
+      </div>
+
+      <div class="table-scroll overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
+          <thead>
+            <tr style="background: var(--bg-input); color: var(--text-muted);">
+              <th class="py-2.5 px-3 font-semibold">#</th>
+              <th class="py-2.5 px-3 font-semibold">Speed (m/s)</th>
+              <th class="py-2.5 px-3 font-semibold">Angle (&deg;)</th>
+              <th class="py-2.5 px-3 font-semibold">Dist (m)</th>
+              <th class="py-2.5 px-3 font-semibold">Monkey Ht (m)</th>
+              <th class="py-2.5 px-3 font-semibold">Hunter Ht (m)</th>
+              <th class="py-2.5 px-3 font-semibold">Gravity (m/s&sup2;)</th>
+              <th class="py-2.5 px-3 font-semibold">Drops?</th>
+              <th class="py-2.5 px-3 font-semibold">Flight Time (s)</th>
+              <th class="py-2.5 px-3 font-semibold">Result</th>
+            </tr>
+          </thead>
+          <tbody id="shotLogBody" class="divide-y font-mono-num" style="border-color: var(--border-subtle);">
+            <tr id="emptyLogRow">
+              <td colspan="10" class="py-6 px-4 text-center font-sans text-sm" style="color: var(--text-muted);">
+                Fire a banana to record your first trial.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Student Name & Export to PDF Footer Bar -->
+    <section class="card-panel p-5">
+      <div class="flex flex-col sm:flex-row sm:items-end gap-3.5">
+        <div class="flex-1">
+          <label for="studentNameInput" class="block text-sm font-medium mb-1.5" style="color: var(--text-muted);">
+            Student Name
+          </label>
+          <input id="studentNameInput"
+                 type="text"
+                 placeholder="Enter student name..."
+                 autocomplete="name"
+                 class="w-full rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition-colors focus:ring-2 focus:ring-[#f5b82e]"
+                 style="background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-subtle);" />
+        </div>
+
+        <button id="exportPdfBtn"
+                type="button"
+                class="no-print inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg active:scale-95 transition-all cursor-pointer shrink-0"
+                style="background: var(--accent-gold); color: #12241a;">
+          <!-- Document / Download SVG Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 18 15 15"></polyline>
+          </svg>
+          <span>Export to PDF</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Feed the Monkey — Interactive Projectile Physics Simulation
+     * ------------------------------------------------------------------------
+     * Exact World Coordinates (meters):
+     * - Hunter feet / scaffold deck: (0, hunterHeight)
+     * - Launcher barrel tip origin: (0, hunterHeight + MUZZLE_OFFSET)
+     * - Monkey starting position: (distance, monkeyHeight)
+     * - Ground surface: y = 0
+     * - Fixed physics integration substep: dt = 0.001 s
+     */
+
+    // =========================================================================
+    // 1. WEB AUDIO API SOUND SYNTHESIZER
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      playFire() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(215, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+
+      playCatch() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const t0 = now + i * 0.06;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.2, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.27);
+        });
+      }
+
+      playMiss() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.2);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 2. DOM REFERENCES & SIMULATION STATE
+    // =========================================================================
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const ui = {
+      fireBtn: document.getElementById('fireBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      scoreDisplay: document.getElementById('scoreDisplay'),
+      outcomeBanner: document.getElementById('outcomeBanner'),
+
+      speedSlider: document.getElementById('speedSlider'),
+      speedVal: document.getElementById('speedVal'),
+      angleSlider: document.getElementById('angleSlider'),
+      angleVal: document.getElementById('angleVal'),
+      hunterHeightSlider: document.getElementById('hunterHeightSlider'),
+      hunterHeightVal: document.getElementById('hunterHeightVal'),
+      distanceSlider: document.getElementById('distanceSlider'),
+      distanceVal: document.getElementById('distanceVal'),
+      monkeyHeightSlider: document.getElementById('monkeyHeightSlider'),
+      monkeyHeightVal: document.getElementById('monkeyHeightVal'),
+      playbackSlider: document.getElementById('playbackSlider'),
+      playbackVal: document.getElementById('playbackVal'),
+      gravitySelect: document.getElementById('gravitySelect'),
+      letsGoCheck: document.getElementById('letsGoCheck'),
+      strobeCheck: document.getElementById('strobeCheck'),
+      soundCheck: document.getElementById('soundCheck'),
+
+      statTime: document.getElementById('statTime'),
+      statLaunchAngle: document.getElementById('statLaunchAngle'),
+      statBananaDrop: document.getElementById('statBananaDrop'),
+      statMonkeyDrop: document.getElementById('statMonkeyDrop'),
+      statHalfGt2: document.getElementById('statHalfGt2'),
+      statTreeTime: document.getElementById('statTreeTime'),
+      statGroundTime: document.getElementById('statGroundTime'),
+
+      shotLogBody: document.getElementById('shotLogBody'),
+      logCountBadge: document.getElementById('logCountBadge'),
+      clearLogBtn: document.getElementById('clearLogBtn'),
+      studentNameInput: document.getElementById('studentNameInput'),
+      exportPdfBtn: document.getElementById('exportPdfBtn'),
+    };
+
+    const CATCH_RADIUS = 0.85; // meters
+    const FIXED_SUBSTEP = 0.001; // 1 ms physics substep
+    const MUZZLE_OFFSET = 1.3; // meters above hunter's feet/platform
+
+    const state = {
+      // Parameters
+      v0: 32,
+      angleDeg: 0.0,
+      hunterHeight: 0.0, // feet / platform elevation above ground (m)
+      distance: 28,
+      monkeyHeight: 12.0,
+      playbackSpeed: 0.9,
+      gravity: 9.81,
+      monkeyLetsGo: true,
+      showStrobe: true,
+
+      // Runtime state
+      status: 'idle', // 'idle' | 'running' | 'finished'
+      simTime: 0,
+      accumulator: 0,
+      lastFrameTime: null,
+
+      // Dynamic world positions (meters)
+      bananaX: 0,
+      bananaY: MUZZLE_OFFSET,
+      bananaSpin: 0,
+      monkeyY: 12.0,
+
+      // Visual traces & effects
+      trail: [],
+      strobes: [],
+      nextStrobeTime: 0.14,
+      strobeInterval: 0.14,
+      puffAlpha: 0,
+      confetti: [],
+
+      // Score, outcome & shot log
+      catches: 0,
+      attempts: 0,
+      outcomeType: null, // 'hit' | 'miss'
+      shotLog: [],
+      activeTrialId: null,
+
+      // On-canvas interactive drag state ('angle' | 'monkey' | 'hunter' | null)
+      activeDrag: null,
+      hoverHandle: null,
+      dragPointerId: null,
+      pointerDownPos: null,
+      lockedViewport: null,
+
+      // Ambient drifting clouds
+      clouds: [
+        { xPct: 0.15, yPct: 0.15, scale: 0.78, speed: 0.005 },
+        { xPct: 0.65, yPct: 0.19, scale: 1.12, speed: 0.0035 },
+      ],
+    };
+
+    function getMuzzleY() {
+      return state.hunterHeight + MUZZLE_OFFSET;
+    }
+
+    // =========================================================================
+    // 3. SHOT DATA LOG MANAGEMENT
+    // =========================================================================
+    function renderShotLogTable() {
+      const count = state.shotLog.length;
+      ui.logCountBadge.textContent = `${count} ${count === 1 ? 'shot' : 'shots'}`;
+
+      if (count === 0) {
+        ui.shotLogBody.innerHTML = `
+          <tr id="emptyLogRow">
+            <td colspan="10" class="py-6 px-4 text-center font-sans text-sm" style="color: var(--text-muted);">
+              Fire a banana to record your first trial.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      ui.shotLogBody.innerHTML = state.shotLog.map((row) => {
+        let badgeHtml = '';
+        if (row.outcomeStatus === 'flight') {
+          badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold" style="background: rgba(245, 184, 46, 0.16); color: #f5b82e; border: 1px solid rgba(245, 184, 46, 0.4);">In flight...</span>`;
+        } else if (row.outcomeStatus === 'hit') {
+          badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold" style="background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45);">HIT (${row.outcomeDetail})</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold" style="background: rgba(248, 113, 113, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45);">MISS (${row.outcomeDetail})</span>`;
+        }
+
+        const flightText = row.flightTime !== null ? row.flightTime.toFixed(3) : '—';
+
+        return `
+          <tr class="hover:bg-[#1b3d2b] transition-colors" style="border-color: var(--border-subtle);">
+            <td class="py-2.5 px-3 font-semibold" style="color: var(--accent-gold);">${row.trial}</td>
+            <td class="py-2.5 px-3">${row.v0.toFixed(0)}</td>
+            <td class="py-2.5 px-3">${row.angleDeg.toFixed(1)}&deg;</td>
+            <td class="py-2.5 px-3">${row.distance.toFixed(0)}</td>
+            <td class="py-2.5 px-3">${row.monkeyHeight.toFixed(1)}</td>
+            <td class="py-2.5 px-3">${row.hunterHeight.toFixed(1)}</td>
+            <td class="py-2.5 px-3">${row.gravity.toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-sans">${row.monkeyMode}</td>
+            <td class="py-2.5 px-3">${flightText}</td>
+            <td class="py-2.5 px-3">${badgeHtml}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function clearShotLog() {
+      state.shotLog = [];
+      state.activeTrialId = null;
+      state.catches = 0;
+      state.attempts = 0;
+      ui.scoreDisplay.textContent = '0 / 0';
+      renderShotLogTable();
+    }
+
+    // =========================================================================
+    // 4. KINEMATICS & LIVE PHYSICS TELEMETRY
+    // =========================================================================
+    function updateLivePhysicsUI() {
+      const t = state.simTime;
+      const g = state.gravity;
+      const theta = (state.angleDeg * Math.PI) / 180;
+      const vx = state.v0 * Math.cos(theta);
+
+      const halfGt2 = 0.5 * g * t * t;
+      const monkeyDrop = state.monkeyLetsGo ? Math.min(state.monkeyHeight, halfGt2) : 0;
+
+      // Time for banana to reach x = distance
+      const tTree = vx > 0.05 ? state.distance / vx : Infinity;
+
+      // Time for monkey to reach ground y = 0
+      let groundText = '—';
+      if (state.monkeyLetsGo && g > 0) {
+        const tGround = Math.sqrt((2 * Math.max(0, state.monkeyHeight)) / g);
+        groundText = `${tGround.toFixed(3)} s`;
+      }
+
+      ui.statTime.textContent = `${t.toFixed(3)} s`;
+      ui.statLaunchAngle.innerHTML = `${state.angleDeg.toFixed(1)}&deg;`;
+      ui.statBananaDrop.textContent = `${halfGt2.toFixed(2)} m`;
+      ui.statMonkeyDrop.textContent = `${monkeyDrop.toFixed(2)} m`;
+      ui.statHalfGt2.textContent = `${halfGt2.toFixed(2)} m`;
+      ui.statTreeTime.textContent = isFinite(tTree) ? `${tTree.toFixed(3)} s` : '—';
+      ui.statGroundTime.textContent = groundText;
+    }
+
+    // =========================================================================
+    // 5. SIMULATION LIFECYCLE (RESET, FIRE, FIXED-SUBSTEP PHYSICS)
+    // =========================================================================
+    function resetSimulation() {
+      // If a trial was interrupted mid-flight, mark it cancelled cleanly
+      if (state.status === 'running' && state.activeTrialId !== null) {
+        const row = state.shotLog.find((r) => r.trial === state.activeTrialId);
+        if (row && row.outcomeStatus === 'flight') {
+          row.flightTime = state.simTime;
+          row.outcomeStatus = 'miss';
+          row.outcomeDetail = 'reset';
+          renderShotLogTable();
+        }
+      }
+
+      state.status = 'idle';
+      state.activeTrialId = null;
+      state.simTime = 0;
+      state.accumulator = 0;
+      state.bananaX = 0;
+      state.bananaY = getMuzzleY();
+      state.bananaSpin = (state.angleDeg * Math.PI) / 180;
+      state.monkeyY = state.monkeyHeight;
+      state.trail = [];
+      state.strobes = [];
+      state.nextStrobeTime = state.strobeInterval;
+      state.puffAlpha = 0;
+      state.confetti = [];
+      state.outcomeType = null;
+
+      ui.outcomeBanner.classList.add('hidden');
+      updateLivePhysicsUI();
+    }
+
+    function fireBanana() {
+      resetSimulation();
+      state.status = 'running';
+      state.attempts += 1;
+      state.puffAlpha = 1.0;
+      ui.scoreDisplay.textContent = `${state.catches} / ${state.attempts}`;
+
+      // Record new trial row immediately as "In flight..."
+      const trialNum = state.shotLog.length + 1;
+      state.activeTrialId = trialNum;
+      state.shotLog.push({
+        trial: trialNum,
+        v0: state.v0,
+        angleDeg: state.angleDeg,
+        hunterHeight: state.hunterHeight,
+        distance: state.distance,
+        monkeyHeight: state.monkeyHeight,
+        gravity: state.gravity,
+        monkeyMode: state.monkeyLetsGo ? 'Yes' : 'No',
+        flightTime: null,
+        outcomeStatus: 'flight',
+        outcomeDetail: 'In flight',
+      });
+      renderShotLogTable();
+
+      // Record initial trajectory point
+      state.trail.push({ x: 0, y: getMuzzleY() });
+      sound.playFire();
+    }
+
+    function spawnConfetti(x, y) {
+      const palette = ['#f5b82e', '#ff7350', '#7ef29d', '#ffffff', '#ffe066'];
+      for (let i = 0; i < 22; i++) {
+        const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.25;
+        const spd = 2.2 + Math.random() * 5.0;
+        state.confetti.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd + 1.8,
+          r: 2.5 + Math.random() * 3.5,
+          color: palette[i % palette.length],
+          life: 1.0,
+        });
+      }
+    }
+
+    function resolveShot(type, bannerMessage, shortLogDetail) {
+      state.status = 'finished';
+      state.outcomeType = type;
+
+      // Update active trial row in Shot Data Log
+      if (state.activeTrialId !== null) {
+        const row = state.shotLog.find((r) => r.trial === state.activeTrialId);
+        if (row) {
+          row.flightTime = state.simTime;
+          row.outcomeStatus = type;
+          row.outcomeDetail = shortLogDetail;
+        }
+        state.activeTrialId = null;
+        renderShotLogTable();
+      }
+
+      ui.outcomeBanner.textContent = bannerMessage;
+      ui.outcomeBanner.classList.remove('hidden');
+
+      if (type === 'hit') {
+        state.catches += 1;
+        ui.scoreDisplay.textContent = `${state.catches} / ${state.attempts}`;
+        ui.outcomeBanner.style.background = 'rgba(245, 184, 46, 0.94)';
+        ui.outcomeBanner.style.color = '#12241a';
+        spawnConfetti(state.distance, state.monkeyY);
+        sound.playCatch();
+      } else {
+        ui.outcomeBanner.style.background = 'rgba(22, 51, 36, 0.92)';
+        ui.outcomeBanner.style.color = '#f1f7f3';
+        sound.playMiss();
+      }
+    }
+
+    function stepSimulation(realDt) {
+      // Ambient clouds drift smoothly
+      state.clouds.forEach((c) => {
+        c.xPct += c.speed * realDt;
+        if (c.xPct > 1.15) c.xPct = -0.15;
+      });
+
+      // Muzzle puff fade
+      if (state.puffAlpha > 0) {
+        state.puffAlpha = Math.max(0, state.puffAlpha - realDt * 4.5);
+      }
+
+      // Confetti particles
+      if (state.confetti.length > 0) {
+        state.confetti.forEach((p) => {
+          p.x += p.vx * realDt;
+          p.y += p.vy * realDt;
+          p.vy -= 9.8 * realDt;
+          p.life -= realDt * 1.1;
+        });
+        state.confetti = state.confetti.filter((p) => p.life > 0);
+      }
+
+      if (state.status !== 'running') return;
+
+      // Accumulate scaled time and step in exact 0.001 s substeps
+      state.accumulator += realDt * state.playbackSpeed;
+      const theta = (state.angleDeg * Math.PI) / 180;
+      const vx = state.v0 * Math.cos(theta);
+      const vy0 = state.v0 * Math.sin(theta);
+      const g = state.gravity;
+
+      while (state.accumulator >= FIXED_SUBSTEP && state.status === 'running') {
+        state.accumulator -= FIXED_SUBSTEP;
+        state.simTime += FIXED_SUBSTEP;
+        const t = state.simTime;
+
+        // Exact kinematic equations
+        const y0 = getMuzzleY();
+        state.bananaX = vx * t;
+        state.bananaY = y0 + vy0 * t - 0.5 * g * t * t;
+        const yAim = y0 + vy0 * t;
+        state.bananaSpin += 11.0 * FIXED_SUBSTEP;
+
+        state.monkeyY = state.monkeyLetsGo
+          ? Math.max(0, state.monkeyHeight - 0.5 * g * t * t)
+          : state.monkeyHeight;
+
+        // Append trajectory trail point
+        const lastPt = state.trail[state.trail.length - 1];
+        if (!lastPt || Math.hypot(state.bananaX - lastPt.x, state.bananaY - lastPt.y) >= 0.25) {
+          state.trail.push({ x: state.bananaX, y: state.bananaY });
+        }
+
+        // Record strobe snapshot
+        if (t >= state.nextStrobeTime && state.bananaX <= state.distance) {
+          state.strobes.push({
+            t,
+            bx: state.bananaX,
+            by: state.bananaY,
+            aimY: yAim,
+            my: state.monkeyY,
+          });
+          state.nextStrobeTime += state.strobeInterval;
+        }
+
+        // 1. Check Catch Collision
+        const dist = Math.hypot(state.bananaX - state.distance, state.bananaY - state.monkeyY);
+        if (dist <= CATCH_RADIUS) {
+          const drop = state.monkeyHeight - state.monkeyY;
+          const detail = state.monkeyLetsGo
+            ? `${drop.toFixed(2)} m below the branch`
+            : `on the branch`;
+          resolveShot(
+            'hit',
+            `Hit at t = ${t.toFixed(3)} s, ${detail}`,
+            `y = ${state.monkeyY.toFixed(1)} m`
+          );
+          break;
+        }
+
+        // 2. Check Banana Ground Impact
+        if (state.bananaY <= 0 && t > 0.015) {
+          state.bananaY = 0;
+          resolveShot(
+            'miss',
+            `Missed — hit the ground at x = ${state.bananaX.toFixed(1)} m`,
+            `ground @ ${state.bananaX.toFixed(1)} m`
+          );
+          break;
+        }
+
+        // 3. Check Banana Flying Past Tree
+        if (state.bananaX > state.distance + 1.5) {
+          const dy = state.bananaY - state.monkeyY;
+          const dir = dy >= 0 ? 'above' : 'below';
+          resolveShot(
+            'miss',
+            `Missed — flew past the tree (${Math.abs(dy).toFixed(2)} m ${dir} monkey)`,
+            `past tree`
+          );
+          break;
+        }
+
+        // 4. Safety timeout for Zero-G / very steep vertical shots
+        if (t > 20 || (g === 0 && state.bananaY > 120)) {
+          resolveShot('miss', `Missed — banana flew out of range`, `out of range`);
+          break;
+        }
+      }
+
+      updateLivePhysicsUI();
+    }
+
+    // =========================================================================
+    // 6. RESPONSIVE HiDPI CANVAS RENDERING
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      state.lockedViewport = null;
+    }
+
+    function getViewport(W, H) {
+      if (state.lockedViewport) {
+        return state.lockedViewport;
+      }
+
+      const groundH = Math.max(40, H * 0.12);
+      const groundY = H - groundH;
+      const leftPad = Math.max(52, W * 0.1);
+      const rightPad = Math.max(66, W * 0.14);
+      const topPad = Math.max(44, H * 0.13);
+
+      const usableW = Math.max(120, W - leftPad - rightPad);
+      const usableH = Math.max(100, groundY - topPad);
+
+      const maxWorldY = Math.max(state.monkeyHeight + 3.5, state.hunterHeight + 4.5, 14);
+      const scaleX = usableW / state.distance;
+      const scaleY = usableH / maxWorldY;
+      const scale = Math.min(scaleX, scaleY);
+
+      const totalWorldW = state.distance * scale;
+      const originX = leftPad + (usableW - totalWorldW) * 0.42;
+
+      return {
+        W,
+        H,
+        groundY,
+        groundH,
+        originX,
+        scale,
+        sx: (wx) => originX + wx * scale,
+        sy: (wy) => groundY - wy * scale,
+      };
+    }
+
+    function getAngleHandlePos(v) {
+      const hx = v.sx(0);
+      const hy = v.sy(getMuzzleY());
+      const rad = (-state.angleDeg * Math.PI) / 180;
+      const radius = Math.min(120, Math.max(85, v.W * 0.16));
+      let x = hx + Math.cos(rad) * radius;
+      let y = hy + Math.sin(rad) * radius;
+      x = Math.max(24, Math.min(v.W - 24, x));
+      y = Math.max(24, Math.min(v.H - 24, y));
+      return { x, y };
+    }
+
+    function getMonkeyHandlePos(v) {
+      return {
+        x: v.sx(state.distance) + 26,
+        y: v.sy(state.monkeyHeight),
+      };
+    }
+
+    function getHunterHandlePos(v) {
+      return {
+        x: v.sx(0),
+        y: v.sy(state.hunterHeight) + 2,
+      };
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function hitTestHandles(px, py, v) {
+      // 1. Monkey Height Handle (on tree trunk beside monkey OR monkey itself)
+      const mh = getMonkeyHandlePos(v);
+      const mx = v.sx(state.distance);
+      const my = v.sy(state.monkeyHeight);
+      if (Math.hypot(px - mh.x, py - mh.y) <= 26 || Math.hypot(px - mx, py - my) <= 24) {
+        return 'monkey';
+      }
+
+      // 2. Hunter Height Handle (directly under hunter's feet / platform)
+      const hh = getHunterHandlePos(v);
+      if (Math.hypot(px - hh.x, py - hh.y) <= 26) {
+        return 'hunter';
+      }
+
+      // 3. Launch Angle Handle (circle on aim line OR anywhere along aim line)
+      const ah = getAngleHandlePos(v);
+      if (Math.hypot(px - ah.x, py - ah.y) <= 28) {
+        return 'angle';
+      }
+
+      const hx = v.sx(0);
+      const hy = v.sy(getMuzzleY());
+      const theta = (state.angleDeg * Math.PI) / 180;
+      const endX = v.sx(state.distance);
+      const endY = v.sy(getMuzzleY() + Math.tan(theta) * state.distance);
+      if (distToSegment(px, py, hx, hy, endX, endY) <= 18) {
+        return 'angle';
+      }
+
+      return null;
+    }
+
+    function drawFloatingTooltip(v, anchorX, anchorY, text, preferLeft = false) {
+      ctx.save();
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 18;
+      const ph = 24;
+      let tx = preferLeft ? anchorX - pw / 2 - 20 : anchorX;
+      let ty = preferLeft ? anchorY : anchorY - 32;
+
+      if (!preferLeft && ty - ph / 2 < 10) ty = anchorY + 32;
+      tx = Math.max(pw / 2 + 8, Math.min(v.W - pw / 2 - 8, tx));
+      ty = Math.max(ph / 2 + 8, Math.min(v.H - ph / 2 - 8, ty));
+
+      ctx.fillStyle = 'rgba(13, 31, 23, 0.94)';
+      ctx.strokeStyle = '#f5b82e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(tx - pw / 2, ty - ph / 2, pw, ph, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f5b82e';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, tx, ty + 0.5);
+      ctx.restore();
+    }
+
+    function drawVerticalHandleBadge(
+      x,
+      y,
+      isHovered,
+      isDragging,
+      fillHex,
+      dragFillHex = '#ffc84d',
+      glowRgba = 'rgba(245, 184, 46, 0.34)'
+    ) {
+      ctx.save();
+      const r = isDragging ? 13.5 : 11.5;
+
+      if (isHovered || isDragging) {
+        ctx.fillStyle = glowRgba;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = isDragging ? dragFillHex : fillHex;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowColor = 'transparent';
+
+      // Crisp up/down chevrons
+      ctx.strokeStyle = '#12241a';
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - 3.5, y - 2);
+      ctx.lineTo(x, y - 5.5);
+      ctx.lineTo(x + 3.5, y - 2);
+      ctx.moveTo(x - 3.5, y + 2);
+      ctx.lineTo(x, y + 5.5);
+      ctx.lineTo(x + 3.5, y + 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAngleControls(v) {
+      const hx = v.sx(0);
+      const hy = v.sy(getMuzzleY());
+      const rad = (-state.angleDeg * Math.PI) / 180;
+      const handle = getAngleHandlePos(v);
+      const isHovered = state.hoverHandle === 'angle';
+      const isDragging = state.activeDrag === 'angle';
+
+      ctx.save();
+
+      // 1. Subtle horizontal 0° reference line
+      ctx.strokeStyle = 'rgba(22, 51, 36, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx + 76, hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. Angle arc between 0° and current launch angle
+      const arcR = 44;
+      if (Math.abs(state.angleDeg) >= 0.5) {
+        const anticlockwise = state.angleDeg > 0;
+        ctx.fillStyle = 'rgba(245, 184, 46, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.arc(hx, hy, arcR, 0, rad, anticlockwise);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(245, 184, 46, 0.92)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(hx, hy, arcR, 0, rad, anticlockwise);
+        ctx.stroke();
+      }
+
+      // Live angle label beside the arc
+      const midRad = rad * 0.5;
+      const lblX = hx + Math.cos(midRad) * (arcR + 24);
+      const lblY = hy + Math.sin(midRad) * (arcR + 18) + (Math.abs(state.angleDeg) < 6 ? -12 : 0);
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(15, 36, 25, 0.82)';
+      ctx.fillText(`${state.angleDeg.toFixed(1)}°`, lblX, lblY);
+
+      // 3. Interactive Circular Drag Handle
+      drawVerticalHandleBadge(handle.x, handle.y, isHovered, isDragging, '#f5b82e');
+
+      // 4. Floating pill tooltip while actively dragging
+      if (isDragging) {
+        drawFloatingTooltip(v, handle.x, handle.y, `Angle: ${state.angleDeg.toFixed(1)}°`, false);
+      }
+
+      ctx.restore();
+    }
+
+    function drawHeightControls(v) {
+      ctx.save();
+
+      // --- 1. Monkey Height Handle (on tree trunk beside monkey) ---
+      const mh = getMonkeyHandlePos(v);
+      const mHover = state.hoverHandle === 'monkey';
+      const mDrag = state.activeDrag === 'monkey';
+
+      if (mHover || mDrag) {
+        // Horizontal dashed height guide & vertical dimension indicator
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(v.sx(0), mh.y);
+        ctx.lineTo(mh.x, mh.y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(mh.x + 18, v.groundY);
+        ctx.lineTo(mh.x + 18, mh.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      drawVerticalHandleBadge(
+        mh.x,
+        mh.y,
+        mHover,
+        mDrag,
+        '#34d399',
+        '#6ee7b7',
+        'rgba(52, 211, 153, 0.34)'
+      );
+
+      if (mHover || mDrag) {
+        drawFloatingTooltip(v, mh.x - 10, mh.y, `Monkey: ${state.monkeyHeight.toFixed(1)} m`, true);
+      }
+
+      // --- 2. Hunter Height Handle (directly under hunter's feet) ---
+      const hh = getHunterHandlePos(v);
+      const hHover = state.hoverHandle === 'hunter';
+      const hDrag = state.activeDrag === 'hunter';
+
+      if ((hHover || hDrag) && state.hunterHeight > 0) {
+        // Vertical height dimension line from ground to platform
+        const dimX = hh.x - 28;
+        ctx.strokeStyle = 'rgba(245, 184, 46, 0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(dimX, v.groundY);
+        ctx.lineTo(dimX, hh.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // End ticks
+        ctx.beginPath();
+        ctx.moveTo(dimX - 4, v.groundY);
+        ctx.lineTo(dimX + 4, v.groundY);
+        ctx.moveTo(dimX - 4, hh.y);
+        ctx.lineTo(dimX + 4, hh.y);
+        ctx.stroke();
+      }
+
+      drawVerticalHandleBadge(hh.x, hh.y, hHover, hDrag, '#f5b82e');
+
+      if (hHover || hDrag) {
+        drawFloatingTooltip(v, hh.x + 60, hh.y - 4, `Hunter: ${state.hunterHeight.toFixed(1)} m`, false);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCloud(cx, cy, s) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.arc(20, -6, 26, 0, Math.PI * 2);
+      ctx.arc(44, 0, 20, 0, Math.PI * 2);
+      ctx.arc(22, 8, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSpeechBubble(x, y, text, textColor) {
+      ctx.save();
+      ctx.font = '700 12px Inter, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const rx = Math.max(22, tw * 0.5 + 11);
+      const ry = 13;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#163324';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function drawBanana(x, y, angle, scalePx = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scalePx, scalePx);
+
+      ctx.fillStyle = '#ffd93d';
+      ctx.strokeStyle = '#9c6b08';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-11, -5);
+      ctx.quadraticCurveTo(0, 11, 12, -4);
+      ctx.quadraticCurveTo(1, 4, -11, -5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Stem tip
+      ctx.fillStyle = '#5c3a14';
+      ctx.fillRect(-12.5, -6.5, 3, 3);
+      ctx.restore();
+    }
+
+    function drawMonkey(x, y, isHappy) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Tail
+      ctx.strokeStyle = '#6e4222';
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(7, 4);
+      ctx.bezierCurveTo(16, 2, 17, 13, 11, 14);
+      ctx.stroke();
+
+      // Arms
+      ctx.strokeStyle = '#6e4222';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      if (isHappy) {
+        ctx.moveTo(-6, -2);
+        ctx.lineTo(-14, -12);
+        ctx.moveTo(6, -2);
+        ctx.lineTo(14, -12);
+      } else {
+        ctx.moveTo(-5, -2);
+        ctx.lineTo(-4, -15);
+        ctx.moveTo(5, -2);
+        ctx.lineTo(4, -15);
+      }
+      ctx.stroke();
+
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(-4, 8);
+      ctx.lineTo(-7, 16);
+      ctx.moveTo(4, 8);
+      ctx.lineTo(7, 16);
+      ctx.stroke();
+
+      // Body
+      ctx.fillStyle = '#7d4b27';
+      ctx.beginPath();
+      ctx.ellipse(0, 3, 7.5, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e6c29f';
+      ctx.beginPath();
+      ctx.ellipse(0, 3.5, 4.5, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears
+      ctx.fillStyle = '#7d4b27';
+      ctx.beginPath();
+      ctx.arc(-9, -7, 3.4, 0, Math.PI * 2);
+      ctx.arc(9, -7, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head & Face
+      ctx.fillStyle = '#7d4b27';
+      ctx.beginPath();
+      ctx.arc(0, -7, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e6c29f';
+      ctx.beginPath();
+      ctx.ellipse(0, -6, 5.5, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      if (isHappy) {
+        ctx.strokeStyle = '#1a120b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(-2.4, -7, 1.5, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(2.4, -7, 1.5, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#1a120b';
+        ctx.beginPath();
+        ctx.arc(-2.3, -7.2, 1.2, 0, Math.PI * 2);
+        ctx.arc(2.3, -7.2, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Smile
+      ctx.strokeStyle = '#1a120b';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, -4.8, 2.4, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Holding banana when happy
+      if (isHappy) {
+        drawBanana(15, -13, -0.4, 0.72);
+        drawSpeechBubble(-22, -24, 'Yum!', '#d94826');
+      }
+
+      ctx.restore();
+    }
+
+    function drawHunterAndPlatform(v) {
+      const hx = v.sx(0);
+      const footY = v.sy(state.hunterHeight);
+      const nozzleY = v.sy(getMuzzleY());
+      const groundY = v.groundY;
+
+      ctx.save();
+
+      // Draw sturdy wooden scaffold tower when elevated above ground (> 0.0 m)
+      if (state.hunterHeight > 0) {
+        const platW = 42;
+        const leftX = hx - platW * 0.55;
+        const rightX = hx + platW * 0.45;
+        const deckY = footY;
+
+        // Vertical posts
+        ctx.strokeStyle = '#5c3a1e';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(leftX + 4, deckY);
+        ctx.lineTo(leftX + 4, groundY);
+        ctx.moveTo(rightX - 4, deckY);
+        ctx.lineTo(rightX - 4, groundY);
+        ctx.stroke();
+
+        // Cross-bracing X's
+        ctx.strokeStyle = '#754b29';
+        ctx.lineWidth = 2;
+        for (let y = deckY + 4; y < groundY - 6; y += 26) {
+          const nextY = Math.min(groundY, y + 26);
+          ctx.beginPath();
+          ctx.moveTo(leftX + 5, y);
+          ctx.lineTo(rightX - 5, nextY);
+          ctx.moveTo(rightX - 5, y);
+          ctx.lineTo(leftX + 5, nextY);
+          ctx.stroke();
+        }
+
+        // Top deck plank
+        ctx.fillStyle = '#8c582e';
+        ctx.strokeStyle = '#472a12';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(leftX - 3, deckY - 3, platW + 6, 6, 2.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Hunter body (feet at footY, launcher centered at nozzleY)
+      const shoulderY = nozzleY;
+      const headY = shoulderY - 8;
+
+      // Legs
+      ctx.strokeStyle = '#59422b';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hx - 2, shoulderY + 7);
+      ctx.lineTo(hx - 5, footY);
+      ctx.moveTo(hx + 2, shoulderY + 7);
+      ctx.lineTo(hx + 5, footY);
+      ctx.stroke();
+
+      // Tunic
+      ctx.fillStyle = '#c4a46c';
+      ctx.beginPath();
+      ctx.roundRect(hx - 5.5, shoulderY - 2, 11, 11, 3.5);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#f2c6a0';
+      ctx.beginPath();
+      ctx.arc(hx, headY, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Safari Pith Helmet
+      ctx.fillStyle = '#e8d7b0';
+      ctx.strokeStyle = '#8c7853';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(hx, headY - 2, 6, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(hx - 8.5, headY - 2);
+      ctx.lineTo(hx + 8.5, headY - 2);
+      ctx.stroke();
+
+      // Banana Launcher rotated to exact launch angle
+      const rad = (-state.angleDeg * Math.PI) / 180;
+      ctx.save();
+      ctx.translate(hx, nozzleY);
+      ctx.rotate(rad);
+
+      ctx.fillStyle = '#1e3a2b';
+      ctx.strokeStyle = '#f5b82e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-4, -3.5, 22, 7, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden barrel tip
+      ctx.fillStyle = '#f5b82e';
+      ctx.fillRect(15, -4, 4, 8);
+
+      // Subtle muzzle puff on launch
+      if (state.puffAlpha > 0.02) {
+        ctx.globalAlpha = state.puffAlpha * 0.85;
+        ctx.fillStyle = '#fff9d6';
+        ctx.beginPath();
+        ctx.arc(23, 0, 9 * (1.2 - state.puffAlpha * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Celebratory "Yes!" bubble on HIT
+      if (state.outcomeType === 'hit') {
+        drawSpeechBubble(hx + 2, headY - 24, 'Yes!', '#163324');
+      }
+
+      ctx.restore();
+    }
+
+    function drawTree(v) {
+      const treeX = v.sx(state.distance);
+      const groundY = v.groundY;
+      const branchY = v.sy(state.monkeyHeight);
+
+      const trunkX = treeX + 26;
+      const trunkTopY = Math.min(branchY - 34, groundY - 84);
+      const trunkW = 22;
+
+      ctx.save();
+
+      // Trunk
+      ctx.fillStyle = '#6e401d';
+      ctx.beginPath();
+      ctx.roundRect(trunkX - trunkW / 2, trunkTopY, trunkW, groundY - trunkTopY + 4, 4);
+      ctx.fill();
+
+      // Bark lines
+      ctx.strokeStyle = '#522e13';
+      ctx.lineWidth = 1.4;
+      for (let y = trunkTopY + 18; y < groundY - 12; y += 22) {
+        ctx.beginPath();
+        ctx.arc(trunkX, y, 5.5, 0.2 * Math.PI, 0.8 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Sturdy horizontal branch at y = monkeyHeight
+      ctx.strokeStyle = '#6e401d';
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(trunkX, branchY - 14);
+      ctx.lineTo(treeX - 15, branchY - 14);
+      ctx.stroke();
+
+      // Leafy twig
+      ctx.fillStyle = '#438c36';
+      ctx.beginPath();
+      ctx.ellipse(treeX - 17, branchY - 18, 7.5, 3.8, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lush foliage clusters
+      const canopy = [
+        { dx: -10, dy: -44, r: 30, c: '#387d2c' },
+        { dx: 18, dy: -52, r: 36, c: '#2f6e24' },
+        { dx: 32, dy: -30, r: 26, c: '#3f8a32' },
+        { dx: 4, dy: -62, r: 28, c: '#479638' },
+      ];
+      canopy.forEach((f) => {
+        ctx.fillStyle = f.c;
+        ctx.beginPath();
+        ctx.arc(trunkX + f.dx, branchY + f.dy, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function renderScene() {
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      if (W === 0 || H === 0) return;
+
+      const v = getViewport(W, H);
+
+      // 1. Sky Gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, v.groundY);
+      sky.addColorStop(0, '#8ad2eb');
+      sky.addColorStop(0.65, '#bfe6ed');
+      sky.addColorStop(1, '#d8efe3');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Sun
+      ctx.fillStyle = '#f7e58b';
+      ctx.beginPath();
+      ctx.arc(W * 0.14, H * 0.2, Math.min(W, H) * 0.055, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Drifting Clouds
+      state.clouds.forEach((c) => {
+        drawCloud(c.xPct * W, c.yPct * H, c.scale * (W / 580));
+      });
+
+      // 4. Rolling Hills
+      ctx.fillStyle = '#a2d49b';
+      ctx.beginPath();
+      ctx.moveTo(0, v.groundY);
+      ctx.lineTo(0, v.groundY - H * 0.15);
+      ctx.quadraticCurveTo(W * 0.35, v.groundY - H * 0.25, W * 0.72, v.groundY - H * 0.11);
+      ctx.quadraticCurveTo(W * 0.88, v.groundY - H * 0.05, W, v.groundY - H * 0.13);
+      ctx.lineTo(W, v.groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#87c47e';
+      ctx.beginPath();
+      ctx.moveTo(0, v.groundY);
+      ctx.lineTo(0, v.groundY - H * 0.07);
+      ctx.quadraticCurveTo(W * 0.48, v.groundY - H * 0.13, W, v.groundY - H * 0.04);
+      ctx.lineTo(W, v.groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Grass Strip & Dynamic 5 m Distance Ruler
+      ctx.fillStyle = '#53993d';
+      ctx.fillRect(0, v.groundY, W, v.groundH);
+      ctx.fillStyle = '#65b04c';
+      ctx.fillRect(0, v.groundY, W, 4);
+
+      const maxM = Math.ceil((W - v.originX) / v.scale);
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let m = 0; m <= maxM; m += 5) {
+        const tx = v.sx(m);
+        if (tx > W - 14) break;
+        ctx.strokeStyle = 'rgba(241, 247, 243, 0.78)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tx, v.groundY + 14);
+        ctx.lineTo(tx, v.groundY + 20);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f1f7f3';
+        ctx.fillText(`${m} m`, tx, v.groundY + 32);
+      }
+
+      // 6. Tree & Branch
+      drawTree(v);
+
+      // 7. Dashed Red/Rust Aim Line (Gravity-free path from muzzle)
+      const hx = v.sx(0);
+      const hy = v.sy(getMuzzleY());
+      const theta = (state.angleDeg * Math.PI) / 180;
+      const aimEndX = state.distance + 2.5;
+      const aimEndY = getMuzzleY() + Math.tan(theta) * aimEndX;
+
+      ctx.save();
+      ctx.strokeStyle = '#d94d34';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(v.sx(aimEndX), v.sy(aimEndY));
+      ctx.stroke();
+      ctx.restore();
+
+      // 8. White Parabolic Trajectory Curve
+      if (state.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        state.trail.forEach((pt, idx) => {
+          const px = v.sx(pt.x);
+          const py = v.sy(pt.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 9. Strobe Snapshots
+      const monkeySX = v.sx(state.distance);
+      if (state.showStrobe && state.strobes.length > 0) {
+        state.strobes.forEach((s) => {
+          const bx = v.sx(s.bx);
+          const by = v.sy(s.by);
+          const ay = v.sy(s.aimY);
+
+          // Vertical golden dashed drop line showing ½gt² drop
+          if (Math.abs(by - ay) > 2) {
+            ctx.save();
+            ctx.strokeStyle = '#f5b82e';
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(bx, ay);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Aim-line ghost dot
+          ctx.fillStyle = 'rgba(217, 77, 52, 0.55)';
+          ctx.beginPath();
+          ctx.arc(bx, ay, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Banana strobe dot
+          ctx.fillStyle = '#e04f33';
+          ctx.strokeStyle = '#f5b82e';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(bx, by, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Ghost dot of falling monkey at the same timestamp
+          if (state.monkeyLetsGo) {
+            const my = v.sy(s.my);
+            ctx.fillStyle = 'rgba(125, 75, 39, 0.35)';
+            ctx.beginPath();
+            ctx.arc(monkeySX, my, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      // 10. Monkey
+      drawMonkey(monkeySX, v.sy(state.monkeyY), state.outcomeType === 'hit');
+
+      // 11. Spinning Banana Projectile (hidden once caught)
+      if (!(state.status === 'finished' && state.outcomeType === 'hit')) {
+        drawBanana(v.sx(state.bananaX), v.sy(state.bananaY), -state.bananaSpin, 1.05);
+      }
+
+      // 12. Hunter & Adjustable Platform
+      drawHunterAndPlatform(v);
+
+      // 12b. Interactive On-Canvas Drag Controls (hidden while in flight)
+      if (state.status !== 'running') {
+        drawAngleControls(v);
+        drawHeightControls(v);
+      }
+
+      // 13. Celebration Confetti
+      state.confetti.forEach((p) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(v.sx(p.x), v.sy(p.y), p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // 7. EXPORT TO PDF LAB REPORT (jsPDF + AutoTable with Print Fallback)
+    // =========================================================================
+    function exportLabReportToPDF() {
+      const rawName = ui.studentNameInput.value.trim();
+      const displayName = rawName || '________________________';
+      const nowStr = new Date().toLocaleString();
+
+      // Fallback to browser print if jsPDF is unavailable (e.g., offline)
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const margin = 40;
+        const contentW = pageW - margin * 2;
+        let cursorY = 44;
+
+        // Title
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(17);
+        doc.setTextColor(22, 51, 36);
+        doc.text('Feed the Monkey — Projectile Motion Lab Report', margin, cursorY);
+        cursorY += 22;
+
+        // Student Name & Date/Time
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10.5);
+        doc.setTextColor(40, 40, 40);
+        doc.text(`Student Name: ${displayName}`, margin, cursorY);
+        doc.text(`Date: ${nowStr}`, pageW - margin, cursorY, { align: 'right' });
+        cursorY += 16;
+
+        // Summary Stats Line
+        const totalShots = state.shotLog.length;
+        const hits = state.shotLog.filter((r) => r.outcomeStatus === 'hit').length;
+        const hitRate = totalShots > 0 ? ((hits / totalShots) * 100).toFixed(1) : '0.0';
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(22, 51, 36);
+        doc.text(
+          `Summary:   Total Shots: ${totalShots}   |   Hits: ${hits}   |   Accuracy: ${hitRate}%`,
+          margin,
+          cursorY
+        );
+        cursorY += 12;
+
+        // Snapshot of Current Simulation Canvas
+        const imgData = canvas.toDataURL('image/png');
+        const aspect = canvas.height / canvas.width;
+        const imgW = contentW;
+        const imgH = Math.min(230, imgW * aspect);
+        const drawW = imgH / aspect;
+        const imgX = margin + (contentW - drawW) / 2;
+
+        doc.addImage(imgData, 'PNG', imgX, cursorY, drawW, imgH);
+        doc.setDrawColor(180, 195, 185);
+        doc.setLineWidth(0.8);
+        doc.rect(imgX, cursorY, drawW, imgH);
+        cursorY += imgH + 20;
+
+        // Section Heading for Table
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(22, 51, 36);
+        doc.text('Shot Data Log', margin, cursorY);
+        cursorY += 8;
+
+        if (totalShots === 0) {
+          doc.setFont('helvetica', 'italic');
+          doc.setFontSize(10);
+          doc.setTextColor(100, 100, 100);
+          doc.text('No trials were recorded before exporting this report.', margin, cursorY + 14);
+        } else if (typeof doc.autoTable === 'function') {
+          const tableRows = state.shotLog.map((r) => {
+            const outcomeText =
+              r.outcomeStatus === 'flight'
+                ? 'In flight'
+                : `${r.outcomeStatus.toUpperCase()} (${r.outcomeDetail})`;
+            return [
+              String(r.trial),
+              r.v0.toFixed(0),
+              `${r.angleDeg.toFixed(1)}°`,
+              r.distance.toFixed(0),
+              r.monkeyHeight.toFixed(1),
+              r.hunterHeight.toFixed(1),
+              r.gravity.toFixed(2),
+              r.monkeyMode,
+              r.flightTime !== null ? r.flightTime.toFixed(3) : '—',
+              outcomeText,
+            ];
+          });
+
+          doc.autoTable({
+            startY: cursorY,
+            margin: { left: margin, right: margin },
+            head: [[
+              '#',
+              'Speed (m/s)',
+              'Angle',
+              'Dist',
+              'Monkey Ht',
+              'Hunter Ht',
+              'Gravity',
+              'Drops?',
+              'Flight (s)',
+              'Result',
+            ]],
+            body: tableRows,
+            theme: 'striped',
+            headStyles: {
+              fillColor: [22, 51, 36],
+              textColor: [255, 255, 255],
+              fontStyle: 'bold',
+              fontSize: 8.5,
+              halign: 'center',
+            },
+            bodyStyles: {
+              fontSize: 8.2,
+              textColor: [30, 30, 30],
+              halign: 'center',
+            },
+            alternateRowStyles: {
+              fillColor: [242, 247, 244],
+            },
+            columnStyles: {
+              9: { halign: 'left' },
+            },
+          });
+        }
+
+        // Sanitize filename
+        const safeName = rawName.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+        const fileName = safeName
+          ? `Feed_the_Monkey_${safeName}.pdf`
+          : 'Feed_the_Monkey_Lab_Report.pdf';
+
+        doc.save(fileName);
+      } catch (err) {
+        console.error('PDF export failed, falling back to print:', err);
+        window.print();
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
+    function onParamChange() {
+      if (state.status !== 'idle') {
+        resetSimulation();
+      } else {
+        state.bananaY = getMuzzleY();
+        state.monkeyY = state.monkeyHeight;
+        updateLivePhysicsUI();
+      }
+    }
+
+    ui.fireBtn.addEventListener('click', fireBanana);
+    ui.resetBtn.addEventListener('click', resetSimulation);
+    ui.clearLogBtn.addEventListener('click', clearShotLog);
+    ui.exportPdfBtn.addEventListener('click', exportLabReportToPDF);
+
+    ui.speedSlider.addEventListener('input', (e) => {
+      state.v0 = parseFloat(e.target.value);
+      ui.speedVal.textContent = `${state.v0} m/s`;
+      onParamChange();
+    });
+
+    ui.angleSlider.addEventListener('input', (e) => {
+      state.angleDeg = parseFloat(e.target.value);
+      ui.angleVal.innerHTML = `${state.angleDeg.toFixed(1)}&deg;`;
+      state.bananaSpin = (state.angleDeg * Math.PI) / 180;
+      onParamChange();
+    });
+
+    ui.hunterHeightSlider.addEventListener('input', (e) => {
+      state.hunterHeight = parseFloat(e.target.value);
+      ui.hunterHeightVal.textContent = `${state.hunterHeight.toFixed(1)} m`;
+      onParamChange();
+    });
+
+    ui.distanceSlider.addEventListener('input', (e) => {
+      state.distance = parseFloat(e.target.value);
+      ui.distanceVal.textContent = `${state.distance} m`;
+      onParamChange();
+    });
+
+    ui.monkeyHeightSlider.addEventListener('input', (e) => {
+      state.monkeyHeight = parseFloat(e.target.value);
+      ui.monkeyHeightVal.textContent = `${state.monkeyHeight.toFixed(1)} m`;
+      onParamChange();
+    });
+
+    ui.playbackSlider.addEventListener('input', (e) => {
+      state.playbackSpeed = parseFloat(e.target.value);
+      ui.playbackVal.innerHTML = `${state.playbackSpeed.toFixed(2)}&times;`;
+    });
+
+    ui.gravitySelect.addEventListener('change', (e) => {
+      state.gravity = parseFloat(e.target.value);
+      onParamChange();
+    });
+
+    ui.letsGoCheck.addEventListener('change', (e) => {
+      state.monkeyLetsGo = e.target.checked;
+      onParamChange();
+    });
+
+    ui.strobeCheck.addEventListener('change', (e) => {
+      state.showStrobe = e.target.checked;
+    });
+
+    ui.soundCheck.addEventListener('change', (e) => {
+      sound.enabled = e.target.checked;
+    });
+
+    // Direct On-Canvas Dragging (Angle, Monkey Height, Hunter Height) & Tap-to-Fire
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function updateAngleFromPointer(px, py, v) {
+      const worldX = (px - v.originX) / v.scale;
+      const worldY = (v.groundY - py) / v.scale;
+      const dx = Math.max(0.05, worldX);
+      const dy = worldY - getMuzzleY();
+      const rawDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const clamped = Math.max(-30, Math.min(85, rawDeg));
+      const snapped = Math.round(clamped * 2) / 2;
+
+      state.angleDeg = snapped;
+      ui.angleSlider.value = snapped;
+      ui.angleVal.innerHTML = `${snapped.toFixed(1)}&deg;`;
+      state.bananaSpin = (snapped * Math.PI) / 180;
+      onParamChange();
+    }
+
+    function updateMonkeyHeightFromPointer(py, v) {
+      const rawY = (v.groundY - py) / v.scale;
+      const clamped = Math.max(1.0, Math.min(25.0, rawY));
+      const snapped = Math.round(clamped * 2) / 2;
+
+      state.monkeyHeight = snapped;
+      ui.monkeyHeightSlider.value = snapped;
+      ui.monkeyHeightVal.textContent = `${snapped.toFixed(1)} m`;
+      onParamChange();
+    }
+
+    function updateHunterHeightFromPointer(py, v) {
+      const rawY = (v.groundY - py) / v.scale;
+      const clamped = Math.max(0.0, Math.min(15.0, rawY));
+      const snapped = Math.round(clamped * 2) / 2;
+
+      state.hunterHeight = snapped;
+      ui.hunterHeightSlider.value = snapped;
+      ui.hunterHeightVal.textContent = `${snapped.toFixed(1)} m`;
+      onParamChange();
+    }
+
+    function updateCursorForHandle(handle, isDragging) {
+      if (handle === 'monkey' || handle === 'hunter') {
+        canvas.style.cursor = 'ns-resize';
+      } else if (handle === 'angle') {
+        canvas.style.cursor = isDragging ? 'grabbing' : 'grab';
+      } else {
+        canvas.style.cursor = 'pointer';
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const pos = getCanvasPos(e);
+      const v = getViewport(canvas.clientWidth, canvas.clientHeight);
+      state.pointerDownPos = pos;
+
+      if (state.status !== 'running') {
+        const hit = hitTestHandles(pos.x, pos.y, v);
+        if (hit) {
+          if (state.status === 'finished') {
+            resetSimulation();
+          }
+          state.activeDrag = hit;
+          state.hoverHandle = hit;
+          state.dragPointerId = e.pointerId;
+          canvas.setPointerCapture(e.pointerId);
+
+          // Lock camera transform during vertical height drags to prevent scale-feedback jitter
+          if (hit === 'monkey' || hit === 'hunter') {
+            state.lockedViewport = v;
+          }
+
+          updateCursorForHandle(hit, true);
+
+          if (hit === 'angle') updateAngleFromPointer(pos.x, pos.y, v);
+          else if (hit === 'monkey') updateMonkeyHeightFromPointer(pos.y, v);
+          else if (hit === 'hunter') updateHunterHeightFromPointer(pos.y, v);
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getCanvasPos(e);
+      const v = getViewport(canvas.clientWidth, canvas.clientHeight);
+
+      if (state.activeDrag && e.pointerId === state.dragPointerId) {
+        if (state.activeDrag === 'angle') updateAngleFromPointer(pos.x, pos.y, v);
+        else if (state.activeDrag === 'monkey') updateMonkeyHeightFromPointer(pos.y, v);
+        else if (state.activeDrag === 'hunter') updateHunterHeightFromPointer(pos.y, v);
+      } else if (state.status !== 'running') {
+        const hit = hitTestHandles(pos.x, pos.y, v);
+        state.hoverHandle = hit;
+        updateCursorForHandle(hit, false);
+      } else {
+        state.hoverHandle = null;
+        canvas.style.cursor = 'pointer';
+      }
+    });
+
+    function endCanvasDrag(e, allowFire) {
+      if (state.activeDrag && e.pointerId === state.dragPointerId) {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+        state.activeDrag = null;
+        state.dragPointerId = null;
+        state.lockedViewport = null; // Release camera scale lock so scene cleanly re-fits
+        const v = getViewport(canvas.clientWidth, canvas.clientHeight);
+        const pos = getCanvasPos(e);
+        state.hoverHandle = hitTestHandles(pos.x, pos.y, v);
+        updateCursorForHandle(state.hoverHandle, false);
+        state.pointerDownPos = null;
+        return;
+      }
+
+      if (allowFire && state.pointerDownPos) {
+        const pos = getCanvasPos(e);
+        if (Math.hypot(pos.x - state.pointerDownPos.x, pos.y - state.pointerDownPos.y) < 6) {
+          fireBanana();
+        }
+      }
+      state.pointerDownPos = null;
+    }
+
+    canvas.addEventListener('pointerup', (e) => endCanvasDrag(e, true));
+    canvas.addEventListener('pointercancel', (e) => endCanvasDrag(e, false));
+    canvas.addEventListener('pointerleave', () => {
+      if (!state.activeDrag) {
+        state.hoverHandle = null;
+        canvas.style.cursor = 'pointer';
+      }
+    });
+
+    // Keyboard shortcuts (safely ignores typing inside inputs/selects/textareas)
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fireBanana();
+      } else if (e.key === 'r' || e.key === 'R') {
+        resetSimulation();
+      }
+    });
+
+    // =========================================================================
+    // 9. ANIMATION LOOP
+    // =========================================================================
+    function animate(ts) {
+      if (!state.lastFrameTime) state.lastFrameTime = ts;
+      const dt = Math.min(0.05, Math.max(0, (ts - state.lastFrameTime) / 1000));
+      state.lastFrameTime = ts;
+
+      stepSimulation(dt);
+      renderScene();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      resetSimulation();
+      renderShotLogTable();
+      requestAnimationFrame(animate);
+    };
+  </script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+SAVEBADGE.init({ persists:false });
+</script>
+</body>
+</html>

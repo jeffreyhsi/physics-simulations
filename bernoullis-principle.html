@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bernoulli's Principle &amp; Fluid Flow Simulation</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & BASE RESET
+       ============================================================ */
+    :root {
+      --bg: #f3f6f4;
+      --surface: #edf2ef;
+      --card: #ffffff;
+      --border: #d5dfd9;
+      --border-strong: #b8c7be;
+      --text: #162620;
+      --muted: #52675f;
+      --accent: #146356;
+      --accent-soft: #e6f4f1;
+
+      /* Energy density color system matching classroom bar chart */
+      --ke-fill: #72bd83;
+      --ke-stroke: #2c6d3b;
+      --ke-bg: #edf7ef;
+
+      --pe-fill: #59b6d6;
+      --pe-stroke: #1b6985;
+      --pe-bg: #eaf6fb;
+
+      --pr-fill: #e77456;
+      --pr-stroke: #9e391e;
+      --pr-bg: #fdf0ec;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(20, 42, 34, 0.06);
+      --shadow-md: 0 6px 20px rgba(20, 42, 34, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      padding: 10px 12px 26px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* ============================================================
+       COMPACT HEADER & PRESETS BAR
+       ============================================================ */
+    .top-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #146356, #288f7e);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .eq-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #b9dfd6;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .presets-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #f8fbf9;
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       CARD BASE
+       ============================================================ */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       PIPE SIMULATION CANVAS SECTION
+       ============================================================ */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #f6faf8;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid #0e4a40;
+      border-radius: var(--radius-sm);
+      padding: 4px 11px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-play:hover {
+      background: #0f5045;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-chip input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-chip.chip-pump.active {
+      background: #e6f4f1;
+      border-color: #146356;
+      color: #0e4a40;
+    }
+
+    .toggle-chip.chip-turbine.active {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .toggle-chip.chip-cav.cavitating {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    .device-work-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .device-work-wrap.visible {
+      display: inline-flex;
+    }
+
+    .device-work-wrap input[type="range"] {
+      width: 78px;
+      height: 5px;
+    }
+
+    .hint-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #edf4f1;
+      border: 1px dashed var(--border-strong);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 295px;
+      background: linear-gradient(180deg, #e7f3fa 0%, #f1f7f5 68%, #e4ece6 100%);
+      touch-action: none;
+      user-select: none;
+    }
+
+    #pipeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============================================================
+       ENERGY DENSITY BAR CHART (IMMEDIATELY UNDER CANVAS)
+       Bars first at top, pill toggles & scale badges underneath
+       ============================================================ */
+    .bar-chart-card {
+      padding: 11px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .point-chart-panel {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .point-chart-title {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .point-dot {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .point-dot.dot-a { background: #146356; }
+    .point-dot.dot-b { background: #1d5d8a; }
+
+    .bars-area {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 2px 6px 2px;
+    }
+
+    /* Shared horizontal dashed gridlines across all 3 columns */
+    .chart-gridlines {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 26px; /* aligned with bar track top */
+      height: 168px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed #cfd9d3;
+    }
+
+    .grid-line.zero-line {
+      border-top: 2.5px solid #3c4c46;
+      z-index: 3;
+    }
+
+    .bar-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.18s ease;
+    }
+
+    .bar-col.hidden-col {
+      opacity: 0.16;
+      filter: grayscale(0.7);
+    }
+
+    .bar-col-header {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .lbl-ke { color: var(--ke-stroke); }
+    .lbl-pe { color: var(--pe-stroke); }
+    .lbl-pr { color: var(--pr-stroke); }
+
+    /* Track height: 120px positive (above zero) + 48px negative (below zero) = 168px */
+    .bar-track {
+      position: relative;
+      width: 100%;
+      max-width: 78px;
+      height: 168px;
+      background: rgba(226, 234, 229, 0.55);
+      border-radius: 7px;
+      overflow: visible;
+    }
+
+    /* Positive stack sits above the zero line (zero line is at 120px from top) */
+    .stack-pos {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 48px; /* sits directly on top of zero line */
+      height: 120px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 2px;
+      padding-bottom: 2px;
+    }
+
+    /* Negative stack hangs below the zero line */
+    .stack-neg {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 120px; /* starts directly below zero line */
+      height: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 2px;
+      padding-top: 3px;
+    }
+
+    .block-unit {
+      width: 100%;
+      border-radius: 4px;
+      border: 1.5px solid;
+      flex-shrink: 0;
+    }
+
+    .block-ke {
+      background: var(--ke-fill);
+      border-color: var(--ke-stroke);
+    }
+
+    .block-pe {
+      background: var(--pe-fill);
+      border-color: var(--pe-stroke);
+    }
+
+    .block-pr {
+      background: var(--pr-fill);
+      border-color: var(--pr-stroke);
+    }
+
+    .block-pr-neg {
+      background: #f5a08a;
+      border-color: #9e391e;
+      border-style: dashed;
+    }
+
+    .bar-val-tag {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .point-sub-caption {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Bar chart controls placed cleanly UNDERNEATH the bars */
+    .chart-controls-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .energy-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .energy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #2b3a34;
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .energy-pill:hover {
+      background: #f4f8f6;
+    }
+
+    .energy-pill input {
+      display: none;
+    }
+
+    .pill-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.8px solid;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .pill-ke .pill-check { border-color: var(--ke-stroke); background: var(--ke-fill); }
+    .pill-pe .pill-check { border-color: var(--pe-stroke); background: var(--pe-fill); }
+    .pill-pr .pill-check { border-color: var(--pr-stroke); background: var(--pr-fill); }
+
+    .energy-pill.unchecked {
+      opacity: 0.55;
+      border-color: var(--border-strong);
+    }
+
+    .energy-pill.unchecked .pill-check {
+      background: #ffffff;
+      color: transparent;
+    }
+
+    .chart-meta-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .work-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 1px solid;
+    }
+
+    .work-badge.pump {
+      background: #e6f4f1;
+      border-color: #8bc4b9;
+      color: #0e4a40;
+    }
+
+    .work-badge.turbine {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .alert-pill {
+      display: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 1px solid;
+    }
+
+    .alert-pill.warn-vacuum {
+      display: inline-block;
+      background: #fff7ed;
+      border-color: #fb923c;
+      color: #9a3412;
+    }
+
+    .alert-pill.warn-cavitation {
+      display: inline-block;
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    .scale-badge {
+      font-size: 0.73rem;
+      color: var(--muted);
+      background: #f1f6f3;
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    /* ============================================================
+       SIMULATION CONTROLS PANEL (3-COLUMN GRID)
+       ============================================================ */
+    .controls-card {
+      padding: 12px 14px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .control-group {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .group-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .group-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .group-badge.badge-b {
+      background: #e8f2fa;
+      color: #1d5d8a;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .slider-label {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .slider-val {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .slider-sub {
+      font-size: 0.69rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #d5e1da;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    select.fluid-select {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .computed-b-box {
+      margin-top: auto;
+      background: #eef5f9;
+      border: 1px solid #c6dce9;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+    }
+
+    .computed-b-box strong {
+      font-size: 0.84rem;
+      color: #1d5d8a;
+    }
+
+    /* ============================================================
+       LIVE CONSERVATION & FLOW DATA TABLE
+       ============================================================ */
+    .data-card {
+      padding: 11px 14px;
+    }
+
+    .data-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .data-card-header h2 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 6px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.data-table th {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f5f9f7;
+      font-weight: 800;
+    }
+
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: right;
+    }
+
+    table.data-table tr.total-row td {
+      background: #f1f7f4;
+      font-weight: 800;
+      border-top: 1.5px solid var(--border-strong);
+      border-bottom: none;
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 900px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrapper {
+        height: 265px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 6px 6px 20px;
+      }
+      .bar-charts-grid {
+        gap: 7px;
+      }
+      .point-chart-panel {
+        padding: 7px 6px 8px;
+      }
+      .bars-area {
+        gap: 4px;
+        padding: 2px 2px;
+      }
+      .bar-col-header {
+        font-size: 0.74rem;
+      }
+      .bar-val-tag {
+        font-size: 0.65rem;
+      }
+      .hint-badge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HEADER & PRESETS ==================== -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon">ΔP</div>
+        <h1>Bernoulli &amp; Flow Rate Simulation</h1>
+        <span class="eq-badge mono" id="eqBadge">½ρv² + ρgh + P = const</span>
+      </div>
+
+      <div class="presets-bar">
+        <span class="presets-label">Presets:</span>
+        <button class="preset-btn active" data-preset="venturi" type="button">Venturi Constriction</button>
+        <button class="preset-btn" data-preset="house" type="button">Upward House Pipe</button>
+        <button class="preset-btn" data-preset="nozzle" type="button">Open Nozzle Exit</button>
+        <button class="preset-btn" data-preset="expand" type="button">Wide Expansion</button>
+      </div>
+    </header>
+
+    <!-- ==================== PIPE SIMULATION CANVAS ==================== -->
+    <section class="card" aria-label="Interactive Pipe Flow Simulation">
+      <div class="sim-toolbar">
+        <div class="toolbar-left">
+          <button id="btnPlayPause" class="btn-play" type="button">
+            <span id="playIcon">❚❚</span>
+            <span id="playText">Pause</span>
+          </button>
+
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkVectors" checked />
+            <span>Velocity Vectors</span>
+          </label>
+
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkGauges" checked />
+            <span>Inline Gauges</span>
+          </label>
+
+          <label class="toggle-chip chip-pump" id="lblPump">
+            <input type="checkbox" id="chkPump" />
+            <span>Pump</span>
+          </label>
+
+          <label class="toggle-chip chip-turbine" id="lblTurbine">
+            <input type="checkbox" id="chkTurbine" />
+            <span>Turbine</span>
+          </label>
+
+          <div class="device-work-wrap" id="deviceWorkWrap">
+            <span id="deviceWorkLabel">Pump:</span>
+            <input type="range" id="sliderDeviceWork" min="10" max="150" step="5" value="40" />
+            <span class="mono" id="valDeviceWork">+40 kPa</span>
+          </div>
+
+          <label class="toggle-chip chip-cav" id="lblCavitation" title="Show vapor bubbles when local gauge pressure drops below −99 kPa">
+            <input type="checkbox" id="chkCavitation" checked />
+            <span>Cavitation Bubbles</span>
+          </label>
+        </div>
+
+        <span class="hint-badge">Drag A / B ↕ for height &bull; Drag top/bottom wall handles for diameter</span>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="pipeCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== ENERGY DENSITY BAR CHARTS (DIRECTLY BELOW SIM) ==================== -->
+    <section class="card bar-chart-card" aria-label="Energy Density Bar Charts">
+      <!-- Side-by-side Initial (Point A) and Final (Point B) Bar Charts -->
+      <div class="bar-charts-grid">
+        <!-- Point A -->
+        <div class="point-chart-panel">
+          <div class="point-chart-title">
+            <span class="point-dot dot-a">A</span>
+            <span>Initial &mdash; Point A</span>
+          </div>
+          <div class="bars-area" id="barsAreaA">
+            <div class="chart-gridlines" id="gridLinesA"></div>
+
+            <div class="bar-col" id="colKeA">
+              <div class="bar-col-header lbl-ke">½ρv²</div>
+              <div class="bar-track">
+                <div class="stack-pos" id="stackKeA"></div>
+                <div class="bar-val-tag mono" id="valBarKeA">0.0</div>
+              </div>
+            </div>
+
+            <div class="bar-col" id="colPeA">
+              <div class="bar-col-header lbl-pe">ρgh</div>
+              <div class="bar-track">
+                <div class="stack-pos" id="stackPeA"></div>
+                <div class="bar-val-tag mono" id="valBarPeA">0.0</div>
+              </div>
+            </div>
+
+            <div class="bar-col" id="colPrA">
+              <div class="bar-col-header lbl-pr">P<sub>int</sub></div>
+              <div class="bar-track">
+                <div class="stack-pos" id="stackPrAPos"></div>
+                <div class="stack-neg" id="stackPrANeg"></div>
+                <div class="bar-val-tag mono" id="valBarPrA">0.0</div>
+              </div>
+            </div>
+          </div>
+          <div class="point-sub-caption mono" id="subCaptionA">h = 1.00 m &bull; d = 0.28 m &bull; v = 0.81 m/s</div>
+        </div>
+
+        <!-- Point B -->
+        <div class="point-chart-panel">
+          <div class="point-chart-title">
+            <span class="point-dot dot-b">B</span>
+            <span>Final &mdash; Point B</span>
+          </div>
+          <div class="bars-area" id="barsAreaB">
+            <div class="chart-gridlines" id="gridLinesB"></div>
+
+            <div class="bar-col" id="colKeB">
+              <div class="bar-col-header lbl-ke">½ρv²</div>
+              <div class="bar-track">
+                <div class="stack-pos" id="stackKeB"></div>
+                <div class="bar-val-tag mono" id="valBarKeB">0.0</div>
+              </div>
+            </div>
+
+            <div class="bar-col" id="colPeB">
+              <div class="bar-col-header lbl-pe">ρgh</div>
+              <div class="bar-track">
+                <div class="stack-pos" id="stackPeB"></div>
+                <div class="bar-val-tag mono" id="valBarPeB">0.0</div>
+              </div>
+            </div>
+
+            <div class="bar-col" id="colPrB">
+              <div class="bar-col-header lbl-pr">P<sub>int</sub></div>
+              <div class="bar-track">
+                <div class="stack-pos" id="stackPrBPos"></div>
+                <div class="stack-neg" id="stackPrBNeg"></div>
+                <div class="bar-val-tag mono" id="valBarPrB">0.0</div>
+              </div>
+            </div>
+          </div>
+          <div class="point-sub-caption mono" id="subCaptionB">h = 1.00 m &bull; d = 0.14 m &bull; v = 3.25 m/s</div>
+        </div>
+      </div>
+
+      <!-- Bar Chart Controls & Scale Badges Underneath -->
+      <div class="chart-controls-footer">
+        <div class="energy-pills">
+          <label class="energy-pill pill-ke" id="pillKE">
+            <input type="checkbox" id="chkKE" checked />
+            <span class="pill-check">✓</span>
+            <span>½ρv² &bull; kinetic energy density</span>
+          </label>
+
+          <label class="energy-pill pill-pe" id="pillPE">
+            <input type="checkbox" id="chkPE" checked />
+            <span class="pill-check">✓</span>
+            <span>ρgh &bull; gravitational energy density</span>
+          </label>
+
+          <label class="energy-pill pill-pr" id="pillPR">
+            <input type="checkbox" id="chkPR" checked />
+            <span class="pill-check">✓</span>
+            <span>P<sub>int</sub> &bull; pressure (internal energy density)</span>
+          </label>
+        </div>
+
+        <div class="chart-meta-right">
+          <span id="workBadge" class="work-badge mono" style="display:none;"></span>
+          <span id="pressureAlert" class="alert-pill"></span>
+          <span class="scale-badge mono">1 block = <strong id="scaleLabel">10 kPa</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SIMULATION CONTROLS ==================== -->
+    <section class="card controls-card" aria-label="Simulation Controls">
+      <div class="controls-grid">
+        <!-- Flow & Fluid Controls -->
+        <div class="control-group">
+          <div class="group-title">
+            <span>Flow &amp; Fluid Properties</span>
+            <span class="group-badge mono">Q = A·v</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderQ">Volume Flow Rate (Q)</label>
+              <span class="slider-val mono"><span id="valQ">0.050</span> m³/s</span>
+            </div>
+            <input type="range" id="sliderQ" min="0.010" max="0.200" step="0.005" value="0.050" />
+            <div class="slider-sub mono">
+              <span>0.01 m³/s</span>
+              <span id="valQLps">50.0 L/s</span>
+              <span>0.20 m³/s</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="fluidPreset">Fluid Type</label>
+            </div>
+            <select id="fluidPreset" class="fluid-select">
+              <option value="1000" selected>Water (1000 kg/m³)</option>
+              <option value="720">Gasoline (720 kg/m³)</option>
+              <option value="1260">Glycerin (1260 kg/m³)</option>
+              <option value="1400">Honey / Brine (1400 kg/m³)</option>
+              <option value="custom">Custom Fluid</option>
+            </select>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderRho">Fluid Density (ρ)</label>
+              <span class="slider-val mono"><span id="valRho">1000</span> kg/m³</span>
+            </div>
+            <input type="range" id="sliderRho" min="500" max="2000" step="10" value="1000" />
+          </div>
+        </div>
+
+        <!-- Initial Section (Point A) -->
+        <div class="control-group">
+          <div class="group-title">
+            <span>Initial Section (Point A)</span>
+            <span class="group-badge">Inlet</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderHA">Height (h<sub>A</sub>)</label>
+              <span class="slider-val mono"><span id="valHA">1.00</span> m</span>
+            </div>
+            <input type="range" id="sliderHA" min="0.00" max="6.00" step="0.05" value="1.00" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderDA">Diameter (d<sub>A</sub>)</label>
+              <span class="slider-val mono"><span id="valDA">0.28</span> m</span>
+            </div>
+            <input type="range" id="sliderDA" min="0.08" max="0.40" step="0.01" value="0.28" />
+            <div class="slider-sub mono">
+              <span>0.08 m</span>
+              <span id="valAreaA">A = 0.0616 m²</span>
+              <span>0.40 m</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderPA">Initial Gauge Pressure (P<sub>A</sub>)</label>
+              <span class="slider-val mono"><span id="valPA">120</span> kPa</span>
+            </div>
+            <input type="range" id="sliderPA" min="-50" max="300" step="5" value="120" />
+          </div>
+        </div>
+
+        <!-- Final Section (Point B) -->
+        <div class="control-group">
+          <div class="group-title">
+            <span>Final Section (Point B)</span>
+            <span class="group-badge badge-b">Outlet</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderHB">Height (h<sub>B</sub>)</label>
+              <span class="slider-val mono"><span id="valHB">1.00</span> m</span>
+            </div>
+            <input type="range" id="sliderHB" min="0.00" max="6.00" step="0.05" value="1.00" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label class="slider-label" for="sliderDB">Diameter (d<sub>B</sub>)</label>
+              <span class="slider-val mono"><span id="valDB">0.14</span> m</span>
+            </div>
+            <input type="range" id="sliderDB" min="0.08" max="0.40" step="0.01" value="0.14" />
+            <div class="slider-sub mono">
+              <span>0.08 m</span>
+              <span id="valAreaB">A = 0.0154 m²</span>
+              <span>0.40 m</span>
+            </div>
+          </div>
+
+          <div class="computed-b-box">
+            <span>Resulting Gauge Pressure <strong>P<sub>B</sub></strong></span>
+            <strong class="mono" id="valPBComputed">115.05 kPa</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LIVE CONSERVATION & FLOW DATA TABLE ==================== -->
+    <section class="card data-card" aria-label="Live Conservation and Flow Data">
+      <div class="data-card-header">
+        <h2>Live Conservation &amp; Flow Data</h2>
+        <span class="mono" style="font-size:0.72rem; color:var(--muted);">g = 9.81 m/s² &bull; 1 kPa = 1 kJ/m³</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Initial (Point A)</th>
+              <th>Final (Point B)</th>
+              <th class="num">Change (B &minus; A)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cross-Sectional Area <span class="mono">(A)</span></td>
+              <td class="mono" id="tblAreaA">0.0616 m²</td>
+              <td class="mono" id="tblAreaB">0.0154 m²</td>
+              <td class="mono num" id="tblAreaDiff">&minus;0.0462 m²</td>
+            </tr>
+            <tr>
+              <td>Fluid Speed <span class="mono">(v = Q/A)</span></td>
+              <td class="mono" id="tblVelA">0.81 m/s</td>
+              <td class="mono" id="tblVelB">3.25 m/s</td>
+              <td class="mono num" id="tblVelDiff">+2.44 m/s</td>
+            </tr>
+            <tr>
+              <td>Elevation <span class="mono">(h)</span></td>
+              <td class="mono" id="tblHeightA">1.00 m</td>
+              <td class="mono" id="tblHeightB">1.00 m</td>
+              <td class="mono num" id="tblHeightDiff">0.00 m</td>
+            </tr>
+            <tr>
+              <td class="lbl-ke" style="font-weight:700;">Kinetic Energy Density <span class="mono">(½ρv²)</span></td>
+              <td class="mono" id="tblKeA">0.33 kPa</td>
+              <td class="mono" id="tblKeB">5.28 kPa</td>
+              <td class="mono num lbl-ke" id="tblKeDiff">+4.95 kPa</td>
+            </tr>
+            <tr>
+              <td class="lbl-pe" style="font-weight:700;">Gravitational Energy Density <span class="mono">(ρgh)</span></td>
+              <td class="mono" id="tblPeA">9.81 kPa</td>
+              <td class="mono" id="tblPeB">9.81 kPa</td>
+              <td class="mono num lbl-pe" id="tblPeDiff">0.00 kPa</td>
+            </tr>
+            <tr>
+              <td class="lbl-pr" style="font-weight:700;">Internal Pressure Energy <span class="mono">(P<sub>int</sub>)</span></td>
+              <td class="mono" id="tblPrA">120.00 kPa</td>
+              <td class="mono" id="tblPrB">115.05 kPa</td>
+              <td class="mono num lbl-pr" id="tblPrDiff">&minus;4.95 kPa</td>
+            </tr>
+            <tr id="rowWork" style="display:none;">
+              <td style="font-weight:700;" id="tblWorkLabel">Pump Work per Volume <span class="mono">(W/Vol)</span></td>
+              <td class="mono">&mdash;</td>
+              <td class="mono">&mdash;</td>
+              <td class="mono num" id="tblWorkVal">+40.00 kPa</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total Energy Density <span class="mono">(E<sub>tot</sub>)</span></td>
+              <td class="mono" id="tblTotA">130.14 kPa</td>
+              <td class="mono" id="tblTotB">130.14 kPa</td>
+              <td class="mono num" id="tblTotDiff" style="color:var(--accent);">0.00 kPa (Conserved)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // CONSTANTS & CLASSROOM PRESETS
+      // ============================================================
+      const G = 9.81; // m/s^2
+      const H_MIN = 0.0;
+      const H_MAX = 6.0;
+      const D_MIN = 0.08;
+      const D_MAX = 0.40;
+      const CAVITATION_THRESHOLD_KPA = -99.0; // Room-temp water vapor pressure (~2.3 kPa abs = -99 kPa gauge)
+
+      // Steady-rate particle emission constants
+      const EMIT_INTERVAL = 0.30;         // seconds between inlet pulses (~3.33 rows/sec)
+      const ROW_LANES = [-0.52, 0, 0.52]; // 3 evenly spaced radial lanes per emitted row
+      const PIPE_PHYS_LENGTH = 7.5;       // effective physical length (m) mapped to canvas pipe length
+
+      // Bar chart track dimensions (must match CSS .bar-track / .stack-pos / .stack-neg)
+      const POS_TRACK_PX = 120;
+      const NEG_TRACK_PX = 48;
+      const POS_MAX_BLOCKS = 7;
+      const NEG_MAX_BLOCKS = 3;
+
+      const PRESETS = {
+        venturi: { Q: 0.050, rho: 1000, hA: 1.00, dA: 0.28, pA: 120, hB: 1.00, dB: 0.14, deviceMode: 'none' },
+        house:   { Q: 0.040, rho: 1000, hA: 0.50, dA: 0.22, pA: 140, hB: 4.50, dB: 0.22, deviceMode: 'none' },
+        nozzle:  { Q: 0.050, rho: 1000, hA: 1.00, dA: 0.28, pA: 40,  hB: 3.00, dB: 0.10, deviceMode: 'none' },
+        expand:  { Q: 0.060, rho: 1000, hA: 2.00, dA: 0.12, pA: 80,  hB: 1.00, dB: 0.32, deviceMode: 'none' },
+      };
+
+      // ============================================================
+      // APPLICATION STATE
+      // ============================================================
+      const state = {
+        Q: 0.050,            // m^3/s
+        rho: 1000,           // kg/m^3
+        hA: 1.00,            // m
+        dA: 0.28,            // m
+        pA: 120,             // kPa (gauge)
+        hB: 1.00,            // m
+        dB: 0.14,            // m
+        isPlaying: true,
+        showVectors: true,
+        showGauges: true,
+        showCavitation: true,
+        deviceMode: 'none',  // 'none' | 'pump' | 'turbine'
+        deviceWork: 40,      // kPa added (pump) or extracted (turbine)
+        showKE: true,
+        showPE: true,
+        showPR: true,
+      };
+
+      let phys = {};
+      let lastGeom = null;
+      const particles = [];
+      const cavBubbles = [];
+      const cavImplosions = [];
+      let cavSpawnAccum = 0;
+      let isCavitatingNow = false;
+      let emitAccumulator = 0;
+      let inletPulseFlash = 0; // 0..1 subtle visual pulse at inlet on each emission
+      let rotorAngle = 0;      // radians for animated pump impeller / turbine blades
+
+      // Direct-manipulation drag state
+      let activeDrag = null;   // { type: 'hA'|'hB'|'dA'|'dB', pointerId, side?: -1|1 }
+      let hoverTarget = null;  // 'hA'|'hB'|'dA'|'dB'|null
+
+      // ============================================================
+      // DOM REFERENCES
+      // ============================================================
+      const el = {
+        canvasWrapper: document.getElementById('canvasWrapper'),
+        canvas: document.getElementById('pipeCanvas'),
+        eqBadge: document.getElementById('eqBadge'),
+        presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        playIcon: document.getElementById('playIcon'),
+        playText: document.getElementById('playText'),
+        chkVectors: document.getElementById('chkVectors'),
+        chkGauges: document.getElementById('chkGauges'),
+        chkCavitation: document.getElementById('chkCavitation'),
+        lblCavitation: document.getElementById('lblCavitation'),
+        chkPump: document.getElementById('chkPump'),
+        chkTurbine: document.getElementById('chkTurbine'),
+        lblPump: document.getElementById('lblPump'),
+        lblTurbine: document.getElementById('lblTurbine'),
+        deviceWorkWrap: document.getElementById('deviceWorkWrap'),
+        deviceWorkLabel: document.getElementById('deviceWorkLabel'),
+        sliderDeviceWork: document.getElementById('sliderDeviceWork'),
+        valDeviceWork: document.getElementById('valDeviceWork'),
+
+        // Bar chart DOM
+        gridLinesA: document.getElementById('gridLinesA'),
+        gridLinesB: document.getElementById('gridLinesB'),
+        colKeA: document.getElementById('colKeA'),
+        colPeA: document.getElementById('colPeA'),
+        colPrA: document.getElementById('colPrA'),
+        colKeB: document.getElementById('colKeB'),
+        colPeB: document.getElementById('colPeB'),
+        colPrB: document.getElementById('colPrB'),
+        stackKeA: document.getElementById('stackKeA'),
+        stackPeA: document.getElementById('stackPeA'),
+        stackPrAPos: document.getElementById('stackPrAPos'),
+        stackPrANeg: document.getElementById('stackPrANeg'),
+        stackKeB: document.getElementById('stackKeB'),
+        stackPeB: document.getElementById('stackPeB'),
+        stackPrBPos: document.getElementById('stackPrBPos'),
+        stackPrBNeg: document.getElementById('stackPrBNeg'),
+        valBarKeA: document.getElementById('valBarKeA'),
+        valBarPeA: document.getElementById('valBarPeA'),
+        valBarPrA: document.getElementById('valBarPrA'),
+        valBarKeB: document.getElementById('valBarKeB'),
+        valBarPeB: document.getElementById('valBarPeB'),
+        valBarPrB: document.getElementById('valBarPrB'),
+        subCaptionA: document.getElementById('subCaptionA'),
+        subCaptionB: document.getElementById('subCaptionB'),
+        chkKE: document.getElementById('chkKE'),
+        chkPE: document.getElementById('chkPE'),
+        chkPR: document.getElementById('chkPR'),
+        pillKE: document.getElementById('pillKE'),
+        pillPE: document.getElementById('pillPE'),
+        pillPR: document.getElementById('pillPR'),
+        workBadge: document.getElementById('workBadge'),
+        pressureAlert: document.getElementById('pressureAlert'),
+        scaleLabel: document.getElementById('scaleLabel'),
+
+        // Sliders & value readouts
+        sliderQ: document.getElementById('sliderQ'),
+        valQ: document.getElementById('valQ'),
+        valQLps: document.getElementById('valQLps'),
+        fluidPreset: document.getElementById('fluidPreset'),
+        sliderRho: document.getElementById('sliderRho'),
+        valRho: document.getElementById('valRho'),
+
+        sliderHA: document.getElementById('sliderHA'),
+        valHA: document.getElementById('valHA'),
+        sliderDA: document.getElementById('sliderDA'),
+        valDA: document.getElementById('valDA'),
+        valAreaA: document.getElementById('valAreaA'),
+        sliderPA: document.getElementById('sliderPA'),
+        valPA: document.getElementById('valPA'),
+
+        sliderHB: document.getElementById('sliderHB'),
+        valHB: document.getElementById('valHB'),
+        sliderDB: document.getElementById('sliderDB'),
+        valDB: document.getElementById('valDB'),
+        valAreaB: document.getElementById('valAreaB'),
+        valPBComputed: document.getElementById('valPBComputed'),
+
+        // Table cells
+        tblAreaA: document.getElementById('tblAreaA'),
+        tblAreaB: document.getElementById('tblAreaB'),
+        tblAreaDiff: document.getElementById('tblAreaDiff'),
+        tblVelA: document.getElementById('tblVelA'),
+        tblVelB: document.getElementById('tblVelB'),
+        tblVelDiff: document.getElementById('tblVelDiff'),
+        tblHeightA: document.getElementById('tblHeightA'),
+        tblHeightB: document.getElementById('tblHeightB'),
+        tblHeightDiff: document.getElementById('tblHeightDiff'),
+        tblKeA: document.getElementById('tblKeA'),
+        tblKeB: document.getElementById('tblKeB'),
+        tblKeDiff: document.getElementById('tblKeDiff'),
+        tblPeA: document.getElementById('tblPeA'),
+        tblPeB: document.getElementById('tblPeB'),
+        tblPeDiff: document.getElementById('tblPeDiff'),
+        tblPrA: document.getElementById('tblPrA'),
+        tblPrB: document.getElementById('tblPrB'),
+        tblPrDiff: document.getElementById('tblPrDiff'),
+        rowWork: document.getElementById('rowWork'),
+        tblWorkLabel: document.getElementById('tblWorkLabel'),
+        tblWorkVal: document.getElementById('tblWorkVal'),
+        tblTotA: document.getElementById('tblTotA'),
+        tblTotB: document.getElementById('tblTotB'),
+        tblTotDiff: document.getElementById('tblTotDiff'),
+      };
+
+      const ctx = el.canvas.getContext('2d');
+
+      // ============================================================
+      // MATH & FORMATTING HELPERS
+      // ============================================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function fmtSigned(num, decimals, unit) {
+        const rounded = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+        const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '';
+        return `${sign}${Math.abs(rounded).toFixed(decimals)}${unit ? ' ' + unit : ''}`;
+      }
+
+      function fmtVal(num, decimals, unit) {
+        const rounded = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+        const sign = rounded < 0 ? '−' : '';
+        return `${sign}${Math.abs(rounded).toFixed(decimals)}${unit ? ' ' + unit : ''}`;
+      }
+
+      // ============================================================
+      // PHYSICS ENGINE (CONTINUITY + BERNOULLI WITH PUMP/TURBINE)
+      // ============================================================
+      function computePhysics() {
+        const Q = state.Q;
+        const areaA = Math.PI * Math.pow(state.dA / 2, 2);
+        const areaB = Math.PI * Math.pow(state.dB / 2, 2);
+        const vA = Q / areaA;
+        const vB = Q / areaB;
+
+        // Energy densities in kPa (= kJ/m^3)
+        const keA = (0.5 * state.rho * vA * vA) / 1000;
+        const keB = (0.5 * state.rho * vB * vB) / 1000;
+        const peA = (state.rho * G * state.hA) / 1000;
+        const peB = (state.rho * G * state.hB) / 1000;
+        const prA = state.pA;
+
+        let workKpa = 0;
+        if (state.deviceMode === 'pump') workKpa = state.deviceWork;
+        else if (state.deviceMode === 'turbine') workKpa = -state.deviceWork;
+
+        const totalEA = prA + keA + peA;
+        const totalEB = totalEA + workKpa;
+        const prB = totalEB - keB - peB;
+
+        phys = { Q, areaA, areaB, vA, vB, keA, keB, peA, peB, prA, prB, workKpa, totalEA, totalEB };
+      }
+
+      /**
+       * Computes local gauge pressure (kPa) at normalized position u in [0, 1] along the pipe.
+       */
+      function getLocalPressureKpa(u) {
+        const blend = smoothstep(0.34, 0.66, u);
+        const diamM = state.dA + (state.dB - state.dA) * blend;
+        const hLocal = state.hA + (state.hB - state.hA) * blend;
+        const areaLocal = Math.PI * Math.pow(diamM / 2, 2);
+        const vLocal = state.Q / areaLocal;
+        const keLocal = (0.5 * state.rho * vLocal * vLocal) / 1000;
+        const peLocal = (state.rho * G * hLocal) / 1000;
+        const workFrac = smoothstep(0.46, 0.54, u);
+        return phys.totalEA + phys.workKpa * workFrac - keLocal - peLocal;
+      }
+
+      // ============================================================
+      // BAR CHART RENDERING (SEGMENTED BLOCKS + DYNAMIC SCALE)
+      // ============================================================
+      function buildGridLines(container) {
+        container.innerHTML = '';
+        // Positive horizontal dashed lines
+        const posStep = POS_TRACK_PX / POS_MAX_BLOCKS;
+        for (let i = 0; i < POS_MAX_BLOCKS; i++) {
+          const line = document.createElement('div');
+          line.className = 'grid-line';
+          line.style.top = `${(i * posStep).toFixed(1)}px`;
+          container.appendChild(line);
+        }
+        // Solid zero baseline at top = POS_TRACK_PX (120px)
+        const zero = document.createElement('div');
+        zero.className = 'grid-line zero-line';
+        zero.style.top = `${POS_TRACK_PX}px`;
+        container.appendChild(zero);
+
+        // Negative horizontal dashed lines below zero
+        const negStep = NEG_TRACK_PX / NEG_MAX_BLOCKS;
+        for (let i = 1; i <= NEG_MAX_BLOCKS; i++) {
+          const line = document.createElement('div');
+          line.className = 'grid-line';
+          line.style.top = `${(POS_TRACK_PX + i * negStep).toFixed(1)}px`;
+          container.appendChild(line);
+        }
+      }
+
+      /**
+       * Chooses a clean round block unit (kPa per block) so all visible bars fit neatly.
+       */
+      function chooseBlockScale() {
+        const posCandidates = [10];
+        const negCandidates = [0];
+
+        if (state.showKE) posCandidates.push(phys.keA, phys.keB);
+        if (state.showPE) posCandidates.push(phys.peA, phys.peB);
+        if (state.showPR) {
+          posCandidates.push(Math.max(0, phys.prA), Math.max(0, phys.prB));
+          negCandidates.push(Math.max(0, -phys.prA), Math.max(0, -phys.prB));
+        }
+
+        const maxPos = Math.max(...posCandidates);
+        const maxNeg = Math.max(...negCandidates);
+
+        const neededForPos = maxPos / (POS_MAX_BLOCKS - 0.35);
+        const neededForNeg = maxNeg > 0 ? maxNeg / (NEG_MAX_BLOCKS - 0.15) : 0;
+        const needed = Math.max(neededForPos, neededForNeg, 1);
+
+        const niceSteps = [1, 2, 5, 10, 20, 25, 40, 50, 75, 100, 150, 200, 250, 500, 1000];
+        for (const step of niceSteps) {
+          if (step >= needed) return step;
+        }
+        return Math.ceil(needed / 500) * 500;
+      }
+
+      /**
+       * Renders a segmented block column (positive or negative) and positions its floating numeric value label.
+       */
+      function renderBarColumn({ posContainer, negContainer, valEl, valueKpa, unitKpa, blockClass, negClass }) {
+        if (posContainer) posContainer.innerHTML = '';
+        if (negContainer) negContainer.innerHTML = '';
+
+        const blocks = valueKpa / unitKpa;
+        const unitPosPx = (POS_TRACK_PX - 2) / POS_MAX_BLOCKS;
+        const unitNegPx = (NEG_TRACK_PX - 3) / NEG_MAX_BLOCKS;
+
+        if (blocks >= 0.005) {
+          const cappedBlocks = Math.min(blocks, POS_MAX_BLOCKS);
+          const fullCount = Math.floor(cappedBlocks);
+          const remainder = cappedBlocks - fullCount;
+          const blockH = Math.max(4, unitPosPx - 2);
+
+          for (let i = 0; i < fullCount; i++) {
+            const div = document.createElement('div');
+            div.className = `block-unit ${blockClass}`;
+            div.style.height = `${blockH.toFixed(1)}px`;
+            posContainer.appendChild(div);
+          }
+          if (remainder > 0.03) {
+            const div = document.createElement('div');
+            div.className = `block-unit ${blockClass}`;
+            div.style.height = `${Math.max(3, remainder * blockH).toFixed(1)}px`;
+            posContainer.appendChild(div);
+          }
+
+          const stackPx = cappedBlocks * unitPosPx;
+          valEl.style.top = `${clamp(POS_TRACK_PX - stackPx - 20, 2, POS_TRACK_PX - 20).toFixed(0)}px`;
+          valEl.textContent = `${valueKpa.toFixed(1)}`;
+        } else if (blocks <= -0.005 && negContainer) {
+          const absBlocks = Math.min(Math.abs(blocks), NEG_MAX_BLOCKS);
+          const fullCount = Math.floor(absBlocks);
+          const remainder = absBlocks - fullCount;
+          const blockH = Math.max(4, unitNegPx - 2);
+
+          for (let i = 0; i < fullCount; i++) {
+            const div = document.createElement('div');
+            div.className = `block-unit ${negClass || blockClass}`;
+            div.style.height = `${blockH.toFixed(1)}px`;
+            negContainer.appendChild(div);
+          }
+          if (remainder > 0.03) {
+            const div = document.createElement('div');
+            div.className = `block-unit ${negClass || blockClass}`;
+            div.style.height = `${Math.max(3, remainder * blockH).toFixed(1)}px`;
+            negContainer.appendChild(div);
+          }
+
+          const stackPx = absBlocks * unitNegPx;
+          const labelTop = clamp(POS_TRACK_PX + stackPx + 4, POS_TRACK_PX + 6, POS_TRACK_PX + NEG_TRACK_PX - 16);
+          valEl.style.top = `${labelTop.toFixed(0)}px`;
+          valEl.textContent = `−${Math.abs(valueKpa).toFixed(1)}`;
+        } else {
+          valEl.style.top = `${POS_TRACK_PX - 20}px`;
+          valEl.textContent = '0.0';
+        }
+      }
+
+      // ============================================================
+      // MASTER UI UPDATE (SLIDERS, BAR CHARTS, ALERTS, DATA TABLE)
+      // ============================================================
+      function updateUI() {
+        computePhysics();
+
+        // Sync slider inputs & readouts
+        el.sliderQ.value = state.Q.toFixed(3);
+        el.valQ.textContent = state.Q.toFixed(3);
+        el.valQLps.textContent = `${(state.Q * 1000).toFixed(1)} L/s`;
+
+        el.sliderRho.value = String(Math.round(state.rho));
+        el.valRho.textContent = String(Math.round(state.rho));
+
+        el.sliderHA.value = state.hA.toFixed(2);
+        el.valHA.textContent = state.hA.toFixed(2);
+        el.sliderDA.value = state.dA.toFixed(2);
+        el.valDA.textContent = state.dA.toFixed(2);
+        el.valAreaA.textContent = `A = ${phys.areaA.toFixed(4)} m²`;
+        el.sliderPA.value = String(Math.round(state.pA));
+        el.valPA.textContent = String(Math.round(state.pA));
+
+        el.sliderHB.value = state.hB.toFixed(2);
+        el.valHB.textContent = state.hB.toFixed(2);
+        el.sliderDB.value = state.dB.toFixed(2);
+        el.valDB.textContent = state.dB.toFixed(2);
+        el.valAreaB.textContent = `A = ${phys.areaB.toFixed(4)} m²`;
+        el.valPBComputed.textContent = fmtVal(phys.prB, 2, 'kPa');
+        el.valPBComputed.style.color = phys.prB <= CAVITATION_THRESHOLD_KPA ? '#b91c1c' : phys.prB < 0 ? '#c2410c' : '#1d5d8a';
+
+        // Pump / Turbine toolbar UI & equation badge
+        const isPump = state.deviceMode === 'pump';
+        const isTurbine = state.deviceMode === 'turbine';
+        el.chkPump.checked = isPump;
+        el.chkTurbine.checked = isTurbine;
+        el.lblPump.classList.toggle('active', isPump);
+        el.lblTurbine.classList.toggle('active', isTurbine);
+        el.deviceWorkWrap.classList.toggle('visible', isPump || isTurbine);
+        el.sliderDeviceWork.value = String(state.deviceWork);
+
+        if (isPump) {
+          el.deviceWorkLabel.textContent = 'Pump W/Vol:';
+          el.valDeviceWork.textContent = `+${state.deviceWork} kPa`;
+          el.eqBadge.textContent = '½ρvₐ² + ρghₐ + Pₐ + W/Vol = ½ρvᵦ² + ρghᵦ + Pᵦ';
+          el.workBadge.style.display = 'inline-block';
+          el.workBadge.className = 'work-badge mono pump';
+          el.workBadge.textContent = `Pump: +${state.deviceWork.toFixed(0)} kPa`;
+        } else if (isTurbine) {
+          el.deviceWorkLabel.textContent = 'Turbine W/Vol:';
+          el.valDeviceWork.textContent = `−${state.deviceWork} kPa`;
+          el.eqBadge.textContent = '½ρvₐ² + ρghₐ + Pₐ − W/Vol = ½ρvᵦ² + ρghᵦ + Pᵦ';
+          el.workBadge.style.display = 'inline-block';
+          el.workBadge.className = 'work-badge mono turbine';
+          el.workBadge.textContent = `Turbine: −${state.deviceWork.toFixed(0)} kPa`;
+        } else {
+          el.eqBadge.textContent = '½ρv² + ρgh + P = const';
+          el.workBadge.style.display = 'none';
+        }
+
+        // Pressure Alerts (Vacuum < 0 kPa gauge; Cavitation <= -99 kPa gauge vapor pressure)
+        // Uses the same 24-sample sweep as stepCavitation() so alerts and bubbles always agree.
+        let minP = Math.min(phys.prA, phys.prB);
+        for (let i = 0; i <= 24; i++) {
+          const u = 0.02 + (i / 24) * 0.96;
+          minP = Math.min(minP, getLocalPressureKpa(u));
+        }
+        isCavitatingNow = minP <= CAVITATION_THRESHOLD_KPA;
+        el.lblCavitation.classList.toggle('cavitating', state.showCavitation && isCavitatingNow);
+
+        if (isCavitatingNow) {
+          el.pressureAlert.className = 'alert-pill warn-cavitation';
+          el.pressureAlert.textContent = '⚠ Cavitation: fluid boiling (P < −99 kPa vapor pressure)';
+        } else if (minP < 0) {
+          el.pressureAlert.className = 'alert-pill warn-vacuum';
+          el.pressureAlert.textContent = 'Sub-atmospheric gauge pressure (vacuum)';
+        } else {
+          el.pressureAlert.className = 'alert-pill';
+          el.pressureAlert.textContent = '';
+        }
+
+        // Energy pill states & column visibility
+        el.pillKE.classList.toggle('unchecked', !state.showKE);
+        el.pillPE.classList.toggle('unchecked', !state.showPE);
+        el.pillPR.classList.toggle('unchecked', !state.showPR);
+        el.colKeA.classList.toggle('hidden-col', !state.showKE);
+        el.colKeB.classList.toggle('hidden-col', !state.showKE);
+        el.colPeA.classList.toggle('hidden-col', !state.showPE);
+        el.colPeB.classList.toggle('hidden-col', !state.showPE);
+        el.colPrA.classList.toggle('hidden-col', !state.showPR);
+        el.colPrB.classList.toggle('hidden-col', !state.showPR);
+
+        // Render side-by-side segmented bar charts
+        const unitKpa = chooseBlockScale();
+        el.scaleLabel.textContent = `${unitKpa} kPa`;
+
+        renderBarColumn({
+          posContainer: el.stackKeA,
+          valEl: el.valBarKeA,
+          valueKpa: phys.keA,
+          unitKpa,
+          blockClass: 'block-ke',
+        });
+        renderBarColumn({
+          posContainer: el.stackPeA,
+          valEl: el.valBarPeA,
+          valueKpa: phys.peA,
+          unitKpa,
+          blockClass: 'block-pe',
+        });
+        renderBarColumn({
+          posContainer: el.stackPrAPos,
+          negContainer: el.stackPrANeg,
+          valEl: el.valBarPrA,
+          valueKpa: phys.prA,
+          unitKpa,
+          blockClass: 'block-pr',
+          negClass: 'block-pr-neg',
+        });
+
+        renderBarColumn({
+          posContainer: el.stackKeB,
+          valEl: el.valBarKeB,
+          valueKpa: phys.keB,
+          unitKpa,
+          blockClass: 'block-ke',
+        });
+        renderBarColumn({
+          posContainer: el.stackPeB,
+          valEl: el.valBarPeB,
+          valueKpa: phys.peB,
+          unitKpa,
+          blockClass: 'block-pe',
+        });
+        renderBarColumn({
+          posContainer: el.stackPrBPos,
+          negContainer: el.stackPrBNeg,
+          valEl: el.valBarPrB,
+          valueKpa: phys.prB,
+          unitKpa,
+          blockClass: 'block-pr',
+          negClass: 'block-pr-neg',
+        });
+
+        // Sub-captions under each chart
+        el.subCaptionA.textContent = `h = ${state.hA.toFixed(2)} m • d = ${state.dA.toFixed(2)} m • v = ${phys.vA.toFixed(2)} m/s`;
+        el.subCaptionB.textContent = `h = ${state.hB.toFixed(2)} m • d = ${state.dB.toFixed(2)} m • v = ${phys.vB.toFixed(2)} m/s`;
+
+        // Live Conservation & Flow Data Table
+        el.tblAreaA.textContent = `${phys.areaA.toFixed(4)} m²`;
+        el.tblAreaB.textContent = `${phys.areaB.toFixed(4)} m²`;
+        el.tblAreaDiff.textContent = fmtSigned(phys.areaB - phys.areaA, 4, 'm²');
+
+        el.tblVelA.textContent = `${phys.vA.toFixed(2)} m/s`;
+        el.tblVelB.textContent = `${phys.vB.toFixed(2)} m/s`;
+        el.tblVelDiff.textContent = fmtSigned(phys.vB - phys.vA, 2, 'm/s');
+
+        el.tblHeightA.textContent = `${state.hA.toFixed(2)} m`;
+        el.tblHeightB.textContent = `${state.hB.toFixed(2)} m`;
+        el.tblHeightDiff.textContent = fmtSigned(state.hB - state.hA, 2, 'm');
+
+        el.tblKeA.textContent = fmtVal(phys.keA, 2, 'kPa');
+        el.tblKeB.textContent = fmtVal(phys.keB, 2, 'kPa');
+        el.tblKeDiff.textContent = fmtSigned(phys.keB - phys.keA, 2, 'kPa');
+
+        el.tblPeA.textContent = fmtVal(phys.peA, 2, 'kPa');
+        el.tblPeB.textContent = fmtVal(phys.peB, 2, 'kPa');
+        el.tblPeDiff.textContent = fmtSigned(phys.peB - phys.peA, 2, 'kPa');
+
+        el.tblPrA.textContent = fmtVal(phys.prA, 2, 'kPa');
+        el.tblPrB.textContent = fmtVal(phys.prB, 2, 'kPa');
+        el.tblPrDiff.textContent = fmtSigned(phys.prB - phys.prA, 2, 'kPa');
+
+        if (state.deviceMode !== 'none') {
+          el.rowWork.style.display = '';
+          el.tblWorkLabel.innerHTML = isPump
+            ? 'Pump Work Added <span class="mono">(+W/Vol)</span>'
+            : 'Turbine Work Extracted <span class="mono">(−W/Vol)</span>';
+          el.tblWorkVal.textContent = fmtSigned(phys.workKpa, 2, 'kPa');
+          el.tblWorkVal.style.color = isPump ? '#146356' : '#b45309';
+          el.tblTotDiff.textContent = `${fmtSigned(phys.workKpa, 2, 'kPa')} (${isPump ? 'Pump Added' : 'Turbine Removed'})`;
+          el.tblTotDiff.style.color = isPump ? '#146356' : '#b45309';
+        } else {
+          el.rowWork.style.display = 'none';
+          el.tblTotDiff.textContent = '0.00 kPa (Conserved)';
+          el.tblTotDiff.style.color = 'var(--accent)';
+        }
+
+        el.tblTotA.textContent = fmtVal(phys.totalEA, 2, 'kPa');
+        el.tblTotB.textContent = fmtVal(phys.totalEB, 2, 'kPa');
+      }
+
+      // ============================================================
+      // CANVAS GEOMETRY & PIPE SHAPE
+      // ============================================================
+      function computeGeometry(w, h) {
+        const startX = Math.max(58, w * 0.085);
+        const endX = w - Math.max(24, w * 0.035);
+        const pipeLen = Math.max(120, endX - startX);
+
+        // Generous top and bottom margins so wall diameter handles stay unclipped at h = 0 m or h = 6 m
+        const topPad = 44;
+        const bottomPad = 48;
+        const usableH = Math.max(100, h - topPad - bottomPad);
+        const datumY = h - bottomPad; // y coordinate for h = 0 m
+
+        // Map diameter [0.08..0.40 m] -> pixel radius [10..32 px]
+        const minR = 10;
+        const maxR = Math.min(32, usableH * 0.16);
+        const diamToRad = (d) => minR + ((d - D_MIN) / (D_MAX - D_MIN)) * (maxR - minR);
+        const radToDiam = (r) => D_MIN + ((r - minR) / (maxR - minR)) * (D_MAX - D_MIN);
+
+        // Map elevation [0..6 m] -> y coordinate
+        const heightSpan = Math.max(60, usableH - maxR * 0.5);
+        const heightToY = (hm) => datumY - ((hm - H_MIN) / (H_MAX - H_MIN)) * heightSpan;
+        const yToHeight = (py) => H_MIN + ((datumY - py) / heightSpan) * (H_MAX - H_MIN);
+
+        const yA = heightToY(state.hA);
+        const yB = heightToY(state.hB);
+        const rA = diamToRad(state.dA);
+        const rB = diamToRad(state.dB);
+
+        const uA = 0.20;
+        const uB = 0.80;
+        const xA = startX + uA * pipeLen;
+        const xB = startX + uB * pipeLen;
+
+        return {
+          w, h, startX, endX, pipeLen, datumY,
+          minR, maxR, diamToRad, radToDiam, heightToY, yToHeight,
+          yA, yB, rA, rB, uA, uB, xA, xB,
+        };
+      }
+
+      /**
+       * Returns pipe centerline Y and inner radius (px) at normalized longitudinal position u in [0, 1].
+       */
+      function getPipeAt(u, g) {
+        const blend = smoothstep(0.34, 0.66, u);
+        return {
+          centerY: g.yA + (g.yB - g.yA) * blend,
+          radiusPx: g.rA + (g.rB - g.rA) * blend,
+        };
+      }
+
+      // ============================================================
+      // STEADY-RATE TRACER PARTICLE EMITTER & KINEMATICS
+      // ============================================================
+      function emitRow(initialU) {
+        for (let i = 0; i < ROW_LANES.length; i++) {
+          particles.push({
+            u: initialU,
+            rNorm: ROW_LANES[i],
+          });
+        }
+      }
+
+      function stepParticles(dt, g) {
+        const speedScale = 0.52; // visual speed scaling so speeds are clear across all diameters
+        const substeps = 4;
+        const subDt = dt / substeps;
+
+        // 1. Advance existing particles using local continuity velocity v(u) = Q / A(u)
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          for (let s = 0; s < substeps; s++) {
+            const blend = smoothstep(0.34, 0.66, p.u);
+            const diamM = state.dA + (state.dB - state.dA) * blend;
+            const areaM2 = Math.PI * Math.pow(diamM / 2, 2);
+            const vLocal = state.Q / areaM2;
+            p.u += (vLocal * speedScale * subDt) / PIPE_PHYS_LENGTH;
+          }
+          if (p.u > 1.015) {
+            particles.splice(i, 1);
+          }
+        }
+
+        // 2. Emit new vertical 3-dot rows at a strictly steady rate (sub-frame accurate)
+        emitAccumulator += dt;
+        const areaInlet = Math.PI * Math.pow(state.dA / 2, 2);
+        const vInlet = state.Q / areaInlet;
+
+        while (emitAccumulator >= EMIT_INTERVAL) {
+          emitAccumulator -= EMIT_INTERVAL;
+          const age = emitAccumulator;
+          const initU = (vInlet * speedScale * age) / PIPE_PHYS_LENGTH;
+          emitRow(initU);
+          inletPulseFlash = 1.0;
+        }
+
+        inletPulseFlash = Math.max(0, inletPulseFlash - dt * 3.8);
+      }
+
+      function prefillParticles() {
+        particles.length = 0;
+        cavBubbles.length = 0;
+        cavImplosions.length = 0;
+        cavSpawnAccum = 0;
+        emitAccumulator = 0;
+        inletPulseFlash = 0;
+        const g = lastGeom || computeGeometry(el.canvas.clientWidth || 800, el.canvas.clientHeight || 295);
+        // Pre-simulate 14 seconds of steady-rate flow so pipe is cleanly filled on start
+        const totalTime = 14.0;
+        const stepDt = 0.05;
+        let t = 0;
+        while (t < totalTime) {
+          stepParticles(stepDt, g);
+          t += stepDt;
+        }
+      }
+
+      // ============================================================
+      // OPTIONAL CAVITATION BUBBLES (NUCLEATION, GROWTH & COLLAPSE)
+      // ============================================================
+      function stepCavitation(dt) {
+        if (!state.showCavitation) {
+          cavBubbles.length = 0;
+          cavImplosions.length = 0;
+          return;
+        }
+
+        const speedScale = 0.52;
+
+        // 1. Sample along pipe to find active cavitating regions (P <= -99 kPa)
+        const cavZones = [];
+        const samples = 24;
+        for (let i = 0; i <= samples; i++) {
+          const u = 0.02 + (i / samples) * 0.96;
+          const p = getLocalPressureKpa(u);
+          if (p <= CAVITATION_THRESHOLD_KPA) {
+            const intensity = clamp((CAVITATION_THRESHOLD_KPA - p) / 90, 0.15, 1.0);
+            cavZones.push({ u, intensity });
+          }
+        }
+
+        // 2. Spawn vapor bubbles inside cavitating zones
+        if (cavZones.length > 0 && cavBubbles.length < 135) {
+          const avgIntensity =
+            cavZones.reduce((sum, z) => sum + z.intensity, 0) / cavZones.length;
+          const spawnRate = 28 + avgIntensity * 95; // bubbles per second
+          cavSpawnAccum += dt * spawnRate;
+
+          while (cavSpawnAccum >= 1 && cavBubbles.length < 135) {
+            cavSpawnAccum -= 1;
+            const zone = cavZones[Math.floor(Math.random() * cavZones.length)];
+            const u = clamp(zone.u + (Math.random() - 0.5) * 0.04, 0.01, 0.99);
+            const rawR = Math.random() * 2 - 1;
+            const rNorm = clamp(Math.sign(rawR) * Math.pow(Math.abs(rawR), 0.72) * 0.86, -0.86, 0.86);
+            cavBubbles.push({
+              u,
+              rNorm,
+              size: 1.1 + Math.random() * 1.0,
+              maxSize: 2.6 + zone.intensity * 3.8 + Math.random() * 1.8,
+              wobblePhase: Math.random() * Math.PI * 2,
+              wobbleFreq: 11 + Math.random() * 10,
+              life: 0,
+              maxLife: 0.45 + Math.random() * 0.75,
+            });
+          }
+        } else {
+          cavSpawnAccum = 0;
+        }
+
+        // 3. Advect, grow, and collapse bubbles based on local pressure
+        for (let i = cavBubbles.length - 1; i >= 0; i--) {
+          const b = cavBubbles[i];
+          b.life += dt;
+          b.wobblePhase += dt * b.wobbleFreq;
+
+          const blend = smoothstep(0.34, 0.66, b.u);
+          const diamM = state.dA + (state.dB - state.dA) * blend;
+          const areaM2 = Math.PI * Math.pow(diamM / 2, 2);
+          const vLocal = state.Q / areaM2;
+          b.u += (vLocal * speedScale * dt) / PIPE_PHYS_LENGTH;
+
+          // Subtle upward buoyancy + turbulent radial jitter
+          b.rNorm = clamp(
+            b.rNorm - dt * 0.16 + Math.sin(b.wobblePhase) * dt * 0.65,
+            -0.88,
+            0.88
+          );
+
+          if (b.u > 1.01) {
+            cavBubbles.splice(i, 1);
+            continue;
+          }
+
+          const pLocal = getLocalPressureKpa(b.u);
+          if (pLocal <= CAVITATION_THRESHOLD_KPA && b.life < b.maxLife) {
+            // Vapor pocket expands in low-pressure boiling zone
+            b.size = Math.min(b.maxSize, b.size + dt * 14);
+          } else {
+            // Rapid collapse when entering higher pressure or expiring
+            b.size -= dt * 28;
+            if (b.size <= 0.6) {
+              if (cavImplosions.length < 36) {
+                cavImplosions.push({
+                  u: b.u,
+                  rNorm: b.rNorm,
+                  age: 0,
+                  duration: 0.18,
+                  maxR: Math.max(4.5, b.maxSize * 1.7),
+                });
+              }
+              cavBubbles.splice(i, 1);
+            }
+          }
+        }
+
+        // 4. Advance collapse micro-shockwave rings
+        for (let i = cavImplosions.length - 1; i >= 0; i--) {
+          cavImplosions[i].age += dt;
+          if (cavImplosions[i].age >= cavImplosions[i].duration) {
+            cavImplosions.splice(i, 1);
+          }
+        }
+      }
+
+      function drawCavitationEffects(g) {
+        if (!state.showCavitation) return;
+
+        // 1. Frothy vapor haze inside cavitating segments
+        const segs = 32;
+        for (let i = 0; i < segs; i++) {
+          const u0 = i / segs;
+          const u1 = (i + 1) / segs;
+          const uMid = (u0 + u1) * 0.5;
+          const p = getLocalPressureKpa(uMid);
+          if (p <= CAVITATION_THRESHOLD_KPA) {
+            const intensity = clamp((CAVITATION_THRESHOLD_KPA - p) / 110, 0.12, 0.75);
+            const x0 = g.startX + u0 * g.pipeLen;
+            const x1 = g.startX + u1 * g.pipeLen;
+            const mid = getPipeAt(uMid, g);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(intensity * 0.34).toFixed(3)})`;
+            ctx.fillRect(x0, mid.centerY - mid.radiusPx, x1 - x0 + 1, mid.radiusPx * 2);
+          }
+        }
+
+        // 2. Glassy hollow vapor bubbles (distinct from solid white tracer dots)
+        for (let i = 0; i < cavBubbles.length; i++) {
+          const b = cavBubbles[i];
+          if (b.u < 0 || b.u > 1.0) continue;
+          const px = g.startX + b.u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(b.u, g);
+          const py = centerY + b.rNorm * Math.max(0, radiusPx - 2.5);
+          const r = clamp(b.size, 1.2, Math.max(2.4, radiusPx * 0.42));
+
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(236, 252, 255, 0.42)';
+          ctx.fill();
+          ctx.lineWidth = 1.15;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.stroke();
+
+          if (r >= 2.2) {
+            ctx.beginPath();
+            ctx.arc(px - r * 0.32, py - r * 0.32, Math.max(0.7, r * 0.24), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.fill();
+          }
+        }
+
+        // 3. Micro-shockwave collapse rings
+        for (let i = 0; i < cavImplosions.length; i++) {
+          const imp = cavImplosions[i];
+          const progress = imp.age / imp.duration;
+          const px = g.startX + imp.u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(imp.u, g);
+          const py = centerY + imp.rNorm * Math.max(0, radiusPx - 2.5);
+          const ringR = 1.5 + progress * imp.maxR;
+          const alpha = (1 - progress) * 0.75;
+
+          ctx.beginPath();
+          ctx.arc(px, py, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 241, 242, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+      }
+
+      // ============================================================
+      // CANVAS RENDERING HELPERS
+      // ============================================================
+      function roundedRectPath(context, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        context.beginPath();
+        context.moveTo(x + rad, y);
+        context.arcTo(x + w, y, x + w, y + h, rad);
+        context.arcTo(x + w, y + h, x, y + h, rad);
+        context.arcTo(x, y + h, x, y, rad);
+        context.arcTo(x, y, x + w, y, rad);
+        context.closePath();
+      }
+
+      function getFluidColors() {
+        const rho = state.rho;
+        if (rho <= 780) return { top: '#f6d57a', mid: '#e2b245', bot: '#c59226' }; // Gasoline
+        if (rho >= 1340) return { top: '#e8b95b', mid: '#c78a2c', bot: '#9e6415' }; // Honey / Brine
+        if (rho >= 1180) return { top: '#78d2d9', mid: '#4ab0ba', bot: '#2e8894' }; // Glycerin
+        return { top: '#8ccdf0', mid: '#58aad9', bot: '#3988b8' }; // Water
+      }
+
+      function drawElevationRulerAndDatum(g) {
+        ctx.save();
+
+        // Subtle horizontal elevation guide lines & left ruler ticks (0 m .. 6 m)
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let m = 0; m <= 6; m++) {
+          const y = g.heightToY(m);
+          if (m > 0) {
+            ctx.strokeStyle = 'rgba(22, 38, 32, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 5]);
+            ctx.beginPath();
+            ctx.moveTo(g.startX - 8, y);
+            ctx.lineTo(g.endX + 4, y);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#52675f';
+          ctx.fillText(`${m} m`, g.startX - 13, y);
+        }
+
+        // Vertical ruler spine
+        ctx.strokeStyle = '#9bb0a6';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(g.startX - 8, g.heightToY(6));
+        ctx.lineTo(g.startX - 8, g.datumY);
+        ctx.stroke();
+
+        // Bold dashed ρgh = 0 reference datum line
+        ctx.strokeStyle = '#4e635b';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(g.startX - 8, g.datumY);
+        ctx.lineTo(g.endX + 8, g.datumY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#334740';
+        ctx.font = '700 11px "Inter", system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('ρgh = 0 (reference datum)', g.endX, g.datumY + 6);
+
+        ctx.restore();
+      }
+
+      function tracePipeInteriorPath(g, steps = 80) {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = g.startX + u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(u, g);
+          const topY = centerY - radiusPx;
+          if (i === 0) ctx.moveTo(x, topY);
+          else ctx.lineTo(x, topY);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const u = i / steps;
+          const x = g.startX + u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(u, g);
+          ctx.lineTo(x, centerY + radiusPx);
+        }
+        ctx.closePath();
+      }
+
+      function drawPipeWalls(g, steps = 80) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Outer steel pipe walls (top & bottom)
+        const wallColor = '#5d726b';
+        const wallHighlight = '#8ea39b';
+
+        // Top wall
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = g.startX + u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(u, g);
+          if (i === 0) ctx.moveTo(x, centerY - radiusPx - 2);
+          else ctx.lineTo(x, centerY - radiusPx - 2);
+        }
+        ctx.strokeStyle = wallColor;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.strokeStyle = wallHighlight;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Bottom wall
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = g.startX + u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(u, g);
+          if (i === 0) ctx.moveTo(x, centerY + radiusPx + 2);
+          else ctx.lineTo(x, centerY + radiusPx + 2);
+        }
+        ctx.strokeStyle = wallColor;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // Flanges at inlet & outlet
+        const drawFlange = (x, cy, r) => {
+          roundedRectPath(ctx, x - 4, cy - r - 9, 8, r * 2 + 18, 3);
+          ctx.fillStyle = '#6f857e';
+          ctx.fill();
+          ctx.strokeStyle = '#3f524c';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        };
+        drawFlange(g.startX, g.yA, g.rA);
+        drawFlange(g.endX, g.yB, g.rB);
+
+        ctx.restore();
+      }
+
+      function drawInlineDevice(g) {
+        if (state.deviceMode === 'none') return;
+
+        const isPump = state.deviceMode === 'pump';
+        const uMid = 0.5;
+        const cx = g.startX + uMid * g.pipeLen;
+        const { centerY, radiusPx } = getPipeAt(uMid, g);
+        const housingR = clamp(radiusPx + 10, 22, 34);
+
+        ctx.save();
+
+        // Outer metallic housing ring
+        ctx.beginPath();
+        ctx.arc(cx, centerY, housingR, 0, Math.PI * 2);
+        ctx.fillStyle = isPump ? '#e6f4f1' : '#fef3c7';
+        ctx.fill();
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = isPump ? '#146356' : '#d97706';
+        ctx.stroke();
+
+        // Inner chamber
+        ctx.beginPath();
+        ctx.arc(cx, centerY, housingR - 5, 0, Math.PI * 2);
+        ctx.fillStyle = isPump ? 'rgba(20, 99, 86, 0.14)' : 'rgba(217, 119, 6, 0.15)';
+        ctx.fill();
+
+        // Spinning blades (impeller for pump, paddle wheel for turbine)
+        ctx.save();
+        ctx.translate(cx, centerY);
+        ctx.rotate(isPump ? rotorAngle : -rotorAngle);
+        const bladeCount = isPump ? 6 : 8;
+        const bladeR = housingR - 7;
+
+        for (let i = 0; i < bladeCount; i++) {
+          const ang = (i / bladeCount) * Math.PI * 2;
+          ctx.save();
+          ctx.rotate(ang);
+          ctx.beginPath();
+          if (isPump) {
+            // Curved centrifugal impeller vane
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(bladeR * 0.55, -5.5, bladeR, -1.5);
+            ctx.strokeStyle = '#0f5045';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          } else {
+            // Straight hydro-turbine paddle
+            ctx.moveTo(3, 0);
+            ctx.lineTo(bladeR, 0);
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(bladeR - 4, -2.5, 4, 5);
+          }
+          ctx.restore();
+        }
+
+        // Center hub
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = isPump ? '#146356' : '#b45309';
+        ctx.fill();
+        ctx.restore();
+
+        // Energy arrow & badge above (or below) the housing
+        const badgeText = isPump ? `PUMP +${state.deviceWork} kPa` : `TURBINE −${state.deviceWork} kPa`;
+        ctx.font = '800 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(badgeText).width;
+        const bw = tw + 14;
+        const bh = 19;
+        const placeAbove = centerY - housingR > 38;
+        const by = placeAbove ? centerY - housingR - bh - 12 : centerY + housingR + 12;
+
+        // Energy flow arrow (into pipe for pump, out of pipe for turbine)
+        const arrowX = cx;
+        const yEdge = placeAbove ? centerY - housingR - 2 : centerY + housingR + 2;
+        const yFar = placeAbove ? by + bh + 1 : by - 1;
+        ctx.strokeStyle = isPump ? '#146356' : '#d97706';
+        ctx.fillStyle = isPump ? '#146356' : '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(arrowX, yFar);
+        ctx.lineTo(arrowX, yEdge);
+        ctx.stroke();
+
+        // Arrowhead direction
+        const tipY = isPump ? yEdge : yFar;
+        const dir = tipY > (isPump ? yFar : yEdge) ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(arrowX, tipY);
+        ctx.lineTo(arrowX - 4, tipY - dir * 5);
+        ctx.lineTo(arrowX + 4, tipY - dir * 5);
+        ctx.closePath();
+        ctx.fill();
+
+        roundedRectPath(ctx, cx - bw / 2, by, bw, bh, 6);
+        ctx.fillStyle = isPump ? '#146356' : '#b45309';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, cx, by + bh / 2);
+
+        ctx.restore();
+      }
+
+      function drawVelocityVector(x, cy, speedMs, color) {
+        const len = clamp(18 + speedMs * 11, 20, 92);
+        const startX = x + 16;
+        const endX = startX + len;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(startX, cy);
+        ctx.lineTo(endX - 6, cy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(endX, cy);
+        ctx.lineTo(endX - 9, cy - 5);
+        ctx.lineTo(endX - 9, cy + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Speed pill above arrow
+        const label = `${speedMs.toFixed(2)} m/s`;
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(label).width;
+        roundedRectPath(ctx, startX + len / 2 - tw / 2 - 4, cy - 22, tw + 8, 15, 4);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, startX + len / 2, cy - 14.5);
+        ctx.restore();
+      }
+
+      function drawInlineGauge(x, cy, rPx, pressureKpa, accentColor, g) {
+        const text = `P = ${fmtVal(pressureKpa, 1, 'kPa')}`;
+        ctx.save();
+        ctx.font = '800 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(text).width;
+        const bw = tw + 14;
+        const bh = 20;
+
+        // Place gauge above pipe unless close to top edge
+        const placeAbove = cy - rPx > 46;
+        const gy = placeAbove ? cy - rPx - bh - 14 : cy + rPx + 14;
+        const gx = clamp(x - bw / 2, g.startX, g.endX - bw);
+
+        // Stem line connecting gauge to pipe wall
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, placeAbove ? cy - rPx - 3 : cy + rPx + 3);
+        ctx.lineTo(x, placeAbove ? gy + bh : gy);
+        ctx.stroke();
+
+        const isCav = pressureKpa <= CAVITATION_THRESHOLD_KPA;
+        const isVac = pressureKpa < 0 && !isCav;
+
+        roundedRectPath(ctx, gx, gy, bw, bh, 6);
+        ctx.fillStyle = isCav ? '#fef2f2' : isVac ? '#fff7ed' : 'rgba(255, 255, 255, 0.94)';
+        ctx.fill();
+        ctx.strokeStyle = isCav ? '#dc2626' : isVac ? '#ea580c' : accentColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = isCav ? '#991b1b' : isVac ? '#9a3412' : '#162620';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, gx + bw / 2, gy + bh / 2);
+        ctx.restore();
+      }
+
+      function drawControlHandles(g) {
+        const drawSectionHandles = (label, x, cy, rPx, color, hKey, dKey) => {
+          ctx.save();
+
+          // Vertical dashed height drop line to datum
+          if (cy + rPx + 4 < g.datumY) {
+            ctx.strokeStyle = 'rgba(20, 99, 86, 0.25)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x, cy + rPx + 4);
+            ctx.lineTo(x, g.datumY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Top & bottom wall diameter resize pill grips
+          const dActive = (activeDrag && activeDrag.type === dKey) || hoverTarget === dKey;
+          const gripW = dActive ? 26 : 22;
+          const gripH = dActive ? 9 : 7.5;
+          const topGripY = cy - rPx - 2;
+          const botGripY = cy + rPx + 2;
+
+          [topGripY, botGripY].forEach((gy) => {
+            roundedRectPath(ctx, x - gripW / 2, gy - gripH / 2, gripW, gripH, 4);
+            ctx.fillStyle = dActive ? color : '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = dActive ? 2.2 : 1.8;
+            ctx.stroke();
+
+            // Inner grip tick
+            ctx.beginPath();
+            ctx.moveTo(x - 5, gy);
+            ctx.lineTo(x + 5, gy);
+            ctx.strokeStyle = dActive ? '#ffffff' : color;
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+          });
+
+          // Center draggable height node (A or B)
+          const hActive = (activeDrag && activeDrag.type === hKey) || hoverTarget === hKey;
+          const nodeR = hActive ? 14 : 12.5;
+
+          if (hActive) {
+            ctx.beginPath();
+            ctx.arc(x, cy, nodeR + 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = color === '#146356' ? 'rgba(20, 99, 86, 0.2)' : 'rgba(29, 93, 138, 0.2)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(x, cy, nodeR, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.font = '800 12px "Inter", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, x, cy + 0.5);
+
+          // Tiny up/down chevrons hinting vertical drag
+          ctx.font = '700 8px sans-serif';
+          ctx.fillStyle = 'rgba(22, 38, 32, 0.55)';
+          if (rPx >= 18) {
+            ctx.fillText('▲', x, cy - nodeR - 4);
+            ctx.fillText('▼', x, cy + nodeR + 5);
+          }
+
+          ctx.restore();
+        };
+
+        drawSectionHandles('A', g.xA, g.yA, g.rA, '#146356', 'hA', 'dA');
+        drawSectionHandles('B', g.xB, g.yB, g.rB, '#1d5d8a', 'hB', 'dB');
+      }
+
+      function drawDragTooltip(g) {
+        if (!activeDrag) return;
+        let text = '';
+        let tx = 0;
+        let ty = 0;
+
+        if (activeDrag.type === 'hA') {
+          text = `h_A = ${state.hA.toFixed(2)} m`;
+          tx = g.xA;
+          ty = g.yA - g.rA - 30;
+        } else if (activeDrag.type === 'hB') {
+          text = `h_B = ${state.hB.toFixed(2)} m`;
+          tx = g.xB;
+          ty = g.yB - g.rB - 30;
+        } else if (activeDrag.type === 'dA') {
+          text = `d_A = ${state.dA.toFixed(2)} m (A = ${phys.areaA.toFixed(4)} m²)`;
+          tx = g.xA;
+          ty = g.yA - g.rA - 30;
+        } else if (activeDrag.type === 'dB') {
+          text = `d_B = ${state.dB.toFixed(2)} m (A = ${phys.areaB.toFixed(4)} m²)`;
+          tx = g.xB;
+          ty = g.yB - g.rB - 30;
+        }
+
+        ctx.save();
+        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(text).width;
+        const bw = tw + 16;
+        const bh = 22;
+        const bx = clamp(tx - bw / 2, 10, g.w - bw - 10);
+        const by = clamp(ty - bh / 2, 8, g.h - bh - 8);
+
+        roundedRectPath(ctx, bx, by, bw, bh, 6);
+        ctx.fillStyle = '#162620';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + bw / 2, by + bh / 2);
+        ctx.restore();
+      }
+
+      // ============================================================
+      // MAIN CANVAS FRAME RENDER
+      // ============================================================
+      function drawScene(dt) {
+        const w = el.canvas.clientWidth;
+        const h = el.canvas.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const g = computeGeometry(w, h);
+        lastGeom = g;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Background grid, elevation ruler & datum line
+        drawElevationRulerAndDatum(g);
+
+        // 2. Fluid interior fill & clipped interior animations
+        ctx.save();
+        tracePipeInteriorPath(g);
+        const fCol = getFluidColors();
+        const grad = ctx.createLinearGradient(0, Math.min(g.yA - g.rA, g.yB - g.rB), 0, Math.max(g.yA + g.rA, g.yB + g.rB));
+        grad.addColorStop(0, fCol.top);
+        grad.addColorStop(0.5, fCol.mid);
+        grad.addColorStop(1, fCol.bot);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.clip();
+
+        // Step animations when playing
+        if (state.isPlaying && dt > 0) {
+          stepParticles(dt, g);
+          stepCavitation(dt);
+          if (state.deviceMode !== 'none') {
+            const spinRate = 2.6 + (state.deviceWork / 150) * 6.4;
+            rotorAngle = (rotorAngle + dt * spinRate) % (Math.PI * 2);
+          }
+        }
+
+        // Render optional cavitation vapor haze, bubbles, and implosion rings inside pipe
+        drawCavitationEffects(g);
+
+        // Subtle inlet steady-rate cadence pulse flash
+        if (inletPulseFlash > 0.01) {
+          const pulseGrad = ctx.createLinearGradient(g.startX, 0, g.startX + 26, 0);
+          pulseGrad.addColorStop(0, `rgba(255, 255, 255, ${(inletPulseFlash * 0.45).toFixed(3)})`);
+          pulseGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = pulseGrad;
+          ctx.fillRect(g.startX, g.yA - g.rA, 26, g.rA * 2);
+        }
+
+        // Draw solid white steady-rate tracer dots
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (p.u < 0 || p.u > 1.0) continue;
+          const px = g.startX + p.u * g.pipeLen;
+          const { centerY, radiusPx } = getPipeAt(p.u, g);
+          const py = centerY + p.rNorm * Math.max(0, radiusPx - 3.5);
+          const dotR = clamp(radiusPx * 0.14, 2.3, 3.6);
+
+          ctx.beginPath();
+          ctx.arc(px, py, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(20, 62, 82, 0.35)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // 3. Pipe outer walls & end flanges
+        drawPipeWalls(g);
+
+        // 4. Optional inline animated Pump or Turbine between A and B
+        drawInlineDevice(g);
+
+        // 5. Optional velocity vectors
+        if (state.showVectors) {
+          drawVelocityVector(g.xA, g.yA, phys.vA, '#0e4a40');
+          drawVelocityVector(g.xB, g.yB, phys.vB, '#164b73');
+        }
+
+        // 6. Optional inline pressure gauges
+        if (state.showGauges) {
+          drawInlineGauge(g.xA, g.yA, g.rA, phys.prA, '#146356', g);
+          drawInlineGauge(g.xB, g.yB, g.rB, phys.prB, '#1d5d8a', g);
+        }
+
+        // 7. Direct on-canvas draggable handles for height (A/B) and diameter (wall grips)
+        drawControlHandles(g);
+
+        // 8. Floating live tooltip while dragging
+        drawDragTooltip(g);
+
+        // 9. On-canvas Cavitation status pill when vapor boiling is actively occurring
+        if (state.showCavitation && isCavitatingNow) {
+          const text = 'CAVITATION: VAPOR BUBBLES (P < −99 kPa)';
+          ctx.save();
+          ctx.font = '800 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+          const tw = ctx.measureText(text).width;
+          const bw = tw + 18;
+          const bh = 21;
+          const bx = g.startX + 6;
+          const by = 10;
+
+          roundedRectPath(ctx, bx, by, bw, bh, 6);
+          ctx.fillStyle = 'rgba(153, 27, 27, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = '#fca5a5';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + bw / 2, by + bh / 2);
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // DIRECT ON-CANVAS POINTER INTERACTION (MOUSE & TOUCH)
+      // ============================================================
+      function getCanvasPoint(evt) {
+        const rect = el.canvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top,
+        };
+      }
+
+      function hitTestHandles(pt, g) {
+        if (!g) return null;
+
+        // 1. Check circular A and B height nodes first
+        const distA = Math.hypot(pt.x - g.xA, pt.y - g.yA);
+        if (distA <= 19) return { type: 'hA' };
+
+        const distB = Math.hypot(pt.x - g.xB, pt.y - g.yB);
+        if (distB <= 19) return { type: 'hB' };
+
+        // 2. Check top & bottom diameter wall handles (and nearby rim along section A / B)
+        const secARight = g.startX + 0.34 * g.pipeLen;
+        const secBLeft = g.startX + 0.66 * g.pipeLen;
+
+        if (pt.x >= g.startX && pt.x <= secARight) {
+          if (Math.abs(pt.y - (g.yA - g.rA)) <= 12) return { type: 'dA', side: -1 };
+          if (Math.abs(pt.y - (g.yA + g.rA)) <= 12) return { type: 'dA', side: 1 };
+        }
+        if (pt.x >= secBLeft && pt.x <= g.endX) {
+          if (Math.abs(pt.y - (g.yB - g.rB)) <= 12) return { type: 'dB', side: -1 };
+          if (Math.abs(pt.y - (g.yB + g.rB)) <= 12) return { type: 'dB', side: 1 };
+        }
+
+        return null;
+      }
+
+      function clearActivePreset() {
+        el.presetBtns.forEach((b) => b.classList.remove('active'));
+      }
+
+      el.canvas.addEventListener('pointerdown', (evt) => {
+        if (!lastGeom) return;
+        const pt = getCanvasPoint(evt);
+        const hit = hitTestHandles(pt, lastGeom);
+        if (!hit) return;
+
+        activeDrag = { ...hit, pointerId: evt.pointerId };
+        if (el.canvas.setPointerCapture) {
+          el.canvas.setPointerCapture(evt.pointerId);
+        }
+        el.canvas.style.cursor = 'ns-resize';
+        clearActivePreset();
+        evt.preventDefault();
+      });
+
+      el.canvas.addEventListener('pointermove', (evt) => {
+        if (!lastGeom) return;
+        const pt = getCanvasPoint(evt);
+
+        if (activeDrag && activeDrag.pointerId === evt.pointerId) {
+          if (activeDrag.type === 'hA') {
+            const rawH = lastGeom.yToHeight(pt.y);
+            state.hA = clamp(Math.round(rawH * 20) / 20, H_MIN, H_MAX);
+          } else if (activeDrag.type === 'hB') {
+            const rawH = lastGeom.yToHeight(pt.y);
+            state.hB = clamp(Math.round(rawH * 20) / 20, H_MIN, H_MAX);
+          } else if (activeDrag.type === 'dA') {
+            const newRad = clamp(Math.abs(pt.y - lastGeom.yA), lastGeom.minR, lastGeom.maxR);
+            const rawD = lastGeom.radToDiam(newRad);
+            state.dA = clamp(Math.round(rawD * 100) / 100, D_MIN, D_MAX);
+          } else if (activeDrag.type === 'dB') {
+            const newRad = clamp(Math.abs(pt.y - lastGeom.yB), lastGeom.minR, lastGeom.maxR);
+            const rawD = lastGeom.radToDiam(newRad);
+            state.dB = clamp(Math.round(rawD * 100) / 100, D_MIN, D_MAX);
+          }
+          updateUI();
+          evt.preventDefault();
+          return;
+        }
+
+        const hit = hitTestHandles(pt, lastGeom);
+        hoverTarget = hit ? hit.type : null;
+        el.canvas.style.cursor = hit ? 'ns-resize' : 'default';
+      });
+
+      function endDrag(evt) {
+        if (activeDrag && activeDrag.pointerId === evt.pointerId) {
+          if (el.canvas.hasPointerCapture && el.canvas.hasPointerCapture(evt.pointerId)) {
+            el.canvas.releasePointerCapture(evt.pointerId);
+          }
+          activeDrag = null;
+          el.canvas.style.cursor = 'default';
+        }
+      }
+
+      el.canvas.addEventListener('pointerup', endDrag);
+      el.canvas.addEventListener('pointercancel', endDrag);
+      el.canvas.addEventListener('pointerleave', () => {
+        if (!activeDrag) {
+          hoverTarget = null;
+          el.canvas.style.cursor = 'default';
+        }
+      });
+
+      // ============================================================
+      // CONTROLS & EVENT LISTENERS
+      // ============================================================
+      el.btnPlayPause.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        el.playIcon.textContent = state.isPlaying ? '❚❚' : '▶';
+        el.playText.textContent = state.isPlaying ? 'Pause' : 'Play';
+      });
+
+      el.chkVectors.addEventListener('change', () => {
+        state.showVectors = el.chkVectors.checked;
+      });
+
+      el.chkGauges.addEventListener('change', () => {
+        state.showGauges = el.chkGauges.checked;
+      });
+
+      el.chkCavitation.addEventListener('change', () => {
+        state.showCavitation = el.chkCavitation.checked;
+        if (!state.showCavitation) {
+          cavBubbles.length = 0;
+          cavImplosions.length = 0;
+        }
+        updateUI();
+      });
+
+      el.chkPump.addEventListener('change', () => {
+        state.deviceMode = el.chkPump.checked ? 'pump' : 'none';
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.chkTurbine.addEventListener('change', () => {
+        state.deviceMode = el.chkTurbine.checked ? 'turbine' : 'none';
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.sliderDeviceWork.addEventListener('input', () => {
+        state.deviceWork = parseFloat(el.sliderDeviceWork.value);
+        updateUI();
+      });
+
+      // Bar chart visibility toggles
+      el.chkKE.addEventListener('change', () => {
+        state.showKE = el.chkKE.checked;
+        updateUI();
+      });
+      el.chkPE.addEventListener('change', () => {
+        state.showPE = el.chkPE.checked;
+        updateUI();
+      });
+      el.chkPR.addEventListener('change', () => {
+        state.showPR = el.chkPR.checked;
+        updateUI();
+      });
+
+      // Sliders
+      el.sliderQ.addEventListener('input', () => {
+        state.Q = parseFloat(el.sliderQ.value);
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.fluidPreset.addEventListener('change', () => {
+        if (el.fluidPreset.value !== 'custom') {
+          state.rho = parseFloat(el.fluidPreset.value);
+          clearActivePreset();
+          updateUI();
+        }
+      });
+
+      el.sliderRho.addEventListener('input', () => {
+        state.rho = parseFloat(el.sliderRho.value);
+        const match = ['1000', '720', '1260', '1400'].includes(String(Math.round(state.rho)));
+        el.fluidPreset.value = match ? String(Math.round(state.rho)) : 'custom';
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.sliderHA.addEventListener('input', () => {
+        state.hA = parseFloat(el.sliderHA.value);
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.sliderDA.addEventListener('input', () => {
+        state.dA = parseFloat(el.sliderDA.value);
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.sliderPA.addEventListener('input', () => {
+        state.pA = parseFloat(el.sliderPA.value);
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.sliderHB.addEventListener('input', () => {
+        state.hB = parseFloat(el.sliderHB.value);
+        clearActivePreset();
+        updateUI();
+      });
+
+      el.sliderDB.addEventListener('input', () => {
+        state.dB = parseFloat(el.sliderDB.value);
+        clearActivePreset();
+        updateUI();
+      });
+
+      // Classroom Presets
+      function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        state.Q = p.Q;
+        state.rho = p.rho;
+        state.hA = p.hA;
+        state.dA = p.dA;
+        state.pA = p.pA;
+        state.hB = p.hB;
+        state.dB = p.dB;
+        state.deviceMode = p.deviceMode || 'none';
+        el.fluidPreset.value = String(p.rho);
+        el.presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+        updateUI();
+        prefillParticles();
+      }
+
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      // ============================================================
+      // RESPONSIVE CANVAS RESIZING & ANIMATION LOOP
+      // ============================================================
+      function resizeCanvas() {
+        const rect = el.canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const cssW = Math.max(200, Math.floor(rect.width));
+        const cssH = Math.max(200, Math.floor(rect.height));
+
+        el.canvas.width = Math.round(cssW * dpr);
+        el.canvas.height = Math.round(cssH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawScene(0);
+      }
+
+      let lastTime = 0;
+      function animate(timestamp) {
+        try {
+          if (!lastTime) lastTime = timestamp;
+          const dt = Math.max(0, Math.min((timestamp - lastTime) / 1000, 0.05));
+          lastTime = timestamp;
+          drawScene(dt);
+        } catch (err) {
+          console.error('Simulation frame error:', err);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // ============================================================
+      // INITIALIZATION
+      // ============================================================
+      function init() {
+        try {
+          buildGridLines(el.gridLinesA);
+          buildGridLines(el.gridLinesB);
+          updateUI();
+          resizeCanvas();
+          prefillParticles();
+
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => resizeCanvas());
+            ro.observe(el.canvasWrapper);
+          } else {
+            window.addEventListener('resize', resizeCanvas);
+          }
+
+          requestAnimationFrame(animate);
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+SAVEBADGE.init({ persists:false });
+</script>
+</body>
+</html>

@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton's Cannon — Orbital &amp; Projectile Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #162033;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-coral: #ff5a5f;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #111c34 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 2px 4px;
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc 0%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .env-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .env-badge.drag-on {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.42);
+    }
+
+    /* Slim Telemetry Bar (Above Simulation) */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: auto repeat(5, minmax(0, 1fr));
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.ready { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.28); }
+    .status-pill.refocusing { color: #fde047; background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.35); }
+    .status-pill.suborbital { color: #fb923c; background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.35); }
+    .status-pill.circular { color: #34d399; background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); }
+    .status-pill.elliptical { color: #38bdf8; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); }
+    .status-pill.decaying { color: #f97316; background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.4); }
+    .status-pill.escape { color: #c084fc; background: rgba(192, 132, 252, 0.14); border-color: rgba(192, 132, 252, 0.35); }
+    .status-pill.impact { color: #ff5a5f; background: rgba(255, 90, 95, 0.16); border-color: rgba(255, 90, 95, 0.4); }
+
+    .tel-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0 6px;
+      border-left: 1px solid rgba(148, 163, 184, 0.14);
+      min-width: 0;
+    }
+
+    .tel-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .tel-value {
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .tel-value.gravity-accent {
+      color: #ff7b7f;
+    }
+
+    /* Simulation Viewport Stage */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(380px, 58vh, 590px);
+      background: #04070f;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #simCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    /* On-Canvas Overlays */
+    .canvas-overlay-tl {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .vec-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.18s ease;
+    }
+
+    .vec-toggle-pill:hover {
+      border-color: rgba(248, 250, 252, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .vec-toggle-pill input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 28px;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .vec-toggle-pill input::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f8fafc;
+      transition: transform 0.18s ease;
+    }
+
+    .vec-toggle-pill input:checked::after {
+      transform: translateX(12px);
+    }
+
+    .vec-toggle-pill.gravity-pill.active {
+      border-color: rgba(255, 90, 95, 0.65);
+      background: rgba(255, 90, 95, 0.18);
+      color: #fecaca;
+    }
+
+    .vec-toggle-pill.gravity-pill input:checked {
+      background: var(--accent-coral);
+    }
+
+    .vec-toggle-pill.velocity-pill.active {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+    }
+
+    .vec-toggle-pill.velocity-pill input:checked {
+      background: var(--accent-blue);
+    }
+
+    .vec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .canvas-overlay-tr {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .kbd-hint {
+      font-size: 0.71rem;
+      color: #cbd5e1;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 4px 10px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kbd-hint kbd {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+    }
+
+    .canvas-tr-actions {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .canvas-overlay-bl {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .canvas-overlay-br {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .trails-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 5px 11px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-fire {
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-fire:hover {
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.55);
+      filter: brightness(1.06);
+    }
+
+    .btn-pause {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-pause:hover {
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .btn-glass-sm {
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-glass-sm:hover {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(248, 250, 252, 0.42);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Launch Speed Row */
+    .speed-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .speed-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .speed-header label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .speed-readout {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #f8fafc;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-blue);
+      color: #f0f9ff;
+    }
+
+    /* Toggle Chips Row */
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .toggle-chip:hover {
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .toggle-chip input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.32);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-chip input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-chip input[type="checkbox"]:checked::after {
+      transform: translateX(13px);
+    }
+
+    .toggle-chip input[type="checkbox"]:checked {
+      background: var(--accent-blue);
+    }
+
+    .toggle-chip.drag-chip input[type="checkbox"]:checked {
+      background: #f97316;
+    }
+
+    .toggle-chip.iss-chip input[type="checkbox"]:checked {
+      background: var(--accent-indigo);
+    }
+
+    .toggle-chip.moon-chip input[type="checkbox"]:checked {
+      background: #eab308;
+    }
+
+    /* Simulation Speed & Camera Zoom Row */
+    .sub-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sub-control-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .sub-control-header strong {
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .segmented-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .seg-btn {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #071324;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .telemetry-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .tel-item {
+        border-left: none;
+        padding: 2px 4px;
+      }
+      .sub-controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 10px 10px 22px;
+      }
+      .canvas-stage {
+        height: 410px;
+      }
+      .kbd-hint {
+        display: none;
+      }
+      .btn-fire {
+        padding: 8px 13px;
+        font-size: 0.82rem;
+      }
+      .btn-pause {
+        padding: 8px 11px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="title-group">
+        <h1>Newton's Cannon</h1>
+        <p>Launch horizontally from a 637 km summit to explore free fall, orbital mechanics, and true-to-scale space.</p>
+      </div>
+      <div class="header-badges">
+        <span id="envBadge" class="env-badge">Vacuum (Inverse-Square Gravity)</span>
+      </div>
+    </header>
+
+    <!-- Compact Telemetry Bar Above Simulation -->
+    <section class="telemetry-bar" aria-label="Live Orbital Telemetry">
+      <div id="statusPill" class="status-pill ready">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+      <div class="tel-item">
+        <span class="tel-label">Altitude</span>
+        <span id="telAlt" class="tel-value">637 km</span>
+      </div>
+      <div class="tel-item">
+        <span class="tel-label">Speed</span>
+        <span id="telSpeed" class="tel-value">1,000 m/s</span>
+      </div>
+      <div class="tel-item">
+        <span class="tel-label">Gravity (g)</span>
+        <span id="telGravity" class="tel-value gravity-accent">8.12 m/s²</span>
+      </div>
+      <div class="tel-item">
+        <span class="tel-label">Flight Time</span>
+        <span id="telTime" class="tel-value">0.0 min</span>
+      </div>
+      <div class="tel-item">
+        <span class="tel-label">Zoom</span>
+        <span id="telZoom" class="tel-value">4.50x</span>
+      </div>
+    </section>
+
+    <!-- Main Interactive Canvas Stage -->
+    <main class="canvas-stage" id="canvasStage">
+      <canvas id="simCanvas" aria-label="Newton's Cannon orbital simulation canvas"></canvas>
+
+      <!-- Top-Left: Direct Interactive Gravity & Velocity Vector Toggles -->
+      <div class="canvas-overlay-tl">
+        <label id="pillGravity" class="vec-toggle-pill gravity-pill active" title="Toggle inverse-square gravity vector pointing toward Earth's center">
+          <input id="chkGravity" type="checkbox" checked />
+          <span class="vec-dot" style="background: #ff5a5f;"></span>
+          <span>Gravity (g / Fg)</span>
+        </label>
+        <label id="pillVelocity" class="vec-toggle-pill velocity-pill" title="Toggle instantaneous velocity vector tangent to the trajectory">
+          <input id="chkVelocity" type="checkbox" />
+          <span class="vec-dot" style="background: #38bdf8;"></span>
+          <span>Velocity (v)</span>
+        </label>
+      </div>
+
+      <!-- Top-Right: Keyboard Shortcuts + Clear Trails & Reset -->
+      <div class="canvas-overlay-tr">
+        <div class="kbd-hint">
+          <span><kbd>Space</kbd> Fire</span>
+          <span>•</span>
+          <span><kbd>P</kbd> Pause</span>
+          <span>•</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+        <div class="canvas-tr-actions">
+          <button id="btnClear" class="btn btn-glass-sm" type="button">Clear Trails</button>
+          <button id="btnReset" class="btn btn-glass-sm" type="button">Reset</button>
+        </div>
+      </div>
+
+      <!-- Bottom-Left: Fire Cannon & Pause -->
+      <div class="canvas-overlay-bl">
+        <button id="btnFire" class="btn btn-fire" type="button">🔥 Fire Cannon!</button>
+        <button id="btnPause" class="btn btn-pause" type="button">⏸ Pause</button>
+      </div>
+
+      <!-- Bottom-Right: Saved Trails Counter -->
+      <div class="canvas-overlay-br">
+        <div id="trailsBadge" class="trails-badge">Saved Trails: 0</div>
+      </div>
+    </main>
+
+    <!-- Controls Panel -->
+    <section class="controls-panel" aria-label="Simulation Controls">
+      <!-- 1. Launch Speed Slider & Presets -->
+      <div class="speed-card">
+        <div class="speed-header">
+          <label for="speedSlider">Launch Speed (Horizontal at Summit)</label>
+          <span id="speedReadout" class="speed-readout">1,000 m/s</span>
+        </div>
+        <input id="speedSlider" type="range" min="0" max="12000" step="10" value="1000" />
+        <div class="preset-row" role="group" aria-label="Launch Speed Presets">
+          <button class="preset-btn speed-preset" type="button" data-speed="4500">Suborbital (4,500)</button>
+          <button class="preset-btn speed-preset" type="button" data-speed="7540">Circular Orbit (7,540)</button>
+          <button class="preset-btn speed-preset" type="button" data-speed="9000">Elliptical (9,000)</button>
+          <button class="preset-btn speed-preset" type="button" data-speed="10000">High Ellipse (10,000)</button>
+          <button class="preset-btn speed-preset" type="button" data-speed="10700">Escape (10,700)</button>
+        </div>
+      </div>
+
+      <!-- 2. Feature Toggles Row -->
+      <div class="toggles-row">
+        <label class="toggle-chip" title="Keep previous cannonball trajectories on screen for comparison">
+          <input id="chkTrails" type="checkbox" checked />
+          <span>Keep Trails</span>
+        </label>
+
+        <label class="toggle-chip" title="Synthesized Web Audio launch and impact sound effects">
+          <input id="chkSound" type="checkbox" checked />
+          <span>Sound Effects</span>
+        </label>
+
+        <label class="toggle-chip drag-chip" title="Enable altitude-dependent atmospheric drag that causes orbits to decay">
+          <input id="chkDrag" type="checkbox" />
+          <span>Atmospheric Drag</span>
+        </label>
+
+        <label class="toggle-chip iss-chip" title="Show the International Space Station orbiting at 408 km altitude (unaffected by atmospheric drag due to reboost thrusters)">
+          <input id="chkISS" type="checkbox" />
+          <span>🛰️ ISS in Orbit</span>
+        </label>
+
+        <label class="toggle-chip moon-chip" title="Zoom out true to scale (384,400 km / 60.3 Earth radii) to show the Moon orbiting Earth">
+          <input id="chkMoon" type="checkbox" />
+          <span>🌙 Moon (True Scale)</span>
+        </label>
+      </div>
+
+      <!-- 3. Simulation Speed & Camera Zoom Row -->
+      <div class="sub-controls-grid">
+        <!-- Simulation Speed (Default 5x, up to 50x) -->
+        <div class="sub-control-card">
+          <div class="sub-control-header">
+            <label for="simSpeedSlider">Simulation Speed</label>
+            <strong id="simSpeedReadout">5.0x</strong>
+          </div>
+          <input id="simSpeedSlider" type="range" min="0.25" max="50" step="0.25" value="5" />
+          <div class="segmented-group" role="group" aria-label="Simulation Speed Presets">
+            <button class="seg-btn sim-speed-preset" type="button" data-simspeed="0.5">0.5x</button>
+            <button class="seg-btn sim-speed-preset" type="button" data-simspeed="1">1x</button>
+            <button class="seg-btn sim-speed-preset" type="button" data-simspeed="2">2x</button>
+            <button class="seg-btn sim-speed-preset active" type="button" data-simspeed="5">5x</button>
+            <button class="seg-btn sim-speed-preset" type="button" data-simspeed="10">10x</button>
+            <button class="seg-btn sim-speed-preset" type="button" data-simspeed="25">25x</button>
+            <button class="seg-btn sim-speed-preset" type="button" data-simspeed="50">50x</button>
+          </div>
+        </div>
+
+        <!-- Camera Zoom (Default Auto + 0.02x to 10x Manual) -->
+        <div class="sub-control-card">
+          <div class="sub-control-header">
+            <label for="zoomSlider">Camera Zoom (Scroll / Drag Pan)</label>
+            <strong id="zoomReadout">Auto (4.5x)</strong>
+          </div>
+          <input id="zoomSlider" type="range" min="0.02" max="10" step="0.005" value="4.5" />
+          <div class="segmented-group" role="group" aria-label="Camera Zoom Presets">
+            <button class="seg-btn zoom-preset active" type="button" data-zoom="auto">Auto</button>
+            <button class="seg-btn zoom-preset" type="button" data-zoom="6">Summit (6x)</button>
+            <button class="seg-btn zoom-preset" type="button" data-zoom="1">Earth (1x)</button>
+            <button class="seg-btn zoom-preset" type="button" data-zoom="0.4">Wide (0.4x)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       Newton's Cannon — Interactive Orbital Mechanics Simulation
+       ========================================================================= */
+    (() => {
+      // =======================================================================
+      // 1. PHYSICAL CONSTANTS & SIMULATION PARAMETERS
+      // =======================================================================
+      const R_EARTH = 6.371e6;                  // Earth mean radius (m)
+      const GM = 3.986004418e14;                // Earth gravitational parameter (m³/s²)
+      const MOUNTAIN_HEIGHT = 0.10 * R_EARTH;   // 637.1 km summit height
+      const LAUNCH_R = R_EARTH + MOUNTAIN_HEIGHT;
+
+      // Atmospheric drag model (exponential density profile)
+      const ATMO_SCALE_HEIGHT = 2.2e5;          // Effective scale height (m)
+      const ATMO_VISUAL_ALT = 1.15e6;           // Outer atmospheric boundary visual (m)
+      const DRAG_COEFF = 2.6e-8;                // Tuned drag parameter (1/m)
+
+      // ISS orbital constants (408 km LEO circular orbit, immune to drag)
+      const ISS_ALT = 4.08e5;                   // 408 km
+      const ISS_R = R_EARTH + ISS_ALT;
+      const ISS_SPEED = Math.sqrt(GM / ISS_R);  // ~7,668 m/s
+      const ISS_OMEGA = ISS_SPEED / ISS_R;      // Angular velocity (rad/s)
+      const MAX_ISS_TRAIL_POINTS = 260;         // ~1 full orbit of dashed trail
+
+      // Moon orbital constants (true to scale: ~384,400 km = 60.336 R_E)
+      const MOON_ORBIT_R = 3.844e8;             // Mean Earth-Moon distance (m)
+      const R_MOON = 1.7374e6;                  // Moon radius (m, ~0.273 R_E)
+      const MOON_SPEED = Math.sqrt(GM / MOON_ORBIT_R); // ~1,018 m/s
+      const MOON_OMEGA = MOON_SPEED / MOON_ORBIT_R;    // Angular velocity (rad/s)
+
+      // Integration timing
+      const BASE_SIM_SEC_PER_REAL_SEC = 60;     // At 1x speed, 1 real sec = 1 sim min
+      const RK4_DT = 1.5;                       // Fixed RK4 substep (sim seconds)
+      const MAX_TRAIL_POINTS = 2400;            // Per trail cap for crisp performance
+
+      // Camera summit framing defaults
+      const SUMMIT_ZOOM = 4.5;
+      const SUMMIT_CAM_X = 0;
+      const SUMMIT_CAM_Y = 0.96 * R_EARTH;
+      const MIN_ZOOM = 0.02;
+      const MAX_ZOOM = 10.0;
+      const QUARTER_ORBIT_RAD = Math.PI * 0.5;  // 90 degrees (1/4 orbit threshold for full-Earth zoom-out)
+
+      const TRAIL_COLORS = [
+        "#38bdf8", "#34d399", "#fbbf24", "#c084fc",
+        "#fb7185", "#2dd4bf", "#f97316", "#a3e635"
+      ];
+
+      // =======================================================================
+      // 2. DOM REFERENCES
+      // =======================================================================
+      const canvas = document.getElementById("simCanvas");
+      const stage = document.getElementById("canvasStage");
+      const ctx = canvas.getContext("2d");
+
+      const envBadge = document.getElementById("envBadge");
+      const statusPill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+      const telAlt = document.getElementById("telAlt");
+      const telSpeed = document.getElementById("telSpeed");
+      const telGravity = document.getElementById("telGravity");
+      const telTime = document.getElementById("telTime");
+      const telZoom = document.getElementById("telZoom");
+
+      const pillGravity = document.getElementById("pillGravity");
+      const pillVelocity = document.getElementById("pillVelocity");
+      const chkGravity = document.getElementById("chkGravity");
+      const chkVelocity = document.getElementById("chkVelocity");
+
+      const btnFire = document.getElementById("btnFire");
+      const btnPause = document.getElementById("btnPause");
+      const btnClear = document.getElementById("btnClear");
+      const btnReset = document.getElementById("btnReset");
+      const trailsBadge = document.getElementById("trailsBadge");
+
+      const speedSlider = document.getElementById("speedSlider");
+      const speedReadout = document.getElementById("speedReadout");
+      const speedPresetBtns = Array.from(document.querySelectorAll(".speed-preset"));
+
+      const chkTrails = document.getElementById("chkTrails");
+      const chkSound = document.getElementById("chkSound");
+      const chkDrag = document.getElementById("chkDrag");
+      const chkISS = document.getElementById("chkISS");
+      const chkMoon = document.getElementById("chkMoon");
+
+      const simSpeedSlider = document.getElementById("simSpeedSlider");
+      const simSpeedReadout = document.getElementById("simSpeedReadout");
+      const simSpeedPresetBtns = Array.from(document.querySelectorAll(".sim-speed-preset"));
+
+      const zoomSlider = document.getElementById("zoomSlider");
+      const zoomReadout = document.getElementById("zoomReadout");
+      const zoomPresetBtns = Array.from(document.querySelectorAll(".zoom-preset"));
+
+      // =======================================================================
+      // 3. SIMULATION & CAMERA STATE
+      // =======================================================================
+      let viewW = 800;
+      let viewH = 500;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Camera state (world coords in meters, Y-up)
+      let zoomMode = "auto"; // "auto" or "manual"
+      let camZoom = SUMMIT_ZOOM;
+      let targetZoom = SUMMIT_ZOOM;
+      let camX = SUMMIT_CAM_X;
+      let camY = SUMMIT_CAM_Y;
+      let targetCamX = SUMMIT_CAM_X;
+      let targetCamY = SUMMIT_CAM_Y;
+
+      // Panning state
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartCamX = 0;
+      let dragStartCamY = 0;
+
+      // Simulation settings
+      let launchSpeed = 1000;
+      let simSpeed = 5.0;
+      let isPaused = false;
+      let showGravity = true;
+      let showVelocity = false;
+      let keepTrails = true;
+      let soundEnabled = true;
+      let dragEnabled = false;
+      let showISS = false;
+      let showMoon = false;
+
+      // Pre-fire refocus state (Auto-zoom smoothly returns to cannon before firing)
+      let pendingLaunch = false;
+      let refocusTimer = 0;
+
+      // Concurrent ISS orbital state
+      let issAngle = Math.PI * 0.5 + 0.24; // Starts slightly left of summit, moving clockwise
+      let issTrail = [];
+
+      // Concurrent Moon orbital state
+      let moonAngle = 0.42; // Upper-right (~24 deg above horizontal)
+
+      // Active cannonball state
+      let proj = {
+        x: 0,
+        y: LAUNCH_R,
+        vx: launchSpeed,
+        vy: 0,
+        active: false,
+        impacted: false,
+        simTime: 0,
+        orbitAngle: 0, // Cumulative angular sweep around Earth's center (rad)
+        dragHeat: 0,
+        color: TRAIL_COLORS[0]
+      };
+
+      let activeTrail = [];
+      let savedTrails = [];
+      let trailColorIndex = 0;
+      let simAccumulator = 0;
+      let muzzleFlash = 0;
+
+      // Particle effects (muzzle smoke & impact sparks)
+      let particles = [];
+
+      // Starfield (generated once in normalized coords)
+      const stars = Array.from({ length: 170 }, () => ({
+        u: Math.random(),
+        v: Math.random(),
+        r: 0.55 + Math.random() * 1.45,
+        alpha: 0.25 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // =======================================================================
+      // 4. WEB AUDIO API SYNTHESIZED SOUND EFFECTS
+      // =======================================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playCannonSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+
+          // Deep cannon thump
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+          gain.gain.setValueAtTime(0.36, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+
+          // Short noise burst for powder blast
+          const bufLen = Math.floor(ac.sampleRate * 0.22);
+          const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.25));
+          }
+          const noise = ac.createBufferSource();
+          noise.buffer = buf;
+          const filter = ac.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(950, now);
+          const nGain = ac.createGain();
+          nGain.gain.setValueAtTime(0.24, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ac.destination);
+          noise.start(now);
+        } catch (err) {
+          // Audio playback blocked or unavailable
+        }
+      }
+
+      function playImpactSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(95, now);
+          osc.frequency.exponentialRampToValueAtTime(26, now + 0.24);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      // =======================================================================
+      // 5. CANVAS SIZING & WORLD-TO-SCREEN COORDINATE TRANSFORMS
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        viewW = Math.max(300, rect.width);
+        viewH = Math.max(260, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getPixelsPerMeter(zoomVal) {
+        const minDim = Math.min(viewW, viewH);
+        return (minDim * 0.29 * zoomVal) / R_EARTH;
+      }
+
+      function getMoonFitZoom() {
+        // Fit the full 60.336 R_E lunar orbit radius inside ~41% of the canvas's shorter dimension
+        const desired = (0.41 * R_EARTH) / (0.29 * MOON_ORBIT_R);
+        return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, desired));
+      }
+
+      function formatZoomLabel(z) {
+        return z < 0.1 ? z.toFixed(3) + "x" : z.toFixed(2) + "x";
+      }
+
+      function formatSliderZoomValue(z) {
+        const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+        return clamped < 0.1 ? clamped.toFixed(3) : clamped.toFixed(2);
+      }
+
+      function worldToScreen(wx, wy) {
+        const scale = getPixelsPerMeter(camZoom);
+        return {
+          x: viewW * 0.5 + (wx - camX) * scale,
+          y: viewH * 0.5 - (wy - camY) * scale
+        };
+      }
+
+      // =======================================================================
+      // 6. AUTO-ZOOM & CAMERA CONTROLLER
+      // =======================================================================
+      function computeAutoCameraTarget() {
+        // Stay zoomed in on the summit while waiting to fire or refocusing
+        if (pendingLaunch || (!proj.active && !proj.impacted && activeTrail.length === 0)) {
+          targetZoom = SUMMIT_ZOOM;
+          targetCamX = SUMMIT_CAM_X;
+          targetCamY = SUMMIT_CAM_Y;
+          return;
+        }
+
+        // Compute bounding box covering the summit, cannonball, and active trail
+        let minX = Math.min(0, proj.x);
+        let maxX = Math.max(0, proj.x);
+        let minY = Math.min(LAUNCH_R, proj.y);
+        let maxY = Math.max(LAUNCH_R, proj.y);
+
+        const step = Math.max(1, Math.floor(activeTrail.length / 80));
+        for (let i = 0; i < activeTrail.length; i += step) {
+          const pt = activeTrail[i];
+          if (pt.x < minX) minX = pt.x;
+          if (pt.x > maxX) maxX = pt.x;
+          if (pt.y < minY) minY = pt.y;
+          if (pt.y > maxY) maxY = pt.y;
+        }
+
+        // Until the projectile travels more than a quarter of an orbit (90°),
+        // stay zoomed in at the summit without aggressively zooming out.
+        if (proj.orbitAngle <= QUARTER_ORBIT_RAD) {
+          const summitScale = getPixelsPerMeter(SUMMIT_ZOOM);
+          const summitHalfW = (viewW * 0.42) / summitScale;
+          const summitHalfH = (viewH * 0.42) / summitScale;
+          const fitsInSummit =
+            minX >= SUMMIT_CAM_X - summitHalfW &&
+            maxX <= SUMMIT_CAM_X + summitHalfW &&
+            minY >= SUMMIT_CAM_Y - summitHalfH &&
+            maxY <= SUMMIT_CAM_Y + summitHalfH;
+
+          if (fitsInSummit) {
+            targetZoom = SUMMIT_ZOOM;
+            targetCamX = SUMMIT_CAM_X;
+            targetCamY = SUMMIT_CAM_Y;
+            return;
+          }
+
+          // If a higher-speed shot leaves the initial summit frame before reaching 90°,
+          // gently track just the summit-to-projectile arc without pulling in all of Earth.
+          const spanX = Math.max(maxX - minX, 0.35 * R_EARTH);
+          const spanY = Math.max(maxY - minY, 0.35 * R_EARTH);
+          const minDim = Math.min(viewW, viewH);
+          const reqScale = Math.min((viewW * 0.76) / spanX, (viewH * 0.74) / spanY);
+          const desiredZoom = (reqScale * R_EARTH) / (minDim * 0.29);
+
+          targetZoom = Math.max(MIN_ZOOM, Math.min(SUMMIT_ZOOM, desiredZoom));
+          targetCamX = (minX + maxX) * 0.5;
+          targetCamY = (minY + maxY) * 0.5;
+          return;
+        }
+
+        // Past a quarter of an orbit (> 90°): smoothly blend in Earth's full extent
+        // so the whole planet and orbital path are cleanly framed.
+        const earthWeight = Math.min(1, (proj.orbitAngle - QUARTER_ORBIT_RAD) / 0.45);
+        if (earthWeight > 0) {
+          const eSpan = R_EARTH * earthWeight;
+          minX = Math.min(minX, -eSpan);
+          maxX = Math.max(maxX, eSpan);
+          minY = Math.min(minY, -eSpan);
+          maxY = Math.max(maxY, Math.max(LAUNCH_R, eSpan));
+        }
+
+        const spanX = Math.max(maxX - minX, 0.35 * R_EARTH);
+        const spanY = Math.max(maxY - minY, 0.35 * R_EARTH);
+        const centerX = (minX + maxX) * 0.5;
+        const centerY = (minY + maxY) * 0.5;
+
+        const minDim = Math.min(viewW, viewH);
+        const padW = viewW * 0.74;
+        const padH = viewH * 0.72;
+        const reqScale = Math.min(padW / spanX, padH / spanY);
+        const desiredZoom = (reqScale * R_EARTH) / (minDim * 0.29);
+
+        targetZoom = Math.max(MIN_ZOOM, Math.min(SUMMIT_ZOOM, desiredZoom));
+        const blendOrigin = Math.max(0, Math.min(1, (1.4 - targetZoom) / 0.8));
+        targetCamX = centerX * (1 - blendOrigin * 0.45);
+        targetCamY = centerY * (1 - blendOrigin * 0.45);
+      }
+
+      function stepCamera(realDt) {
+        if (zoomMode === "auto") {
+          computeAutoCameraTarget();
+        }
+        const smoothRate = pendingLaunch ? 7.5 : 4.8;
+        const alpha = 1 - Math.exp(-smoothRate * realDt);
+
+        camZoom += (targetZoom - camZoom) * alpha;
+        camX += (targetCamX - camX) * alpha;
+        camY += (targetCamY - camY) * alpha;
+
+        // Check if pre-fire refocus is complete
+        if (pendingLaunch) {
+          refocusTimer += realDt;
+          const zoomClose = Math.abs(camZoom - SUMMIT_ZOOM) < 0.16;
+          const posClose = Math.hypot(camX - SUMMIT_CAM_X, camY - SUMMIT_CAM_Y) < 0.04 * R_EARTH;
+          if ((zoomClose && posClose && refocusTimer >= 0.32) || refocusTimer >= 0.85) {
+            pendingLaunch = false;
+            refocusTimer = 0;
+            executeCannonLaunch();
+          }
+        }
+
+        const zText = formatZoomLabel(camZoom);
+        telZoom.textContent = zText;
+        if (zoomMode === "auto") {
+          zoomReadout.textContent = "Auto (" + (camZoom < 0.1 ? camZoom.toFixed(3) : camZoom.toFixed(1)) + "x)";
+          zoomSlider.value = formatSliderZoomValue(camZoom);
+        } else {
+          zoomReadout.textContent = zText;
+        }
+      }
+
+      function switchToManualZoom(newZoom) {
+        zoomMode = "manual";
+        const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+        targetZoom = clamped;
+        zoomSlider.value = formatSliderZoomValue(clamped);
+        zoomReadout.textContent = formatZoomLabel(clamped);
+        zoomPresetBtns.forEach((btn) => btn.classList.remove("active"));
+      }
+
+      function setZoomPreset(presetVal) {
+        zoomPresetBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.zoom === String(presetVal));
+        });
+        if (presetVal === "auto") {
+          zoomMode = "auto";
+          computeAutoCameraTarget();
+        } else {
+          const z = parseFloat(presetVal);
+          zoomMode = "manual";
+          targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+          if (z >= 4) {
+            targetCamX = SUMMIT_CAM_X;
+            targetCamY = SUMMIT_CAM_Y;
+          } else {
+            targetCamX = 0;
+            targetCamY = 0;
+          }
+          zoomSlider.value = formatSliderZoomValue(targetZoom);
+          zoomReadout.textContent = formatZoomLabel(targetZoom);
+        }
+      }
+
+      // =======================================================================
+      // 7. PHYSICS ENGINE (4TH-ORDER RUNGE-KUTTA + OPTIONAL ATMOSPHERIC DRAG)
+      // =======================================================================
+      function computeAcceleration(x, y, vx, vy) {
+        const r2 = Math.max(1, x * x + y * y);
+        const r = Math.sqrt(r2);
+        const gMag = GM / r2;
+        let ax = -gMag * (x / r);
+        let ay = -gMag * (y / r);
+        let dragMag = 0;
+
+        if (dragEnabled) {
+          const alt = Math.max(0, r - R_EARTH);
+          const rhoRel = Math.exp(-alt / ATMO_SCALE_HEIGHT);
+          const v = Math.hypot(vx, vy);
+          if (v > 0.01 && rhoRel > 1e-6) {
+            dragMag = DRAG_COEFF * rhoRel * v * v;
+            ax -= dragMag * (vx / v);
+            ay -= dragMag * (vy / v);
+          }
+        }
+        return { ax, ay, dragMag };
+      }
+
+      function stepRK4(dt) {
+        const { x, y, vx, vy } = proj;
+
+        const a1 = computeAcceleration(x, y, vx, vy);
+        const k1x = vx, k1y = vy, k1vx = a1.ax, k1vy = a1.ay;
+
+        const x2 = x + 0.5 * dt * k1x;
+        const y2 = y + 0.5 * dt * k1y;
+        const vx2 = vx + 0.5 * dt * k1vx;
+        const vy2 = vy + 0.5 * dt * k1vy;
+        const a2 = computeAcceleration(x2, y2, vx2, vy2);
+        const k2x = vx2, k2y = vy2, k2vx = a2.ax, k2vy = a2.ay;
+
+        const x3 = x + 0.5 * dt * k2x;
+        const y3 = y + 0.5 * dt * k2y;
+        const vx3 = vx + 0.5 * dt * k2vx;
+        const vy3 = vy + 0.5 * dt * k2vy;
+        const a3 = computeAcceleration(x3, y3, vx3, vy3);
+        const k3x = vx3, k3y = vy3, k3vx = a3.ax, k3vy = a3.ay;
+
+        const x4 = x + dt * k3x;
+        const y4 = y + dt * k3y;
+        const vx4 = vx + dt * k3vx;
+        const vy4 = vy + dt * k3vy;
+        const a4 = computeAcceleration(x4, y4, vx4, vy4);
+        const k4x = vx4, k4y = vy4, k4vx = a4.ax, k4vy = a4.ay;
+
+        proj.x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+        proj.y += (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+        proj.vx += (dt / 6) * (k1vx + 2 * k2vx + 2 * k3vx + k4vx);
+        proj.vy += (dt / 6) * (k1vy + 2 * k2vy + 2 * k3vy + k4vy);
+        proj.simTime += dt;
+        proj.dragHeat = Math.min(1, a1.dragMag / 0.85);
+
+        // Track cumulative angular travel around Earth's center (in radians)
+        const prevAng = Math.atan2(x, y);
+        const nextAng = Math.atan2(proj.x, proj.y);
+        let dAng = nextAng - prevAng;
+        if (dAng < -Math.PI) dAng += Math.PI * 2;
+        if (dAng > Math.PI) dAng -= Math.PI * 2;
+        proj.orbitAngle += Math.abs(dAng);
+
+        // Record smooth trail points inside fixed RK4 substeps
+        const last = activeTrail[activeTrail.length - 1];
+        if (!last || Math.hypot(proj.x - last.x, proj.y - last.y) > 0.015 * R_EARTH) {
+          activeTrail.push({ x: proj.x, y: proj.y });
+          if (activeTrail.length > MAX_TRAIL_POINTS) {
+            activeTrail.shift();
+          }
+        }
+
+        // Check Earth surface impact
+        const r = Math.hypot(proj.x, proj.y);
+        if (r <= R_EARTH) {
+          const safeR = Math.max(1, r);
+          const nx = proj.x / safeR;
+          const ny = proj.y / safeR;
+          proj.x = nx * R_EARTH;
+          proj.y = ny * R_EARTH;
+          proj.vx = 0;
+          proj.vy = 0;
+          proj.active = false;
+          proj.impacted = true;
+          proj.dragHeat = 0;
+          activeTrail.push({ x: proj.x, y: proj.y });
+          spawnImpactParticles(proj.x, proj.y, nx, ny);
+          playImpactSound();
+        }
+      }
+
+      function classifyTrajectory() {
+        if (pendingLaunch) return { cls: "refocusing", label: "Refocusing..." };
+        if (proj.impacted) return { cls: "impact", label: "Impacted Earth" };
+        if (!proj.active) return { cls: "ready", label: "Ready" };
+
+        const r = Math.max(1, Math.hypot(proj.x, proj.y));
+        const v2 = proj.vx * proj.vx + proj.vy * proj.vy;
+        const eps = 0.5 * v2 - GM / r; // Specific orbital energy
+
+        if (eps >= 0) {
+          return { cls: "escape", label: "Escape Trajectory" };
+        }
+        if (dragEnabled) {
+          return { cls: "decaying", label: "Decaying Orbit" };
+        }
+
+        // Semi-major axis and eccentricity
+        const a = -GM / (2 * eps);
+        const hAng = proj.x * proj.vy - proj.y * proj.vx;
+        const e2 = Math.max(0, 1 + (2 * eps * hAng * hAng) / (GM * GM));
+        const e = Math.sqrt(e2);
+        const rPerigee = a * (1 - e);
+
+        if (rPerigee < R_EARTH) {
+          return { cls: "suborbital", label: "Suborbital" };
+        }
+        if (e < 0.03) {
+          return { cls: "circular", label: "Circular Orbit" };
+        }
+        return { cls: "elliptical", label: "Elliptical Orbit" };
+      }
+
+      // =======================================================================
+      // 8. PARTICLE EFFECTS
+      // =======================================================================
+      function spawnMuzzleParticles() {
+        const muzzleX = 0.025 * R_EARTH;
+        const muzzleY = LAUNCH_R;
+        for (let i = 0; i < 16; i++) {
+          const ang = (Math.random() - 0.5) * 0.75;
+          const spd = (0.08 + Math.random() * 0.25) * R_EARTH;
+          particles.push({
+            x: muzzleX,
+            y: muzzleY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7,
+            size: 2.5 + Math.random() * 3.5,
+            color: i % 2 === 0 ? "#fbbf24" : "#f97316"
+          });
+        }
+      }
+
+      function spawnImpactParticles(wx, wy, nx, ny) {
+        const baseAng = Math.atan2(ny, nx);
+        for (let i = 0; i < 22; i++) {
+          const ang = baseAng + (Math.random() - 0.5) * 2.1;
+          const spd = (0.06 + Math.random() * 0.28) * R_EARTH;
+          particles.push({
+            x: wx,
+            y: wy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.4 + Math.random() * 0.45,
+            maxLife: 0.85,
+            size: 2 + Math.random() * 3.5,
+            color: i % 3 === 0 ? "#fde047" : "#ef4444"
+          });
+        }
+      }
+
+      function updateParticles(realDt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * realDt;
+          p.y += p.vy * realDt;
+          p.life -= realDt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        if (muzzleFlash > 0) {
+          muzzleFlash = Math.max(0, muzzleFlash - realDt * 4.5);
+        }
+      }
+
+      // =======================================================================
+      // 9. LAUNCH, PAUSE, RESET & CONTROL HELPERS
+      // =======================================================================
+      function archiveCurrentTrail() {
+        if (keepTrails && activeTrail.length > 2) {
+          savedTrails.push({
+            color: proj.color,
+            points: activeTrail.slice()
+          });
+          if (savedTrails.length > 14) {
+            savedTrails.shift();
+          }
+          updateTrailBadge();
+        }
+      }
+
+      function executeCannonLaunch() {
+        const color = TRAIL_COLORS[trailColorIndex % TRAIL_COLORS.length];
+        trailColorIndex++;
+
+        proj = {
+          x: 0,
+          y: LAUNCH_R,
+          vx: launchSpeed,
+          vy: 0,
+          active: true,
+          impacted: false,
+          simTime: 0,
+          orbitAngle: 0,
+          dragHeat: 0,
+          color
+        };
+        activeTrail = [{ x: 0, y: LAUNCH_R }];
+        simAccumulator = 0;
+        isPaused = false;
+        updatePauseButton();
+        muzzleFlash = 1.0;
+        spawnMuzzleParticles();
+        playCannonSound();
+      }
+
+      function fireCannon() {
+        // Archive previous shot if any
+        if (activeTrail.length > 2) {
+          archiveCurrentTrail();
+        }
+        activeTrail = [];
+        proj.active = false;
+        proj.impacted = false;
+        proj.x = 0;
+        proj.y = LAUNCH_R;
+        proj.vx = launchSpeed;
+        proj.vy = 0;
+        proj.simTime = 0;
+        proj.orbitAngle = 0;
+        proj.dragHeat = 0;
+
+        // If Auto-Zoom is active and camera is zoomed out away from summit, smoothly refocus BEFORE firing
+        const needsRefocus =
+          zoomMode === "auto" &&
+          (Math.abs(camZoom - SUMMIT_ZOOM) > 0.35 ||
+            Math.hypot(camX - SUMMIT_CAM_X, camY - SUMMIT_CAM_Y) > 0.1 * R_EARTH);
+
+        if (needsRefocus) {
+          pendingLaunch = true;
+          refocusTimer = 0;
+          isPaused = false;
+          updatePauseButton();
+        } else {
+          pendingLaunch = false;
+          executeCannonLaunch();
+        }
+      }
+
+      function resetSimulation() {
+        pendingLaunch = false;
+        refocusTimer = 0;
+        proj = {
+          x: 0,
+          y: LAUNCH_R,
+          vx: launchSpeed,
+          vy: 0,
+          active: false,
+          impacted: false,
+          simTime: 0,
+          orbitAngle: 0,
+          dragHeat: 0,
+          color: TRAIL_COLORS[trailColorIndex % TRAIL_COLORS.length]
+        };
+        activeTrail = [];
+        particles = [];
+        simAccumulator = 0;
+        isPaused = false;
+        updatePauseButton();
+        if (zoomMode === "auto") {
+          targetZoom = SUMMIT_ZOOM;
+          targetCamX = SUMMIT_CAM_X;
+          targetCamY = SUMMIT_CAM_Y;
+        }
+      }
+
+      function clearTrails() {
+        savedTrails = [];
+        issTrail = [];
+        if (!proj.active) {
+          activeTrail = [];
+        }
+        updateTrailBadge();
+      }
+
+      function togglePause() {
+        isPaused = !isPaused;
+        updatePauseButton();
+      }
+
+      function updatePauseButton() {
+        btnPause.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+      }
+
+      function updateTrailBadge() {
+        trailsBadge.textContent = "Saved Trails: " + savedTrails.length;
+      }
+
+      function setLaunchSpeed(val) {
+        launchSpeed = Math.max(0, Math.min(12000, Math.round(val)));
+        speedSlider.value = String(launchSpeed);
+        speedReadout.textContent = launchSpeed.toLocaleString() + " m/s";
+        if (!proj.active && !proj.impacted) {
+          proj.vx = launchSpeed;
+          proj.vy = 0;
+        }
+        speedPresetBtns.forEach((btn) => {
+          btn.classList.toggle("active", parseInt(btn.dataset.speed, 10) === launchSpeed);
+        });
+      }
+
+      function setSimSpeed(val) {
+        simSpeed = Math.max(0.25, Math.min(50, parseFloat(val)));
+        simSpeedSlider.value = String(simSpeed);
+        simSpeedReadout.textContent = (Number.isInteger(simSpeed) ? simSpeed.toFixed(1) : simSpeed.toFixed(2).replace(/0$/, "")) + "x";
+        simSpeedPresetBtns.forEach((btn) => {
+          btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.simspeed) - simSpeed) < 0.01);
+        });
+      }
+
+      // =======================================================================
+      // 10. RENDERING ROUTINES
+      // =======================================================================
+      function drawBackground(timeSec) {
+        const bgGrad = ctx.createRadialGradient(
+          viewW * 0.5, viewH * 0.5, 40,
+          viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.8
+        );
+        bgGrad.addColorStop(0, "#0b1326");
+        bgGrad.addColorStop(1, "#03060d");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Twinkling starfield
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 1.4 + s.phase);
+          ctx.fillStyle = "rgba(226, 232, 240, " + (s.alpha * twinkle).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(s.u * viewW, s.v * viewH, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawEarth() {
+        const center = worldToScreen(0, 0);
+        const scale = getPixelsPerMeter(camZoom);
+        const radiusPx = R_EARTH * scale;
+
+        // Atmospheric glow (richer + outer dashed boundary when Atmospheric Drag is ON)
+        if (radiusPx > 4) {
+          const atmoOuterPx = (R_EARTH + ATMO_VISUAL_ALT) * scale;
+          const haloGrad = ctx.createRadialGradient(
+            center.x, center.y, radiusPx * 0.96,
+            center.x, center.y, dragEnabled ? atmoOuterPx : radiusPx * 1.14
+          );
+          if (dragEnabled) {
+            haloGrad.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+            haloGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.16)");
+            haloGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+          } else {
+            haloGrad.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+            haloGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+          }
+          ctx.fillStyle = haloGrad;
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, dragEnabled ? atmoOuterPx : radiusPx * 1.14, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (dragEnabled && atmoOuterPx > 14) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(125, 211, 252, 0.32)";
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([5, 6]);
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, atmoOuterPx, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Earth ocean sphere (keep at least a 2.2px dot visible when zoomed out to Moon scale)
+        const drawRadiusPx = Math.max(radiusPx, 2.2);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, drawRadiusPx, 0, Math.PI * 2);
+        ctx.clip();
+
+        const oceanGrad = ctx.createRadialGradient(
+          center.x - drawRadiusPx * 0.28, center.y - drawRadiusPx * 0.32, drawRadiusPx * 0.08,
+          center.x, center.y, drawRadiusPx * 1.05
+        );
+        oceanGrad.addColorStop(0, "#38bdf8");
+        oceanGrad.addColorStop(0.55, "#0f4270");
+        oceanGrad.addColorStop(1, "#071d38");
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(
+          center.x - drawRadiusPx - 2,
+          center.y - drawRadiusPx - 2,
+          drawRadiusPx * 2 + 4,
+          drawRadiusPx * 2 + 4
+        );
+
+        // Stylized continents & polar cap when Earth is large enough
+        if (radiusPx > 18) {
+          ctx.fillStyle = "rgba(34, 197, 94, 0.36)";
+          const blobs = [
+            { dx: -0.34, dy: -0.22, rx: 0.32, ry: 0.22, rot: -0.3 },
+            { dx: 0.24, dy: -0.28, rx: 0.36, ry: 0.20, rot: 0.25 },
+            { dx: 0.32, dy: 0.18, rx: 0.24, ry: 0.30, rot: -0.15 },
+            { dx: -0.22, dy: 0.36, rx: 0.20, ry: 0.22, rot: 0.4 }
+          ];
+          for (const b of blobs) {
+            ctx.beginPath();
+            ctx.ellipse(
+              center.x + b.dx * radiusPx,
+              center.y + b.dy * radiusPx,
+              b.rx * radiusPx,
+              b.ry * radiusPx,
+              b.rot,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          }
+
+          // Subtle latitude rings
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.12)";
+          ctx.lineWidth = 1;
+          for (const f of [-0.45, 0, 0.45]) {
+            ctx.beginPath();
+            ctx.moveTo(center.x - radiusPx, center.y + f * radiusPx);
+            ctx.lineTo(center.x + radiusPx, center.y + f * radiusPx);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Crisp rim highlight
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.48)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, drawRadiusPx, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Tracking circle & "Earth" label when zoomed far out (e.g., Moon true-to-scale view)
+        if (radiusPx < 16 || (showMoon && radiusPx < 24)) {
+          const ringR = Math.max(15, drawRadiusPx + 9);
+          ctx.save();
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.88)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const labelText = "Earth";
+          ctx.font = "700 11px Inter, sans-serif";
+          const tw = ctx.measureText(labelText).width;
+          const boxW = tw + 12;
+          const boxH = 18;
+          const lx = center.x;
+          const ly = center.y + ringR + 14;
+
+          ctx.fillStyle = "rgba(7, 11, 20, 0.88)";
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(lx - boxW * 0.5, ly - boxH * 0.5, boxW, boxH, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#7dd3fc";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(labelText, lx, ly);
+          ctx.restore();
+        }
+
+        // Center-of-Earth crosshair marker when gravity vector is visible
+        if (showGravity && radiusPx > 22) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 90, 95, 0.72)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(center.x - 6, center.y);
+          ctx.lineTo(center.x + 6, center.y);
+          ctx.moveTo(center.x, center.y - 6);
+          ctx.lineTo(center.x, center.y + 6);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff5a5f";
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawMountainAndCannon() {
+        const scale = getPixelsPerMeter(camZoom);
+        const radiusPx = R_EARTH * scale;
+        if (radiusPx < 14) return; // Too small to see at Moon scale
+
+        const baseLeft = worldToScreen(-0.085 * R_EARTH, Math.sqrt(R_EARTH * R_EARTH - Math.pow(0.085 * R_EARTH, 2)));
+        const baseRight = worldToScreen(0.085 * R_EARTH, Math.sqrt(R_EARTH * R_EARTH - Math.pow(0.085 * R_EARTH, 2)));
+        const summit = worldToScreen(0, LAUNCH_R);
+
+        // Mountain silhouette
+        ctx.save();
+        const mGrad = ctx.createLinearGradient(summit.x, summit.y, summit.x, baseLeft.y);
+        mGrad.addColorStop(0, "#94a3b8");
+        mGrad.addColorStop(0.28, "#475569");
+        mGrad.addColorStop(1, "#1e293b");
+        ctx.fillStyle = mGrad;
+        ctx.beginPath();
+        ctx.moveTo(baseLeft.x, baseLeft.y);
+        ctx.quadraticCurveTo(summit.x - (summit.x - baseLeft.x) * 0.35, summit.y + (baseLeft.y - summit.y) * 0.35, summit.x, summit.y);
+        ctx.quadraticCurveTo(summit.x + (baseRight.x - summit.x) * 0.35, summit.y + (baseRight.y - summit.y) * 0.35, baseRight.x, baseRight.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.32)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Cannon barrel & carriage at the summit
+        const barrelLen = Math.max(9, Math.min(26, 0.042 * radiusPx));
+        const barrelH = Math.max(4, Math.min(10, barrelLen * 0.36));
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(summit.x - barrelLen * 0.25, summit.y - barrelH * 0.65, barrelLen, barrelH, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cannon wheel
+        ctx.fillStyle = "#d97706";
+        ctx.strokeStyle = "#78350f";
+        ctx.beginPath();
+        ctx.arc(summit.x, summit.y + barrelH * 0.25, Math.max(2.6, barrelH * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Muzzle flash
+        if (muzzleFlash > 0.01) {
+          const fx = summit.x + barrelLen * 0.78;
+          const fy = summit.y - barrelH * 0.15;
+          const fGrad = ctx.createRadialGradient(fx, fy, 1, fx, fy, 16 * muzzleFlash);
+          fGrad.addColorStop(0, "rgba(255, 255, 255, " + muzzleFlash.toFixed(2) + ")");
+          fGrad.addColorStop(0.45, "rgba(251, 191, 36, " + (muzzleFlash * 0.85).toFixed(2) + ")");
+          fGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 16 * muzzleFlash, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawTrails() {
+        // Saved comparison trails
+        for (let t = 0; t < savedTrails.length; t++) {
+          const tr = savedTrails[t];
+          if (tr.points.length < 2) continue;
+          ctx.save();
+          ctx.strokeStyle = tr.color;
+          ctx.globalAlpha = 0.42;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          const p0 = worldToScreen(tr.points[0].x, tr.points[0].y);
+          ctx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < tr.points.length; i++) {
+            const p = worldToScreen(tr.points[i].x, tr.points[i].y);
+            ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Active trajectory trail
+        if (activeTrail.length >= 2) {
+          ctx.save();
+          ctx.strokeStyle = proj.color;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          const p0 = worldToScreen(activeTrail[0].x, activeTrail[0].y);
+          ctx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < activeTrail.length; i++) {
+            const p = worldToScreen(activeTrail[i].x, activeTrail[i].y);
+            ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // =======================================================================
+      // 10B. INTERNATIONAL SPACE STATION (CONCURRENT LEO ORBIT, DRAG-IMMUNE)
+      // =======================================================================
+      function getISSState() {
+        const cosA = Math.cos(issAngle);
+        const sinA = Math.sin(issAngle);
+        return {
+          x: ISS_R * cosA,
+          y: ISS_R * sinA,
+          vx: ISS_SPEED * sinA,
+          vy: -ISS_SPEED * cosA
+        };
+      }
+
+      function stepISS(simDt) {
+        if (!showISS || simDt <= 0) return;
+        issAngle -= ISS_OMEGA * simDt; // Clockwise orbit
+        if (issAngle < -Math.PI * 2) issAngle += Math.PI * 2;
+        const iss = getISSState();
+        const last = issTrail[issTrail.length - 1];
+        if (!last || Math.hypot(iss.x - last.x, iss.y - last.y) > 0.025 * R_EARTH) {
+          issTrail.push({ x: iss.x, y: iss.y });
+          if (issTrail.length > MAX_ISS_TRAIL_POINTS) issTrail.shift();
+        }
+      }
+
+      function drawISSTrail() {
+        if (!showISS || issTrail.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = "rgba(165, 180, 252, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        const p0 = worldToScreen(issTrail[0].x, issTrail[0].y);
+        ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < issTrail.length; i++) {
+          const p = worldToScreen(issTrail[i].x, issTrail[i].y);
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawISS() {
+        if (!showISS) return;
+        const iss = getISSState();
+        const scr = worldToScreen(iss.x, iss.y);
+        const scale = getPixelsPerMeter(camZoom);
+        if (R_EARTH * scale < 8) return; // Too tiny at full Moon distance
+
+        const heading = Math.atan2(-iss.vy, iss.vx);
+        ctx.save();
+        ctx.translate(scr.x, scr.y);
+        ctx.rotate(heading);
+
+        // Solar array wings
+        ctx.fillStyle = "#60a5fa";
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 0.9;
+        ctx.fillRect(-10, -8, 4.5, 16);
+        ctx.strokeRect(-10, -8, 4.5, 16);
+        ctx.fillRect(5.5, -8, 4.5, 16);
+        ctx.strokeRect(5.5, -8, 4.5, 16);
+
+        // Main truss
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(11, 0);
+        ctx.stroke();
+
+        // Central habitat modules
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.roundRect(-3.2, -4.5, 6.4, 9, 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Compact ISS label
+        ctx.save();
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.fillStyle = "#c7d2fe";
+        ctx.textAlign = "center";
+        ctx.fillText("ISS", scr.x, scr.y - 13);
+        ctx.restore();
+      }
+
+      function drawISSVectors() {
+        if (!showISS || (!showGravity && !showVelocity)) return;
+        const scale = getPixelsPerMeter(camZoom);
+        if (R_EARTH * scale < 12) return;
+
+        const iss = getISSState();
+        const scr = worldToScreen(iss.x, iss.y);
+        const center = worldToScreen(0, 0);
+        const gISS = GM / (ISS_R * ISS_R); // ~8.67 m/s²
+
+        if (showGravity) {
+          const dx = center.x - scr.x;
+          const dy = center.y - scr.y;
+          const distPx = Math.hypot(dx, dy);
+          if (distPx > 14) {
+            const ux = dx / distPx;
+            const uy = dy / distPx;
+            const arrowLen = Math.min(distPx * 0.72, Math.max(22, (gISS / 9.81) * 74));
+            drawArrow(
+              scr.x,
+              scr.y,
+              scr.x + ux * arrowLen,
+              scr.y + uy * arrowLen,
+              "#ff5a5f",
+              "g = " + gISS.toFixed(2) + " m/s²"
+            );
+          }
+        }
+
+        if (showVelocity) {
+          const ux = iss.vx / ISS_SPEED;
+          const uy = -iss.vy / ISS_SPEED;
+          const arrowLen = Math.min(120, Math.max(16, (ISS_SPEED / 7540) * 74));
+          drawArrow(
+            scr.x,
+            scr.y,
+            scr.x + ux * arrowLen,
+            scr.y + uy * arrowLen,
+            "#38bdf8",
+            "v = " + Math.round(ISS_SPEED).toLocaleString() + " m/s"
+          );
+        }
+      }
+
+      // =======================================================================
+      // 10C. THE MOON (TRUE-TO-SCALE ORBIT, TRACKING RING & SCALE REFERENCE)
+      // =======================================================================
+      function getMoonState() {
+        const cosA = Math.cos(moonAngle);
+        const sinA = Math.sin(moonAngle);
+        return {
+          x: MOON_ORBIT_R * cosA,
+          y: MOON_ORBIT_R * sinA,
+          vx: MOON_SPEED * sinA,
+          vy: -MOON_SPEED * cosA
+        };
+      }
+
+      function stepMoon(simDt) {
+        if (!showMoon || simDt <= 0) return;
+        moonAngle -= MOON_OMEGA * simDt; // Clockwise orbit
+        if (moonAngle < -Math.PI * 2) moonAngle += Math.PI * 2;
+      }
+
+      function drawMoonOrbit() {
+        if (!showMoon) return;
+        const center = worldToScreen(0, 0);
+        const orbitPx = MOON_ORBIT_R * getPixelsPerMeter(camZoom);
+
+        ctx.save();
+        // Faint dashed orbital path at true 384,400 km radius
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.24)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, orbitPx, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Scale distance callout along the lower-left radius when orbit is visible
+        if (orbitPx > 45 && orbitPx < Math.max(viewW, viewH) * 1.4) {
+          const scaleAngle = Math.PI * 0.75;
+          const edgeX = center.x + Math.cos(scaleAngle) * orbitPx;
+          const edgeY = center.y + Math.sin(scaleAngle) * orbitPx;
+          const midX = (center.x + edgeX) * 0.5;
+          const midY = (center.y + edgeY) * 0.5;
+
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 5]);
+          ctx.beginPath();
+          ctx.moveTo(center.x, center.y);
+          ctx.lineTo(edgeX, edgeY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const scaleText = "384,400 km (60.3 Earth radii)";
+          ctx.font = "600 10.5px Inter, sans-serif";
+          const tw = ctx.measureText(scaleText).width;
+          const boxW = tw + 12;
+          const boxH = 18;
+          ctx.fillStyle = "rgba(7, 11, 20, 0.84)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(midX - boxW * 0.5, midY - boxH * 0.5, boxW, boxH, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#cbd5e1";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(scaleText, midX, midY);
+        }
+        ctx.restore();
+      }
+
+      function drawMoon() {
+        if (!showMoon) return;
+        const moon = getMoonState();
+        const scr = worldToScreen(moon.x, moon.y);
+        const trueRadiusPx = R_MOON * getPixelsPerMeter(camZoom);
+        const drawR = Math.max(trueRadiusPx, 1.8);
+
+        // True-to-scale Moon sphere
+        ctx.save();
+        const mGrad = ctx.createRadialGradient(
+          scr.x - drawR * 0.3, scr.y - drawR * 0.3, drawR * 0.1,
+          scr.x, scr.y, drawR
+        );
+        mGrad.addColorStop(0, "#f8fafc");
+        mGrad.addColorStop(0.6, "#cbd5e1");
+        mGrad.addColorStop(1, "#64748b");
+        ctx.fillStyle = mGrad;
+        ctx.beginPath();
+        ctx.arc(scr.x, scr.y, drawR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (trueRadiusPx > 10) {
+          ctx.fillStyle = "rgba(71, 85, 105, 0.35)";
+          ctx.beginPath();
+          ctx.arc(scr.x - drawR * 0.25, scr.y - drawR * 0.15, drawR * 0.2, 0, Math.PI * 2);
+          ctx.arc(scr.x + drawR * 0.3, scr.y + drawR * 0.22, drawR * 0.15, 0, Math.PI * 2);
+          ctx.arc(scr.x - drawR * 0.1, scr.y + drawR * 0.35, drawR * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Tracking circle & "Moon" label so students can easily follow the tiny Moon
+        const ringR = Math.max(13, drawR + 8);
+        ctx.save();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.88)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(scr.x, scr.y, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const ux = moon.x / MOON_ORBIT_R;
+        const uy = -moon.y / MOON_ORBIT_R;
+        const labelDist = ringR + 20;
+        const lx = scr.x + ux * labelDist;
+        const ly = scr.y + uy * labelDist;
+
+        const labelText = "Moon";
+        ctx.font = "700 11px Inter, sans-serif";
+        const tw = ctx.measureText(labelText).width;
+        const boxW = tw + 12;
+        const boxH = 18;
+
+        ctx.fillStyle = "rgba(7, 11, 20, 0.88)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lx - boxW * 0.5, ly - boxH * 0.5, boxW, boxH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, lx, ly);
+        ctx.restore();
+      }
+
+      function drawMoonVectors() {
+        if (!showMoon || (!showGravity && !showVelocity)) return;
+        const moon = getMoonState();
+        const scr = worldToScreen(moon.x, moon.y);
+        const center = worldToScreen(0, 0);
+        const gMoon = GM / (MOON_ORBIT_R * MOON_ORBIT_R); // ~0.0027 m/s²
+
+        if (showGravity) {
+          const dx = center.x - scr.x;
+          const dy = center.y - scr.y;
+          const distPx = Math.hypot(dx, dy);
+          if (distPx > 20) {
+            const ux = dx / distPx;
+            const uy = dy / distPx;
+            const arrowLen = Math.min(distPx * 0.45, 38);
+            drawArrow(
+              scr.x,
+              scr.y,
+              scr.x + ux * arrowLen,
+              scr.y + uy * arrowLen,
+              "#ff5a5f",
+              "g = " + gMoon.toFixed(4) + " m/s²"
+            );
+          }
+        }
+
+        if (showVelocity) {
+          const ux = moon.vx / MOON_SPEED;
+          const uy = -moon.vy / MOON_SPEED;
+          const arrowLen = 40;
+          drawArrow(
+            scr.x,
+            scr.y,
+            scr.x + ux * arrowLen,
+            scr.y + uy * arrowLen,
+            "#38bdf8",
+            "v = " + Math.round(MOON_SPEED).toLocaleString() + " m/s"
+          );
+        }
+      }
+
+      // =======================================================================
+      // 10D. ARROWS, CANNONBALL VECTORS, PROJECTILE & TELEMETRY
+      // =======================================================================
+      function drawArrow(x1, y1, x2, y2, color, label) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) return;
+
+        const angle = Math.atan2(dy, dx);
+        const headLen = Math.min(11, Math.max(6, len * 0.28));
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.55), y2 - Math.sin(angle) * (headLen * 0.55));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          const lx = x2 + Math.cos(angle) * 10;
+          const ly = y2 + Math.sin(angle) * 10;
+          ctx.font = "700 10.5px Inter, sans-serif";
+          const tw = ctx.measureText(label).width;
+          const boxW = tw + 10;
+          const boxH = 18;
+          const bx = lx + (Math.cos(angle) >= 0 ? 0 : -boxW);
+          const by = ly - boxH * 0.5;
+
+          ctx.fillStyle = "rgba(7, 11, 20, 0.85)";
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxW, boxH, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, bx + 5, by + boxH * 0.5);
+        }
+        ctx.restore();
+      }
+
+      function drawVectors() {
+        if (proj.impacted) return;
+        const scale = getPixelsPerMeter(camZoom);
+        if (R_EARTH * scale < 10) return;
+
+        const scr = worldToScreen(proj.x, proj.y);
+        const center = worldToScreen(0, 0);
+        const r = Math.max(1, Math.hypot(proj.x, proj.y));
+        const gMag = GM / (r * r);
+
+        if (showGravity) {
+          const dx = center.x - scr.x;
+          const dy = center.y - scr.y;
+          const distPx = Math.hypot(dx, dy);
+          if (distPx > 10) {
+            // Subtle dashed radial guide line to Earth's center
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 90, 95, 0.24)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 5]);
+            ctx.beginPath();
+            ctx.moveTo(scr.x, scr.y);
+            ctx.lineTo(center.x, center.y);
+            ctx.stroke();
+            ctx.restore();
+
+            const ux = dx / distPx;
+            const uy = dy / distPx;
+            const arrowLen = Math.min(distPx * 0.82, Math.max(18, (gMag / 9.81) * 86));
+            drawArrow(
+              scr.x,
+              scr.y,
+              scr.x + ux * arrowLen,
+              scr.y + uy * arrowLen,
+              "#ff5a5f",
+              "g = " + gMag.toFixed(2) + " m/s²"
+            );
+          }
+        }
+
+        if (showVelocity) {
+          const spd = Math.hypot(proj.vx, proj.vy);
+          if (spd > 1) {
+            const ux = proj.vx / spd;
+            const uy = -proj.vy / spd;
+            const arrowLen = Math.min(135, Math.max(16, (spd / 7540) * 82));
+            drawArrow(
+              scr.x,
+              scr.y,
+              scr.x + ux * arrowLen,
+              scr.y + uy * arrowLen,
+              "#38bdf8",
+              "v = " + Math.round(spd).toLocaleString() + " m/s"
+            );
+          }
+        }
+      }
+
+      function drawProjectileAndParticles() {
+        // Particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const scr = worldToScreen(p.x, p.y);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(scr.x, scr.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Cannonball
+        const scale = getPixelsPerMeter(camZoom);
+        if (R_EARTH * scale < 8 && !proj.active) return;
+
+        const scr = worldToScreen(proj.x, proj.y);
+
+        // Reentry heating glow when Atmospheric Drag is active
+        if (dragEnabled && proj.active && proj.dragHeat > 0.08) {
+          const glowR = 10 + proj.dragHeat * 14;
+          const hGrad = ctx.createRadialGradient(scr.x, scr.y, 2, scr.x, scr.y, glowR);
+          hGrad.addColorStop(0, "rgba(255, 255, 255, " + (0.65 * proj.dragHeat).toFixed(2) + ")");
+          hGrad.addColorStop(0.45, "rgba(251, 146, 60, " + (0.75 * proj.dragHeat).toFixed(2) + ")");
+          hGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
+          ctx.fillStyle = hGrad;
+          ctx.beginPath();
+          ctx.arc(scr.x, scr.y, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const ballR = Math.max(3.5, Math.min(6.5, 4.2 + Math.log10(Math.max(0.1, camZoom)) * 1.4));
+        ctx.save();
+        ctx.shadowColor = proj.color;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(scr.x, scr.y, ballR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = proj.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function updateTelemetryUI() {
+        const r = Math.max(1, Math.hypot(proj.x, proj.y));
+        const altKm = Math.max(0, (r - R_EARTH) / 1000);
+        const speed = Math.hypot(proj.vx, proj.vy);
+        const gMag = GM / (r * r);
+
+        telAlt.textContent = altKm >= 10000
+          ? Math.round(altKm).toLocaleString() + " km"
+          : altKm.toFixed(0) + " km";
+        telSpeed.textContent = Math.round(speed).toLocaleString() + " m/s";
+        telGravity.textContent = gMag.toFixed(2) + " m/s²";
+
+        if (proj.simTime >= 3600) {
+          telTime.textContent = (proj.simTime / 3600).toFixed(2) + " hr";
+        } else {
+          telTime.textContent = (proj.simTime / 60).toFixed(1) + " min";
+        }
+
+        const st = classifyTrajectory();
+        statusPill.className = "status-pill " + st.cls;
+        statusText.textContent = st.label;
+      }
+
+      // =======================================================================
+      // 11. MAIN ANIMATION LOOP
+      // =======================================================================
+      let lastFrameTime = performance.now();
+
+      function animate(now) {
+        const realDt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        // Step cannonball physics with fixed RK4 substeps
+        if (proj.active && !isPaused) {
+          simAccumulator += realDt * BASE_SIM_SEC_PER_REAL_SEC * simSpeed;
+          let steps = 0;
+          const maxSteps = 900;
+          while (simAccumulator >= RK4_DT && proj.active && steps < maxSteps) {
+            stepRK4(RK4_DT);
+            simAccumulator -= RK4_DT;
+            steps++;
+          }
+          if (steps >= maxSteps) {
+            simAccumulator = 0;
+          }
+        }
+
+        // Advance concurrent ISS & Moon orbits (unaffected by drag or cannon state)
+        if (showISS && !isPaused) {
+          stepISS(realDt * BASE_SIM_SEC_PER_REAL_SEC * simSpeed);
+        }
+        if (showMoon && !isPaused) {
+          stepMoon(realDt * BASE_SIM_SEC_PER_REAL_SEC * simSpeed);
+        }
+
+        updateParticles(realDt);
+        stepCamera(realDt);
+
+        // Render frame
+        drawBackground(now * 0.001);
+        drawMoonOrbit();
+        drawEarth();
+        drawTrails();
+        drawISSTrail();
+        drawMountainAndCannon();
+        drawISSVectors();
+        drawISS();
+        drawMoonVectors();
+        drawMoon();
+        drawVectors();
+        drawProjectileAndParticles();
+        updateTelemetryUI();
+
+        requestAnimationFrame(animate);
+      }
+
+      // =======================================================================
+      // 12. EVENT LISTENERS (CONTROLS, PAN/ZOOM & KEYBOARD SHORTCUTS)
+      // =======================================================================
+      window.addEventListener("resize", resizeCanvas);
+
+      btnFire.addEventListener("click", fireCannon);
+      btnPause.addEventListener("click", togglePause);
+      btnClear.addEventListener("click", clearTrails);
+      btnReset.addEventListener("click", resetSimulation);
+
+      speedSlider.addEventListener("input", () => {
+        setLaunchSpeed(parseInt(speedSlider.value, 10));
+      });
+
+      speedPresetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setLaunchSpeed(parseInt(btn.dataset.speed, 10));
+        });
+      });
+
+      // On-canvas Gravity & Velocity toggles
+      chkGravity.addEventListener("change", () => {
+        showGravity = chkGravity.checked;
+        pillGravity.classList.toggle("active", showGravity);
+      });
+
+      chkVelocity.addEventListener("change", () => {
+        showVelocity = chkVelocity.checked;
+        pillVelocity.classList.toggle("active", showVelocity);
+      });
+
+      // Feature toggles
+      chkTrails.addEventListener("change", () => {
+        keepTrails = chkTrails.checked;
+      });
+
+      chkSound.addEventListener("change", () => {
+        soundEnabled = chkSound.checked;
+      });
+
+      chkDrag.addEventListener("change", () => {
+        dragEnabled = chkDrag.checked;
+        envBadge.textContent = dragEnabled ? "Atmospheric Drag ON" : "Vacuum (Inverse-Square Gravity)";
+        envBadge.classList.toggle("drag-on", dragEnabled);
+      });
+
+      chkISS.addEventListener("change", () => {
+        showISS = chkISS.checked;
+        if (showISS) {
+          const iss = getISSState();
+          issTrail = [{ x: iss.x, y: iss.y }];
+        } else {
+          issTrail = [];
+        }
+      });
+
+      chkMoon.addEventListener("change", () => {
+        showMoon = chkMoon.checked;
+        if (showMoon) {
+          zoomMode = "manual";
+          targetCamX = 0;
+          targetCamY = 0;
+          targetZoom = getMoonFitZoom();
+          zoomSlider.value = formatSliderZoomValue(targetZoom);
+          zoomPresetBtns.forEach((btn) => btn.classList.remove("active"));
+        } else {
+          setZoomPreset("auto");
+        }
+      });
+
+      // Simulation speed slider & presets
+      simSpeedSlider.addEventListener("input", () => {
+        setSimSpeed(simSpeedSlider.value);
+      });
+
+      simSpeedPresetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setSimSpeed(btn.dataset.simspeed);
+        });
+      });
+
+      // Camera zoom slider & presets
+      zoomSlider.addEventListener("input", () => {
+        switchToManualZoom(parseFloat(zoomSlider.value));
+      });
+
+      zoomPresetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setZoomPreset(btn.dataset.zoom);
+        });
+      });
+
+      // Mouse-wheel / trackpad zoom directly on canvas
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = Math.exp(-e.deltaY * 0.0014);
+        switchToManualZoom(targetZoom * factor);
+      }, { passive: false });
+
+      // Pointer drag panning on canvas
+      canvas.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragStartCamX = targetCamX;
+        dragStartCamY = targetCamY;
+        canvas.classList.add("dragging");
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.hypot(dx, dy) > 3 && zoomMode === "auto") {
+          switchToManualZoom(camZoom);
+        }
+        const scale = getPixelsPerMeter(camZoom);
+        targetCamX = dragStartCamX - dx / scale;
+        targetCamY = dragStartCamY + dy / scale;
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        canvas.classList.remove("dragging");
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch (err) {
+          // Pointer already released
+        }
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+          if (e.code === "Space" && e.target.type === "range") {
+            e.preventDefault();
+            fireCannon();
+          }
+          return;
+        }
+        if (e.code === "Space") {
+          e.preventDefault();
+          fireCannon();
+        } else if (e.key === "p" || e.key === "P") {
+          togglePause();
+        } else if (e.key === "r" || e.key === "R") {
+          resetSimulation();
+        }
+      });
+
+      // =======================================================================
+      // 13. INITIALIZE ON LOAD
+      // =======================================================================
+      window.onload = function () {
+        resizeCanvas();
+        setLaunchSpeed(1000);
+        setSimSpeed(5);
+        setZoomPreset("auto");
+        updateTrailBadge();
+        lastFrameTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+SAVEBADGE.init({ persists:false });
+</script>
+</body>
+</html>
