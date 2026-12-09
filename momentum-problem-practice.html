@@ -60,6 +60,7 @@ body{
 }
 h1{ font-size:clamp(1.6rem, 1.15rem + 1.6vw, 2.3rem); line-height:1.1; margin:0 0 8px; letter-spacing:-0.012em; text-wrap:balance; }
 h2, h3{ text-wrap:balance; }
+header{ padding-top:28px; }
 .lede{ margin:0; color:var(--ink-2); max-width:68ch; }
 .name-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:16px; }
 .name-row label{ font-weight:700; }
@@ -238,17 +239,26 @@ textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical;
   .pbtn .ps{ font-size:.66rem; }
   .vs{ width:50px; }
 }
+/* points */
+.pts-chip{ margin-left:auto; padding:6px 14px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1.5px solid var(--accent); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.step-sum .pts{ color:var(--accent); margin-right:6px; white-space:nowrap; }
+.worth{ font-size:.92rem; }
+.redo{ border:1.5px dashed var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:8px; background:var(--panel); }
+.redo b{ font-size:1.05rem; }
+.how summary{ cursor:pointer; font-weight:700; color:var(--accent); }
+.how ul{ margin:6px 0 0; padding-left:1.2em; display:grid; gap:4px; max-width:72ch; }
 @media (prefers-reduced-motion: reduce){ *{ scroll-behavior:auto !important; } }
 </style>
 
 <div class="wrap">
   <header>
     <h1>Momentum Problem Practice</h1>
-    <p class="lede">Work each problem one step at a time: draw the momentum bar graphs, solve for what’s missing, find the impulse, then sketch the graphs. Each step opens when the one before it is right.</p>
+    <p class="lede">Work each problem one step at a time: draw the momentum bar graphs, solve for what’s missing, find the impulse, then sketch the graphs. Each step opens when the one before it is right. Each step is worth 1 point, and hints are free.</p>
     <div class="name-row">
       <label for="nameIn">Your name</label>
       <input type="text" class="text-in" id="nameIn" autocomplete="name" maxlength="80" placeholder="First and last name">
       <span class="sync">Your work is saved in this browser.</span>
+      <span class="pts-chip" role="status" aria-live="polite">Points: <span id="ptsNow">0</span> of <span id="ptsMax">0</span></span>
     </div>
   </header>
 
@@ -285,6 +295,19 @@ textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical;
     <section class="card answers" aria-labelledby="ansHead">
       <h2 id="ansHead">Your answers</h2>
       <p class="muted">When you’re done, download your work as a PDF and turn it in. It has your answers, your explanations and pictures of your bar graphs and graphs. You can also show your answers as text and copy them.</p>
+      <div class="redo" id="redoBox">
+        <b id="redoScore"></b>
+        <p class="muted" id="redoInfo"></p>
+        <div class="actions"><button type="button" class="btn" id="redoBtn">Redo the ones I missed</button></div>
+        <details class="how">
+          <summary>How points work</summary>
+          <ul>
+            <li>Each step is worth 1 point when you get it right. You can check as many times as you need, and hints are free.</li>
+            <li>“Show me the answer” earns 0 points, and so does a question you get wrong.</li>
+            <li>Steps where you used “Show me the answer,” and questions you missed, can be redone once from a clean start. A right answer on a redo earns ½ point.</li>
+          </ul>
+        </details>
+      </div>
       <div class="actions">
         <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
         <button type="button" class="btn" id="showAnsBtn">Show all my answers</button>
@@ -302,6 +325,46 @@ textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical;
   </main>
 </div>
 
+<script>
+window.HSI_REDO = (() => {
+  const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+  const ptsOf = (t, v) => t && t.done === 'correct' ? (t.half ? 0.5 : 1)*(v == null ? 1 : v) : 0;
+  const isMissed = t => !!t && t.done !== 'correct' && !t.redone && (t.done === 'shown' || t.checks > 0);
+  const isWaiting = t => !!t && t.redone && !t.done;
+  const mark = t => !t ? '' : t.done === 'correct' ? (t.half ? '  ✓ (½)' : '  ✓') : t.done === 'shown' ? '  (shown)' : t.redone ? '  ↻ redo' : '';
+  const resText = (t, base) => !t ? base : t.done === 'correct' && t.half ? `Correct on redo, half credit (check ${t.at})` : t.done === 'shown' && t.redone ? 'Answer shown again on redo' : t.redone && !t.checks && !t.done ? `Reset for redo (was: ${t.first})` : base;
+  let cfg = null, armed = 0, timer = 0;
+  const $ = id => document.getElementById(id);
+  const keysOf = (bag, f) => Object.keys(bag.status || {}).filter(k => f(bag.status[k]));
+  const count = f => cfg.bags.reduce((n, b) => n + keysOf(b.bag, f).length, 0);
+  const nMissed = () => cfg.missedCount ? cfg.missedCount() : count(isMissed), nWaiting = () => cfg.waitingCount ? cfg.waitingCount() : count(isWaiting);
+  function refresh(){
+    if (!cfg || !$('redoBox')) return;
+    const m = nMissed(), w = nWaiting(), n = cfg.noun, pl = k => k === 1 ? n : n + 's', pts = cfg.points();
+    $('redoScore').textContent = `Your score: ${fmt(pts)} of ${cfg.max()} points`;
+    $('redoInfo').textContent = m ? `You checked ${m} ${pl(m)} but didn’t get ${m === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${m === 1 ? 'it' : 'them'} from a clean start and earn half credit for each one you get right. You can redo each ${n} once.`
+      : w ? `${w} ${pl(w)} ${w === 1 ? 'is' : 'are'} waiting for your redo. Find ${w === 1 ? 'it' : 'them'} in the lists at the top (marked ↻ redo). A correct redo earns half credit.`
+      : `Nothing to redo right now. Anything you haven’t tried yet is still worth full credit.`;
+    $('redoBtn').disabled = !m; if (!armed) $('redoBtn').textContent = 'Redo the ones I missed';
+  }
+  function redo(){
+    const done = [];
+    cfg.bags.forEach((b, bi) => keysOf(b.bag, isMissed).forEach(k => { const old = b.bag.status[k];
+      b.bag.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' };
+      delete b.bag[b.data || 'st'][k]; done.push({ bag:bi, key:k }); }));
+    return done;
+  }
+  function wire(c){
+    cfg = c; const b = $('redoBtn'); if (!b) return;
+    b.addEventListener('click', () => { const m = nMissed(); if (!m) return;
+      if (!armed){ armed = 1; b.textContent = `Click again to reset ${m} ${m === 1 ? cfg.noun : cfg.noun + 's'}`; clearTimeout(timer); timer = setTimeout(() => { armed = 0; refresh(); }, 5000); return; }
+      armed = 0; clearTimeout(timer); const list = cfg.doRedo ? cfg.doRedo() : redo(); cfg.onRedo(list); refresh();
+      $('redoInfo').textContent = `${list.length} ${list.length === 1 ? cfg.noun + ' was' : cfg.noun + 's were'} reset. ${list.length === 1 ? 'It is' : 'They are'} marked ↻ redo in the lists at the top.`; });
+    refresh();
+  }
+  return { fmt, ptsOf, isMissed, isWaiting, mark, resText, wire, refresh, redo, count:f => cfg ? count(f) : 0 };
+})();
+</script>
 <script>
 'use strict';
 /* ================= problems =================
@@ -1309,6 +1372,58 @@ const STEPS = ['before', 'solve', 'after', 'impulse', 'motion', 'mom', 'q'];
 const stepsOf = P => P.kind === 'two' ? STEPS : STEPS.filter(k => k !== 'mom');
 const workOf = P => stepsOf(P).filter(k => k !== 'q');
 const stepNo = (P, key) => stepsOf(P).indexOf(key) + 1;
+
+/* ================= points =================
+   Every step is worth 1 point. Retries and hints are free. "Show me the answer" and a wrong question earn 0.
+   Those are the only steps that can be redone (once, from a clean start). A right redo earns ½ point.
+   A redo starts from 0, so it can never lower a score. */
+const fmtP = HSI_REDO.fmt;
+const ptsText = v => `${fmtP(v)} ${v === 1 ? 'point' : 'points'}`;
+const stepRec = (P, key) => { const p = ST.probs[P.id]; return (p && p.steps && p.steps[key]) || null; };
+const qRec = P => { const p = ST.probs[P.id]; return p && p.q ? p.q : null; };
+function stepPts(P, key){
+  if (key === 'q'){ const q = qRec(P); return q && q.correct ? (ST.probs[P.id].qRedone ? 0.5 : 1) : 0; }
+  const s = stepRec(P, key);
+  if (!s || !s.done || s.shown) return 0;
+  return s.redone ? 0.5 : 1;
+}
+// what the next check is worth if it is right
+function nextWorth(s){ return s.redone ? 0.5 : 1; }
+const problemMax = P => stepsOf(P).length;
+const problemPts = P => stepsOf(P).reduce((n, k) => n + stepPts(P, k), 0);
+const totalMax = () => PROBS.reduce((n, P) => n + problemMax(P), 0);
+const totalPts = () => PROBS.reduce((n, P) => n + problemPts(P), 0);
+// steps answered with "Show me the answer", and questions answered wrong, that haven't been redone yet
+function missedList(){
+  const out = [];
+  for (const P of PROBS){
+    const p = ST.probs[P.id]; if (!p) continue;
+    for (const key of workOf(P)){ const s = stepRec(P, key); if (s && s.done && s.shown && !s.redone) out.push({ P, key }); }
+    if (p.q && !p.q.correct && !p.qRedone) out.push({ P, key:'q' });
+  }
+  return out;
+}
+const waitingIn = P => {
+  const p = ST.probs[P.id]; if (!p) return 0;
+  return workOf(P).filter(k => { const s = stepRec(P, k); return s && s.redone && !s.done; }).length + (p.qRedone && !p.q ? 1 : 0);
+};
+const waitingList = () => PROBS.flatMap(P => Array(waitingIn(P)).fill({ P }));
+const redoneCount = () => PROBS.reduce((n, P) => n + workOf(P).filter(k => { const s = stepRec(P, k); return s && s.redone && s.done; }).length + (ST.probs[P.id] && ST.probs[P.id].qRedone && qRec(P) ? 1 : 0), 0);
+function redoMissed(){
+  const list = missedList();
+  for (const { P, key } of list){
+    const p = PS(P.id); EXP.delete(P.id + ':' + key);
+    if (key === 'q'){ p.q = null; p.qRedone = true; delete p.steps.q; }
+    else p.steps[key] = { done:false, tries:0, hints:0, shown:false, val:null, redone:true };
+  }
+  return list;
+}
+function refreshPoints(){
+  const a = document.getElementById('ptsNow'), b = document.getElementById('ptsMax');
+  if (a) a.textContent = fmtP(totalPts());
+  if (b) b.textContent = totalMax();
+  HSI_REDO.refresh();
+}
 const cartsOf = P => P.kind === 'two' ? ['A', 'B'] : ['A'];
 const namesOf = P => P.kind === 'two' ? { A:'Cart A', B:'Cart B' } : { A:'Cart' };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1763,7 +1878,8 @@ function buildQuestion(P, li){
     if (locked){ btn.hidden = true; note.textContent = 'Submitted.'; return; }
     const ok = s.val.choice !== null && s.val.choice !== undefined && (s.val.explain || '').trim().length >= 8;
     btn.disabled = !ok;
-    note.textContent = !ok ? 'Pick an answer and explain why.' : 'You can’t change your answer after you submit it.';
+    const w = ptsText(PS(P.id).qRedone ? 0.5 : 1);
+    note.textContent = !ok ? `Pick an answer and explain why. Worth ${w}.` : `You can’t change your answer after you submit it. Worth ${w}.`;
   }
   btn.addEventListener('click', () => {
     PS(P.id).q = { choice:s.val.choice, explain:(s.val.explain || '').trim().slice(0, 2000), correct:s.val.choice === q.ans, at:new Date().toISOString() };
@@ -1774,7 +1890,7 @@ function buildQuestion(P, li){
     el('label', { for:exId, style:'font-weight:700', text:'Explain why' }), ta];
   if (locked){
     const right = rec.choice === q.ans;
-    showFb(fb, right ? 'ok' : 'bad', [`You chose ${LETTERS[rec.choice]}. ` + (right ? `Correct. ${q.why}` : `The answer is ${LETTERS[q.ans]}. ${q.why}`)]);
+    showFb(fb, right ? 'ok' : 'bad', [`You chose ${LETTERS[rec.choice]}. ` + (right ? `Correct, +${ptsText(stepPts(P, 'q'))}. ${q.why}` : `Not correct, 0 points. The answer is ${LETTERS[q.ans]}. ${q.why}`)]);
     nodes.summary = [fb, P.n < PROBS.length
       ? el('div', { class:'actions' }, el('button', { type:'button', class:'btn primary', text:`Go to Problem ${P.n + 1} →`, onclick:() => selectProblem(P.n) }))
       : el('p', { class:'instr', text:'That was the last problem. Nice work. Download your work as a PDF at the bottom of the page and turn it in.' })];
@@ -1835,13 +1951,14 @@ function renderSteps(P, focusKey){
       body.append(hintsBox);
       if (done){
         spec.lock();
-        summary = el('p', { class:'step-sum', text:stepSummary(P, key) });
+        summary = el('p', { class:'step-sum' }, el('b', { class:'pts', text:`+${fmtP(stepPts(P, key))} ${stepPts(P, key) === 1 ? 'pt' : 'pts'}${s.redone ? ' (redo)' : ''}` }), stepSummary(P, key));
       } else {
         const fb = el('div', { class:'fb', role:'status', 'aria-live':'polite' });
         const checkBtn = el('button', { type:'button', class:'btn primary', text:'Check' });
         const hintBtn = el('button', { type:'button', class:'btn', text:'Hint' });
-        const showBtn = el('button', { type:'button', class:'btn quiet', text:'Show me the answer' });
-        const syncBtns = () => { hintBtn.hidden = s.hints >= spec.hints.length; showBtn.hidden = s.tries < 3; };
+        const showBtn = el('button', { type:'button', class:'btn quiet', text:'Show me the answer (0 points)' });
+        const worth = el('span', { class:'muted worth' });
+        const syncBtns = () => { hintBtn.hidden = s.hints >= spec.hints.length; showBtn.hidden = s.tries < 3; worth.textContent = `${s.redone ? 'Redo · ' : ''}Worth ${ptsText(nextWorth(s))}`; };
         syncBtns();
         checkBtn.addEventListener('click', () => {
           s.tries++;
@@ -1858,7 +1975,7 @@ function renderSteps(P, focusKey){
           spec.show(); s.shown = true; s.done = true; EXP.add(ek);  // stays open, so the answer can be read
           saveLocal(); renderPicker(); renderSteps(P, key);
         });
-        body.append(el('div', { class:'actions' }, checkBtn, hintBtn, showBtn), fb);
+        body.append(el('div', { class:'actions' }, checkBtn, hintBtn, showBtn, worth), fb);
       }
     }
     if (done){
@@ -1933,12 +2050,13 @@ function renderPicker(){
     for (const P of list){
       const st = probState(P), cur = PROBS.indexOf(P) === ST.cur;
       const b = el('button', { type:'button', class:'pbtn', 'data-state':st, 'aria-current':cur ? 'true' : 'false',
-        'aria-label':`Problem ${P.n}${st === 'done' ? ', done' : st === 'part' ? ', started' : ''}` },
-        el('span', { class:'pn', text:String(P.n) }), el('span', { class:'ps', text:st === 'done' ? '✓ done' : st === 'part' ? 'started' : '' }));
+        'aria-label':`Problem ${P.n}${waitingIn(P) ? ', waiting for a redo' : st === 'done' ? `, done, ${fmtP(problemPts(P))} of ${problemMax(P)} points` : st === 'part' ? ', started' : ''}` },
+        el('span', { class:'pn', text:String(P.n) }), el('span', { class:'ps', text:waitingIn(P) ? '↻ redo' : st === 'done' ? `${fmtP(problemPts(P))}/${problemMax(P)}` : st === 'part' ? 'started' : '' }));
       b.addEventListener('click', () => selectProblem(PROBS.indexOf(P)));
       box.append(b);
     }
   }
+  refreshPoints();
 }
 
 let sceneW = 0;
@@ -2021,11 +2139,12 @@ function answerText(){
     `Date: ${new Date().toLocaleDateString([], { year:'numeric', month:'short', day:'numeric' })}`];
   const finished = PROBS.filter(P => ST.probs[P.id] && ST.probs[P.id].q).length;
   L.push(`Problems finished: ${finished} of ${PROBS.length}`);
+  L.push(`Points: ${fmtP(totalPts())} of ${totalMax()}`);
   for (const P of PROBS){
     L.push('');
     const head = `Problem ${P.n} (${P.kind === 'two' ? 'two carts' : 'one cart'})`;
     if (probState(P) === ''){ L.push(`${head}: not started`); continue; }
-    L.push(head);
+    L.push(`${head}: ${fmtP(problemPts(P))} of ${problemMax(P)} points`);
     for (const key of stepsOf(P)){
       if (key !== 'q'){ L.push('  ' + stepAnswer(P, key)); continue; }
       const q = ST.probs[P.id].q;
@@ -2059,6 +2178,72 @@ $('#copyAnsBtn').addEventListener('click', () => {
   } catch (e){ fallback(); }
 });
 $('#nameIn').addEventListener('input', () => { ST.name = $('#nameIn').value; saveLocal(); refreshAnswers(); });
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
 
 /* ================= PDF export (shared by the H·S·I simulations) =================
    "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
@@ -2360,9 +2545,10 @@ function snapshot(make, w, scale){
 }
 const PIC_W = 680, PIC_K = 0.8;
 const wcv = w => w.el.querySelector('canvas');
-function stepNote(s){
+function stepNote(s, pts){
   const h = s.hints ? `, ${s.hints} ${s.hints === 1 ? 'hint' : 'hints'}` : '';
-  if (s.done) return (s.shown ? `answer was shown after ${s.tries} ${s.tries === 1 ? 'try' : 'tries'}` : `right on try ${s.tries || 1}`) + h;
+  const pt = pts != null && s.done ? `, ${ptsText(pts)}${s.redone ? ' (redone for half credit)' : ''}` : '';
+  if (s.done) return (s.shown ? `answer was shown after ${s.tries} ${s.tries === 1 ? 'try' : 'tries'}` : `right on try ${s.tries || 1}`) + h + pt;
   return (s.tries ? `not finished yet (${s.tries} ${s.tries === 1 ? 'try' : 'tries'} so far)` : 'not finished yet') + h;
 }
 function probSummary(P){
@@ -2405,11 +2591,12 @@ async function buildPdfSpec(){
   const B = [];
   B.push({ t:'title', text:'Momentum Problem Practice', sub:'Student work: momentum bar graphs, impulse, force–time and motion graphs, and questions' });
   B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true],
+    ['Points', `${fmtP(totalPts())} of ${totalMax()}` + (redoneCount() ? ` (includes ${redoneCount()} ${redoneCount() === 1 ? 'item' : 'items'} redone for half credit)` : '')],
     ['Problems finished', `${finished} of ${PROBS.length}`],
     ['Questions', `${qs.length} answered, ${qRight} correct`],
     ['Answers shown', shownAll ? `${shownAll} ${shownAll === 1 ? 'step' : 'steps'} (the student asked to see the answer)` : 'none']] });
-  B.push({ t:'table', head:['Problem', 'Steps', 'Question'], cols:[0.46, 0.32, 0.22],
-    rows:PROBS.map(P => [`${P.n}. ${P.label} (${P.kind === 'two' ? 'two carts' : 'one cart'})`, probSummary(P), qSummary(P)]) });
+  B.push({ t:'table', head:['Problem', 'Steps', 'Question', 'Points'], cols:[0.4, 0.26, 0.18, 0.16],
+    rows:PROBS.map(P => [`${P.n}. ${P.label} (${P.kind === 'two' ? 'two carts' : 'one cart'})`, probSummary(P), qSummary(P), probState(P) === '' ? '' : `${fmtP(problemPts(P))} of ${problemMax(P)}`]) });
   const started = PROBS.filter(P => probState(P) !== '');
   if (!started.length) B.push({ t:'p', text:'No problems started yet.', color:'ink2' });
   for (const P of started){
@@ -2420,38 +2607,38 @@ async function buildPdfSpec(){
     const bars = key => {
       const s = SS(P.id, key), val = clone(s.val);
       const pic = snapshot(w => { const b = makeBars({ carts:cs, names, mMax:two ? 8 : 5, val, fixedW:w }); b.setEnabled(false); b.setShowP(true); return { cv:wcv(b), dispose:b.dispose }; }, 520, PIC_K);
-      B.push(Object.assign({ t:'img', label:`Step ${stepNo(P, key)} · ${stepTitle(P, key)}`, note:stepNote(s) }, pic));
+      B.push(Object.assign({ t:'img', label:`Step ${stepNo(P, key)} · ${stepTitle(P, key)}`, note:stepNote(s, stepPts(P, key)) }, pic));
       if (!s.done){ const d = draftLine(P, key); if (d) B.push({ t:'p', text:d, size:9.5, color:'ink2', after:6 }); }
     };
-    const sketch = (key, q, field, label) => {
+    const sketch = (key, q, field, label, withPts = true) => {
       const s = SS(P.id, key), val = clone(s.val[field]);
       const pic = snapshot(w => { const k = makeSketch({ P, q, carts:cs, names, val, total:q === 'p' && two, fixedW:w }); k.setEnabled(false); return { cv:wcv(k), dispose:k.dispose }; }, PIC_W, PIC_K);
-      B.push(Object.assign({ t:'img', label, note:stepNote(s) }, pic));
+      B.push(Object.assign({ t:'img', label, note:stepNote(s, withPts ? stepPts(P, key) : null) }, pic));
     };
     if (worked(P, 'before')) bars('before');
     if (worked(P, 'solve')){
       const s = SS(P.id, 'solve');
       B.push({ t:'keep', h:70 }, { t:'p', text:`Step 2 · ${stepTitle(P, 'solve')}`, bold:true, after:2 },
         { t:'p', text:s.done ? stepAnswer(P, 'solve').replace(/^[^:]*:\s*/, '') : draftLine(P, 'solve'), after:2 },
-        { t:'p', text:stepNote(s), size:9.5, color:'ink2', after:10 });
+        { t:'p', text:stepNote(s, stepPts(P, 'solve')), size:9.5, color:'ink2', after:10 });
     }
     if (worked(P, 'after')) bars('after');
     if (worked(P, 'impulse')){
       const s = SS(P.id, 'impulse'), val = clone(s.val.F);
       const pic = snapshot(w => { const f = makeFT({ P, carts:cs, names, val, editable:false, fixedW:w }); return { cv:wcv(f), dispose:f.dispose }; }, PIC_W, PIC_K);
-      B.push(Object.assign({ t:'img', label:`Step 4 · ${stepTitle(P, 'impulse')}`, note:stepNote(s) }, pic));
+      B.push(Object.assign({ t:'img', label:`Step 4 · ${stepTitle(P, 'impulse')}`, note:stepNote(s, stepPts(P, 'impulse')) }, pic));
       if (!s.done){ const d = draftLine(P, 'impulse'); if (d) B.push({ t:'p', text:d, size:9.5, color:'ink2', after:6 }); }
     }
     if (worked(P, 'motion')){
       sketch('motion', 'x', 'x', 'Step 5 · Position–time sketch');
-      sketch('motion', 'v', 'v', 'Step 5 · Velocity–time sketch');
+      sketch('motion', 'v', 'v', 'Step 5 · Velocity–time sketch', false);
     }
     if (two && worked(P, 'mom')) sketch('mom', 'p', 'p', 'Step 6 · Momentum–time sketch');
     const q = ST.probs[P.id].q;
     B.push({ t:'keep', h:110 }, { t:'p', text:`Step ${stepNo(P, 'q')} · Question`, bold:true, after:2 }, { t:'p', text:P.q.text, after:4 });
     if (q){
       B.push({ t:'p', text:`Chose ${LETTERS[q.choice]}: ${P.q.opts[q.choice]}`, bold:true, after:2 },
-        { t:'p', text:q.choice === P.q.ans ? 'Correct.' : `Not correct. The answer is ${LETTERS[P.q.ans]}: ${P.q.opts[P.q.ans]}`, color:q.choice === P.q.ans ? 'accent' : 'warn', after:4 },
+        { t:'p', text:q.choice === P.q.ans ? `Correct. ${ptsText(stepPts(P, 'q'))}${ST.probs[P.id].qRedone ? ' (redone for half credit)' : ''}.` : `Not correct, 0 points. The answer is ${LETTERS[P.q.ans]}: ${P.q.opts[P.q.ans]}`, color:q.choice === P.q.ans ? 'accent' : 'warn', after:4 },
         { t:'p', text:'Explanation: ' + (String(q.explain || '').trim() || '(none)'), after:10 });
     } else {
       const v = SS(P.id, 'q').val || {};
@@ -2470,6 +2657,10 @@ PDFX.wire({ button:$('#pdfBtn'), note:$('#pdfNote'), title:'Momentum Problem Pra
   fallback:'Use “Show all my answers” and copy them instead.', make:buildPdfSpec });
 const buildPdfBlob = async () => PDFX.build(await buildPdfSpec());
 
+HSI_REDO.wire({ bags:[], noun:'step', points:totalPts, max:totalMax,
+  missedCount:() => missedList().length, waitingCount:() => waitingList().length,
+  doRedo:redoMissed, onRedo(){ saveLocal(); renderPicker(); renderSteps(PROBS[ST.cur]); } });
+
 /* ================= start ================= */
 loadLocal();
 $('#nameIn').value = ST.name;
@@ -2478,78 +2669,12 @@ $('#nameIn').value = ST.name;
   if (m && +m[1] >= 1 && +m[1] <= PROBS.length) ST.cur = +m[1] - 1;
 }
 selectProblem(ST.cur, true);
-window.__mp = { buildPdfBlob, get ST(){ return ST; }, PROBS, selectProblem, sketchIssues, sketchAnswer, barAnswer, answerText, get CUR(){ return CUR; } };
+window.__mp = { stepPts, problemPts, totalPts, totalMax, missedList, waitingList, redoneCount, buildPdfBlob, get ST(){ return ST; }, PROBS, selectProblem, sketchIssues, sketchAnswer, barAnswer, answerText, get CUR(){ return CUR; } };
 
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
 
 
-<script>
-/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
-   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
-   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
-   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
-   the sim makes, so a failed save turns it red at once. */
-const SAVEBADGE = (() => {
-  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
-  const rawSet = store ? Storage.prototype.setItem : null;
-  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
-  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
-  function probe(){
-    if (!store) return false;
-    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
-    catch (e){ return false; }
-  }
-  function paint(){
-    if (!built) return;
-    const good = persists && !bad;
-    node.dataset.state = good ? 'ok' : 'bad';
-    txt.textContent = good ? 'Saved in browser' : 'Not saved';
-    const why = good
-      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
-      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
-      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
-    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
-  }
-  function check(){ if (persists) bad = !probe(); paint(); }
-  function css(){
-    const s = document.createElement('style');
-    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
-      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
-      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
-      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
-      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
-      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
-      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
-      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
-      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
-      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
-      '@media print{.hsi-save{display:none}}';
-    document.head.appendChild(s);
-  }
-  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
-  function init(opts){
-    opts = opts || {}; if (opts.persists === false) persists = false;
-    if (!built){
-      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
-      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
-    }
-    if (store && !Storage.prototype.__hsiWatched){
-      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
-      Storage.prototype.__hsiWatched = true;
-      Storage.prototype.setItem = function(k, v){
-        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
-        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
-      };
-    }
-    check(); clearInterval(timer); timer = setInterval(check, 5000);
-    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
-    return api;
-  }
-  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
-  return api;
-})();
 
-SAVEBADGE.init();
-</script>
+
 </body></html>
