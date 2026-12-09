@@ -21,14 +21,18 @@ ICONS = {
 }
 
 TOPICS = [
+ ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
+   ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
+   ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
+   ('ballistic-cart', 'Ballistic Cart', 'Predict where a ball launched from a moving cart will land.'),
+   ('feed-the-monkey', 'Feed the Monkey', 'Aim a banana launcher at a hungry monkey.'),
+ ]),
  ('forces', 'Forces and Free-Body Diagrams', 'Balanced and unbalanced forces, drawn and checked.', [
-   ('free-body-diagram-challenge', 'Free-Body Diagram Challenge', 'Draw the forces for every scenario in the unit.'),
    ('free-body-diagrams-everyday-forces', 'Everyday Forces', 'Free-body diagrams for situations from daily life.'),
    ('free-body-diagrams-components', 'Components', 'Forces on slopes and at angles, split into parts.'),
    ('free-body-diagrams-pulleys', 'Pulleys', 'Connected objects and pulley systems.'),
  ]),
  ('circular', 'Circular Motion and Gravity', 'What pulls an object toward the center, from spinning hammers to orbiting planets.', [
-   ('circular-motion-challenge', 'Circular Motion Challenge', 'Horizontal and vertical circles, all in one place.'),
    ('circular-motion-horizontal-circles', 'Horizontal Circles', 'Circular Motion Challenge, horizontal circles only.'),
    ('circular-motion-vertical-circles', 'Vertical Circles', 'Circular Motion Challenge, vertical circles only.'),
    ('driving-around-curves', 'Driving Around Curves', 'Steer a car around a curve and find the force that turns it.'),
@@ -46,12 +50,6 @@ TOPICS = [
  ]),
  ('rotation', 'Rotation', 'Torque, angular momentum and rotational energy.', [
    ('rotational-motion-challenge', 'Rotational Motion Challenge', 'Torque diagrams, angular momentum and rotational energy.'),
- ]),
- ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
-   ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
-   ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
-   ('ballistic-cart', 'Ballistic Cart', 'Predict where a ball launched from a moving cart will land.'),
-   ('feed-the-monkey', 'Feed the Monkey', 'Aim a banana launcher at a hungry monkey.'),
  ]),
  ('oscillation', 'Oscillations', 'Springs and simple harmonic motion.', [
    ('spring-oscillators', 'Spring Oscillators', 'Horizontal and vertical springs with graphs and energy.'),
