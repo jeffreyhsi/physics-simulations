@@ -4,111 +4,160 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Physics Simulations</title>
+<meta name="description" content="Interactive physics simulations for students, organized by topic.">
+<meta name="theme-color" content="#155E57">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23155E57'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='23' cy='11' r='3' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-:root{--paper:#E3EBE5;--panel:#FAFCFA;--ink:#1B2925;--ink-2:#53625D;--line:#C5D3C9;--accent:#155E57;--warn:#8A4B00;--warn-soft:#F6E7CF}
-@media (prefers-color-scheme: dark){:root{--paper:#111916;--panel:#18221E;--ink:#E1EBE5;--ink-2:#A2B2AB;--line:#31423B;--accent:#5DC3B5;--warn:#F2B544;--warn-soft:#3A2E17}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif;font-size:16px;line-height:1.45}
-.wrap{max-width:820px;margin:0 auto;padding:24px 16px 60px}
-h1{font-size:1.9rem;margin:0 0 8px}
-.intro{color:var(--ink-2);margin:0 0 18px}
-.note{border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 26px}
-.note p{margin:0}
-section{margin:0 0 26px}
-h2{font-size:1.2rem;margin:0 0 10px;color:var(--ink)}
-ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-a{display:block;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--accent);font-weight:700;text-decoration:none}
-a:hover{filter:brightness(1.05)}
-a small{display:block;font-weight:400;color:var(--ink-2);font-size:.9rem;margin-top:2px}
+:root{
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D; --line:#C5D3C9;
+  --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1; --red:#C42E3A; --blue:#1F5FB4; --amber:#A86A00;
+  --shadow:0 1px 2px rgba(20,40,32,.08), 0 6px 18px rgba(20,40,32,.07); --shadow-up:0 2px 4px rgba(20,40,32,.10), 0 14px 30px rgba(20,40,32,.14);
+  --focus:#D18F00; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB; --line:#31423B;
+    --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35; --red:#F2646F; --blue:#6CA5F6; --amber:#F2B544;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3); --shadow-up:0 2px 4px rgba(0,0,0,.5), 0 14px 30px rgba(0,0,0,.45);
+    --focus:#F2B544; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Atkinson Hyperlegible',Verdana,'Segoe UI',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--accent-soft),var(--paper));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:20px;padding-top:44px;padding-bottom:36px}
+.eyebrow{display:inline-block;font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-size:clamp(2.1rem,1.4rem + 3vw,3.4rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.lede{font-size:1.12rem;color:var(--ink-2);max-width:46ch;margin:0 0 22px}
+.search{position:relative;max-width:440px}
+.search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search input{width:100%;font:inherit;font-size:1.02rem;padding:13px 16px 13px 44px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.search input::placeholder{color:var(--ink-2);opacity:.85}
+.hero-art{width:100%;height:auto;color:var(--accent);max-height:300px}
+.hero-art .ground{stroke:var(--ink-2);stroke-width:2;opacity:.5}
+.hero-art .arc{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:2 8;opacity:.7}
+.hero-art .dots circle{fill:var(--accent);stroke:var(--panel);stroke-width:2}
+.hero-art .dots circle:nth-child(4){fill:var(--red)}
+.hero-art .vec{stroke-width:3}.hero-art .vec.a{stroke:var(--blue);color:var(--blue)}.hero-art .vec.b{stroke:var(--red);color:var(--red)}
+.hero-art .orbit{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:5 6;opacity:.7}
+.hero-art .planet{fill:var(--blue);stroke:var(--panel);stroke-width:3}
+.hero-art .sat{fill:var(--amber);stroke:var(--panel);stroke-width:2}
+.hero-art .wave{stroke:var(--accent);stroke-width:3}
+
+/* topic chips */
+.chips{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:thin}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 14px 7px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:.92rem;text-decoration:none;white-space:nowrap}
+.chips a:hover{border-color:var(--accent);color:var(--accent)}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.chips .ico{color:var(--accent);display:inline-flex}
+
+/* notice */
+.notice{margin:26px 0 0;display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}
+.notice svg{flex:none;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.notice p{margin:0}
+
+/* topics */
+main{padding-bottom:30px}
+.topic{padding-top:40px;scroll-margin-top:56px}
+.topic-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ico.big{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+.ico.big svg{width:28px;height:28px}
+h2{font-size:1.5rem;line-height:1.2;margin:0}
+.topic-head p{margin:2px 0 0;color:var(--ink-2)}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card[hidden]{display:none}
+.card a{display:flex;flex-direction:column;height:100%;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);color:inherit;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.card a:hover{transform:translateY(-3px);box-shadow:var(--shadow-up);border-color:var(--accent)}
+.thumb{display:block;aspect-ratio:16/10;background:var(--panel-2);overflow:hidden;border-bottom:1px solid var(--line)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .35s ease}
+.card a:hover .thumb img{transform:scale(1.04)}
+.body{display:flex;flex-direction:column;gap:4px;padding:13px 15px 15px;flex:1}
+.name{font-weight:700;font-size:1.06rem;line-height:1.25}
+.desc{color:var(--ink-2);font-size:.93rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.tags:empty{display:none}
+.tag{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--panel-2)}
+.tag.scored{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.empty{display:none;text-align:center;color:var(--ink-2);padding:50px 0}
+.empty.show{display:block}
+
+footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:.9rem}
+footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:30px;padding-bottom:26px}
+  .hero-art{max-height:190px;order:-1}
+}
+@media (max-width:480px){ .grid{grid-template-columns:1fr} .topic-head h2{font-size:1.3rem} }
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .card a,.thumb img{transition:none} }
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>Physics Simulations</h1>
-<p class="intro">Choose a topic, then a simulation.</p>
-<div class="note"><p><strong>Before you leave a scored simulation, download your work as a PDF.</strong> Some simulations keep your work only while the page is open, and the badge in the top-right corner shows whether this browser is saving it.</p></div>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">H·S·I Physics</span>
+      <h1>Physics Simulations</h1>
+      <p class="lede">Pick a topic, open a simulation, and work through it. Look at the preview first to find the one you need.</p>
+      <label class="search"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search simulations</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search simulations" autocomplete="off">
+      </label>
+    </div>
+    <svg class="hero-art" viewBox="0 0 520 300" role="img" aria-label="Decorative physics diagram with a projectile path, an orbit and a wave">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 268H500" class="ground"/>
+<path d="M36 268C80 70 200 40 300 268" class="arc"/>
+<g class="dots"><circle cx="66" cy="164" r="6"/><circle cx="96" cy="108" r="6"/><circle cx="132" cy="74" r="6"/><circle cx="170" cy="62" r="6"/><circle cx="208" cy="80" r="6"/><circle cx="244" cy="130" r="6"/><circle cx="276" cy="212" r="6"/></g>
+<path d="M170 62L214 62" class="vec a" marker-end="url(#ah)"/>
+<path d="M170 62L170 108" class="vec b" marker-end="url(#ah)"/>
+<ellipse cx="408" cy="124" rx="88" ry="58" class="orbit"/>
+<circle cx="408" cy="124" r="15" class="planet"/>
+<circle cx="478" cy="88" r="7" class="sat"/>
+<path d="M332 214c14-24 28-24 42 0s28 24 42 0 28-24 42 0 20 20 30 12" class="wave"/>
+</g></svg>
+  </div>
+</header>
 
-<section>
-<h2>Forces and Free-Body Diagrams</h2>
-<ul>
-<li><a href="free-body-diagram-challenge.html">Free-Body Diagram Challenge<small>All scenarios, scored</small></a></li>
-<li><a href="free-body-diagrams-everyday-forces.html">Everyday Forces<small>Free-body diagrams for everyday situations</small></a></li>
-<li><a href="free-body-diagrams-components.html">Components<small>Forces broken into parts</small></a></li>
-<li><a href="free-body-diagrams-pulleys.html">Pulleys<small>Pulley and connected-object diagrams</small></a></li>
-</ul>
-</section>
+<nav class="chips" aria-label="Topics"><div class="wrap"><a href="#forces"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/><path d="M12 7V2.5M10 4l2-2 2 2M12 17v4.5M10 20l2 2 2-2M7 12H2.5M4 10l-2 2 2 2M17 12h4.5M20 10l2 2-2 2"/></svg></span>Forces and Free-Body Diagrams</a><a href="#circular"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4h4M14.5 1.8L17 4l-2.5 2.2"/><circle cx="6.3" cy="17.7" r="1.6"/></svg></span>Circular Motion and Gravity</a><a href="#momentum"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="7" height="6" rx="1"/><rect x="15" y="9" width="7" height="6" rx="1"/><path d="M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5"/><path d="M3 18.5h18"/></svg></span>Momentum and Collisions</a><a href="#energy"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V13h4v8M10 21V5h4v16M16 21v-11h4v11M2.5 21h19"/></svg></span>Energy</a><a href="#rotation"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17.5 2v4.5H13"/><circle cx="12" cy="12" r="1.4"/></svg></span>Rotation</a><a href="#projectile"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20C6 6 14 4 21.5 20" stroke-dasharray="1 2.6"/><circle cx="12" cy="7.2" r="2"/><path d="M2 21h20"/></svg></span>Motion and Projectiles</a><a href="#oscillation"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l1.4-4 2.4 8 2.4-8 2.4 8 2.4-8 1.4 4H22"/></svg></span>Oscillations</a><a href="#fluids"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0"/></svg></span>Fluids and Pressure</a><a href="#lab"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.5 19a1.6 1.6 0 0 0 1.4 2.4h12.2a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3"/><path d="M7.2 15h9.6"/></svg></span>Lab Investigations</a></div></nav>
 
-<section>
-<h2>Circular Motion and Gravity</h2>
-<ul>
-<li><a href="circular-motion-challenge.html">Circular Motion Challenge<small>Horizontal and vertical circles, scored</small></a></li>
-<li><a href="circular-motion-horizontal-circles.html">Circular Motion: Horizontal Circles<small>Horizontal circles only</small></a></li>
-<li><a href="circular-motion-vertical-circles.html">Circular Motion: Vertical Circles<small>Vertical circles only</small></a></li>
-<li><a href="driving-around-curves.html">Driving Around Curves<small>Car rounding a curve</small></a></li>
-<li><a href="hammer-throw-lab.html">Hammer Throw Lab<small>Circular motion of a hammer throw</small></a></li>
-<li><a href="gravity-of-orbits.html">Gravity of Orbits<small>Orbits and gravitational force</small></a></li>
-<li><a href="newtons-cannon.html">Newton&#x27;s Cannon<small>Orbital and projectile motion</small></a></li>
-</ul>
-</section>
+<main class="wrap">
+  <div class="notice" role="note">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>
+    <p><strong>Download your work as a PDF before you leave a scored simulation.</strong> The badge in the top-right corner of each simulation shows whether this browser is saving your work.</p>
+  </div>
+  <section class="topic" id="forces"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/><path d="M12 7V2.5M10 4l2-2 2 2M12 17v4.5M10 20l2 2 2-2M7 12H2.5M4 10l-2 2 2 2M17 12h4.5M20 10l2 2-2 2"/></svg></span><div><h2>Forces and Free-Body Diagrams</h2><p>Balanced and unbalanced forces, drawn and checked.</p></div></div><ul class="grid"><li class="card" data-text="free-body diagram challenge draw the forces for every scenario in the unit. forces and free-body diagrams"><a href="free-body-diagram-challenge.html"><span class="thumb"><img src="assets/previews/free-body-diagram-challenge.jpg" alt="Preview of Free-Body Diagram Challenge" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Free-Body Diagram Challenge</span><span class="desc">Draw the forces for every scenario in the unit.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="everyday forces free-body diagrams for situations from daily life. forces and free-body diagrams"><a href="free-body-diagrams-everyday-forces.html"><span class="thumb"><img src="assets/previews/free-body-diagrams-everyday-forces.jpg" alt="Preview of Everyday Forces" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Everyday Forces</span><span class="desc">Free-body diagrams for situations from daily life.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="components forces on slopes and at angles, split into parts. forces and free-body diagrams"><a href="free-body-diagrams-components.html"><span class="thumb"><img src="assets/previews/free-body-diagrams-components.jpg" alt="Preview of Components" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Components</span><span class="desc">Forces on slopes and at angles, split into parts.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="pulleys connected objects and pulley systems. forces and free-body diagrams"><a href="free-body-diagrams-pulleys.html"><span class="thumb"><img src="assets/previews/free-body-diagrams-pulleys.jpg" alt="Preview of Pulleys" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Pulleys</span><span class="desc">Connected objects and pulley systems.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li></ul></section><section class="topic" id="circular"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4h4M14.5 1.8L17 4l-2.5 2.2"/><circle cx="6.3" cy="17.7" r="1.6"/></svg></span><div><h2>Circular Motion and Gravity</h2><p>What pulls an object toward the center, from spinning hammers to orbiting planets.</p></div></div><ul class="grid"><li class="card" data-text="circular motion challenge horizontal and vertical circles, all in one place. circular motion and gravity"><a href="circular-motion-challenge.html"><span class="thumb"><img src="assets/previews/circular-motion-challenge.jpg" alt="Preview of Circular Motion Challenge" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Circular Motion Challenge</span><span class="desc">Horizontal and vertical circles, all in one place.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="horizontal circles circular motion challenge, horizontal circles only. circular motion and gravity"><a href="circular-motion-horizontal-circles.html"><span class="thumb"><img src="assets/previews/circular-motion-horizontal-circles.jpg" alt="Preview of Horizontal Circles" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Horizontal Circles</span><span class="desc">Circular Motion Challenge, horizontal circles only.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="vertical circles circular motion challenge, vertical circles only. circular motion and gravity"><a href="circular-motion-vertical-circles.html"><span class="thumb"><img src="assets/previews/circular-motion-vertical-circles.jpg" alt="Preview of Vertical Circles" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Vertical Circles</span><span class="desc">Circular Motion Challenge, vertical circles only.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="driving around curves steer a car around a curve and find the force that turns it. circular motion and gravity"><a href="driving-around-curves.html"><span class="thumb"><img src="assets/previews/driving-around-curves.jpg" alt="Preview of Driving Around Curves" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Driving Around Curves</span><span class="desc">Steer a car around a curve and find the force that turns it.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="hammer throw lab investigate the circular motion of a hammer throw. circular motion and gravity"><a href="hammer-throw-lab.html"><span class="thumb"><img src="assets/previews/hammer-throw-lab.jpg" alt="Preview of Hammer Throw Lab" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Hammer Throw Lab</span><span class="desc">Investigate the circular motion of a hammer throw.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="gravity of orbits explore gravitational force and orbits. circular motion and gravity"><a href="gravity-of-orbits.html"><span class="thumb"><img src="assets/previews/gravity-of-orbits.jpg" alt="Preview of Gravity of Orbits" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Gravity of Orbits</span><span class="desc">Explore gravitational force and orbits.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="newton&#x27;s cannon fire faster and faster until the shot goes into orbit. circular motion and gravity"><a href="newtons-cannon.html"><span class="thumb"><img src="assets/previews/newtons-cannon.jpg" alt="Preview of Newton&#x27;s Cannon" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Newton&#x27;s Cannon</span><span class="desc">Fire faster and faster until the shot goes into orbit.</span><span class="tags"></span></span></a></li></ul></section><section class="topic" id="momentum"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="7" height="6" rx="1"/><rect x="15" y="9" width="7" height="6" rx="1"/><path d="M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5"/><path d="M3 18.5h18"/></svg></span><div><h2>Momentum and Collisions</h2><p>Impulse, momentum bar graphs, collisions and explosions.</p></div></div><ul class="grid"><li class="card" data-text="collision carts two-cart collisions and explosions with momentum bar graphs. momentum and collisions"><a href="collision-carts.html"><span class="thumb"><img src="assets/previews/collision-carts.jpg" alt="Preview of Collision Carts" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Collision Carts</span><span class="desc">Two-cart collisions and explosions with momentum bar graphs.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="momentum challenge build momentum bar graphs for twelve problems. momentum and collisions"><a href="momentum-challenge.html"><span class="thumb"><img src="assets/previews/momentum-challenge.jpg" alt="Preview of Momentum Challenge" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Momentum Challenge</span><span class="desc">Build momentum bar graphs for twelve problems.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="momentum problem practice step-by-step conservation and impulse problems. momentum and collisions"><a href="momentum-problem-practice.html"><span class="thumb"><img src="assets/previews/momentum-problem-practice.jpg" alt="Preview of Momentum Problem Practice" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Momentum Problem Practice</span><span class="desc">Step-by-step conservation and impulse problems.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li></ul></section><section class="topic" id="energy"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V13h4v8M10 21V5h4v16M16 21v-11h4v11M2.5 21h19"/></svg></span><div><h2>Energy</h2><p>Where the energy starts, where it goes, and what does the work.</p></div></div><ul class="grid"><li class="card" data-text="energy bar graph challenge choose the system and build the energy bar graphs. energy"><a href="energy-bar-graph-challenge.html"><span class="thumb"><img src="assets/previews/energy-bar-graph-challenge.jpg" alt="Preview of Energy Bar Graph Challenge" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Energy Bar Graph Challenge</span><span class="desc">Choose the system and build the energy bar graphs.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li></ul></section><section class="topic" id="rotation"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17.5 2v4.5H13"/><circle cx="12" cy="12" r="1.4"/></svg></span><div><h2>Rotation</h2><p>Torque, angular momentum and rotational energy.</p></div></div><ul class="grid"><li class="card" data-text="rotational motion challenge torque diagrams, angular momentum and rotational energy. rotation"><a href="rotational-motion-challenge.html"><span class="thumb"><img src="assets/previews/rotational-motion-challenge.jpg" alt="Preview of Rotational Motion Challenge" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Rotational Motion Challenge</span><span class="desc">Torque diagrams, angular momentum and rotational energy.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li></ul></section><section class="topic" id="projectile"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20C6 6 14 4 21.5 20" stroke-dasharray="1 2.6"/><circle cx="12" cy="7.2" r="2"/><path d="M2 21h20"/></svg></span><div><h2>Motion and Projectiles</h2><p>Motion maps, graphs and things in flight.</p></div></div><ul class="grid"><li class="card" data-text="motion maps and graphs connect motion maps to position, velocity and acceleration graphs. motion and projectiles"><a href="motion-maps-and-graphs.html"><span class="thumb"><img src="assets/previews/motion-maps-and-graphs.jpg" alt="Preview of Motion Maps and Graphs" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Motion Maps and Graphs</span><span class="desc">Connect motion maps to position, velocity and acceleration graphs.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="two-cannon projectile lab fire two cannons at once and compare the flights. motion and projectiles"><a href="two-cannon-projectile-lab.html"><span class="thumb"><img src="assets/previews/two-cannon-projectile-lab.jpg" alt="Preview of Two-Cannon Projectile Lab" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Two-Cannon Projectile Lab</span><span class="desc">Fire two cannons at once and compare the flights.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="ballistic cart predict where a ball launched from a moving cart will land. motion and projectiles"><a href="ballistic-cart.html"><span class="thumb"><img src="assets/previews/ballistic-cart.jpg" alt="Preview of Ballistic Cart" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Ballistic Cart</span><span class="desc">Predict where a ball launched from a moving cart will land.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="feed the monkey aim a banana launcher at a hungry monkey. motion and projectiles"><a href="feed-the-monkey.html"><span class="thumb"><img src="assets/previews/feed-the-monkey.jpg" alt="Preview of Feed the Monkey" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Feed the Monkey</span><span class="desc">Aim a banana launcher at a hungry monkey.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li></ul></section><section class="topic" id="oscillation"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l1.4-4 2.4 8 2.4-8 2.4 8 2.4-8 1.4 4H22"/></svg></span><div><h2>Oscillations</h2><p>Springs and simple harmonic motion.</p></div></div><ul class="grid"><li class="card" data-text="spring oscillators horizontal and vertical springs with graphs and energy. oscillations"><a href="spring-oscillators.html"><span class="thumb"><img src="assets/previews/spring-oscillators.jpg" alt="Preview of Spring Oscillators" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Spring Oscillators</span><span class="desc">Horizontal and vertical springs with graphs and energy.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li></ul></section><section class="topic" id="fluids"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0"/></svg></span><div><h2>Fluids and Pressure</h2><p>Buoyancy, pressure and flow.</p></div></div><ul class="grid"><li class="card" data-text="fluid mechanics challenge buoyancy free-body diagrams and bernoulli energy bar graphs. fluids and pressure"><a href="fluid-mechanics-challenge.html"><span class="thumb"><img src="assets/previews/fluid-mechanics-challenge.jpg" alt="Preview of Fluid Mechanics Challenge" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Fluid Mechanics Challenge</span><span class="desc">Buoyancy free-body diagrams and Bernoulli energy bar graphs.</span><span class="tags"><span class="tag scored">Scored</span><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="pressure and buoyancy lab balloons, air molecules and the forces on them. fluids and pressure"><a href="pressure-and-buoyancy-lab.html"><span class="thumb"><img src="assets/previews/pressure-and-buoyancy-lab.jpg" alt="Preview of Pressure and Buoyancy Lab" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Pressure and Buoyancy Lab</span><span class="desc">Balloons, air molecules and the forces on them.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="bernoulli&#x27;s principle watch pressure and speed change as fluid flows. fluids and pressure"><a href="bernoullis-principle.html"><span class="thumb"><img src="assets/previews/bernoullis-principle.jpg" alt="Preview of Bernoulli&#x27;s Principle" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Bernoulli&#x27;s Principle</span><span class="desc">Watch pressure and speed change as fluid flows.</span><span class="tags"></span></span></a></li></ul></section><section class="topic" id="lab"><div class="topic-head"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.5 19a1.6 1.6 0 0 0 1.4 2.4h12.2a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3"/><path d="M7.2 15h9.6"/></svg></span><div><h2>Lab Investigations</h2><p>Virtual versions of the investigation labs, plus a graphing tool.</p></div></div><ul class="grid"><li class="card" data-text="wheels to watts waterwheel energy conversion lab. lab investigations"><a href="wheels-to-watts-virtual-lab.html"><span class="thumb"><img src="assets/previews/wheels-to-watts-virtual-lab.jpg" alt="Preview of Wheels to Watts" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Wheels to Watts</span><span class="desc">Waterwheel energy conversion lab.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="thermal tales calorimetry and heat transfer lab. lab investigations"><a href="thermal-tales-virtual-lab.html"><span class="thumb"><img src="assets/previews/thermal-tales-virtual-lab.jpg" alt="Preview of Thermal Tales" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Thermal Tales</span><span class="desc">Calorimetry and heat transfer lab.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="induction junction circuits and electromagnetic induction lab. lab investigations"><a href="induction-junction-virtual-lab.html"><span class="thumb"><img src="assets/previews/induction-junction-virtual-lab.jpg" alt="Preview of Induction Junction" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Induction Junction</span><span class="desc">Circuits and electromagnetic induction lab.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="coefficients of friction turntable, force sensor pull and tilting ramp labs. lab investigations"><a href="determining-coefficients-of-friction.html"><span class="thumb"><img src="assets/previews/determining-coefficients-of-friction.jpg" alt="Preview of Coefficients of Friction" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Coefficients of Friction</span><span class="desc">Turntable, force sensor pull and tilting ramp labs.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="acceleration due to gravity freefall and pendulum labs. lab investigations"><a href="determining-acceleration-due-to-gravity.html"><span class="thumb"><img src="assets/previews/determining-acceleration-due-to-gravity.jpg" alt="Preview of Acceleration Due to Gravity" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Acceleration Due to Gravity</span><span class="desc">Freefall and pendulum labs.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="determining the spring constant hanging spring, spring gun, launcher and oscillating spring labs. lab investigations"><a href="determining-the-spring-constant.html"><span class="thumb"><img src="assets/previews/determining-the-spring-constant.jpg" alt="Preview of Determining the Spring Constant" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Determining the Spring Constant</span><span class="desc">Hanging spring, spring gun, launcher and oscillating spring labs.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li><li class="card" data-text="graphing and linearization studio graph your data and find the mathematical model. lab investigations"><a href="basic-graphing-studio.html"><span class="thumb"><img src="assets/previews/basic-graphing-studio.jpg" alt="Preview of Graphing and Linearization Studio" width="720" height="450" loading="lazy"></span><span class="body"><span class="name">Graphing and Linearization Studio</span><span class="desc">Graph your data and find the mathematical model.</span><span class="tags"><span class="tag">PDF download</span></span></span></a></li></ul></section>
+  <p id="empty" class="empty">No simulations match your search.</p>
+</main>
 
-<section>
-<h2>Momentum and Collisions</h2>
-<ul>
-<li><a href="collision-carts.html">Collision Carts: Momentum Bar Graphs<small>Two-cart collisions and explosions</small></a></li>
-<li><a href="momentum-challenge.html">Momentum Challenge<small>Scored practice with momentum bar graphs</small></a></li>
-<li><a href="momentum-problem-practice.html">Momentum Problem Practice<small>Step-by-step conservation and impulse problems</small></a></li>
-</ul>
-</section>
+<footer><div class="wrap"><span>H·S·I Physics Simulations</span><span>31 simulations in 9 topics</span></div></footer>
 
-<section>
-<h2>Energy</h2>
-<ul>
-<li><a href="energy-bar-graph-challenge.html">Energy Bar Graph Challenge<small>Scored energy bar graphs</small></a></li>
-</ul>
-</section>
-
-<section>
-<h2>Rotation</h2>
-<ul>
-<li><a href="rotational-motion-challenge.html">Rotational Motion Challenge<small>Torque, angular momentum and rotational energy, scored</small></a></li>
-</ul>
-</section>
-
-<section>
-<h2>Motion and Projectiles</h2>
-<ul>
-<li><a href="motion-maps-and-graphs.html">Motion Maps and Graphs<small>Motion maps with position, velocity and acceleration graphs</small></a></li>
-<li><a href="two-cannon-projectile-lab.html">Two-Cannon Projectile Lab<small>Two cannons fired at once</small></a></li>
-<li><a href="ballistic-cart.html">Ballistic Cart<small>Projectile motion on a cart</small></a></li>
-<li><a href="feed-the-monkey.html">Feed the Monkey<small>Projectile motion</small></a></li>
-</ul>
-</section>
-
-<section>
-<h2>Oscillations</h2>
-<ul>
-<li><a href="spring-oscillators.html">Spring Oscillators<small>Horizontal and vertical springs, scored</small></a></li>
-</ul>
-</section>
-
-<section>
-<h2>Fluids and Pressure</h2>
-<ul>
-<li><a href="fluid-mechanics-challenge.html">Fluid Mechanics Challenge<small>Buoyancy and Bernoulli energy, scored</small></a></li>
-<li><a href="pressure-and-buoyancy-lab.html">Pressure and Buoyancy Lab<small>Balloons and air pressure</small></a></li>
-<li><a href="bernoullis-principle.html">Bernoulli&#x27;s Principle<small>Fluid flow simulation</small></a></li>
-</ul>
-</section>
-
-<section>
-<h2>Lab Investigations</h2>
-<ul>
-<li><a href="wheels-to-watts-virtual-lab.html">Wheels to Watts<small>Waterwheel energy conversion lab</small></a></li>
-<li><a href="thermal-tales-virtual-lab.html">Thermal Tales<small>Calorimetry lab</small></a></li>
-<li><a href="induction-junction-virtual-lab.html">Induction Junction<small>Circuits and electromagnetic induction lab</small></a></li>
-<li><a href="basic-graphing-studio.html">Basic Graphing and Linearization Studio<small>Graph data and find the model</small></a></li>
-</ul>
-</section>
-</div>
+<script>
+(function(){
+  var q = document.getElementById('q'), cards = [].slice.call(document.querySelectorAll('.card')),
+      topics = [].slice.call(document.querySelectorAll('.topic')), chips = [].slice.call(document.querySelectorAll('.chips a')),
+      empty = document.getElementById('empty');
+  function run(){
+    var s = q.value.trim().toLowerCase(), any = false;
+    cards.forEach(function(c){ c.hidden = !!s && c.getAttribute('data-text').indexOf(s) < 0; });
+    topics.forEach(function(t, i){
+      var vis = t.querySelectorAll('.card:not([hidden])').length > 0;
+      t.hidden = !vis; chips[i].style.display = vis ? '' : 'none'; if (vis) any = true;
+    });
+    empty.classList.toggle('show', !any);
+  }
+  q.addEventListener('input', run);
+})();
+</script>
 </body>
 </html>

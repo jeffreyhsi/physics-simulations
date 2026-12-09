@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Determining the Acceleration Due to Gravity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f243e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .axis-input::placeholder,
+    .model-input::placeholder {
+      color: #94a3b8;
+      opacity: 0.72;
+      font-style: italic;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .sim-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #0f172a;
+    }
+    .sim-canvas-wrap canvas,
+    .graph-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .graph-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    .cheat-table th, .cheat-table td {
+      border: 1px solid #94a3b8;
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .cheat-table th {
+      background: #0f243e;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    .drop-active {
+      outline: 2px dashed #2563eb;
+      outline-offset: -4px;
+      background-color: #eff6ff !important;
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: #0f243e;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @keyframes saveDotPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+      60% { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .save-dot-pulse {
+      animation: saveDotPulse 0.65s ease-out;
+    }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .tab-panel { display: none !important; }
+      .tab-panel.active { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NON-STICKY ACADEMIC HEADER -->
+  <header class="bg-[#0f243e] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v14m0 0l-5-5m5 5l5-5M5 21h14" />
+            </svg>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Determining the Acceleration Due to Gravity</h1>
+        </div>
+
+        <!-- Global Header Utilities -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="saveStatusBadge" role="status" aria-live="polite" title="Auto-saves data tables, graphs, mathematical models, lab settings, and written answers in this browser." class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition-colors duration-200">
+            <span id="saveStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="saveStatusText">Saved in browser</span>
+          </span>
+
+          <button id="resetAllDataBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-100 font-bold text-xs sm:text-sm border border-slate-600 transition">
+            Reset Lab Data
+          </button>
+
+          <button id="openCheatSheetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Cheat Sheet
+          </button>
+        </div>
+      </div>
+
+      <!-- 2 Persistent Top-Level Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/50 p-1 rounded-xl border border-slate-700/70 w-fit" role="tablist">
+        <button type="button" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow" data-tab="tab1">
+          Lab 1: Freefall Lab
+        </button>
+        <button type="button" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800" data-tab="tab2">
+          Lab 2: Pendulum Lab
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: LAB 1 — FREEFALL LAB (PASCO DISCOVER FREEFALL SYSTEM)     -->
+    <!-- ================================================================ -->
+    <section id="tab1" class="tab-panel active space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Lab 1: Freefall Lab — PASCO Discover Freefall System</h2>
+            <p class="text-xs text-slate-500">Drag the meter stick from the left side to measure the drop height from the pad surface to the bottom of the sphere, then drop the ball to record exact fall time.</p>
+          </div>
+          <span id="ffStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Ready to Drop
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Freefall Canvas -->
+          <div class="sim-canvas-wrap">
+            <canvas id="ffCanvas"></canvas>
+            <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+              <span id="ffPlanetBadge" class="px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-xs font-bold border border-white/20 backdrop-blur-sm">
+                Earth
+              </span>
+              <span id="ffSlowBadge" class="hidden px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 text-xs font-bold shadow">
+                SLOW MOTION 0.25×
+              </span>
+            </div>
+          </div>
+
+          <!-- Freefall Controls Bar -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4 items-center">
+            <div class="lg:col-span-3">
+              <label for="ffPlanetSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Planet</label>
+              <select id="ffPlanetSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+            </div>
+
+            <div class="lg:col-span-3 space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="ffHeightSlider">Drop Height</label>
+                <span class="text-[11px] text-slate-400 italic">Measure with ruler</span>
+              </div>
+              <input id="ffHeightSlider" type="range" min="0.25" max="2.00" step="0.01" value="1.20" class="w-full" />
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                <span>Very Low</span>
+                <span>Very High</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="ffMassSlider">Sphere Mass</label>
+                <span id="ffMassVal" class="font-mono font-bold text-blue-700 tabular-nums">150 g</span>
+              </div>
+              <input id="ffMassSlider" type="range" min="50" max="500" step="25" value="150" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>50 g</span><span>500 g</span>
+              </div>
+            </div>
+
+            <!-- Smart Timer Mirror Readout & Action Buttons -->
+            <div class="lg:col-span-4 bg-slate-900 text-white rounded-xl p-3 border border-slate-700 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Smart Timer</div>
+                <div id="ffTimerReadout" class="text-2xl font-mono font-bold text-emerald-400 tabular-nums">0.0000 s</div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <button id="ffDropBtn" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
+                  Drop Ball
+                </button>
+                <button id="ffResetBtn" type="button" class="px-4 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold text-xs transition">
+                  Reset Ball
+                </button>
+              </div>
+            </div>
+
+            <!-- Secondary Tool Row (NO Snap Ruler Button) -->
+            <div class="lg:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="ffSlowMoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
+                  Slow Motion (0.25×): OFF
+                </button>
+              </div>
+              <div class="text-xs text-slate-500">
+                Drag the ruler from the left edge over to the apparatus to align 0 cm with the pad surface.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="graphingHost1"></div>
+      <div id="questionsHost1"></div>
+      <div id="bottomBarHost1"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: LAB 2 — PENDULUM LAB                                      -->
+    <!-- ================================================================ -->
+    <section id="tab2" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Lab 2: Pendulum Lab — Ideal Simple Harmonic Motion</h2>
+            <p class="text-xs text-slate-500">Release angle is locked to 10° for ideal SHM. Drag the meter stick from the left side to measure length L from the pivot to the bob's center crosshair, and time oscillations with the stopwatch.</p>
+          </div>
+          <span id="pdStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Swinging (10° Ideal SHM)
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Pendulum Canvas -->
+          <div class="sim-canvas-wrap">
+            <canvas id="pdCanvas"></canvas>
+            <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+              <span id="pdPlanetBadge" class="px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-xs font-bold border border-white/20 backdrop-blur-sm">
+                Earth
+              </span>
+              <span id="pdSlowBadge" class="hidden px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 text-xs font-bold shadow">
+                SLOW MOTION 0.25×
+              </span>
+              <span id="pdHangBadge" class="hidden px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-bold shadow">
+                HANGING AT 0° (MEASURE MODE)
+              </span>
+            </div>
+          </div>
+
+          <!-- Pendulum Controls & Simulation-Time Stopwatch -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left: Planet, Length, Mass, Playback Controls (NO Snap Ruler Button) -->
+            <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                <div>
+                  <label for="pdPlanetSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Planet</label>
+                  <select id="pdPlanetSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-semibold text-slate-700">
+                    <label for="pdLengthSlider">Pendulum Length</label>
+                    <span class="text-[11px] text-slate-400 italic">Use ruler</span>
+                  </div>
+                  <input id="pdLengthSlider" type="range" min="0.30" max="1.80" step="0.01" value="1.00" class="w-full" />
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                    <span>Short</span>
+                    <span>Long</span>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-semibold text-slate-700">
+                    <label for="pdMassSlider">Bob Mass</label>
+                    <span id="pdMassVal" class="font-mono font-bold text-blue-700 tabular-nums">200 g</span>
+                  </div>
+                  <input id="pdMassSlider" type="range" min="50" max="500" step="25" value="200" class="w-full" />
+                  <div class="flex justify-between text-[11px] text-slate-400">
+                    <span>50 g</span><span>500 g</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+                <button id="pdPlayPauseBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition">
+                  Pause
+                </button>
+                <button id="pdSlowMoBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
+                  Slow Motion (0.25×): OFF
+                </button>
+                <button id="pdHangBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
+                  Hang at 0° (Measure): OFF
+                </button>
+                <button id="pdResetSwingBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition">
+                  Reset Swing
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Simulation-Time Stopwatch Card -->
+            <div class="lg:col-span-5 bg-slate-900 text-white rounded-xl p-4 border border-slate-700 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Stopwatch (Simulation Time)</div>
+                  <div id="pdStopwatchDisplay" class="text-3xl font-mono font-bold tracking-tight text-emerald-400 tabular-nums">0.000 s</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Last 3 Laps</div>
+                  <div id="pdLapDisplay" class="text-xs font-mono font-semibold text-amber-300 tabular-nums mt-1">—</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="pdSwStartBtn" type="button" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                  Start
+                </button>
+                <button id="pdSwLapBtn" type="button" class="flex-1 px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+                  Lap
+                </button>
+                <button id="pdSwResetBtn" type="button" class="flex-1 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold text-xs transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="graphingHost2"></div>
+      <div id="questionsHost2"></div>
+      <div id="bottomBarHost2"></div>
+    </section>
+
+  </main>
+
+  <!-- CLASSIC 4-COLUMN MODELING PHYSICS CHEAT SHEET MODAL -->
+  <div id="cheatSheetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-300">
+      <div class="px-5 py-3.5 bg-[#0f243e] text-white flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold">Modeling Physics — Linearization Cheat Sheet</h3>
+        <button id="closeCheatSheetBtn" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg font-bold transition">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="overflow-x-auto">
+          <table class="cheat-table w-full border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th class="w-32">Graph Shape</th>
+                <th>Written Relationship</th>
+                <th>Modification to Linearize</th>
+                <th>Mathematical Model</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-center">
+                  <svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto">
+                    <line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="28" x2="78" y2="28" stroke="#2563eb" stroke-width="2.5"/>
+                  </svg>
+                </td>
+                <td class="font-semibold">No Relation<br><span class="font-normal text-slate-600">As <em>x</em> increases, <em>y</em> remains constant.</span></td>
+                <td class="text-center text-slate-600">None</td>
+                <td class="text-center font-bold italic text-slate-900">y = b</td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto">
+                    <line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="40" x2="78" y2="12" stroke="#2563eb" stroke-width="2.5"/>
+                  </svg>
+                </td>
+                <td class="font-semibold">Linear Relation<br><span class="font-normal text-slate-600"><em>y</em> varies linearly with <em>x</em>.</span></td>
+                <td class="text-center text-slate-600">None</td>
+                <td class="text-center font-bold italic text-slate-900">y = mx + b</td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto">
+                    <line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="78" y2="12" stroke="#2563eb" stroke-width="2.5"/>
+                  </svg>
+                </td>
+                <td class="font-semibold">Direct Proportion<br><span class="font-normal text-slate-600"><em>y</em> is directly proportional to <em>x</em>.</span></td>
+                <td class="text-center text-slate-600">None</td>
+                <td class="text-center font-bold italic text-slate-900">y = mx</td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto">
+                    <line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/>
+                    <path d="M 14 54 Q 55 52 78 10" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                  </svg>
+                </td>
+                <td class="font-semibold">Parabolic Relation<br><span class="font-normal text-slate-600"><em>y</em> is proportional to the square of <em>x</em>.</span></td>
+                <td class="text-center">Graph <strong>y</strong> vs. <strong>x²</strong></td>
+                <td class="text-center font-bold italic text-slate-900">y = mx²</td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto">
+                    <line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/>
+                    <path d="M 14 54 Q 20 20 78 14" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                  </svg>
+                </td>
+                <td class="font-semibold">Parabolic Relation<br><span class="font-normal text-slate-600">The square of <em>y</em> is proportional to <em>x</em> (or <em>y</em> &prop; &radic;<em>x</em>).</span></td>
+                <td class="text-center">Graph <strong>y²</strong> vs. <strong>x</strong><br><span class="text-xs text-slate-500">(or <strong>y</strong> vs. <strong>&radic;x</strong>)</span></td>
+                <td class="text-center font-bold italic text-slate-900">y² = mx<br><span class="text-xs font-normal text-slate-500">(or y = m&radic;x)</span></td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto">
+                    <line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/>
+                    <path d="M 20 12 Q 26 46 78 49" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+                  </svg>
+                </td>
+                <td class="font-semibold">Inverse Proportion<br><span class="font-normal text-slate-600"><em>y</em> is inversely proportional to <em>x</em>.</span></td>
+                <td class="text-center">Graph <strong>y</strong> vs. <strong>1/x</strong></td>
+                <td class="text-center font-bold italic text-slate-900">y = m(1/x)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rounded-xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-blue-950">
+          <strong>Two-Step Inverse-Square Linearization (y &prop; 1/x²):</strong> If graphing <em>y</em> vs. <em>1/x</em> in Step 1 still curves upward like a parabola, apply a second modification in <strong>2. Modified Data</strong> by squaring the horizontal axis (<strong>X₁² = 1/x²</strong>) to reveal <strong>3. Linearized Data</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED PASTE DATA MODAL -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3 bg-[#0f243e] text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">Paste Tabular Data (CSV / TSV / Spreadsheet)</h3>
+        <button id="closePasteModalBtn" type="button" class="text-xl leading-none px-2 hover:text-slate-300">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Paste two columns copied from Google Sheets, Excel, or a text file. If the first row contains headers like <code>Time (s), Height (m)</code>, variable names and units are auto-detected.</p>
+        <textarea id="pasteTextarea" rows="7" class="w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Time (s)&#9;Height (m)&#10;0.285&#9;0.40&#10;0.404&#9;0.80"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="cancelPasteBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">Cancel</button>
+          <button id="confirmPasteBtn" type="button" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs">Import Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Copied!</div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1. PLANETS, CONSTANTS & STORAGE UTILITIES
+       ============================================================ */
+    const STORAGE_KEY = 'gravity_labs_v2';
+    const SERIES_COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5'];
+
+    // Hidden g values — never displayed in dropdown, controls, or simulation readouts
+    const PLANETS = [
+      { id: 'earth',   name: 'Earth',    g: 9.81 },
+      { id: 'moon',    name: 'The Moon', g: 1.62 },
+      { id: 'mercury', name: 'Mercury',  g: 3.70 },
+      { id: 'venus',   name: 'Venus',    g: 8.87 },
+      { id: 'mars',    name: 'Mars',     g: 3.72 },
+      { id: 'jupiter', name: 'Jupiter',  g: 24.79 },
+      { id: 'saturn',  name: 'Saturn',   g: 10.44 },
+      { id: 'uranus',  name: 'Uranus',   g: 8.69 },
+      { id: 'neptune', name: 'Neptune',  g: 11.15 },
+      { id: 'pluto',   name: 'Pluto',    g: 0.62 }
+    ];
+
+    const STARS = Array.from({ length: 75 }, (_, i) => {
+      const s1 = Math.sin(i * 12.9898) * 43758.5453;
+      const s2 = Math.sin(i * 78.233 + 1.7) * 43758.5453;
+      const s3 = Math.sin(i * 39.425 + 4.1) * 43758.5453;
+      return {
+        x: s1 - Math.floor(s1),
+        y: (s2 - Math.floor(s2)) * 0.72,
+        r: 0.7 + (s3 - Math.floor(s3)) * 1.4,
+        a: 0.45 + (s3 - Math.floor(s3)) * 0.55
+      };
+    });
+
+    let activeTabId = 'tab1';
+    let storageAvailable = true;
+    let saveBadgeTimer = null;
+
+    function formatSaveTime(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setSaveStatus(mode, ts, pulse) {
+      const badge = document.getElementById('saveStatusBadge');
+      const dot = document.getElementById('saveStatusDot');
+      const txt = document.getElementById('saveStatusText');
+      if (!badge || !dot || !txt) return;
+      clearTimeout(saveBadgeTimer);
+
+      if (mode === 'blocked' || !storageAvailable) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/50 transition-colors duration-200';
+        badge.title = 'Browser localStorage is unavailable (e.g., restricted preview pane or private browsing). Export PDF before closing.';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'Browser storage blocked — export PDF before closing';
+        return;
+      }
+
+      const timeStr = formatSaveTime(ts);
+      const timeSuffix = timeStr ? ` • ${timeStr}` : '';
+
+      if (mode === 'restored') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/25 text-sky-100 border border-sky-400/50 transition-colors duration-200';
+        badge.title = 'Previous lab progress was restored from this browser.';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-300';
+        txt.textContent = `Restored from browser${timeSuffix}`;
+        saveBadgeTimer = setTimeout(() => setSaveStatus('saved', ts, false), 2600);
+        return;
+      }
+
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition-colors duration-200';
+      badge.title = 'Auto-saves data tables, graphs, mathematical models, lab settings, and written answers in this browser.';
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      txt.textContent = `Saved in browser${timeSuffix}`;
+
+      if (pulse) {
+        void dot.offsetWidth;
+        dot.classList.add('save-dot-pulse');
+      }
+    }
+
+    function getPlanet(id) {
+      return PLANETS.find((p) => p.id === id) || PLANETS[0];
+    }
+
+    function populatePlanetSelect(sel) {
+      sel.innerHTML = '';
+      PLANETS.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function testStorage() {
+      try {
+        const k = '__grav_labs_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+      setSaveStatus(storageAvailable ? 'saved' : 'blocked', null, false);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function fmtNum(v, dec) {
+      if (!Number.isFinite(v)) return '';
+      if (Math.abs(v) > 0 && (Math.abs(v) < 0.001 || Math.abs(v) >= 1e5)) {
+        return v.toExponential(3);
+      }
+      return Number(v.toFixed(dec !== undefined ? dec : 3)).toString();
+    }
+
+    function sizeCanvasHiDPI(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(120, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    /* ============================================================
+       2. PLANET BACKGROUND RENDERER (10 SOLAR SYSTEM LOCATIONS)
+       ============================================================ */
+    function drawStars(ctx, w, h) {
+      STARS.forEach((s) => {
+        ctx.fillStyle = `rgba(255,255,255,${s.a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawPlanetBackground(ctx, w, h, planetId, benchY) {
+      ctx.save();
+      const skyH = benchY;
+
+      if (planetId === 'earth') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#38bdf8');
+        g.addColorStop(0.65, '#bae6fd');
+        g.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        [[0.22, 0.20, 42], [0.58, 0.14, 52], [0.82, 0.24, 38]].forEach(([fx, fy, r]) => {
+          const cx = w * fx, cy = skyH * fy;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.55, 0, Math.PI * 2);
+          ctx.arc(cx + r * 0.45, cy - 6, r * 0.45, 0, Math.PI * 2);
+          ctx.arc(cx - r * 0.42, cy + 2, r * 0.40, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.quadraticCurveTo(w * 0.25, skyH - 65, w * 0.52, skyH - 22);
+        ctx.quadraticCurveTo(w * 0.78, skyH - 72, w, skyH - 18);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.quadraticCurveTo(w * 0.35, skyH - 35, w * 0.70, skyH - 12);
+        ctx.quadraticCurveTo(w * 0.88, skyH - 32, w, skyH - 8);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+
+      } else if (planetId === 'moon') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#020617');
+        g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+        drawStars(ctx, w, skyH);
+
+        const ex = w * 0.26, ey = skyH * 0.22, er = 24;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(ex, ey, er, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#070e1d';
+        ctx.beginPath();
+        ctx.arc(ex + 9, ey - 4, er * 0.92, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.quadraticCurveTo(w * 0.28, skyH - 52, w * 0.62, skyH - 28);
+        ctx.quadraticCurveTo(w * 0.85, skyH - 48, w, skyH - 20);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        [[0.22, 18, 22, 6], [0.58, 12, 30, 8], [0.82, 16, 18, 5]].forEach(([fx, dy, rx, ry]) => {
+          ctx.beginPath();
+          ctx.ellipse(w * fx, skyH - dy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+      } else if (planetId === 'mercury') {
+        ctx.fillStyle = '#030712';
+        ctx.fillRect(0, 0, w, skyH);
+        drawStars(ctx, w, skyH);
+
+        const sx = w * 0.78, sy = skyH * 0.22;
+        const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 85);
+        sg.addColorStop(0, '#ffffff');
+        sg.addColorStop(0.25, '#fef08a');
+        sg.addColorStop(0.6, 'rgba(251, 191, 36, 0.28)');
+        sg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 85, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#57534e';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.lineTo(0, skyH - 36);
+        ctx.lineTo(w * 0.22, skyH - 56);
+        ctx.lineTo(w * 0.45, skyH - 28);
+        ctx.lineTo(w * 0.72, skyH - 52);
+        ctx.lineTo(w, skyH - 32);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#44403c';
+        [[0.18, 14, 24, 7], [0.48, 10, 32, 7], [0.76, 18, 26, 7]].forEach(([fx, dy, rx, ry]) => {
+          ctx.beginPath();
+          ctx.ellipse(w * fx, skyH - dy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+      } else if (planetId === 'venus') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#b45309');
+        g.addColorStop(0.55, '#f59e0b');
+        g.addColorStop(1, '#fde68a');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.28)';
+        for (let i = 0; i < 6; i++) {
+          const y = skyH * (0.12 + i * 0.14);
+          ctx.beginPath();
+          ctx.ellipse(w * (0.2 + (i % 3) * 0.3), y, w * 0.35, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.quadraticCurveTo(w * 0.5, skyH - 38, w, skyH - 14);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+
+      } else if (planetId === 'mars') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#9a3412');
+        g.addColorStop(0.55, '#ea580c');
+        g.addColorStop(1, '#fdba74');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+
+        ctx.fillStyle = '#9a3412';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.lineTo(w * 0.08, skyH - 58);
+        ctx.lineTo(w * 0.24, skyH - 58);
+        ctx.lineTo(w * 0.30, skyH - 22);
+        ctx.lineTo(w * 0.65, skyH - 25);
+        ctx.lineTo(w * 0.72, skyH - 68);
+        ctx.lineTo(w * 0.88, skyH - 68);
+        ctx.lineTo(w * 0.95, skyH - 22);
+        ctx.lineTo(w, skyH - 22);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+
+      } else if (planetId === 'jupiter') {
+        const bands = ['#92400e', '#d97706', '#fef3c7', '#b45309', '#fde68a', '#9a3412', '#f59e0b', '#78350f'];
+        const bh = skyH / bands.length;
+        bands.forEach((col, i) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(0, i * bh, w, bh + 1);
+        });
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.26, skyH * 0.62, 54, 22, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+      } else if (planetId === 'saturn') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#78716c');
+        g.addColorStop(0.45, '#d6b46c');
+        g.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+
+        ctx.save();
+        ctx.translate(w * 0.5, skyH * 1.15);
+        ctx.rotate(-0.18);
+        [1.08, 0.98, 0.86].forEach((scale, idx) => {
+          ctx.strokeStyle = idx === 1 ? 'rgba(254, 243, 199, 0.42)' : 'rgba(217, 179, 108, 0.34)';
+          ctx.lineWidth = idx === 1 ? 18 : 12;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, w * 0.72 * scale, skyH * 0.82 * scale, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+      } else if (planetId === 'uranus') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#0e7490');
+        g.addColorStop(0.55, '#67e8f9');
+        g.addColorStop(1, '#cffafe');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fillRect(0, skyH * 0.25, w, 18);
+        ctx.fillRect(0, skyH * 0.58, w, 24);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.82, skyH * 0.5, w * 0.22, skyH * 0.75, 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+
+      } else if (planetId === 'neptune') {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#1e3a8a');
+        g.addColorStop(0.55, '#2563eb');
+        g.addColorStop(1, '#3b82f6');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+        [[0.15, 0.22, 130], [0.60, 0.34, 170], [0.35, 0.62, 140], [0.78, 0.52, 110]].forEach(([fx, fy, len]) => {
+          ctx.beginPath();
+          ctx.roundRect(w * fx, skyH * fy, len, 7, 4);
+          ctx.fill();
+        });
+
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, skyH);
+        g.addColorStop(0, '#020617');
+        g.addColorStop(1, '#1e293b');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, skyH);
+        drawStars(ctx, w, skyH);
+
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.arc(w * 0.80, skyH * 0.20, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(0, skyH);
+        ctx.lineTo(w * 0.14, skyH - 55);
+        ctx.lineTo(w * 0.28, skyH - 22);
+        ctx.lineTo(w * 0.46, skyH - 64);
+        ctx.lineTo(w * 0.64, skyH - 26);
+        ctx.lineTo(w * 0.82, skyH - 52);
+        ctx.lineTo(w, skyH - 18);
+        ctx.lineTo(w, skyH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawLabBench(ctx, w, h, benchY) {
+      ctx.save();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, benchY, w, 14);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(0, benchY + 14, w, h - benchY - 14);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, benchY);
+      ctx.lineTo(w, benchY);
+      ctx.moveTo(0, benchY + 14);
+      ctx.lineTo(w, benchY + 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRulerGripAndBadge(ctx, rX, rTop, rW, rH, touched) {
+      ctx.fillStyle = 'rgba(180, 83, 9, 0.35)';
+      ctx.fillRect(rX + 8, rTop + 3, rW - 16, 3);
+      ctx.fillRect(rX + 8, rTop + rH - 6, rW - 16, 3);
+
+      if (!touched) {
+        const bx = rX + rW + 8;
+        const by = rTop + 26;
+        ctx.save();
+        ctx.fillStyle = '#0f243e';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, 78, 22, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#0f243e';
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 7);
+        ctx.lineTo(bx - 6, by + 11);
+        ctx.lineTo(bx, by + 15);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Drag ruler', bx + 39, by + 11);
+        ctx.restore();
+      }
+    }
+
+    /* ============================================================
+       3. MODALS (CHEAT SHEET & PASTE DATA)
+       ============================================================ */
+    const cheatModal = document.getElementById('cheatSheetModal');
+    const openCheat = () => { cheatModal.classList.remove('hidden'); cheatModal.classList.add('flex'); };
+    const closeCheat = () => { cheatModal.classList.add('hidden'); cheatModal.classList.remove('flex'); };
+    document.getElementById('openCheatSheetBtn').addEventListener('click', openCheat);
+    document.getElementById('closeCheatSheetBtn').addEventListener('click', closeCheat);
+    cheatModal.addEventListener('click', (e) => { if (e.target === cheatModal) closeCheat(); });
+
+    const pasteModal = document.getElementById('pasteModal');
+    const pasteTextarea = document.getElementById('pasteTextarea');
+    let activePasteTargetStudio = null;
+    function openPasteModal(studio) {
+      activePasteTargetStudio = studio;
+      pasteTextarea.value = '';
+      pasteModal.classList.remove('hidden');
+      pasteModal.classList.add('flex');
+      setTimeout(() => pasteTextarea.focus(), 40);
+    }
+    function closePasteModal() {
+      pasteModal.classList.add('hidden');
+      pasteModal.classList.remove('flex');
+      activePasteTargetStudio = null;
+    }
+    document.getElementById('closePasteModalBtn').addEventListener('click', closePasteModal);
+    document.getElementById('cancelPasteBtn').addEventListener('click', closePasteModal);
+    pasteModal.addEventListener('click', (e) => { if (e.target === pasteModal) closePasteModal(); });
+    document.getElementById('confirmPasteBtn').addEventListener('click', () => {
+      if (activePasteTargetStudio && pasteTextarea.value.trim()) {
+        activePasteTargetStudio.importDelimitedText(pasteTextarea.value);
+      }
+      closePasteModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeCheat(); closePasteModal(); }
+    });
+
+    /* ============================================================
+       4. INTERACTIVE CANVAS 2D GRAPH ENGINE
+       ============================================================ */
+    function computeRegression(pts, fitType) {
+      if (!pts || pts.length < 2 || fitType === 'none') return null;
+      const n = pts.length;
+      const sxMax = Math.max(...pts.map((p) => Math.abs(p.x)), 1e-12);
+      const syMax = Math.max(...pts.map((p) => Math.abs(p.y)), 1e-12);
+      const nx = pts.map((p) => p.x / sxMax);
+      const ny = pts.map((p) => p.y / syMax);
+
+      if (fitType === 'proportional') {
+        let sxx = 0, sxy = 0, sy = 0;
+        for (let i = 0; i < n; i++) {
+          sxx += nx[i] * nx[i];
+          sxy += nx[i] * ny[i];
+          sy += ny[i];
+        }
+        if (Math.abs(sxx) < 1e-18) return null;
+        const mn = sxy / sxx;
+        const m = mn * (syMax / sxMax);
+        const meanY = sy / n;
+        let ssRes = 0, ssTot = 0;
+        for (let i = 0; i < n; i++) {
+          ssRes += (ny[i] - mn * nx[i]) ** 2;
+          ssTot += (ny[i] - meanY) ** 2;
+        }
+        const r2 = ssTot > 1e-18 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+        return { type: 'proportional', m, b: 0, r2 };
+      }
+
+      let sx = 0, sy = 0;
+      for (let i = 0; i < n; i++) { sx += nx[i]; sy += ny[i]; }
+      const mx = sx / n, my = sy / n;
+      let sxx = 0, sxy = 0, syy = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = nx[i] - mx;
+        const dy = ny[i] - my;
+        sxx += dx * dx;
+        sxy += dx * dy;
+        syy += dy * dy;
+      }
+      if (Math.abs(sxx) < 1e-18) return null;
+      const mn = sxy / sxx;
+      const bn = my - mn * mx;
+      const m = mn * (syMax / sxMax);
+      const b = bn * syMax;
+      let ssRes = 0;
+      for (let i = 0; i < n; i++) {
+        ssRes += (ny[i] - (mn * nx[i] + bn)) ** 2;
+      }
+      const r2 = syy > 1e-18 ? Math.max(0, 1 - ssRes / syy) : 1;
+      return { type: 'linear', m, b, r2 };
+    }
+
+    function niceTicks(minV, maxV, count) {
+      if (!Number.isFinite(minV) || !Number.isFinite(maxV) || maxV <= minV) return [0, 1, 2, 3, 4, 5];
+      const range = maxV - minV;
+      const roughStep = range / Math.max(2, count);
+      const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+      const norm = roughStep / mag;
+      let step = mag;
+      if (norm > 5) step = 10 * mag;
+      else if (norm > 2) step = 5 * mag;
+      else if (norm > 1) step = 2 * mag;
+      const start = Math.ceil(minV / step) * step;
+      const ticks = [];
+      for (let v = start; v <= maxV + step * 0.001; v += step) {
+        ticks.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+        if (ticks.length > 15) break;
+      }
+      return ticks;
+    }
+
+    class InteractiveGraph {
+      constructor(canvas, fitSelectEl, zeroOriginEl, onStateChange) {
+        this.canvas = canvas;
+        this.fitSelectEl = fitSelectEl;
+        this.zeroOriginEl = zeroOriginEl;
+        this.onStateChange = onStateChange;
+        this.series = [];
+        this.xLabel = 'Horizontal (X)';
+        this.yLabel = 'Vertical (Y)';
+        this.fitType = 'none';
+        this.zeroOrigin = true;
+        this.closeBoxRect = null;
+        this.hoverPt = null;
+        this.selRange = null;
+        this.draggingSel = false;
+        this.dragStartPx = null;
+        this.dragCurPx = null;
+        this._bounds = null;
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          const r = this.canvas.getBoundingClientRect();
+          const mx = e.clientX - r.left;
+          const my = e.clientY - r.top;
+          if (this.closeBoxRect) {
+            const b = this.closeBoxRect;
+            if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+              this.fitType = 'none';
+              if (this.fitSelectEl) this.fitSelectEl.value = 'none';
+              if (this.onStateChange) this.onStateChange();
+              this.render();
+              return;
+            }
+          }
+          if (this._bounds && mx >= this._bounds.padL && mx <= this._bounds.padL + this._bounds.pw) {
+            this.draggingSel = true;
+            this.dragStartPx = mx;
+            this.dragCurPx = mx;
+            this.canvas.setPointerCapture(e.pointerId);
+          }
+        });
+
+        this.canvas.addEventListener('pointermove', (e) => {
+          const r = this.canvas.getBoundingClientRect();
+          const mx = e.clientX - r.left;
+          const my = e.clientY - r.top;
+          if (this.draggingSel) {
+            this.dragCurPx = mx;
+            this.render();
+            return;
+          }
+          this.updateHover(mx, my);
+        });
+
+        this.canvas.addEventListener('pointerup', () => {
+          if (!this.draggingSel) return;
+          this.draggingSel = false;
+          if (this._bounds && Math.abs(this.dragCurPx - this.dragStartPx) > 8) {
+            const x1 = this.pxToDataX(Math.min(this.dragStartPx, this.dragCurPx));
+            const x2 = this.pxToDataX(Math.max(this.dragStartPx, this.dragCurPx));
+            this.selRange = [x1, x2];
+          } else {
+            this.selRange = null;
+          }
+          this.render();
+        });
+
+        this.canvas.addEventListener('pointerleave', () => {
+          if (!this.draggingSel) {
+            this.hoverPt = null;
+            this.render();
+          }
+        });
+      }
+
+      pxToDataX(px) {
+        const b = this._bounds;
+        return b.minX + ((px - b.padL) / b.pw) * (b.maxX - b.minX);
+      }
+
+      updateHover(mx, my) {
+        if (!this._bounds) return;
+        let best = null, bestD = 14;
+        this.series.forEach((s) => {
+          s.points.forEach((p) => {
+            const px = this._bounds.toPxX(p.x);
+            const py = this._bounds.toPxY(p.y);
+            const d = Math.hypot(mx - px, my - py);
+            if (d < bestD) { bestD = d; best = { x: p.x, y: p.y, px, py, color: s.color, name: s.name }; }
+          });
+        });
+        const changed = (best === null) !== (this.hoverPt === null) || (best && this.hoverPt && (best.x !== this.hoverPt.x || best.y !== this.hoverPt.y));
+        this.hoverPt = best;
+        if (changed) this.render();
+      }
+
+      setData(series, xLabel, yLabel) {
+        this.series = series;
+        this.xLabel = xLabel || 'Horizontal (X)';
+        this.yLabel = yLabel || 'Vertical (Y)';
+        this.render();
+      }
+
+      setFitType(t) { this.fitType = t || 'none'; this.render(); }
+      setZeroOrigin(z) { this.zeroOrigin = !!z; this.render(); }
+
+      render() {
+        const { ctx, w, h } = sizeCanvasHiDPI(this.canvas);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 58, padR = 20, padT = 20, padB = 44;
+        const pw = Math.max(40, w - padL - padR);
+        const ph = Math.max(40, h - padT - padB);
+
+        const allPts = [];
+        this.series.forEach((s) => s.points.forEach((p) => allPts.push(p)));
+
+        let minX = 0, maxX = 10, minY = 0, maxY = 10;
+        if (allPts.length > 0) {
+          minX = Math.min(...allPts.map((p) => p.x));
+          maxX = Math.max(...allPts.map((p) => p.x));
+          minY = Math.min(...allPts.map((p) => p.y));
+          maxY = Math.max(...allPts.map((p) => p.y));
+          if (this.zeroOrigin) {
+            minX = Math.min(0, minX);
+            minY = Math.min(0, minY);
+          }
+          const dx = maxX - minX || Math.abs(maxX) * 0.2 || 1;
+          const dy = maxY - minY || Math.abs(maxY) * 0.2 || 1;
+          maxX += dx * 0.1;
+          maxY += dy * 0.12;
+          if (!this.zeroOrigin) {
+            minX -= dx * 0.08;
+            minY -= dy * 0.08;
+          }
+        }
+
+        const toPxX = (x) => padL + ((x - minX) / (maxX - minX)) * pw;
+        const toPxY = (y) => padT + ph - ((y - minY) / (maxY - minY)) * ph;
+        this._bounds = { padL, padT, pw, ph, minX, maxX, minY, maxY, toPxX, toPxY };
+
+        if (this.draggingSel && Math.abs(this.dragCurPx - this.dragStartPx) > 4) {
+          const sx = Math.max(padL, Math.min(this.dragStartPx, this.dragCurPx));
+          const ex = Math.min(padL + pw, Math.max(this.dragStartPx, this.dragCurPx));
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+          ctx.fillRect(sx, padT, ex - sx, ph);
+        } else if (this.selRange) {
+          const sx = Math.max(padL, toPxX(this.selRange[0]));
+          const ex = Math.min(padL + pw, toPxX(this.selRange[1]));
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
+          ctx.fillRect(sx, padT, Math.max(0, ex - sx), ph);
+        }
+
+        const xTicks = niceTicks(minX, maxX, 6);
+        const yTicks = niceTicks(minY, maxY, 5);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillStyle = '#475569';
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        xTicks.forEach((t) => {
+          const px = toPxX(t);
+          if (px < padL - 2 || px > padL + pw + 2) return;
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + ph);
+          ctx.stroke();
+          ctx.fillText(fmtNum(t, 2), px, padT + ph + 6);
+        });
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        yTicks.forEach((t) => {
+          const py = toPxY(t);
+          if (py < padT - 2 || py > padT + ph + 2) return;
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + pw, py);
+          ctx.stroke();
+          ctx.fillText(fmtNum(t, 2), padL - 7, py);
+        });
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + ph);
+        ctx.lineTo(padL + pw, padT + ph);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(this.xLabel, padL + pw / 2, h - 5);
+
+        ctx.save();
+        ctx.translate(14, padT + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(this.yLabel, 0, 0);
+        ctx.restore();
+
+        if (allPts.length === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Enter data in the table to plot points', padL + pw / 2, padT + ph / 2);
+          this.closeBoxRect = null;
+          ctx.restore();
+          return;
+        }
+
+        const fits = [];
+        this.series.forEach((s) => {
+          if (s.points.length === 0) return;
+          const fitPts = this.selRange
+            ? s.points.filter((p) => p.x >= this.selRange[0] && p.x <= this.selRange[1])
+            : s.points;
+          const fit = computeRegression(fitPts, this.fitType);
+          if (fit) {
+            fits.push({ name: s.name, color: s.color, fit });
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(padL, padT, pw, ph);
+            ctx.clip();
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toPxX(minX), toPxY(fit.m * minX + fit.b));
+            ctx.lineTo(toPxX(maxX), toPxY(fit.m * maxX + fit.b));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          s.points.forEach((p) => {
+            const px = toPxX(p.x);
+            const py = toPxY(p.y);
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          });
+        });
+
+        if (this.series.length > 1) {
+          let lx = padL + 10;
+          const ly = padT + 10;
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          this.series.forEach((s) => {
+            if (s.points.length === 0) return;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(lx + 4, ly, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(s.name, lx + 12, ly);
+            lx += ctx.measureText(s.name).width + 24;
+          });
+        }
+
+        this.closeBoxRect = null;
+        if (fits.length > 0) {
+          const primary = fits[0].fit;
+          const cardW = 198;
+          const cardH = fits.length > 1 ? 30 + fits.length * 16 : 64;
+          const cx = padL + pw - cardW - 8;
+          const cy = padT + 8;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(cx, cy, cardW, cardH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          const bx = cx + cardW - 20, by = cy + 4, bw = 16, bh = 16;
+          this.closeBoxRect = { x: bx, y: by, w: bw, h: bh };
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('×', bx + bw / 2, by + bh / 2);
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#0f243e';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText(primary.type === 'proportional' ? 'Proportional (y = mx)' : 'Linear (y = mx + b)', cx + 8, cy + 6);
+
+          ctx.font = '11px monospace';
+          if (fits.length === 1) {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(`m = ${fmtNum(primary.m, 4)}`, cx + 8, cy + 22);
+            if (primary.type === 'linear') {
+              ctx.fillText(`b = ${fmtNum(primary.b, 4)}`, cx + 8, cy + 36);
+              ctx.fillText(`R² = ${primary.r2.toFixed(4)}`, cx + 8, cy + 50);
+            } else {
+              ctx.fillText(`R² = ${primary.r2.toFixed(4)}`, cx + 8, cy + 36);
+            }
+          } else {
+            fits.forEach((item, idx) => {
+              ctx.fillStyle = item.color;
+              ctx.fillText(`${item.name.slice(0, 8)}: m=${fmtNum(item.fit.m, 3)}`, cx + 8, cy + 24 + idx * 15);
+            });
+          }
+        }
+
+        if (this.hoverPt) {
+          const hp = this.hoverPt;
+          ctx.strokeStyle = '#0f243e';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hp.px, hp.py, 7, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const lbl = `(${fmtNum(hp.x, 3)}, ${fmtNum(hp.y, 3)})`;
+          ctx.font = 'bold 11px monospace';
+          const tw = ctx.measureText(lbl).width + 12;
+          const tx = Math.min(padL + pw - tw - 4, Math.max(padL + 4, hp.px - tw / 2));
+          const ty = Math.max(padT + 4, hp.py - 28);
+          ctx.fillStyle = '#0f243e';
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, 20, 4);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, tx + tw / 2, ty + 10);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* ============================================================
+       5. REUSABLE GRAPHING & LINEARIZATION STUDIO
+       ============================================================ */
+    function applyAxisTransform(val, op) {
+      if (!Number.isFinite(val)) return NaN;
+      if (op === 'sq') return val * val;
+      if (op === 'sqrt') return val >= 0 ? Math.sqrt(val) : NaN;
+      if (op === 'inv') return Math.abs(val) > 1e-12 ? 1 / val : NaN;
+      return val;
+    }
+
+    function formatTransformedLabel(baseName, baseUnit, op1, op2, fallbackAxis) {
+      const name = baseName || fallbackAxis;
+      const wrap = (s, op) => {
+        if (op === 'sq') return `(${s})²`;
+        if (op === 'sqrt') return `√(${s})`;
+        if (op === 'inv') return `1/(${s})`;
+        return s;
+      };
+      let n = name;
+      let u = baseUnit || '';
+      if (op1 && op1 !== 'orig') {
+        n = wrap(n, op1);
+        if (u) u = wrap(u, op1);
+      }
+      if (op2 && op2 !== 'orig') {
+        n = wrap(n, op2);
+        if (u) u = wrap(u, op2);
+      }
+      return u ? `${n} (${u})` : n;
+    }
+
+    class GraphingStudio {
+      constructor(hostEl, prefix, title, onChange) {
+        this.hostEl = hostEl;
+        this.p = prefix;
+        this.title = title;
+        this.onChange = onChange;
+        this.datasets = [this.createEmptyDataset('Data Set 1', SERIES_COLORS[0])];
+        this.activeIdx = 0;
+        this.plotAll = false;
+        this.mod1 = { x: 'orig', y: 'orig' };
+        this.mod2 = { x: 'orig', y: 'orig' };
+
+        this.buildDOM();
+        this.bindEvents();
+        this.syncUIFromDataset();
+      }
+
+      createEmptyDataset(name, color, copyMeta) {
+        return {
+          name,
+          color,
+          xName: copyMeta ? copyMeta.xName : '',
+          xUnit: copyMeta ? copyMeta.xUnit : '',
+          yName: copyMeta ? copyMeta.yName : '',
+          yUnit: copyMeta ? copyMeta.yUnit : '',
+          rows: Array.from({ length: 6 }, () => ({ x: '', y: '' }))
+        };
+      }
+
+      get ds() { return this.datasets[this.activeIdx]; }
+      el(id) { return document.getElementById(`${this.p}_${id}`); }
+
+      buildDOM() {
+        const p = this.p;
+        const modBtns = (stage, axis) => ['orig', 'sq', 'sqrt', 'inv'].map((op) => {
+          const labels = { orig: 'Orig', sq: '²', sqrt: '√', inv: '1/' };
+          return `<button type="button" class="mod-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${op === 'orig' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}" data-stage="${stage}" data-axis="${axis}" data-op="${op}">${labels[op]}</button>`;
+        }).join('');
+
+        this.hostEl.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#0f243e] text-white flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold">Graphing &amp; Linearization Studio — ${this.title}</h3>
+                <p class="text-[11px] text-slate-300">Enter simulation or real-lab measurements, linearize if necessary, and construct your mathematical model.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="${p}_dsSwatch" class="w-3.5 h-3.5 rounded-full border border-white/70 shrink-0" style="background:#2563eb;"></span>
+                <select id="${p}_dsSelect" class="rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 focus:outline-none"></select>
+                <button id="${p}_renameBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">Rename</button>
+                <div id="${p}_renameWrap" class="hidden items-center gap-1">
+                  <input id="${p}_renameInput" type="text" class="w-28 rounded px-2 py-1 text-xs text-slate-900" />
+                  <button id="${p}_renameSave" type="button" class="px-2 py-1 rounded bg-emerald-500 text-white text-xs font-bold">Save</button>
+                  <button id="${p}_renameCancel" type="button" class="px-2 py-1 rounded bg-slate-600 text-white text-xs">Cancel</button>
+                </div>
+                <button id="${p}_newDsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold transition">+ New Data Set</button>
+                <button id="${p}_delDsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition">Delete</button>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-6">
+              <!-- SECTION 1: RAW DATA & GRAPH -->
+              <div class="space-y-4">
+                <div class="border-b border-slate-200 pb-2">
+                  <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">1. Raw Data &amp; Graph</h4>
+                </div>
+
+                <!-- Generic Blank Two-Field Axis Headers -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="col-span-2 text-[11px] font-bold uppercase text-slate-500">Horizontal Axis (X)</div>
+                    <input id="${p}_xName" type="text" value="" placeholder="Name of Variable" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                    <input id="${p}_xUnit" type="text" value="" placeholder="Unit" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="col-span-2 text-[11px] font-bold uppercase text-slate-500">Vertical Axis (Y)</div>
+                    <input id="${p}_yName" type="text" value="" placeholder="Name of Variable" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                    <input id="${p}_yUnit" type="text" value="" placeholder="Unit" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div id="${p}_tableDropZone" class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col justify-between gap-3 transition">
+                    <div class="overflow-x-auto max-h-72 overflow-y-auto">
+                      <table class="w-full text-xs border-collapse">
+                        <thead class="sticky top-0 bg-slate-200 text-slate-700">
+                          <tr>
+                            <th class="p-1.5 text-center w-8">#</th>
+                            <th id="${p}_thX" class="p-1.5 text-left">Horizontal (X)</th>
+                            <th id="${p}_thY" class="p-1.5 text-left">Vertical (Y)</th>
+                            <th class="p-1.5 w-8"></th>
+                          </tr>
+                        </thead>
+                        <tbody id="${p}_rawTbody" class="bg-white divide-y divide-slate-200"></tbody>
+                      </table>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200">
+                      <button id="${p}_addRowBtn" type="button" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Add Row</button>
+                      <button id="${p}_pasteBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold">Paste Data</button>
+                      <button id="${p}_importCsvBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold">Import CSV / TXT</button>
+                      <input id="${p}_csvFileInput" type="file" accept=".csv,.tsv,.txt" class="hidden" />
+                      <div class="flex items-center gap-1.5 ml-auto">
+                        <button id="${p}_switchAxesBtn" type="button" class="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold transition" title="Swap Horizontal (X) and Vertical (Y) axes">⇄ Switch Axes</button>
+                        <button id="${p}_clearTableBtn" type="button" class="px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">Clear Table</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-7 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <select id="${p}_rawFitSelect" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                          <option value="none">None (No Curve Fit)</option>
+                          <option value="linear">Linear (y = mx + b)</option>
+                          <option value="proportional">Proportional (y = mx)</option>
+                        </select>
+                        <button id="${p}_plotAllBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-200 text-slate-800 hover:bg-slate-300 transition">
+                          Plot All Data Sets: OFF
+                        </button>
+                      </div>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="${p}_rawZeroOrigin" type="checkbox" checked class="rounded text-blue-600" />
+                        Include (0,0)
+                      </label>
+                    </div>
+                    <div class="graph-canvas-wrap">
+                      <canvas id="${p}_rawCanvas"></canvas>
+                    </div>
+                    <div class="text-[11px] text-slate-400">Tip: Drag horizontally across the graph to fit a subset of points; click once to clear selection.</div>
+                  </div>
+                </div>
+
+                <!-- Step 1 Modify Axes -->
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs font-bold text-blue-950">Step 1 — Modify Axes to Linearize:</div>
+                  <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-slate-700">Modify Horizontal (X) Axis:</span>
+                      ${modBtns(1, 'x')}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-slate-700">Modify Vertical (Y) Axis:</span>
+                      ${modBtns(1, 'y')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 2: MODIFIED DATA -->
+              <div id="${p}_mod1Section" class="hidden space-y-4 pt-3 border-t-2 border-slate-200">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-indigo-900">2. Modified Data</h4>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 overflow-x-auto max-h-72 overflow-y-auto">
+                    <table class="w-full text-xs border-collapse">
+                      <thead class="sticky top-0 bg-indigo-100 text-indigo-900">
+                        <tr>
+                          <th class="p-1.5 text-center w-8">#</th>
+                          <th id="${p}_mod1ThX" class="p-1.5 text-left">X₁</th>
+                          <th id="${p}_mod1ThY" class="p-1.5 text-left">Y₁</th>
+                        </tr>
+                      </thead>
+                      <tbody id="${p}_mod1Tbody" class="bg-white divide-y divide-slate-200 font-mono"></tbody>
+                    </table>
+                  </div>
+                  <div class="lg:col-span-7 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                      <select id="${p}_mod1FitSelect" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                        <option value="none">None (No Curve Fit)</option>
+                        <option value="linear">Linear (y = mx + b)</option>
+                        <option value="proportional">Proportional (y = mx)</option>
+                      </select>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="${p}_mod1ZeroOrigin" type="checkbox" checked class="rounded text-blue-600" />
+                        Include (0,0)
+                      </label>
+                    </div>
+                    <div class="graph-canvas-wrap">
+                      <canvas id="${p}_mod1Canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs font-bold text-indigo-950">Step 2 — Modify Modified Data Axes (if still curved):</div>
+                  <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-slate-700">Modify Horizontal (X₁):</span>
+                      ${modBtns(2, 'x')}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-slate-700">Modify Vertical (Y₁):</span>
+                      ${modBtns(2, 'y')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 3: LINEARIZED DATA -->
+              <div id="${p}_mod2Section" class="hidden space-y-4 pt-3 border-t-2 border-slate-200">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-900">3. Linearized Data</h4>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 overflow-x-auto max-h-72 overflow-y-auto">
+                    <table class="w-full text-xs border-collapse">
+                      <thead class="sticky top-0 bg-emerald-100 text-emerald-900">
+                        <tr>
+                          <th class="p-1.5 text-center w-8">#</th>
+                          <th id="${p}_mod2ThX" class="p-1.5 text-left">X₂</th>
+                          <th id="${p}_mod2ThY" class="p-1.5 text-left">Y₂</th>
+                        </tr>
+                      </thead>
+                      <tbody id="${p}_mod2Tbody" class="bg-white divide-y divide-slate-200 font-mono"></tbody>
+                    </table>
+                  </div>
+                  <div class="lg:col-span-7 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                      <select id="${p}_mod2FitSelect" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                        <option value="none">None (No Curve Fit)</option>
+                        <option value="linear">Linear (y = mx + b)</option>
+                        <option value="proportional">Proportional (y = mx)</option>
+                      </select>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="${p}_mod2ZeroOrigin" type="checkbox" checked class="rounded text-blue-600" />
+                        Include (0,0)
+                      </label>
+                    </div>
+                    <div class="graph-canvas-wrap">
+                      <canvas id="${p}_mod2Canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 4: MATHEMATICAL MODEL BUILDER (Manual Entry, NO Auto-Fill) -->
+              <div class="pt-3 border-t-2 border-slate-200 space-y-3">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">4. Mathematical Model Builder</h4>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Y-Axis Variable</label>
+                      <input id="${p}_mYVar" type="text" value="" placeholder="e.g., h or T²" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">X-Axis Variable</label>
+                      <input id="${p}_mXVar" type="text" value="" placeholder="e.g., t² or L" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Slope (m)</label>
+                      <input id="${p}_mSlope" type="text" value="" placeholder="e.g., 4.90" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Slope Unit</label>
+                      <input id="${p}_mSlopeUnit" type="text" value="" placeholder="e.g., m/s²" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Y-Intercept (b)</label>
+                      <input id="${p}_mInt" type="text" value="" placeholder="e.g., 0.01" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Intercept Unit</label>
+                      <input id="${p}_mIntUnit" type="text" value="" placeholder="e.g., m" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
+                    </div>
+                  </div>
+
+                  <div class="bg-[#0f243e] text-white rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Formatted Mathematical Model</div>
+                      <div id="${p}_eqPreview" class="text-base sm:text-lg font-mono font-bold text-sky-300 break-words">[Y variable] = [m] · [X variable] + [b]</div>
+                      <div id="${p}_fivePctNote" class="text-xs text-slate-300"></div>
+                    </div>
+                    <div class="flex flex-col items-start md:items-end gap-2.5 shrink-0">
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-100 cursor-pointer">
+                        <input id="${p}_fivePctCheck" type="checkbox" checked class="rounded text-blue-500" />
+                        Apply 5% Rule
+                      </label>
+                      <button id="${p}_copyEqBtn" type="button" class="px-4 py-2 rounded-lg bg-[#059669] hover:bg-emerald-600 text-white font-bold text-xs shadow transition">
+                        Copy Equation
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const notify = () => { if (this.onChange) this.onChange(); };
+        this.rawGraph = new InteractiveGraph(this.el('rawCanvas'), this.el('rawFitSelect'), this.el('rawZeroOrigin'), notify);
+        this.mod1Graph = new InteractiveGraph(this.el('mod1Canvas'), this.el('mod1FitSelect'), this.el('mod1ZeroOrigin'), notify);
+        this.mod2Graph = new InteractiveGraph(this.el('mod2Canvas'), this.el('mod2FitSelect'), this.el('mod2ZeroOrigin'), notify);
+      }
+
+      bindEvents() {
+        const notify = () => { if (this.onChange) this.onChange(); };
+
+        this.el('dsSelect').addEventListener('change', (e) => {
+          this.activeIdx = Number(e.target.value) || 0;
+          this.syncUIFromDataset();
+          notify();
+        });
+
+        this.el('renameBtn').addEventListener('click', () => {
+          this.el('renameInput').value = this.ds.name;
+          this.el('renameBtn').classList.add('hidden');
+          this.el('renameWrap').classList.remove('hidden');
+          this.el('renameWrap').classList.add('flex');
+          this.el('renameInput').focus();
+        });
+        const closeRename = () => {
+          this.el('renameWrap').classList.add('hidden');
+          this.el('renameWrap').classList.remove('flex');
+          this.el('renameBtn').classList.remove('hidden');
+        };
+        this.el('renameSave').addEventListener('click', () => {
+          const v = this.el('renameInput').value.trim();
+          if (v) this.ds.name = v;
+          closeRename();
+          this.refreshDatasetDropdown();
+          this.updateAllGraphs();
+          notify();
+        });
+        this.el('renameCancel').addEventListener('click', closeRename);
+
+        this.el('newDsBtn').addEventListener('click', () => {
+          const idx = this.datasets.length + 1;
+          const color = SERIES_COLORS[(idx - 1) % SERIES_COLORS.length];
+          this.datasets.push(this.createEmptyDataset(`Data Set ${idx}`, color, this.ds));
+          this.activeIdx = this.datasets.length - 1;
+          this.syncUIFromDataset();
+          notify();
+        });
+
+        this.el('delDsBtn').addEventListener('click', () => {
+          if (this.datasets.length <= 1) return;
+          this.datasets.splice(this.activeIdx, 1);
+          this.activeIdx = Math.max(0, this.activeIdx - 1);
+          this.syncUIFromDataset();
+          notify();
+        });
+
+        ['xName', 'xUnit', 'yName', 'yUnit'].forEach((k) => {
+          this.el(k).addEventListener('input', (e) => {
+            this.ds[k] = e.target.value;
+            this.updateHeadersAndGraphs();
+            notify();
+          });
+        });
+
+        this.el('addRowBtn').addEventListener('click', () => {
+          this.ds.rows.push({ x: '', y: '' });
+          this.renderRawTable();
+          notify();
+        });
+
+        this.el('switchAxesBtn').addEventListener('click', () => {
+          this.datasets.forEach((d) => {
+            const tn = d.xName; d.xName = d.yName; d.yName = tn;
+            const tu = d.xUnit; d.xUnit = d.yUnit; d.yUnit = tu;
+            d.rows.forEach((r) => { const tv = r.x; r.x = r.y; r.y = tv; });
+          });
+          this.syncUIFromDataset();
+          notify();
+          showToast('Switched X and Y axes');
+        });
+
+        this.el('clearTableBtn').addEventListener('click', () => {
+          this.ds.rows = Array.from({ length: 6 }, () => ({ x: '', y: '' }));
+          this.renderRawTable();
+          this.updateAllGraphs();
+          notify();
+        });
+
+        this.el('pasteBtn').addEventListener('click', () => openPasteModal(this));
+        this.el('importCsvBtn').addEventListener('click', () => this.el('csvFileInput').click());
+        this.el('csvFileInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            this.importDelimitedText(String(reader.result || ''));
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        const dropZone = this.el('tableDropZone');
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-active'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('drop-active');
+          const file = e.dataTransfer.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => this.importDelimitedText(String(reader.result || ''));
+          reader.readAsText(file);
+        });
+
+        this.el('plotAllBtn').addEventListener('click', () => {
+          this.plotAll = !this.plotAll;
+          this.updatePlotAllBtnUI();
+          this.updateAllGraphs();
+          notify();
+        });
+
+        this.el('rawFitSelect').addEventListener('change', (e) => { this.rawGraph.setFitType(e.target.value); notify(); });
+        this.el('rawZeroOrigin').addEventListener('change', (e) => { this.rawGraph.setZeroOrigin(e.target.checked); notify(); });
+        this.el('mod1FitSelect').addEventListener('change', (e) => { this.mod1Graph.setFitType(e.target.value); notify(); });
+        this.el('mod1ZeroOrigin').addEventListener('change', (e) => { this.mod1Graph.setZeroOrigin(e.target.checked); notify(); });
+        this.el('mod2FitSelect').addEventListener('change', (e) => { this.mod2Graph.setFitType(e.target.value); notify(); });
+        this.el('mod2ZeroOrigin').addEventListener('change', (e) => { this.mod2Graph.setZeroOrigin(e.target.checked); notify(); });
+
+        this.hostEl.querySelectorAll('.mod-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const stage = Number(btn.dataset.stage);
+            const axis = btn.dataset.axis;
+            const op = btn.dataset.op;
+            if (stage === 1) {
+              this.mod1[axis] = op;
+              if (this.mod1.x === 'orig' && this.mod1.y === 'orig') {
+                this.mod2 = { x: 'orig', y: 'orig' };
+              }
+            } else {
+              this.mod2[axis] = op;
+            }
+            this.updateModButtonsUI();
+            this.updateAllGraphs();
+            notify();
+          });
+        });
+
+        ['mYVar', 'mXVar', 'mSlope', 'mSlopeUnit', 'mInt', 'mIntUnit', 'fivePctCheck'].forEach((id) => {
+          this.el(id).addEventListener('input', () => { this.updateEquationPreview(); notify(); });
+          this.el(id).addEventListener('change', () => { this.updateEquationPreview(); notify(); });
+        });
+
+        this.el('copyEqBtn').addEventListener('click', () => {
+          copyTextToClipboard(this.el('eqPreview').textContent, 'Mathematical model copied!');
+        });
+      }
+
+      updatePlotAllBtnUI() {
+        const btn = this.el('plotAllBtn');
+        btn.textContent = `Plot All Data Sets: ${this.plotAll ? 'ON' : 'OFF'}`;
+        btn.className = this.plotAll
+          ? 'px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition'
+          : 'px-2.5 py-1 rounded-md text-xs font-bold bg-slate-200 text-slate-800 hover:bg-slate-300 transition';
+      }
+
+      refreshDatasetDropdown() {
+        const sel = this.el('dsSelect');
+        sel.innerHTML = '';
+        this.datasets.forEach((d, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = d.name;
+          if (i === this.activeIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        this.el('dsSwatch').style.background = this.ds.color;
+        this.el('delDsBtn').disabled = this.datasets.length <= 1;
+      }
+
+      syncUIFromDataset() {
+        this.refreshDatasetDropdown();
+        ['xName', 'xUnit', 'yName', 'yUnit'].forEach((k) => {
+          this.el(k).value = this.ds[k] || '';
+        });
+        this.updatePlotAllBtnUI();
+        this.renderRawTable();
+        this.updateModButtonsUI();
+        this.updateHeadersAndGraphs();
+      }
+
+      renderRawTable() {
+        const tbody = this.el('rawTbody');
+        tbody.innerHTML = '';
+        this.ds.rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-1 text-center text-slate-400 font-mono">${idx + 1}</td>
+            <td class="p-1"><input type="text" data-r="${idx}" data-c="x" value="${row.x}" class="raw-cell w-full px-1.5 py-1 border border-slate-200 rounded font-mono text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none" /></td>
+            <td class="p-1"><input type="text" data-r="${idx}" data-c="y" value="${row.y}" class="raw-cell w-full px-1.5 py-1 border border-slate-200 rounded font-mono text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none" /></td>
+            <td class="p-1 text-center"><button type="button" data-del="${idx}" class="text-slate-400 hover:text-rose-600 font-bold px-1">&times;</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.raw-cell').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const r = Number(e.target.dataset.r);
+            const c = e.target.dataset.c;
+            this.ds.rows[r][c] = e.target.value;
+            if (r === this.ds.rows.length - 1 && (this.ds.rows[r].x !== '' || this.ds.rows[r].y !== '')) {
+              this.ds.rows.push({ x: '', y: '' });
+              this.renderRawTable();
+              const next = tbody.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+              if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+            }
+            this.updateAllGraphs();
+            if (this.onChange) this.onChange();
+          });
+          inp.addEventListener('paste', (e) => {
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (text && (text.includes('\t') || text.includes('\n'))) {
+              e.preventDefault();
+              this.importDelimitedText(text);
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const r = Number(e.target.dataset.del);
+            if (this.ds.rows.length > 1) this.ds.rows.splice(r, 1);
+            else this.ds.rows[0] = { x: '', y: '' };
+            this.renderRawTable();
+            this.updateAllGraphs();
+            if (this.onChange) this.onChange();
+          });
+        });
+      }
+
+      importDelimitedText(text) {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        const splitLine = (l) => l.includes('\t') ? l.split('\t') : l.split(',');
+        let startIdx = 0;
+        const firstCols = splitLine(lines[0]).map((s) => s.trim());
+        if (firstCols.length >= 2 && isNaN(parseFloat(firstCols[0])) && isNaN(parseFloat(firstCols[1]))) {
+          const parseHdr = (h) => {
+            const m = h.match(/^([^\(\[]+)[\(\[]([^\)\]]+)[\)\]]/);
+            if (m) return { name: m[1].trim(), unit: m[2].trim() };
+            return { name: h.trim(), unit: '' };
+          };
+          const hx = parseHdr(firstCols[0]);
+          const hy = parseHdr(firstCols[1]);
+          if (hx.name) this.ds.xName = hx.name;
+          if (hx.unit) this.ds.xUnit = hx.unit;
+          if (hy.name) this.ds.yName = hy.name;
+          if (hy.unit) this.ds.yUnit = hy.unit;
+          startIdx = 1;
+        }
+        const parsed = [];
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = splitLine(lines[i]).map((s) => s.trim());
+          if (cols.length >= 2 && cols[0] !== '' && cols[1] !== '') {
+            parsed.push({ x: cols[0], y: cols[1] });
+          }
+        }
+        if (parsed.length) {
+          this.ds.rows = parsed.concat([{ x: '', y: '' }]);
+          this.syncUIFromDataset();
+          if (this.onChange) this.onChange();
+          showToast(`Imported ${parsed.length} data rows!`);
+        }
+      }
+
+      getValidPoints(dataset) {
+        const pts = [];
+        dataset.rows.forEach((r) => {
+          const x = parseFloat(r.x);
+          const y = parseFloat(r.y);
+          if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+        });
+        return pts;
+      }
+
+      getAxisLabels(stage) {
+        const d = this.ds;
+        if (stage === 0) {
+          return {
+            xLabel: d.xName ? (d.xUnit ? `${d.xName} (${d.xUnit})` : d.xName) : 'Horizontal (X)',
+            yLabel: d.yName ? (d.yUnit ? `${d.yName} (${d.yUnit})` : d.yName) : 'Vertical (Y)'
+          };
+        }
+        if (stage === 1) {
+          return {
+            xLabel: formatTransformedLabel(d.xName, d.xUnit, this.mod1.x, null, 'X'),
+            yLabel: formatTransformedLabel(d.yName, d.yUnit, this.mod1.y, null, 'Y')
+          };
+        }
+        return {
+          xLabel: formatTransformedLabel(d.xName, d.xUnit, this.mod1.x, this.mod2.x, 'X'),
+          yLabel: formatTransformedLabel(d.yName, d.yUnit, this.mod1.y, this.mod2.y, 'Y')
+        };
+      }
+
+      updateModButtonsUI() {
+        this.hostEl.querySelectorAll('.mod-btn').forEach((btn) => {
+          const st = Number(btn.dataset.stage);
+          const ax = btn.dataset.axis;
+          const op = btn.dataset.op;
+          const active = (st === 1 ? this.mod1[ax] : this.mod2[ax]) === op;
+          btn.className = active
+            ? 'mod-btn px-2.5 py-1 rounded-md text-xs font-bold border transition bg-blue-600 text-white border-blue-600'
+            : 'mod-btn px-2.5 py-1 rounded-md text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        });
+      }
+
+      updateHeadersAndGraphs() {
+        const l0 = this.getAxisLabels(0);
+        this.el('thX').textContent = l0.xLabel;
+        this.el('thY').textContent = l0.yLabel;
+        this.updateAllGraphs();
+      }
+
+      updateAllGraphs() {
+        const l0 = this.getAxisLabels(0);
+        const rawSeries = this.plotAll
+          ? this.datasets.map((d) => ({ name: d.name, color: d.color, points: this.getValidPoints(d) }))
+          : [{ name: this.ds.name, color: this.ds.color, points: this.getValidPoints(this.ds) }];
+        this.rawGraph.setData(rawSeries, l0.xLabel, l0.yLabel);
+
+        const hasMod1 = this.mod1.x !== 'orig' || this.mod1.y !== 'orig';
+        const mod1Sec = this.el('mod1Section');
+        const mod2Sec = this.el('mod2Section');
+        const pts0 = this.getValidPoints(this.ds);
+
+        if (hasMod1) {
+          mod1Sec.classList.remove('hidden');
+          const l1 = this.getAxisLabels(1);
+          this.el('mod1ThX').textContent = l1.xLabel;
+          this.el('mod1ThY').textContent = l1.yLabel;
+          const pts1 = pts0.map((pt) => ({
+            x: applyAxisTransform(pt.x, this.mod1.x),
+            y: applyAxisTransform(pt.y, this.mod1.y)
+          })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+
+          this.el('mod1Tbody').innerHTML = pts1.map((pt, i) => `<tr><td class="p-1.5 text-center text-slate-400">${i + 1}</td><td class="p-1.5">${fmtNum(pt.x, 4)}</td><td class="p-1.5">${fmtNum(pt.y, 4)}</td></tr>`).join('');
+          this.mod1Graph.setData([{ name: this.ds.name, color: this.ds.color, points: pts1 }], l1.xLabel, l1.yLabel);
+
+          const hasMod2 = this.mod2.x !== 'orig' || this.mod2.y !== 'orig';
+          if (hasMod2) {
+            mod2Sec.classList.remove('hidden');
+            const l2 = this.getAxisLabels(2);
+            this.el('mod2ThX').textContent = l2.xLabel;
+            this.el('mod2ThY').textContent = l2.yLabel;
+            const pts2 = pts1.map((pt) => ({
+              x: applyAxisTransform(pt.x, this.mod2.x),
+              y: applyAxisTransform(pt.y, this.mod2.y)
+            })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+
+            this.el('mod2Tbody').innerHTML = pts2.map((pt, i) => `<tr><td class="p-1.5 text-center text-slate-400">${i + 1}</td><td class="p-1.5">${fmtNum(pt.x, 4)}</td><td class="p-1.5">${fmtNum(pt.y, 4)}</td></tr>`).join('');
+            this.mod2Graph.setData([{ name: this.ds.name, color: this.ds.color, points: pts2 }], l2.xLabel, l2.yLabel);
+          } else {
+            mod2Sec.classList.add('hidden');
+          }
+        } else {
+          mod1Sec.classList.add('hidden');
+          mod2Sec.classList.add('hidden');
+        }
+        this.updateEquationPreview();
+      }
+
+      getActiveStage() {
+        if (this.mod1.x === 'orig' && this.mod1.y === 'orig') return 0;
+        if (this.mod2.x === 'orig' && this.mod2.y === 'orig') return 1;
+        return 2;
+      }
+
+      getStagePoints(stage) {
+        let pts = this.getValidPoints(this.ds);
+        if (stage >= 1) {
+          pts = pts.map((pt) => ({ x: applyAxisTransform(pt.x, this.mod1.x), y: applyAxisTransform(pt.y, this.mod1.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+        }
+        if (stage === 2) {
+          pts = pts.map((pt) => ({ x: applyAxisTransform(pt.x, this.mod2.x), y: applyAxisTransform(pt.y, this.mod2.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+        }
+        return pts;
+      }
+
+      updateEquationPreview() {
+        const yVar = this.el('mYVar').value.trim() || '[Y variable]';
+        const xVar = this.el('mXVar').value.trim() || '[X variable]';
+        const mVal = this.el('mSlope').value.trim() || '[m]';
+        const mUnit = this.el('mSlopeUnit').value.trim();
+        const bValRaw = this.el('mInt').value.trim();
+        const bUnit = this.el('mIntUnit').value.trim();
+        const use5Pct = this.el('fivePctCheck').checked;
+
+        const pts = this.getStagePoints(this.getActiveStage());
+        const maxY = pts.length ? Math.max(...pts.map((pt) => Math.abs(pt.y))) : 0;
+        const bNum = parseFloat(bValRaw);
+        let dropB = false;
+        let note = '';
+        if (use5Pct && Number.isFinite(bNum) && maxY > 0) {
+          const pct = (Math.abs(bNum) / maxY) * 100;
+          if (pct <= 5) {
+            dropB = true;
+            note = `5% Rule: |b| (${pct.toFixed(1)}%) ≤ 5% of max Y → intercept dropped`;
+          } else {
+            note = `5% Rule: |b| (${pct.toFixed(1)}%) > 5% of max Y → intercept kept`;
+          }
+        }
+        this.el('fivePctNote').textContent = note;
+
+        const slopeStr = mUnit ? `(${mVal} ${mUnit})` : mVal;
+        let eq = `${yVar} = ${slopeStr} · ${xVar}`;
+        if (!dropB) {
+          if (bValRaw === '') {
+            if (!use5Pct) eq += ' + [b]';
+          } else {
+            const sign = Number.isFinite(bNum) && bNum < 0 ? ' − ' : ' + ';
+            const absB = Number.isFinite(bNum) ? Math.abs(bNum) : bValRaw;
+            eq += `${sign}${absB}${bUnit ? ' ' + bUnit : ''}`;
+          }
+        }
+        this.el('eqPreview').textContent = eq;
+      }
+
+      copyTableTSV(useLinearized) {
+        const stage = useLinearized ? this.getActiveStage() : 0;
+        const labels = this.getAxisLabels(stage);
+        const pts = this.getStagePoints(stage);
+        const lines = [`${labels.xLabel}\t${labels.yLabel}`];
+        pts.forEach((pt) => lines.push(`${fmtNum(pt.x, 4)}\t${fmtNum(pt.y, 4)}`));
+        copyTextToClipboard(lines.join('\n'), useLinearized ? 'Linearized table copied!' : 'Active table copied!');
+      }
+
+      resizeAll() {
+        this.rawGraph.render();
+        if (!this.el('mod1Section').classList.contains('hidden')) this.mod1Graph.render();
+        if (!this.el('mod2Section').classList.contains('hidden')) this.mod2Graph.render();
+      }
+
+      serialize() {
+        return {
+          datasets: this.datasets,
+          activeIdx: this.activeIdx,
+          plotAll: this.plotAll,
+          mod1: this.mod1,
+          mod2: this.mod2,
+          fits: {
+            raw: this.el('rawFitSelect').value,
+            rawZero: this.el('rawZeroOrigin').checked,
+            mod1: this.el('mod1FitSelect').value,
+            mod1Zero: this.el('mod1ZeroOrigin').checked,
+            mod2: this.el('mod2FitSelect').value,
+            mod2Zero: this.el('mod2ZeroOrigin').checked
+          },
+          model: {
+            yVar: this.el('mYVar').value,
+            xVar: this.el('mXVar').value,
+            slope: this.el('mSlope').value,
+            slopeUnit: this.el('mSlopeUnit').value,
+            intVal: this.el('mInt').value,
+            intUnit: this.el('mIntUnit').value,
+            fivePct: this.el('fivePctCheck').checked
+          }
+        };
+      }
+
+      hydrate(data) {
+        if (!data) return;
+        if (Array.isArray(data.datasets) && data.datasets.length) this.datasets = data.datasets;
+        this.activeIdx = Math.min(data.activeIdx || 0, this.datasets.length - 1);
+        this.plotAll = !!data.plotAll;
+        if (data.mod1) this.mod1 = { x: data.mod1.x || 'orig', y: data.mod1.y || 'orig' };
+        if (data.mod2) this.mod2 = { x: data.mod2.x || 'orig', y: data.mod2.y || 'orig' };
+        if (data.fits) {
+          this.el('rawFitSelect').value = data.fits.raw || 'none';
+          this.rawGraph.setFitType(data.fits.raw || 'none');
+          this.el('rawZeroOrigin').checked = data.fits.rawZero !== false;
+          this.rawGraph.setZeroOrigin(this.el('rawZeroOrigin').checked);
+
+          this.el('mod1FitSelect').value = data.fits.mod1 || 'none';
+          this.mod1Graph.setFitType(data.fits.mod1 || 'none');
+          this.el('mod1ZeroOrigin').checked = data.fits.mod1Zero !== false;
+          this.mod1Graph.setZeroOrigin(this.el('mod1ZeroOrigin').checked);
+
+          this.el('mod2FitSelect').value = data.fits.mod2 || 'none';
+          this.mod2Graph.setFitType(data.fits.mod2 || 'none');
+          this.el('mod2ZeroOrigin').checked = data.fits.mod2Zero !== false;
+          this.mod2Graph.setZeroOrigin(this.el('mod2ZeroOrigin').checked);
+        }
+        if (data.model) {
+          this.el('mYVar').value = data.model.yVar || '';
+          this.el('mXVar').value = data.model.xVar || '';
+          this.el('mSlope').value = data.model.slope || '';
+          this.el('mSlopeUnit').value = data.model.slopeUnit || '';
+          this.el('mInt').value = data.model.intVal || '';
+          this.el('mIntUnit').value = data.model.intUnit || '';
+          this.el('fivePctCheck').checked = data.model.fivePct !== false;
+        }
+        this.syncUIFromDataset();
+      }
+    }
+
+    /* ============================================================
+       6. 5 TAILORED LAB ANALYSIS QUESTIONS & BOTTOM EXPORT BAR
+       ============================================================ */
+    const LAB_QUESTIONS = {
+      tab1: [
+        { id: 'ffq1', title: '1. Relationship Between Drop Height and Fall Time', prompt: 'Describe the shape of your raw Drop Height vs. Fall Time graph. As drop height increases, how does the time of flight change?' },
+        { id: 'ffq2', title: '2. Linearizing the Graph to Determine g', prompt: 'Which axis modification linearized your freefall data? Using y = ½ g t², show how the slope of your linearized graph gives your experimental value of g (include units).' },
+        { id: 'ffq3', title: '3. Effect of Sphere Mass on Fall Time', prompt: 'Drop at least two different sphere masses from the same height. How does changing the sphere mass affect the fall time and the acceleration due to gravity?' },
+        { id: 'ffq4', title: '4. Comparing Earth vs. Another Location', prompt: 'Create a second data set for another location and enable "Plot All Data Sets". Compare the slopes/curves of Earth and your chosen location, and report both experimental values of g.' },
+        { id: 'ffq5', title: '5. Experimental Uncertainty (Ruler & Alignment)', prompt: 'Describe two sources of experimental uncertainty when aligning the meter stick manually and measuring drop height (or timing in a real lab), and explain how they could shift your calculated value of g.' }
+      ],
+      tab2: [
+        { id: 'pdq1', title: '1. Relationship Between Length and Period', prompt: 'Describe the shape of your raw Period (T) vs. Length (L) graph. How does the period change as the pendulum becomes longer?' },
+        { id: 'pdq2', title: '2. Linearizing T vs. L to Determine g', prompt: 'Starting from T = 2π√(L / g), explain which axis modification linearized your data (e.g., T² vs. L or T vs. √L), show how to solve for g from the slope, and state your experimental value of g.' },
+        { id: 'pdq3', title: '3. Effect of Bob Mass on Period', prompt: 'Keep the pendulum length fixed and vary the bob mass from 50 g to 500 g. Does the bob mass affect the period? Explain why or why not.' },
+        { id: 'pdq4', title: '4. Why Timing 10 Oscillations Reduces Uncertainty', prompt: 'Explain why timing 10 complete oscillations (and dividing the total time by 10) produces a much more accurate period measurement than timing a single oscillation.' },
+        { id: 'pdq5', title: '5. Comparing g Across Two Locations', prompt: 'Collect pendulum data at a second location and compare its graph and calculated value of g to Earth. How does stronger or weaker gravity affect the period for the same length?' }
+      ]
+    };
+
+    function renderLabQuestions(tabKey, hostId) {
+      const host = document.getElementById(hostId);
+      const cards = LAB_QUESTIONS[tabKey].map((q) => `
+        <div class="space-y-1.5">
+          <label for="ans_${q.id}" class="block text-xs sm:text-sm font-bold text-slate-800">${q.title}</label>
+          <p class="text-xs text-slate-600">${q.prompt}</p>
+          <textarea id="ans_${q.id}" rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none transition" placeholder="Type your response here..."></textarea>
+        </div>
+      `).join('');
+
+      host.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Lab Analysis Questions</h3>
+            <span class="text-[11px] font-semibold text-emerald-700">Auto-saved locally</span>
+          </div>
+          <div class="p-4 sm:p-5 space-y-4">${cards}</div>
+        </div>
+      `;
+
+      LAB_QUESTIONS[tabKey].forEach((q) => {
+        document.getElementById(`ans_${q.id}`).addEventListener('input', saveAllState);
+      });
+    }
+
+    function renderBottomBar(tabKey, hostId, labNum) {
+      const host = document.getElementById(hostId);
+      host.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex items-center gap-2 flex-1 min-w-[210px]">
+            <label for="studentName_${tabKey}" class="text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Student Name:</label>
+            <input id="studentName_${tabKey}" type="text" placeholder="Enter your full name" class="student-name-sync flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copyActiveTbl_${tabKey}" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs transition">
+              Copy Active Table
+            </button>
+            <button id="copyLinTbl_${tabKey}" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs transition">
+              Copy Linearized Table
+            </button>
+            <button id="exportSinglePdf_${tabKey}" type="button" class="px-3.5 py-2 rounded-lg bg-[#0f243e] hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition">
+              Export Lab Report (PDF)
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById(`studentName_${tabKey}`).addEventListener('input', (e) => {
+        const val = e.target.value;
+        document.querySelectorAll('.student-name-sync').forEach((inp) => {
+          if (inp !== e.target) inp.value = val;
+        });
+        saveAllState();
+      });
+      document.getElementById(`copyActiveTbl_${tabKey}`).addEventListener('click', () => studios[tabKey].copyTableTSV(false));
+      document.getElementById(`copyLinTbl_${tabKey}`).addEventListener('click', () => studios[tabKey].copyTableTSV(true));
+      document.getElementById(`exportSinglePdf_${tabKey}`).addEventListener('click', () => exportLabPDF(tabKey, labNum));
+    }
+
+    /* ============================================================
+       7. TAB 1 SIMULATION: FREEFALL LAB (PASCO SYSTEM)
+       ============================================================ */
+    const ffCanvas = document.getElementById('ffCanvas');
+    const ffPlanetSel = document.getElementById('ffPlanetSelect');
+    const ffHeightSlider = document.getElementById('ffHeightSlider');
+    const ffMassSlider = document.getElementById('ffMassSlider');
+    populatePlanetSelect(ffPlanetSel);
+
+    const ffState = {
+      planetId: 'earth',
+      heightM: 1.20,
+      massG: 150,
+      status: 'ready', // 'ready' | 'dropping' | 'landed'
+      elapsed: 0,
+      tHit: 0,
+      impactFlash: 0,
+      slowMo: false,
+      rulerX: 36,
+      rulerBottomY: 428,
+      rulerInit: false,
+      rulerTouched: false,
+      draggingRuler: false,
+      dragOffX: 0,
+      dragOffY: 0,
+      switchRect: null
+    };
+
+    function getFfGeometry(w, h) {
+      const benchY = h - 62;
+      const padH = 12;
+      const padTopY = benchY - padH;
+      const pxPerMeter = (padTopY - 70) / 2.05;
+      const dropX = Math.max(290, w * 0.56);
+      const rodX = Math.min(w - 86, dropX + 180);
+      const ballR = 11 + ((ffState.massG - 50) / 450) * 7;
+      return { benchY, padH, padTopY, pxPerMeter, dropX, rodX, ballR };
+    }
+
+    function ffInitRulerLeft(w, h) {
+      const g = getFfGeometry(w, h);
+      const rH = 2.10 * g.pxPerMeter;
+      ffState.rulerX = 36;
+      ffState.rulerBottomY = Math.min(h - 14, Math.max(rH + 14, g.padTopY));
+      ffState.rulerInit = true;
+    }
+
+    function ffResetBall() {
+      ffState.status = 'ready';
+      ffState.elapsed = 0;
+      ffState.tHit = 0;
+      ffState.impactFlash = 0;
+      document.getElementById('ffTimerReadout').textContent = '0.0000 s';
+      const st = document.getElementById('ffStatusBadge');
+      st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+      st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Ready to Drop';
+    }
+
+    function ffTriggerDrop() {
+      if (ffState.status === 'dropping') return;
+      if (ffState.status === 'landed') ffResetBall();
+      const planet = getPlanet(ffState.planetId);
+      ffState.tHit = Math.sqrt((2 * ffState.heightM) / planet.g);
+      ffState.elapsed = 0;
+      ffState.impactFlash = 0;
+      ffState.status = 'dropping';
+      const st = document.getElementById('ffStatusBadge');
+      st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+      st.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Falling...';
+    }
+
+    function updateFfControlsUI() {
+      ffPlanetSel.value = ffState.planetId;
+      document.getElementById('ffPlanetBadge').textContent = getPlanet(ffState.planetId).name;
+      ffHeightSlider.value = ffState.heightM.toFixed(2);
+      ffMassSlider.value = String(ffState.massG);
+      document.getElementById('ffMassVal').textContent = `${ffState.massG} g`;
+      document.getElementById('ffSlowMoBtn').textContent = ffState.slowMo ? 'Slow Motion (0.25×): ON' : 'Slow Motion (0.25×): OFF';
+      document.getElementById('ffSlowBadge').classList.toggle('hidden', !ffState.slowMo);
+    }
+
+    ffPlanetSel.addEventListener('change', (e) => { ffState.planetId = e.target.value; ffResetBall(); updateFfControlsUI(); saveAllState(); });
+    ffHeightSlider.addEventListener('input', (e) => { ffState.heightM = parseFloat(e.target.value); ffResetBall(); saveAllState(); });
+    ffMassSlider.addEventListener('input', (e) => { ffState.massG = parseInt(e.target.value, 10); updateFfControlsUI(); saveAllState(); });
+    document.getElementById('ffDropBtn').addEventListener('click', ffTriggerDrop);
+    document.getElementById('ffResetBtn').addEventListener('click', ffResetBall);
+    document.getElementById('ffSlowMoBtn').addEventListener('click', () => { ffState.slowMo = !ffState.slowMo; updateFfControlsUI(); saveAllState(); });
+
+    function ffHitTestRuler(mx, my, w, h) {
+      const g = getFfGeometry(w, h);
+      const rH = 2.10 * g.pxPerMeter;
+      const rTop = ffState.rulerBottomY - rH;
+      return mx >= ffState.rulerX && mx <= ffState.rulerX + 42 && my >= rTop && my <= ffState.rulerBottomY;
+    }
+
+    ffCanvas.addEventListener('pointerdown', (e) => {
+      const r = ffCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+
+      if (ffState.switchRect) {
+        const sw = ffState.switchRect;
+        if (mx >= sw.x && mx <= sw.x + sw.w && my >= sw.y && my <= sw.y + sw.h) {
+          if (ffState.status === 'landed') ffResetBall();
+          else ffTriggerDrop();
+          return;
+        }
+      }
+
+      if (ffHitTestRuler(mx, my, r.width, r.height)) {
+        ffState.draggingRuler = true;
+        ffState.rulerTouched = true;
+        ffState.dragOffX = mx - ffState.rulerX;
+        ffState.dragOffY = my - ffState.rulerBottomY;
+        ffCanvas.style.cursor = 'grabbing';
+        ffCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    ffCanvas.addEventListener('pointermove', (e) => {
+      const r = ffCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+
+      if (ffState.draggingRuler) {
+        const g = getFfGeometry(r.width, r.height);
+        const rH = 2.10 * g.pxPerMeter;
+        ffState.rulerX = Math.max(6, Math.min(r.width - 48, mx - ffState.dragOffX));
+        ffState.rulerBottomY = Math.max(rH * 0.25, Math.min(r.height - 6, my - ffState.dragOffY));
+        return;
+      }
+
+      const overSwitch = ffState.switchRect &&
+        mx >= ffState.switchRect.x && mx <= ffState.switchRect.x + ffState.switchRect.w &&
+        my >= ffState.switchRect.y && my <= ffState.switchRect.y + ffState.switchRect.h;
+
+      if (overSwitch) ffCanvas.style.cursor = 'pointer';
+      else if (ffHitTestRuler(mx, my, r.width, r.height)) ffCanvas.style.cursor = 'grab';
+      else ffCanvas.style.cursor = 'default';
+    });
+
+    ['pointerup', 'pointercancel'].forEach((ev) => ffCanvas.addEventListener(ev, () => {
+      if (ffState.draggingRuler) {
+        ffState.draggingRuler = false;
+        ffCanvas.style.cursor = 'grab';
+        saveAllState();
+      }
+    }));
+
+    function stepFreefall(dt) {
+      if (ffState.impactFlash > 0) {
+        ffState.impactFlash = Math.max(0, ffState.impactFlash - dt * 2.2);
+      }
+      if (ffState.status !== 'dropping') return;
+      const simDt = dt * (ffState.slowMo ? 0.25 : 1.0);
+      ffState.elapsed += simDt;
+      if (ffState.elapsed >= ffState.tHit) {
+        ffState.elapsed = ffState.tHit;
+        ffState.status = 'landed';
+        ffState.impactFlash = 1.0;
+        const st = document.getElementById('ffStatusBadge');
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500"></span>Landed — Impact Captured';
+      }
+      document.getElementById('ffTimerReadout').textContent = `${ffState.elapsed.toFixed(4)} s`;
+    }
+
+    function drawFreefall() {
+      const { ctx, w, h } = sizeCanvasHiDPI(ffCanvas);
+      const g = getFfGeometry(w, h);
+      if (!ffState.rulerInit) ffInitRulerLeft(w, h);
+
+      drawPlanetBackground(ctx, w, h, ffState.planetId, g.benchY);
+      drawLabBench(ctx, w, h, g.benchY);
+
+      ctx.save();
+      const planet = getPlanet(ffState.planetId);
+      const dropDistM = ffState.status === 'ready'
+        ? 0
+        : (ffState.status === 'landed' ? ffState.heightM : 0.5 * planet.g * ffState.elapsed * ffState.elapsed);
+
+      const heldBottomY = g.padTopY - ffState.heightM * g.pxPerMeter;
+      const dropBoxBottomY = heldBottomY - 2 * g.ballR;
+      const ballCenterY = (heldBottomY - g.ballR) + dropDistM * g.pxPerMeter;
+
+      const rodGrad = ctx.createLinearGradient(g.rodX - 5, 0, g.rodX + 5, 0);
+      rodGrad.addColorStop(0, '#94a3b8');
+      rodGrad.addColorStop(0.5, '#f8fafc');
+      rodGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = rodGrad;
+      ctx.fillRect(g.rodX - 5, 18, 10, g.benchY - 18);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(g.rodX - 18, g.benchY - 10, 36, 26);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(g.rodX - 14, g.benchY + 14, 28, 12);
+
+      const armY = Math.max(28, dropBoxBottomY - 22);
+      ctx.fillStyle = rodGrad;
+      ctx.fillRect(g.dropX, armY - 4, g.rodX - g.dropX, 8);
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(g.rodX - 13, armY - 11, 26, 22, 4);
+      ctx.fill();
+
+      const ctrlX = g.rodX - 50;
+      const ctrlY = g.benchY - 20;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(g.dropX + 24, dropBoxBottomY - 18);
+      ctx.quadraticCurveTo(g.rodX - 18, armY + 25, g.rodX - 12, g.benchY - 45);
+      ctx.quadraticCurveTo(g.rodX - 10, g.benchY - 20, ctrlX + 34, ctrlY + 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(ctrlX - 24, ctrlY, 58, 20, 4);
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 7px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CTRL BOX', ctrlX + 5, ctrlY + 13);
+
+      const dbW = 50, dbH = 44;
+      const dbX = g.dropX - dbW / 2;
+      const dbY = dropBoxBottomY - dbH;
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.roundRect(dbX, dbY, dbW, dbH, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(g.dropX - 7, dbY - 7, 14, 7);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(dbX + 8, dropBoxBottomY - 3, dbW - 16, 3);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 7px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DROP BOX', g.dropX, dbY + 18);
+      const ledCol = ffState.status === 'ready' ? '#22c55e' : (ffState.status === 'dropping' ? '#f59e0b' : '#3b82f6');
+      ctx.fillStyle = ledCol;
+      ctx.beginPath();
+      ctx.arc(dbX + 11, dbY + 32, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const padW = 114;
+      const padX = g.dropX - padW / 2;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(padX, g.padTopY, padW, g.padH, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.moveTo(g.dropX, g.padTopY + 1);
+      ctx.lineTo(g.dropX, g.padTopY + g.padH - 1);
+      ctx.stroke();
+      ctx.fillStyle = ffState.status === 'landed' ? '#38bdf8' : '#334155';
+      ctx.beginPath();
+      ctx.arc(padX + padW - 10, g.padTopY + g.padH / 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (ffState.impactFlash > 0) {
+        const rad = 14 + (1 - ffState.impactFlash) * 44;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${ffState.impactFlash.toFixed(2)})`;
+        ctx.lineWidth = 3 * ffState.impactFlash;
+        ctx.beginPath();
+        ctx.ellipse(g.dropX, g.padTopY + 2, rad, rad * 0.28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const stW = 108, stH = 54;
+      const stX = Math.max(122, padX - stW - 34);
+      const stY = g.benchY - stH;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(stX + stW, stY + stH - 12);
+      ctx.quadraticCurveTo((stX + stW + padX) / 2, g.benchY + 5, padX, g.padTopY + 6);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(stX, stY, stW, stH, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#bbf7d0';
+      ctx.fillRect(stX + 8, stY + 15, stW - 16, 21);
+      ctx.fillStyle = '#064e3b';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${ffState.elapsed.toFixed(4)} s`, stX + stW / 2, stY + 25.5);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 7px Inter, sans-serif';
+      ctx.fillText('SMART TIMER', stX + stW / 2, stY + 8);
+
+      const swX = Math.min(w - 50, g.rodX + 18);
+      const swY = g.benchY - 125;
+      const swW = 34, swH = 58;
+      ffState.switchRect = { x: swX, y: swY, w: swW, h: swH };
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(swX + swW / 2, swY + swH);
+      ctx.quadraticCurveTo(swX + 10, g.benchY - 12, ctrlX + 34, ctrlY + 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(swX, swY, swW, swH, 9);
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = ffState.status === 'landed' ? '#38bdf8' : '#22c55e';
+      ctx.beginPath();
+      ctx.arc(swX + swW / 2, swY + 18, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 7px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ffState.status === 'landed' ? 'RESET' : 'DROP', swX + swW / 2, swY + 42);
+
+      const sphGrad = ctx.createRadialGradient(
+        g.dropX - g.ballR * 0.35, ballCenterY - g.ballR * 0.35, g.ballR * 0.12,
+        g.dropX, ballCenterY, g.ballR
+      );
+      sphGrad.addColorStop(0, '#ffffff');
+      sphGrad.addColorStop(0.35, '#cbd5e1');
+      sphGrad.addColorStop(1, '#334155');
+      ctx.fillStyle = sphGrad;
+      ctx.beginPath();
+      ctx.arc(g.dropX, ballCenterY, g.ballR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Draggable Calibrated Meter Stick (0 cm at BOTTOM -> 210 cm at TOP, starts parked at left)
+      const rH = 2.10 * g.pxPerMeter;
+      const rW = 42;
+      const rTop = ffState.rulerBottomY - rH;
+      const rX = ffState.rulerX;
+
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.88)';
+      ctx.fillRect(rX, rTop, rW, rH);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(rX, rTop, rW, rH);
+
+      ctx.strokeStyle = '#78350f';
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      for (let cm = 0; cm <= 210; cm++) {
+        const y = ffState.rulerBottomY - (cm / 100) * g.pxPerMeter;
+        const is10 = cm % 10 === 0;
+        const is5 = cm % 5 === 0;
+        const tw = is10 ? 15 : (is5 ? 10 : 5);
+        ctx.lineWidth = is10 ? 1.3 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(rX + rW, y);
+        ctx.lineTo(rX + rW - tw, y);
+        ctx.stroke();
+        if (is10 && cm <= 200) {
+          ctx.fillText(String(cm), rX + 4, y);
+        }
+      }
+
+      drawRulerGripAndBadge(ctx, rX, rTop, rW, rH, ffState.rulerTouched);
+      ctx.restore();
+    }
+
+    /* ============================================================
+       8. TAB 2 SIMULATION: PENDULUM LAB
+       ============================================================ */
+    const pdCanvas = document.getElementById('pdCanvas');
+    const pdPlanetSel = document.getElementById('pdPlanetSelect');
+    const pdLengthSlider = document.getElementById('pdLengthSlider');
+    const pdMassSlider = document.getElementById('pdMassSlider');
+    populatePlanetSelect(pdPlanetSel);
+
+    const THETA0 = (10 * Math.PI) / 180;
+
+    const pdState = {
+      planetId: 'earth',
+      lengthM: 1.00,
+      massG: 200,
+      phaseTime: 0,
+      playing: true,
+      slowMo: false,
+      hangMode: false,
+      rulerX: 36,
+      rulerTopY: 48,
+      rulerInit: false,
+      rulerTouched: false,
+      draggingRuler: false,
+      dragOffX: 0,
+      dragOffY: 0,
+      swRunning: false,
+      swTime: 0,
+      lastLapMark: 0,
+      laps: []
+    };
+
+    function getPdGeometry(w, h) {
+      const benchY = h - 42;
+      const pivotX = Math.max(240, w * 0.56);
+      const pivotY = 48;
+      const pxPerMeter = (benchY - pivotY - 30) / 1.90;
+      const bobR = 11 + ((pdState.massG - 50) / 450) * 9;
+      return { benchY, pivotX, pivotY, pxPerMeter, bobR };
+    }
+
+    function pdInitRulerLeft(w, h) {
+      const g = getPdGeometry(w, h);
+      pdState.rulerX = 36;
+      pdState.rulerTopY = g.pivotY;
+      pdState.rulerInit = true;
+    }
+
+    function updatePdStopwatchUI() {
+      document.getElementById('pdStopwatchDisplay').textContent = `${pdState.swTime.toFixed(3)} s`;
+      document.getElementById('pdLapDisplay').textContent = pdState.laps.length
+        ? pdState.laps.map((l) => `${l.toFixed(3)}s`).join(' | ')
+        : '—';
+    }
+
+    function updatePdControlsUI() {
+      pdPlanetSel.value = pdState.planetId;
+      document.getElementById('pdPlanetBadge').textContent = getPlanet(pdState.planetId).name;
+      pdLengthSlider.value = pdState.lengthM.toFixed(2);
+      pdMassSlider.value = String(pdState.massG);
+      document.getElementById('pdMassVal').textContent = `${pdState.massG} g`;
+      document.getElementById('pdPlayPauseBtn').textContent = pdState.playing ? 'Pause' : 'Play';
+      document.getElementById('pdSlowMoBtn').textContent = pdState.slowMo ? 'Slow Motion (0.25×): ON' : 'Slow Motion (0.25×): OFF';
+      document.getElementById('pdSlowBadge').classList.toggle('hidden', !pdState.slowMo);
+      document.getElementById('pdHangBtn').textContent = pdState.hangMode ? 'Hang at 0° (Measure): ON' : 'Hang at 0° (Measure): OFF';
+      document.getElementById('pdHangBadge').classList.toggle('hidden', !pdState.hangMode);
+
+      const st = document.getElementById('pdStatusBadge');
+      if (pdState.hangMode) {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500"></span>Hanging at 0° (Measure Mode)';
+      } else if (!pdState.playing) {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span>Paused';
+      } else {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Swinging (10° Ideal SHM)';
+      }
+    }
+
+    pdPlanetSel.addEventListener('change', (e) => { pdState.planetId = e.target.value; pdState.phaseTime = 0; updatePdControlsUI(); saveAllState(); });
+    pdLengthSlider.addEventListener('input', (e) => { pdState.lengthM = parseFloat(e.target.value); pdState.phaseTime = 0; saveAllState(); });
+    pdMassSlider.addEventListener('input', (e) => { pdState.massG = parseInt(e.target.value, 10); updatePdControlsUI(); saveAllState(); });
+
+    document.getElementById('pdPlayPauseBtn').addEventListener('click', () => {
+      if (pdState.hangMode) {
+        pdState.hangMode = false;
+        pdState.playing = true;
+        pdState.phaseTime = 0;
+      } else {
+        pdState.playing = !pdState.playing;
+      }
+      updatePdControlsUI();
+    });
+    document.getElementById('pdSlowMoBtn').addEventListener('click', () => { pdState.slowMo = !pdState.slowMo; updatePdControlsUI(); saveAllState(); });
+    document.getElementById('pdHangBtn').addEventListener('click', () => {
+      pdState.hangMode = !pdState.hangMode;
+      if (pdState.hangMode) {
+        pdState.playing = false;
+      } else {
+        pdState.playing = true;
+        pdState.phaseTime = 0;
+      }
+      updatePdControlsUI();
+    });
+    document.getElementById('pdResetSwingBtn').addEventListener('click', () => {
+      pdState.hangMode = false;
+      pdState.playing = true;
+      pdState.phaseTime = 0;
+      updatePdControlsUI();
+    });
+
+    document.getElementById('pdSwStartBtn').addEventListener('click', (e) => {
+      pdState.swRunning = !pdState.swRunning;
+      e.target.textContent = pdState.swRunning ? 'Stop' : 'Start';
+      e.target.className = pdState.swRunning
+        ? 'flex-1 px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition'
+        : 'flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition';
+    });
+    document.getElementById('pdSwLapBtn').addEventListener('click', () => {
+      if (pdState.swTime <= 0) return;
+      const lap = pdState.swTime - pdState.lastLapMark;
+      pdState.lastLapMark = pdState.swTime;
+      pdState.laps.unshift(lap);
+      if (pdState.laps.length > 3) pdState.laps.pop();
+      updatePdStopwatchUI();
+    });
+    document.getElementById('pdSwResetBtn').addEventListener('click', () => {
+      pdState.swRunning = false;
+      pdState.swTime = 0;
+      pdState.lastLapMark = 0;
+      pdState.laps = [];
+      const btn = document.getElementById('pdSwStartBtn');
+      btn.textContent = 'Start';
+      btn.className = 'flex-1 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition';
+      updatePdStopwatchUI();
+    });
+
+    function pdHitTestRuler(mx, my, w, h) {
+      const g = getPdGeometry(w, h);
+      const rH = 2.00 * g.pxPerMeter;
+      return mx >= pdState.rulerX && mx <= pdState.rulerX + 42 && my >= pdState.rulerTopY && my <= pdState.rulerTopY + rH;
+    }
+
+    pdCanvas.addEventListener('pointerdown', (e) => {
+      const r = pdCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      if (pdHitTestRuler(mx, my, r.width, r.height)) {
+        pdState.draggingRuler = true;
+        pdState.rulerTouched = true;
+        pdState.dragOffX = mx - pdState.rulerX;
+        pdState.dragOffY = my - pdState.rulerTopY;
+        pdCanvas.style.cursor = 'grabbing';
+        pdCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    pdCanvas.addEventListener('pointermove', (e) => {
+      const r = pdCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      if (pdState.draggingRuler) {
+        pdState.rulerX = Math.max(6, Math.min(r.width - 48, mx - pdState.dragOffX));
+        pdState.rulerTopY = Math.max(6, Math.min(r.height - 60, my - pdState.dragOffY));
+        return;
+      }
+      pdCanvas.style.cursor = pdHitTestRuler(mx, my, r.width, r.height) ? 'grab' : 'default';
+    });
+
+    ['pointerup', 'pointercancel'].forEach((ev) => pdCanvas.addEventListener(ev, () => {
+      if (pdState.draggingRuler) {
+        pdState.draggingRuler = false;
+        pdCanvas.style.cursor = 'grab';
+        saveAllState();
+      }
+    }));
+
+    function stepPendulum(dt) {
+      if (!pdState.playing) return;
+      const simDt = dt * (pdState.slowMo ? 0.25 : 1.0);
+      if (!pdState.hangMode) {
+        pdState.phaseTime += simDt;
+      }
+      if (pdState.swRunning) {
+        pdState.swTime += simDt;
+        updatePdStopwatchUI();
+      }
+    }
+
+    function drawPendulum() {
+      const { ctx, w, h } = sizeCanvasHiDPI(pdCanvas);
+      const g = getPdGeometry(w, h);
+      if (!pdState.rulerInit) pdInitRulerLeft(w, h);
+
+      drawPlanetBackground(ctx, w, h, pdState.planetId, g.benchY);
+      drawLabBench(ctx, w, h, g.benchY);
+
+      ctx.save();
+      const frameHalfW = Math.min(185, w * 0.28);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(g.pivotX - frameHalfW - 8, g.pivotY - 12, 12, g.benchY - (g.pivotY - 12));
+      ctx.fillRect(g.pivotX + frameHalfW - 4, g.pivotY - 12, 12, g.benchY - (g.pivotY - 12));
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(g.pivotX - frameHalfW - 14, g.pivotY - 16, frameHalfW * 2 + 28, 16);
+
+      const arcR = 72;
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(g.pivotX, g.pivotY);
+      ctx.lineTo(g.pivotX, g.benchY - 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(g.pivotX, g.pivotY, arcR, Math.PI / 2 - THETA0 * 1.4, Math.PI / 2 + THETA0 * 1.4);
+      ctx.stroke();
+
+      [-THETA0, THETA0].forEach((ang) => {
+        ctx.beginPath();
+        ctx.moveTo(g.pivotX + (arcR - 6) * Math.sin(ang), g.pivotY + (arcR - 6) * Math.cos(ang));
+        ctx.lineTo(g.pivotX + (arcR + 6) * Math.sin(ang), g.pivotY + (arcR + 6) * Math.cos(ang));
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('10° — Ideal SHM', g.pivotX, g.pivotY + arcR + 14);
+
+      const planet = getPlanet(pdState.planetId);
+      const omega = Math.sqrt(planet.g / pdState.lengthM);
+      const theta = pdState.hangMode ? 0 : THETA0 * Math.cos(omega * pdState.phaseTime);
+      const lenPx = pdState.lengthM * g.pxPerMeter;
+      const bobX = g.pivotX + lenPx * Math.sin(theta);
+      const bobY = g.pivotY + lenPx * Math.cos(theta);
+
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(g.pivotX, g.pivotY, lenPx, Math.PI / 2 - THETA0, Math.PI / 2 + THETA0);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(g.pivotX, g.pivotY);
+      ctx.lineTo(bobX, bobY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath();
+      ctx.arc(g.pivotX, g.pivotY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const bobGrad = ctx.createRadialGradient(
+        bobX - g.bobR * 0.35, bobY - g.bobR * 0.35, g.bobR * 0.12,
+        bobX, bobY, g.bobR
+      );
+      bobGrad.addColorStop(0, '#fef08a');
+      bobGrad.addColorStop(0.45, '#eab308');
+      bobGrad.addColorStop(1, '#854d0e');
+      ctx.fillStyle = bobGrad;
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, g.bobR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#422006';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(bobX - 4.5, bobY);
+      ctx.lineTo(bobX + 4.5, bobY);
+      ctx.moveTo(bobX, bobY - 4.5);
+      ctx.lineTo(bobX, bobY + 4.5);
+      ctx.stroke();
+
+      const rH = 2.00 * g.pxPerMeter;
+      const rW = 42;
+      const rX = pdState.rulerX;
+      const rTop = pdState.rulerTopY;
+
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.88)';
+      ctx.fillRect(rX, rTop, rW, rH);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(rX, rTop, rW, rH);
+
+      ctx.strokeStyle = '#78350f';
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      for (let cm = 0; cm <= 200; cm++) {
+        const y = rTop + (cm / 100) * g.pxPerMeter;
+        const is10 = cm % 10 === 0;
+        const is5 = cm % 5 === 0;
+        const tw = is10 ? 15 : (is5 ? 10 : 5);
+        ctx.lineWidth = is10 ? 1.3 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(rX + rW, y);
+        ctx.lineTo(rX + rW - tw, y);
+        ctx.stroke();
+        if (is10) {
+          ctx.fillText(String(cm), rX + 4, y);
+        }
+      }
+
+      drawRulerGripAndBadge(ctx, rX, rTop, rW, rH, pdState.rulerTouched);
+      ctx.restore();
+    }
+
+    /* ============================================================
+       9. INITIALIZE STUDIOS, QUESTIONS, PERSISTENCE & RESET
+       ============================================================ */
+    const studio1 = new GraphingStudio(document.getElementById('graphingHost1'), 'g1', 'Lab 1: Freefall Lab', saveAllState);
+    const studio2 = new GraphingStudio(document.getElementById('graphingHost2'), 'g2', 'Lab 2: Pendulum Lab', saveAllState);
+    const studios = { tab1: studio1, tab2: studio2 };
+
+    renderLabQuestions('tab1', 'questionsHost1');
+    renderLabQuestions('tab2', 'questionsHost2');
+
+    renderBottomBar('tab1', 'bottomBarHost1', 1);
+    renderBottomBar('tab2', 'bottomBarHost2', 2);
+
+    function activateTab(tabId, skipSave) {
+      activeTabId = tabId;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      const panel = document.getElementById(activeTabId);
+      if (panel) panel.classList.add('active');
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+        const isAct = b.dataset.tab === activeTabId;
+        b.className = isAct
+          ? 'nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow'
+          : 'nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800';
+      });
+      if (!skipSave) saveAllState();
+      setTimeout(() => {
+        studios[activeTabId].resizeAll();
+        if (activeTabId === 'tab1') drawFreefall();
+        if (activeTabId === 'tab2') drawPendulum();
+      }, 20);
+    }
+
+    function saveAllState() {
+      if (!storageAvailable) {
+        setSaveStatus('blocked');
+        return;
+      }
+      const answers = {};
+      ['tab1', 'tab2'].forEach((tk) => {
+        LAB_QUESTIONS[tk].forEach((q) => {
+          const el = document.getElementById(`ans_${q.id}`);
+          if (el) answers[q.id] = el.value;
+        });
+      });
+      const studentName = (document.getElementById('studentName_tab1') || {}).value || '';
+      const savedAt = Date.now();
+      const payload = {
+        savedAt,
+        activeTabId,
+        studentName,
+        ff: {
+          planetId: ffState.planetId,
+          heightM: ffState.heightM,
+          massG: ffState.massG,
+          slowMo: ffState.slowMo,
+          rulerX: ffState.rulerX,
+          rulerBottomY: ffState.rulerBottomY,
+          rulerInit: ffState.rulerInit,
+          rulerTouched: ffState.rulerTouched
+        },
+        pd: {
+          planetId: pdState.planetId,
+          lengthM: pdState.lengthM,
+          massG: pdState.massG,
+          slowMo: pdState.slowMo,
+          rulerX: pdState.rulerX,
+          rulerTopY: pdState.rulerTopY,
+          rulerInit: pdState.rulerInit,
+          rulerTouched: pdState.rulerTouched
+        },
+        studios: {
+          tab1: studio1.serialize(),
+          tab2: studio2.serialize()
+        },
+        answers
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        setSaveStatus('saved', savedAt, true);
+      } catch (e) {
+        storageAvailable = false;
+        setSaveStatus('blocked');
+      }
+    }
+
+    function loadAllState() {
+      if (!storageAvailable) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.studentName) {
+          document.querySelectorAll('.student-name-sync').forEach((inp) => { inp.value = data.studentName; });
+        }
+        if (data.ff) {
+          ffState.planetId = data.ff.planetId || 'earth';
+          ffState.heightM = Number(data.ff.heightM) || 1.20;
+          ffState.massG = Number(data.ff.massG) || 150;
+          ffState.slowMo = !!data.ff.slowMo;
+          if (data.ff.rulerInit) {
+            ffState.rulerX = Number(data.ff.rulerX) || 36;
+            ffState.rulerBottomY = Number(data.ff.rulerBottomY) || 428;
+            ffState.rulerInit = true;
+            ffState.rulerTouched = !!data.ff.rulerTouched;
+          }
+        }
+        if (data.pd) {
+          pdState.planetId = data.pd.planetId || 'earth';
+          pdState.lengthM = Number(data.pd.lengthM) || 1.00;
+          pdState.massG = Number(data.pd.massG) || 200;
+          pdState.slowMo = !!data.pd.slowMo;
+          if (data.pd.rulerInit) {
+            pdState.rulerX = Number(data.pd.rulerX) || 36;
+            pdState.rulerTopY = Number(data.pd.rulerTopY) || 48;
+            pdState.rulerInit = true;
+            pdState.rulerTouched = !!data.pd.rulerTouched;
+          }
+        }
+        if (data.studios) {
+          studio1.hydrate(data.studios.tab1);
+          studio2.hydrate(data.studios.tab2);
+        }
+        if (data.answers) {
+          Object.keys(data.answers).forEach((qid) => {
+            const el = document.getElementById(`ans_${qid}`);
+            if (el) el.value = data.answers[qid];
+          });
+        }
+        if (data.activeTabId && ['tab1', 'tab2'].includes(data.activeTabId)) {
+          activateTab(data.activeTabId, true);
+        }
+        setSaveStatus('restored', data.savedAt || null, false);
+      } catch (e) {}
+    }
+
+    window.addEventListener('pagehide', saveAllState);
+
+    const resetAllBtn = document.getElementById('resetAllDataBtn');
+    let resetArmed = false;
+    let resetTimer = null;
+    resetAllBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetAllBtn.textContent = 'Click Again to Confirm Reset';
+        resetAllBtn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm border border-rose-400 transition';
+        resetTimer = setTimeout(() => {
+          resetArmed = false;
+          resetAllBtn.textContent = 'Reset Lab Data';
+          resetAllBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-100 font-bold text-xs sm:text-sm border border-slate-600 transition';
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetTimer);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      location.reload();
+    });
+
+    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab, false));
+    });
+
+    window.addEventListener('resize', () => {
+      studios[activeTabId].resizeAll();
+      if (activeTabId === 'tab1') drawFreefall();
+      if (activeTabId === 'tab2') drawPendulum();
+    });
+
+    /* ============================================================
+       10. MULTI-PAGE PDF EXPORT (jsPDF + jsPDF-AutoTable)
+       ============================================================ */
+    function pdfSafe(str) {
+      return String(str || '')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014\u2212]/g, '-')
+        .replace(/\u00B2/g, '^2')
+        .replace(/\u221A/g, 'sqrt')
+        .replace(/\u00B7/g, '*')
+        .replace(/\u03C0/g, 'pi')
+        .replace(/\u00B0/g, ' deg')
+        .replace(/\u2264/g, '<=')
+        .replace(/\u2192/g, '->')
+        .replace(/[^\x20-\x7E\n]/g, '');
+    }
+
+    function exportLabPDF(tabKey, labNum) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 44;
+      const maxW = pageW - margin * 2;
+      let y = margin;
+
+      const ensureSpace = (need) => {
+        if (y + need > pageH - margin) { doc.addPage(); y = margin; }
+      };
+
+      const studentName = ((document.getElementById('studentName_tab1') || {}).value || '').trim();
+      const today = new Date().toISOString().slice(0, 10);
+      const labTitle = labNum === 1
+        ? 'Lab 1: Freefall Lab (PASCO Discover Freefall System)'
+        : 'Lab 2: Pendulum Lab (Ideal Simple Harmonic Motion)';
+
+      doc.setFillColor(15, 36, 62);
+      doc.rect(margin, y, maxW, 46, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13.5);
+      doc.text('Determining the Acceleration Due to Gravity', margin + 12, y + 19);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.text(pdfSafe(`${labTitle}  |  Student: ${studentName || '—'}  |  Date: ${today}`), margin + 12, y + 36, { maxWidth: maxW - 24 });
+      y += 60;
+
+      try {
+        const simCanvas = tabKey === 'tab1' ? ffCanvas : pdCanvas;
+        const simImg = simCanvas.toDataURL('image/png');
+        ensureSpace(190);
+        doc.addImage(simImg, 'PNG', margin, y, maxW, 180);
+        y += 192;
+      } catch (e) {}
+
+      const st = studios[tabKey];
+
+      ensureSpace(44);
+      doc.setTextColor(15, 36, 62);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Mathematical Model', margin, y);
+      y += 15;
+      doc.setFont('courier', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      const eqLines = doc.splitTextToSize(pdfSafe(st.el('eqPreview').textContent), maxW);
+      doc.text(eqLines, margin, y);
+      y += eqLines.length * 14;
+      const note = st.el('fivePctNote').textContent.trim();
+      if (note) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        doc.text(pdfSafe(note), margin, y, { maxWidth: maxW });
+        y += 16;
+      }
+
+      const pts0 = st.getValidPoints(st.ds);
+      const l0 = st.getAxisLabels(0);
+      if (pts0.length > 0 && typeof doc.autoTable === 'function') {
+        ensureSpace(70);
+        doc.autoTable({
+          startY: y,
+          margin: { left: margin, right: margin },
+          head: [['#', pdfSafe(l0.xLabel), pdfSafe(l0.yLabel)]],
+          body: pts0.map((pt, i) => [i + 1, fmtNum(pt.x, 4), fmtNum(pt.y, 4)]),
+          styles: { fontSize: 8.5, cellPadding: 4 },
+          headStyles: { fillColor: [15, 36, 62] }
+        });
+        y = doc.lastAutoTable.finalY + 14;
+      }
+
+      try {
+        const gImg = st.el('rawCanvas').toDataURL('image/png');
+        ensureSpace(175);
+        doc.addImage(gImg, 'PNG', margin, y, 320, 165);
+        y += 178;
+      } catch (e) {}
+
+      if (!st.el('mod1Section').classList.contains('hidden')) {
+        try {
+          const m1Img = st.el('mod1Canvas').toDataURL('image/png');
+          ensureSpace(175);
+          doc.addImage(m1Img, 'PNG', margin, y, 320, 165);
+          y += 178;
+        } catch (e) {}
+      }
+      if (!st.el('mod2Section').classList.contains('hidden')) {
+        try {
+          const m2Img = st.el('mod2Canvas').toDataURL('image/png');
+          ensureSpace(175);
+          doc.addImage(m2Img, 'PNG', margin, y, 320, 165);
+          y += 178;
+        } catch (e) {}
+      }
+
+      ensureSpace(30);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(15, 36, 62);
+      doc.text('Lab Analysis Questions', margin, y);
+      y += 16;
+
+      LAB_QUESTIONS[tabKey].forEach((q) => {
+        const ans = (document.getElementById(`ans_${q.id}`) || {}).value || '(No response entered)';
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        const qLines = doc.splitTextToSize(pdfSafe(`${q.title}: ${q.prompt}`), maxW);
+        ensureSpace(qLines.length * 13 + 22);
+        doc.text(qLines, margin, y);
+        y += qLines.length * 13 + 2;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(51, 65, 85);
+        const aLines = doc.splitTextToSize(pdfSafe(ans), maxW - 12);
+        ensureSpace(aLines.length * 13 + 8);
+        doc.text(aLines, margin + 12, y);
+        y += aLines.length * 13 + 10;
+      });
+
+      const safeName = (studentName || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      doc.save(`${safeName}_Lab${labNum}_Gravity.pdf`);
+      showToast('PDF report downloaded!');
+    }
+
+    /* ============================================================
+       11. MAIN ANIMATION LOOP (CLAMPED DT)
+       ============================================================ */
+    let lastTs = null;
+    function animate(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+
+      if (activeTabId === 'tab1') {
+        stepFreefall(dt);
+        drawFreefall();
+      } else {
+        stepPendulum(dt);
+        drawPendulum();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      testStorage();
+      loadAllState();
+      updateFfControlsUI();
+      updatePdControlsUI();
+      updatePdStopwatchUI();
+      ffResetBall();
+      studios[activeTabId].resizeAll();
+      requestAnimationFrame(animate);
+    };
+  })();
+  </script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
