@@ -42,10 +42,6 @@
   --rough:#8B7E6E;
   --iron:#2F3438;
   --iron-hi:#7A838A;
-  --rind:#2E7D3A;
-  --rind-stripe:#1B5426;
-  --flesh:#E8505B;
-  --seed:#1E1A1A;
   --ground:#E4EADF;
   --ground-line:#7E8C78;
   --cm:#6B3FA0;
@@ -91,10 +87,6 @@
     --rough:#6B6056;
     --iron:#5C646B;
     --iron-hi:#B3BCC3;
-    --rind:#3F9A4C;
-    --rind-stripe:#22612D;
-    --flesh:#F0707A;
-    --seed:#1E1A1A;
     --ground:#26302A;
     --ground-line:#7E9278;
     --cm:#C3A6F5;
@@ -140,10 +132,6 @@
   --rough:#6B6056;
   --iron:#5C646B;
   --iron-hi:#B3BCC3;
-  --rind:#3F9A4C;
-  --rind-stripe:#22612D;
-  --flesh:#F0707A;
-  --seed:#1E1A1A;
   --ground:#26302A;
   --ground-line:#7E9278;
   --cm:#C3A6F5;
@@ -594,14 +582,7 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
     <aside class="card" aria-label="Projectile setup">
       <h2>Setup</h2>
 
-      <div class="sect">
-        <h3>What the cannon fires</h3>
-        <span class="seg" id="pLookSeg" role="group" aria-label="What the cannon fires">
-          <button type="button" data-v="ball" aria-pressed="true">Cannonball</button>
-          <button type="button" data-v="melon" aria-pressed="false">Watermelon</button>
-        </span>
-        <p class="type-desc">It is made of two pieces, A and B, that fly together until it explodes.</p>
-      </div>
+      <p class="type-desc">The cannon fires one cannonball made of two pieces, A and B, that fly together until it explodes.</p>
 
       <div class="sect">
         <h3>Launch</h3>
@@ -713,7 +694,7 @@ function readColors(){
     rail:g('--rail'), railDark:g('--rail-dark'), stop:g('--stop'), slab:g('--slab'), wheel:g('--wheel'), rubber:g('--rubber'), velcro:g('--velcro'),
     heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
     hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough'),
-    iron:g('--iron'), ironHi:g('--iron-hi'), rind:g('--rind'), rindStripe:g('--rind-stripe'), flesh:g('--flesh'), seed:g('--seed'), ground:g('--ground'), groundLine:g('--ground-line') };
+    iron:g('--iron'), ironHi:g('--iron-hi'), ground:g('--ground'), groundLine:g('--ground-line') };
 }
 
 /* ======================= physics =======================
@@ -1857,7 +1838,7 @@ new MutationObserver(onTheme).observe(document.documentElement, { attributes:tru
    The run is worked out ahead of time in small steps, then played back. */
 const PKEY = 'center-of-mass-proj-v1', TABKEY = 'center-of-mass-tab';
 const PTAU = 0.04, PDT = 2e-4, PREC = 5, PRDT = PDT*PREC, PTMAX = 15;
-const PS = { look:'ball', v0:18, ang:60, mA:1, mB:2, tE:1.6, E:150, phi:180 };
+const PS = { v0:18, ang:60, mA:1, mB:2, tE:1.6, E:150, phi:180 };
 const PU = { system:'both', each:true, numbers:true, vArrows:true, cm:true, map:true, trails:true, ghost:true, fArrows:true, speed:0.5, slowmo:true };
 const PF = { t:0, xA:1, yA:2, vxA:3, vyA:4, xB:5, yB:6, vxB:7, vyB:8, e:9, nA:10, nB:11 }, PNF = 12;
 let pP = null, pT = 0, pState = 'setup', pLastTs = null, pRaf = 0, pLastPhase = '', PG = null, PCL = null;
@@ -2022,21 +2003,7 @@ function halfPath(ctx, x, y, r, ang){ ctx.beginPath(); ctx.arc(x, y, r, ang - Ma
 function drawHalf(ctx, x, y, r, ang, c, split){
   const col = c === 'A' ? C.a : C.b;
   ctx.save();
-  if (PS.look === 'melon'){
-    halfPath(ctx, x, y, r, ang); ctx.fillStyle = C.rind; ctx.fill();
-    ctx.save(); halfPath(ctx, x, y, r, ang); ctx.clip();
-    ctx.strokeStyle = C.rindStripe; ctx.lineWidth = Math.max(1.5, r*0.2);
-    for (const k of [-0.55, 0, 0.55]){ ctx.beginPath(); ctx.ellipse(x, y, r*Math.abs(k) + 0.01, r*1.1, ang, 0, Math.PI*2); ctx.stroke(); }
-    ctx.restore();
-    if (split){
-      halfPath(ctx, x, y, r*0.8, ang); ctx.fillStyle = C.flesh; ctx.fill();
-      ctx.fillStyle = C.seed;
-      for (const [u, w] of [[0.35, -0.3], [0.5, 0.15], [0.3, 0.4], [0.15, -0.05]]){
-        const px = x + Math.cos(ang)*u*r - Math.sin(ang)*w*r, py = y + Math.sin(ang)*u*r + Math.cos(ang)*w*r;
-        ctx.beginPath(); ctx.ellipse(px, py, Math.max(1, r*0.07), Math.max(1.4, r*0.11), ang, 0, Math.PI*2); ctx.fill();
-      }
-    }
-  } else {
+  {
     halfPath(ctx, x, y, r, ang);
     const g = ctx.createRadialGradient(x - r*0.35, y - r*0.4, r*0.1, x, y, r*1.05);
     g.addColorStop(0, C.ironHi); g.addColorStop(1, C.iron); ctx.fillStyle = g; ctx.fill();
@@ -2320,11 +2287,9 @@ function pShowVals(){
   const dirWord = { 0:'right', 90:'up', 180:'left', 270:'down' }[PS.phi];
   $('#pPhiVal').textContent = PS.phi + deg + (dirWord ? ` (${dirWord})` : '');
   $('#pTENote').textContent = `It reaches its highest point at ${pApex().toFixed(2)} s and would land at ${pFlightTime().toFixed(2)} s with no explosion.`;
-  setPressed($('#pLookSeg'), PS.look);
 }
 const pRange = (id, key, num) => $(id).addEventListener('input', () => { PS[key] = num ? parseFloat($(id).value) : $(id).value; pShowVals(); pReset(); });
 pRange('#pV0', 'v0', 1); pRange('#pAng', 'ang', 1); pRange('#pMA', 'mA', 1); pRange('#pMB', 'mB', 1); pRange('#pTE', 'tE', 1); pRange('#pE', 'E', 1); pRange('#pPhi', 'phi', 1);
-segWire('#pLookSeg', v => { PS.look = v; pDrawAll(); pSave(); });
 segWire('#pSpeedSeg', v => { PU.speed = parseFloat(v); pSave(); });
 segWire('#pSysSeg', v => { PU.system = v; $('#pEachWrap').hidden = v !== 'both'; pForceKey(); pDrawAll(); pSave(); if (pState === 'done'){ pLastPhase = ''; pPhaseText(); } });
 const pChk = (id, key, after) => { const el = $(id); el.checked = PU[key]; el.addEventListener('change', () => { PU[key] = el.checked; if (after) after(); pDrawAll(); pSave(); }); };
@@ -2371,7 +2336,6 @@ function pLoad(){
   const s = j.PS || {}, u = j.PU || {};
   const num = (o, k, lo, hi) => { if (Number.isFinite(o[k])) return Math.max(lo, Math.min(hi, o[k])); };
   const put = (dst, k, v) => { if (v !== undefined) dst[k] = v; };
-  if (['ball', 'melon'].includes(s.look)) PS.look = s.look;
   for (const [k, lo, hi] of [['v0', 10, 25], ['ang', 20, 80], ['mA', 0.5, 5], ['mB', 0.5, 5], ['tE', 0.2, 6], ['E', 0, 400], ['phi', 0, 345]]) put(PS, k, num(s, k, lo, hi));
   if (['both', 'A', 'B'].includes(u.system)) PU.system = u.system;
   if ([1, 0.5, 0.25].includes(u.speed)) PU.speed = u.speed;
