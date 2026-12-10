@@ -49,6 +49,9 @@
   --skin:#C98C64;
   --hair:#2E2420;
   --pants:#3B4A5A;
+  --pants-far:#27333F;
+  --sleeve:#C42E3A;
+  --sleeve-far:#8E1F29;
   --ground:#E4EADF;
   --ground-line:#7E8C78;
   --cm:#6B3FA0;
@@ -101,6 +104,9 @@
     --skin:#C98C64;
     --hair:#1A1412;
     --pants:#8495A8;
+    --pants-far:#5E6E80;
+    --sleeve:#F2646F;
+    --sleeve-far:#B84650;
     --ground:#26302A;
     --ground-line:#7E9278;
     --cm:#C3A6F5;
@@ -153,6 +159,9 @@
   --skin:#C98C64;
   --hair:#1A1412;
   --pants:#8495A8;
+  --pants-far:#5E6E80;
+  --sleeve:#F2646F;
+  --sleeve-far:#B84650;
   --ground:#26302A;
   --ground-line:#7E9278;
   --cm:#C3A6F5;
@@ -743,6 +752,7 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
         <div class="stack">
           <label class="check"><input type="checkbox" id="rVArrChk" checked> Velocity arrows</label>
           <label class="check"><input type="checkbox" id="rCmChk" checked> <span>Center of mass <span class="cm-sym" aria-hidden="true"></span></span></label>
+          <label class="check"><input type="checkbox" id="rGhostChk" checked> Faint copy of where they started</label>
           <label class="check"><input type="checkbox" id="rDispChk" checked> How far each one has moved</label>
           <label class="check"><input type="checkbox" id="rFArrChk" checked> Force arrows</label>
         </div>
@@ -805,7 +815,7 @@ function readColors(){
     heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
     hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough'),
     iron:g('--iron'), ironHi:g('--iron-hi'), ground:g('--ground'), groundLine:g('--ground-line'),
-    wood:g('--wood'), woodDark:g('--wood-dark'), water:g('--water'), waterLine:g('--water-line'), skin:g('--skin'), hair:g('--hair'), pants:g('--pants') };
+    wood:g('--wood'), woodDark:g('--wood-dark'), water:g('--water'), waterLine:g('--water-line'), skin:g('--skin'), hair:g('--hair'), pants:g('--pants'), pantsFar:g('--pants-far'), sleeve:g('--sleeve'), sleeveFar:g('--sleeve-far') };
 }
 
 /* ======================= physics =======================
@@ -2443,9 +2453,9 @@ new MutationObserver(() => { readColors(); pDrawAll(); }).observe(document.docum
    exactly from that, with no time steps. */
 const RKEY = 'center-of-mass-raft-v1';
 const RS = { mP:60, mR:120, L:5, start:'L', d:4, vw:1 };
-const RU = { system:'both', each:true, numbers:true, vArrows:true, cm:true, disp:true, fArrows:true, speed:1 };
+const RU = { system:'both', each:true, numbers:true, vArrows:true, cm:true, disp:true, ghost:true, fArrows:true, speed:1 };
 const RT0 = 0.6, RT1 = 1.0, REDGE = 0.3;   // standing time before and after the walk; closest the person gets to an end
-let rState = 'setup', rT = 0, rLastTs = null, rRaf = 0, rLastPhase = '', RG = null, RCL = null, rM = null;
+let rGhostCv = null, rState = 'setup', rT = 0, rLastTs = null, rRaf = 0, rLastPhase = '', RG = null, RCL = null, rM = null;
 const rCv = $('#rCv'), rctx = rCv.getContext('2d'), rChartCv = $('#rChartCv'), rcctx = rChartCv.getContext('2d');
 const rInSys = c => RU.system === 'both' || RU.system === c;
 const rList = () => RU.system === 'both' ? ['P', 'R'] : [RU.system];
@@ -2543,29 +2553,32 @@ function rGeom(W){
   return { W, H, s, X:x => off + (x - b.x0)*s, yDeck, yW, yB };
 }
 function drawPerson(ctx, x, yFeet, s, facing, step, walking){
-  const h = 1.75*s, col = C.a;
-  const hipY = yFeet - 0.95*s/1.0*0.96, shY = yFeet - 1.42*s, headR = 0.12*s, headY = yFeet - 1.62*s;
-  const sw = walking ? Math.sin(step/0.32*Math.PI)*0.38 : 0, legL = hipY - yFeet;
+  const hipY = yFeet - 0.91*s, shY = yFeet - 1.42*s, headR = 0.12*s, headY = yFeet - 1.62*s;
+  const sw = walking ? Math.sin(step/0.32*Math.PI)*0.4 : 0, legL = 0.91*s, armL = 0.55*s;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  // legs
-  ctx.strokeStyle = C.pants; ctx.lineWidth = Math.max(3, 0.11*s);
-  for (const k of [1, -1]){ const a = k*sw; ctx.beginPath(); ctx.moveTo(x, hipY); ctx.lineTo(x + Math.sin(a)*(-legL)*facing, yFeet + (1 - Math.cos(a))*(-legL)*0.2); ctx.stroke(); }
-  // arms (behind the body swing opposite the legs)
-  ctx.strokeStyle = C.skin; ctx.lineWidth = Math.max(2.4, 0.075*s);
-  for (const k of [1, -1]){ const a = -k*sw*0.8; ctx.beginPath(); ctx.moveTo(x, shY + 0.04*s); ctx.lineTo(x + Math.sin(a)*0.55*s*facing, shY + Math.cos(a)*0.55*s); ctx.stroke(); }
-  // body (shirt in the person's color)
-  ctx.fillStyle = col; rr(ctx, x - 0.15*s, shY - 0.02*s, 0.3*s, hipY - shY + 0.1*s, 0.09*s); ctx.fill();
+  // k = -1 is the far side of the body (drawn behind it), k = +1 the near side (drawn in front)
+  const leg = k => { const a = k*sw; ctx.strokeStyle = k > 0 ? C.pants : C.pantsFar; ctx.lineWidth = Math.max(3, 0.11*s);
+    ctx.beginPath(); ctx.moveTo(x, hipY); ctx.lineTo(x + Math.sin(a)*legL*facing, hipY + Math.cos(a)*legL - 0.01*s); ctx.stroke(); };
+  const arm = k => { const a = -k*sw*1.1 + 0.05, hx = x + Math.sin(a)*armL*facing, hy = shY + 0.05*s + Math.cos(a)*armL;
+    ctx.strokeStyle = k > 0 ? C.sleeve : C.sleeveFar; ctx.lineWidth = Math.max(3, 0.095*s);
+    ctx.beginPath(); ctx.moveTo(x, shY + 0.05*s); ctx.lineTo(x + Math.sin(a)*armL*0.5*facing, shY + 0.05*s + Math.cos(a)*armL*0.5); ctx.stroke();
+    ctx.strokeStyle = C.skin; ctx.beginPath(); ctx.moveTo(x + Math.sin(a)*armL*0.5*facing, shY + 0.05*s + Math.cos(a)*armL*0.5); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(hx, hy, Math.max(2, 0.05*s), 0, Math.PI*2); ctx.fill(); };
+  leg(-1); arm(-1);
+  // body
+  ctx.fillStyle = C.a; rr(ctx, x - 0.15*s, shY - 0.02*s, 0.3*s, hipY - shY + 0.1*s, 0.09*s); ctx.fill();
+  leg(1);
   // head and hair
   ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(x, headY, headR, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = C.hair; ctx.beginPath(); ctx.arc(x, headY, headR, Math.PI*1.05, Math.PI*1.95); ctx.closePath(); ctx.fill();
   ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x + facing*0.05*s, headY - 0.01*s, Math.max(1.2, 0.018*s), 0, Math.PI*2); ctx.fill();
+  arm(1);
   ctx.restore();
-  void h;
   return { hipY, headY, headR };
 }
 function drawRaft(ctx, g, xC, faint){
   const L2 = RS.L*g.s, x0 = g.X(xC) - L2/2, yT = g.yDeck, th = 0.35*g.s;
-  ctx.save(); if (faint) ctx.globalAlpha = 0.55;
+  ctx.save(); if (faint) ctx.globalAlpha = faint === true ? 0.55 : faint;
   // logs under the deck
   const n = Math.max(3, Math.round(RS.L/0.7)), r = Math.min(0.13*g.s, L2/(2*n));
   ctx.fillStyle = C.woodDark;
@@ -2603,6 +2616,17 @@ function drawR(){
     text(ctx, fmtNum(k), x, g.yB + 19, 'center', C.ink2, 11.5);
   }
   drawRich(ctx, [{ t:'x', it:true }, { t:' (m)' }], W - 8, g.yB + 19, 'right', C.ink2, 12, C.panel);
+  // a faint copy of where the person and the raft started
+  if (RU.ghost && (Math.abs(g.X(st.xR) - g.X(s0.xR)) > 1.5 || Math.abs(g.X(st.xP) - g.X(s0.xP)) > 1.5)){
+    // drawn on a spare canvas first, so the overlapping parts fade together as one shape
+    if (!rGhostCv) rGhostCv = document.createElement('canvas');
+    if (rGhostCv.width !== rCv.width || rGhostCv.height !== rCv.height){ rGhostCv.width = rCv.width; rGhostCv.height = rCv.height; }
+    const gc = rGhostCv.getContext('2d'); gc.setTransform(1, 0, 0, 1, 0, 0); gc.clearRect(0, 0, rGhostCv.width, rGhostCv.height);
+    gc.setTransform(rCv.width/W, 0, 0, rCv.height/H, 0, 0);
+    drawRaft(gc, g, s0.xR, false); drawPerson(gc, g.X(s0.xP), g.yDeck, s, rM.dir, 0, false);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.28; ctx.drawImage(rGhostCv, 0, 0); ctx.restore();
+    text(ctx, 'start', g.X(s0.xP), g.yDeck - 1.8*s - 4, 'center', C.ink2, 11.5, false, C.panel);
+  }
   // raft and person
   drawRaft(ctx, g, st.xR, !rInSys('R'));
   const facing = rM.dir;
@@ -2746,7 +2770,7 @@ segWire('#rSpeedSeg', v => { RU.speed = parseFloat(v); rSave(); });
 segWire('#rSysSeg', v => { RU.system = v; $('#rEachWrap').hidden = v !== 'both'; rForceKey(); rDrawAll(); rSave(); });
 const rChk = (id, key, after) => { const el = $(id); el.checked = RU[key]; el.addEventListener('change', () => { RU[key] = el.checked; if (after) after(); rDrawAll(); rSave(); }); };
 rChk('#rEachChk', 'each'); rChk('#rNumChk', 'numbers', () => { if (rState === 'done'){ rLastPhase = ''; rPhaseText(); } });
-rChk('#rVArrChk', 'vArrows'); rChk('#rCmChk', 'cm'); rChk('#rDispChk', 'disp', rResize); rChk('#rFArrChk', 'fArrows', rForceKey);
+rChk('#rVArrChk', 'vArrows'); rChk('#rCmChk', 'cm'); rChk('#rDispChk', 'disp', rResize); rChk('#rGhostChk', 'ghost'); rChk('#rFArrChk', 'fArrows', rForceKey);
 $('#rRunBtn').addEventListener('click', rOnRun);
 $('#rResetBtn').addEventListener('click', rReset);
 
@@ -2763,9 +2787,9 @@ function rSave(){ clearTimeout(rSaveQ); rSaveQ = setTimeout(() => { try { localS
   if (['L', 'R'].includes(s.start)) RS.start = s.start;
   if (['both', 'P', 'R'].includes(u.system)) RU.system = u.system;
   if ([1, 0.5, 0.25].includes(u.speed)) RU.speed = u.speed;
-  for (const k of ['each', 'numbers', 'vArrows', 'cm', 'disp', 'fArrows']) if (typeof u[k] === 'boolean') RU[k] = u[k];
+  for (const k of ['each', 'numbers', 'vArrows', 'cm', 'disp', 'ghost', 'fArrows']) if (typeof u[k] === 'boolean') RU[k] = u[k];
 })();
-for (const [id, k] of [['#rEachChk', 'each'], ['#rNumChk', 'numbers'], ['#rVArrChk', 'vArrows'], ['#rCmChk', 'cm'], ['#rDispChk', 'disp'], ['#rFArrChk', 'fArrows']]) $(id).checked = RU[k];
+for (const [id, k] of [['#rEachChk', 'each'], ['#rNumChk', 'numbers'], ['#rVArrChk', 'vArrows'], ['#rCmChk', 'cm'], ['#rDispChk', 'disp'], ['#rGhostChk', 'ghost'], ['#rFArrChk', 'fArrows']]) $(id).checked = RU[k];
 setPressed($('#rSysSeg'), RU.system); setPressed($('#rSpeedSeg'), RU.speed); $('#rEachWrap').hidden = RU.system !== 'both';
 rShowVals(); rForceKey();
 rM = rModel(); rButtons(); rSetStatus('Set the masses and the walk, then press <strong>Walk</strong>.');
