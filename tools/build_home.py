@@ -186,6 +186,14 @@ h2{font-size:1.5rem;line-height:1.2;margin:0}
 .tag{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--panel-2)}
 .tag.scored{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .empty{display:none;text-align:center;color:var(--ink-2);padding:50px 0}
+.outside{padding-top:40px}
+.outside h2{margin-bottom:6px}
+.outside > p{margin:0 0 16px;color:var(--ink-2)}
+.outside ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.outside a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-weight:700}
+.outside a:hover{border-color:var(--accent);color:var(--accent)}
+.outside small{display:block;font-weight:400;color:var(--ink-2);font-size:.9rem}
+.outside svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .empty.show{display:block}
 
 footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:.9rem}
@@ -224,6 +232,18 @@ footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;ga
   </div>
   __SECTIONS__
   <p id="empty" class="empty">No simulations match your search.</p>
+  <section class="outside" aria-labelledby="outside-h">
+    <h2 id="outside-h">Other sites</h2>
+    <p>These simulations are hosted by other teachers. They open in a new tab.</p>
+    <ul>
+      <li><a href="https://physicscentral.hinsdale86.org/x9/pluginfile.php/24262/mod_resource/content/3/kai-raft-center-of-mass.html" target="_blank" rel="noopener">
+        <span>Kai's Raft: Center of Mass<small>Walk on a floating raft and watch the center of mass.</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
+      <li><a href="https://physicscentral.hinsdale86.org/x9/pluginfile.php/23995/mod_resource/content/4/U2A%20FBD%20Simulator-1.html" target="_blank" rel="noopener">
+        <span>U2A Free-Body Diagram Simulator<small>Free-body diagram simulator from another site.</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
+    </ul>
+  </section>
 </main>
 
 <footer><div class="wrap"><span>H·S·I Physics Simulations</span><span>__COUNT__ simulations in __TOPICS__ topics</span></div></footer>
