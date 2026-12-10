@@ -1,5 +1,5 @@
 <title>Center of Mass</title>
-<meta name="description" content="Two carts collide, stick or explode, and a cannon fires an object that explodes in flight, while you watch their center of mass.">
+<meta name="description" content="Two carts collide, stick or explode, a cannon shot explodes in flight, and a person walks across a raft, while you watch their center of mass.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
@@ -42,6 +42,13 @@
   --rough:#8B7E6E;
   --iron:#2F3438;
   --iron-hi:#7A838A;
+  --wood:#C9955B;
+  --wood-dark:#7A5230;
+  --water:rgba(64,148,196,.28);
+  --water-line:#3D86B8;
+  --skin:#C98C64;
+  --hair:#2E2420;
+  --pants:#3B4A5A;
   --ground:#E4EADF;
   --ground-line:#7E8C78;
   --cm:#6B3FA0;
@@ -87,6 +94,13 @@
     --rough:#6B6056;
     --iron:#5C646B;
     --iron-hi:#B3BCC3;
+    --wood:#A87A48;
+    --wood-dark:#5E4026;
+    --water:rgba(80,160,210,.22);
+    --water-line:#5DA6D6;
+    --skin:#C98C64;
+    --hair:#1A1412;
+    --pants:#8495A8;
     --ground:#26302A;
     --ground-line:#7E9278;
     --cm:#C3A6F5;
@@ -132,6 +146,13 @@
   --rough:#6B6056;
   --iron:#5C646B;
   --iron-hi:#B3BCC3;
+  --wood:#A87A48;
+  --wood-dark:#5E4026;
+  --water:rgba(80,160,210,.22);
+  --water-line:#5DA6D6;
+  --skin:#C98C64;
+  --hair:#1A1412;
+  --pants:#8495A8;
   --ground:#26302A;
   --ground-line:#7E9278;
   --cm:#C3A6F5;
@@ -312,6 +333,7 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
     <div class="tabs" role="tablist" aria-label="Simulations">
       <button type="button" role="tab" id="tabBtnCarts" aria-controls="tabCarts" aria-selected="true">Carts on a track</button>
       <button type="button" role="tab" id="tabBtnProj" aria-controls="tabProj" aria-selected="false">Exploding projectile</button>
+      <button type="button" role="tab" id="tabBtnRaft" aria-controls="tabRaft" aria-selected="false">Person on a raft</button>
     </div>
   </header>
 
@@ -639,6 +661,94 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
       </div>
     </aside>
   </div>
+
+  <div class="layout" id="tabRaft" role="tabpanel" aria-labelledby="tabBtnRaft" hidden>
+    <div class="main">
+      <section class="card track-card" aria-label="Person on a raft">
+        <div class="canvas-wrap" id="rWrap"><canvas id="rCv" aria-label="Side view of a person walking across a floating raft, with their center of mass"></canvas></div>
+        <div class="controls">
+          <button type="button" class="btn primary" id="rRunBtn">Walk</button>
+          <button type="button" class="btn" id="rResetBtn">Reset</button>
+          <span class="inline"><span class="group-label">Speed</span>
+            <span class="seg" id="rSpeedSeg" role="group" aria-label="Playback speed">
+              <button type="button" data-v="1" aria-pressed="true">1×</button>
+              <button type="button" data-v="0.5" aria-pressed="false">½×</button>
+              <button type="button" data-v="0.25" aria-pressed="false">¼×</button>
+            </span>
+          </span>
+        </div>
+        <div class="status" id="rStatus" aria-live="polite"></div>
+        <p class="hint force-key" id="rForceKey"></p>
+      </section>
+
+      <section class="card chart-card" aria-label="Motion graphs for the person and the raft">
+        <div class="chart-head">
+          <h2>Motion graphs</h2>
+          <span class="inline"><span class="group-label">System</span>
+            <span class="seg" id="rSysSeg" role="group" aria-label="Choose the system">
+              <button type="button" data-v="both" aria-pressed="true">Person + raft</button>
+              <button type="button" data-v="P" aria-pressed="false"><span class="dot a"></span>Person</button>
+              <button type="button" data-v="R" aria-pressed="false"><span class="dot b"></span>Raft</button>
+            </span>
+          </span>
+          <label class="check" id="rEachWrap"><input type="checkbox" id="rEachChk" checked> Each object</label>
+          <label class="check"><input type="checkbox" id="rNumChk" checked> Numbers</label>
+        </div>
+        <div class="canvas-wrap" id="rChartWrap"><canvas id="rChartCv" role="img" aria-label="Position–time and velocity–time graphs of the person, the raft and their center of mass"></canvas></div>
+        <p class="legend" id="rLegend"></p>
+        <div class="eq" id="rEq" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="card" aria-label="Raft setup">
+      <h2>Setup</h2>
+      <p class="type-desc">A person stands on a raft floating on still water, then walks across it. The water is assumed to have no drag.</p>
+
+      <div class="sect">
+        <h3><span class="dot a"></span>Person</h3>
+        <div class="slider-row">
+          <label for="rMP"><span>Mass</span><span id="rMPVal"></span></label>
+          <input type="range" id="rMP" min="20" max="120" step="5">
+        </div>
+        <div class="field"><span class="flabel">Starts at the</span>
+          <span class="seg" id="rStartSeg" role="group" aria-label="Which end of the raft the person starts at">
+            <button type="button" data-v="L" aria-pressed="true">Left end</button>
+            <button type="button" data-v="R" aria-pressed="false">Right end</button>
+          </span>
+        </div>
+        <div class="slider-row">
+          <label for="rD"><span>Walks a distance (on the raft)</span><span id="rDVal"></span></label>
+          <input type="range" id="rD" min="0.5" max="4.4" step="0.1">
+        </div>
+        <div class="slider-row">
+          <label for="rVW"><span>Top walking speed (on the raft)</span><span id="rVWVal"></span></label>
+          <input type="range" id="rVW" min="0.5" max="2" step="0.25">
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3><span class="dot b"></span>Raft</h3>
+        <div class="slider-row">
+          <label for="rMR"><span>Mass</span><span id="rMRVal"></span></label>
+          <input type="range" id="rMR" min="20" max="400" step="10">
+        </div>
+        <div class="slider-row">
+          <label for="rL"><span>Length</span><span id="rLVal"></span></label>
+          <input type="range" id="rL" min="2" max="8" step="0.5">
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>In the picture</h3>
+        <div class="stack">
+          <label class="check"><input type="checkbox" id="rVArrChk" checked> Velocity arrows</label>
+          <label class="check"><input type="checkbox" id="rCmChk" checked> <span>Center of mass <span class="cm-sym" aria-hidden="true"></span></span></label>
+          <label class="check"><input type="checkbox" id="rDispChk" checked> How far each one has moved</label>
+          <label class="check"><input type="checkbox" id="rFArrChk" checked> Force arrows</label>
+        </div>
+      </div>
+    </aside>
+  </div>
 </div>
 
 <script>
@@ -694,7 +804,8 @@ function readColors(){
     rail:g('--rail'), railDark:g('--rail-dark'), stop:g('--stop'), slab:g('--slab'), wheel:g('--wheel'), rubber:g('--rubber'), velcro:g('--velcro'),
     heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
     hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough'),
-    iron:g('--iron'), ironHi:g('--iron-hi'), ground:g('--ground'), groundLine:g('--ground-line') };
+    iron:g('--iron'), ironHi:g('--iron-hi'), ground:g('--ground'), groundLine:g('--ground-line'),
+    wood:g('--wood'), woodDark:g('--wood-dark'), water:g('--water'), waterLine:g('--water-line'), skin:g('--skin'), hair:g('--hair'), pants:g('--pants') };
 }
 
 /* ======================= physics =======================
@@ -2299,33 +2410,6 @@ pChk('#pFArrChk', 'fArrows', pForceKey); pChk('#pGhostChk', 'ghost'); pChk('#pTr
 $('#pRunBtn').addEventListener('click', pOnRun);
 $('#pResetBtn').addEventListener('click', pReset);
 
-/* ---------- tabs ---------- */
-let TAB = 'carts';
-function showTab(k, focus){
-  TAB = k;
-  const carts = k === 'carts';
-  if (!carts && runState === 'running') pauseRun();
-  if (carts && pState === 'running') pPause();
-  $('#tabCarts').hidden = !carts; $('#tabProj').hidden = carts;
-  $('#tabBtnCarts').setAttribute('aria-selected', String(carts)); $('#tabBtnProj').setAttribute('aria-selected', String(!carts));
-  $('#tabBtnCarts').tabIndex = carts ? 0 : -1; $('#tabBtnProj').tabIndex = carts ? -1 : 0;
-  if (focus) (carts ? $('#tabBtnCarts') : $('#tabBtnProj')).focus();
-  try { localStorage.setItem(TABKEY, k); } catch (e){}
-  requestAnimationFrame(() => { if (carts) resize(); else pResize(); });
-}
-$('#tabBtnCarts').addEventListener('click', () => showTab('carts'));
-$('#tabBtnProj').addEventListener('click', () => showTab('proj'));
-document.querySelector('.tabs').addEventListener('keydown', e => {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  e.preventDefault(); showTab(TAB === 'carts' ? 'proj' : 'carts', true);
-});
-document.addEventListener('keydown', e => {
-  if (TAB !== 'proj' || e.code !== 'Space' || e.repeat) return;
-  const t = e.target, tag = t && t.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (t && t.isContentEditable)) return;
-  e.preventDefault(); pOnRun();
-});
-
 /* ---------- remember the setup ---------- */
 let pSaveQ = 0;
 function pSave(){ clearTimeout(pSaveQ); pSaveQ = setTimeout(() => { try { localStorage.setItem(PKEY, JSON.stringify({ PS, PU })); } catch (e){} }, 250); }
@@ -2346,10 +2430,380 @@ for (const [id, k] of [['#pEachChk', 'each'], ['#pNumChk', 'numbers'], ['#pSlowC
 setPressed($('#pSysSeg'), PU.system); setPressed($('#pSpeedSeg'), PU.speed); $('#pEachWrap').hidden = PU.system !== 'both';
 pShowVals(); pForceKey();
 pP = pSimulate(); pButtons(); pSetupStatus();
-{ let saved = null; try { saved = localStorage.getItem(TABKEY); } catch (e){} showTab(saved === 'proj' ? 'proj' : 'carts'); }
 if (mq.addEventListener) mq.addEventListener('change', () => { readColors(); pDrawAll(); });
 window.__proj = { PS, PU, get P(){ return pP; }, stateAt:pStateAt, cm:pCm, ghost:pGhost, reset:pReset, showTab, setT:t => { pT = t; pState = t >= pP.tStop ? 'done' : 'paused'; pButtons(); pDrawAll(); pPhaseText(); } };
 new MutationObserver(() => { readColors(); pDrawAll(); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class'] });
+
+
+/* ======================= Person on a raft tab =======================
+   A person walks across a raft floating on still water with no drag. The only horizontal forces are the friction
+   pushes between the person's feet and the raft, which are equal and opposite, so the total momentum stays zero and
+   the center of mass of person + raft never moves. The walk relative to the raft starts and stops smoothly:
+   u(τ) = d·(τ − sin 2πτ / 2π), so the top speed on the raft is the chosen walking speed. Everything is worked out
+   exactly from that, with no time steps. */
+const RKEY = 'center-of-mass-raft-v1';
+const RS = { mP:60, mR:120, L:5, start:'L', d:4, vw:1 };
+const RU = { system:'both', each:true, numbers:true, vArrows:true, cm:true, disp:true, fArrows:true, speed:1 };
+const RT0 = 0.6, RT1 = 1.0, REDGE = 0.3;   // standing time before and after the walk; closest the person gets to an end
+let rState = 'setup', rT = 0, rLastTs = null, rRaf = 0, rLastPhase = '', RG = null, RCL = null, rM = null;
+const rCv = $('#rCv'), rctx = rCv.getContext('2d'), rChartCv = $('#rChartCv'), rcctx = rChartCv.getContext('2d');
+const rInSys = c => RU.system === 'both' || RU.system === c;
+const rList = () => RU.system === 'both' ? ['P', 'R'] : [RU.system];
+const rMass = c => c === 'P' ? RS.mP : RS.mR;
+const rName = c => c === 'P' ? 'person' : 'raft';
+const rDMax = () => Math.round((RS.L - 2*REDGE)*10)/10;
+
+function rModel(){
+  const M = RS.mP + RS.mR, dir = RS.start === 'L' ? 1 : -1, d = Math.min(RS.d, rDMax()), T = 2*d/RS.vw;
+  const p0 = -dir*(RS.L/2 - REDGE);                    // where the person stands, measured from the raft's center
+  const fP = RS.mP/M, fR = RS.mR/M;
+  // place everything so the raft's left end, at its leftmost, sits 1 m from the dock post at x = 0
+  const sR = fP*d;                                     // how far the raft moves
+  const raftLeft0 = 1 + (dir > 0 ? sR : 0);
+  const xR0 = raftLeft0 + RS.L/2, xcm = xR0 + fP*p0;
+  return { M, dir, d, T, p0, fP, fR, xcm, xR0, sR, tStop:RT0 + T + RT1,
+    box:{ x0:0, x1:raftLeft0 + RS.L + (dir > 0 ? 0 : sR) + 0.8 } };
+}
+function rRel(t){
+  const m = rM, tau = Math.max(0, Math.min(1, (t - RT0)/m.T)), on = t > RT0 && t < RT0 + m.T;
+  const u = m.dir*m.d*(tau - Math.sin(2*Math.PI*tau)/(2*Math.PI));
+  const du = on ? m.dir*(m.d/m.T)*(1 - Math.cos(2*Math.PI*tau)) : 0;
+  const ddu = on ? m.dir*(m.d/(m.T*m.T))*2*Math.PI*Math.sin(2*Math.PI*tau) : 0;
+  return { u, du, ddu, tau, on };
+}
+function rStateAt(t){
+  const m = rM; t = Math.max(0, Math.min(t, m.tStop));
+  const r = rRel(t), pRel = m.p0 + r.u;
+  const xR = m.xcm - m.fP*pRel, xP = xR + pRel;
+  const vR = -m.fP*r.du, vP = m.fR*r.du, aP = m.fR*r.ddu;
+  return { t, xP, xR, vP, vR, walking:r.on, step:r.u, F:RS.mP*aP };   // F: friction from the raft on the person (+ = right)
+}
+function rCm(st){
+  let M = 0, x = 0, v = 0;
+  for (const c of rList()){ const k = rMass(c); M += k; x += k*st['x' + c]; v += k*st['v' + c]; }
+  return { M, x:x/M, v:v/M };
+}
+
+/* ---------- run control ---------- */
+function rFrame(ts){
+  rRaf = 0;
+  if (rState !== 'running') return;
+  if (rLastTs === null) rLastTs = ts;
+  const dt = Math.min(0.05, Math.max(0, (ts - rLastTs)/1000)); rLastTs = ts;
+  rT += dt*RU.speed;
+  if (rT >= rM.tStop){ rT = rM.tStop; rState = 'done'; }
+  rDrawAll(); rPhaseText();
+  if (rState === 'running') rRaf = requestAnimationFrame(rFrame);
+  else rButtons();
+}
+function rStart(){
+  if (rState === 'setup' || rState === 'done') rT = 0;
+  rLastPhase = ''; rState = 'running'; rLastTs = null; rButtons();
+  if (!rRaf) rRaf = requestAnimationFrame(rFrame);
+}
+function rPause(){ rState = 'paused'; if (rRaf){ cancelAnimationFrame(rRaf); rRaf = 0; } rButtons(); rSetStatus('Paused. Press Resume to keep going.'); rDrawAll(); }
+function rReset(){
+  if (rRaf){ cancelAnimationFrame(rRaf); rRaf = 0; }
+  rState = 'setup'; rT = 0; rLastPhase = '';
+  rM = rModel(); rButtons(); rSetStatus('Set the masses and the walk, then press <strong>Walk</strong>.'); rResize(); rSave();
+}
+function rButtons(){ $('#rRunBtn').textContent = rState === 'running' ? 'Pause' : rState === 'paused' ? 'Resume' : rState === 'done' ? 'Walk again' : 'Walk'; }
+function rOnRun(){ if (rState === 'running') rPause(); else if (rState === 'done'){ rT = 0; rStart(); } else rStart(); }
+
+/* ---------- status text ---------- */
+function rSetStatus(h){ $('#rStatus').innerHTML = h; }
+function rPhaseText(){
+  let s;
+  if (rState === 'done') s = rDoneText();
+  else {
+    const t = rT, way = rM.dir > 0 ? 'right' : 'left', back = rM.dir > 0 ? 'left' : 'right';
+    if (t <= RT0) s = 'Standing still. Nothing is moving.';
+    else if (t < RT0 + rM.T){
+      const st = rStateAt(t);
+      s = `Walking to the ${way}. The raft slides to the ${back}.` + (Math.abs(st.F) > 1 ? (st.F*rM.dir > 0 ? ' The person is speeding up: the raft pushes the person’s feet forward, and the feet push the raft back.' : ' The person is slowing down: the raft pushes the person’s feet backward, and the feet push the raft forward.') : '');
+    } else s = 'The person has stopped, and so has the raft.';
+  }
+  if (s !== rLastPhase){ rLastPhase = s; rSetStatus(s); }
+}
+function rDoneText(){
+  const a = rStateAt(0), b = rStateAt(rM.tStop), dP = b.xP - a.xP, dR = b.xR - a.xR;
+  const w = x => `${Math.abs(x).toFixed(2)} m to the ${x >= 0 ? 'right' : 'left'}`;
+  if (!RU.numbers) return '<strong>Done.</strong> The person and the raft moved in opposite directions, and the center of mass of the two stayed in the same place.';
+  return `<strong>Done.</strong> The person walked ${rM.d.toFixed(1)} m along the raft, but moved only ${w(dP)} compared with the dock. The raft moved ${w(dR)}. The center of mass of the two didn’t move: (${fmtM(RS.mP)} kg)(${fmtS(dP)} m) + (${fmtM(RS.mR)} kg)(${fmtS(dR)} m) = 0.`;
+}
+
+/* ---------- the picture ---------- */
+function rGeom(W){
+  const b = rM.box, pad = W >= 600 ? 24 : 12;
+  let s = (W - 2*pad)/(b.x1 - b.x0);
+  s = Math.min(s, W >= 600 ? 110 : 70);
+  const off = (W - s*(b.x1 - b.x0))/2;
+  const top = 34, yDeck = top + 2.05*s, yW = yDeck + 0.15*s, wd = Math.max(26, 0.55*s), yB = yW + wd;
+  const H = Math.round(yB + (RU.disp ? 92 : 40));
+  return { W, H, s, X:x => off + (x - b.x0)*s, yDeck, yW, yB };
+}
+function drawPerson(ctx, x, yFeet, s, facing, step, walking){
+  const h = 1.75*s, col = C.a;
+  const hipY = yFeet - 0.95*s/1.0*0.96, shY = yFeet - 1.42*s, headR = 0.12*s, headY = yFeet - 1.62*s;
+  const sw = walking ? Math.sin(step/0.32*Math.PI)*0.38 : 0, legL = hipY - yFeet;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // legs
+  ctx.strokeStyle = C.pants; ctx.lineWidth = Math.max(3, 0.11*s);
+  for (const k of [1, -1]){ const a = k*sw; ctx.beginPath(); ctx.moveTo(x, hipY); ctx.lineTo(x + Math.sin(a)*(-legL)*facing, yFeet + (1 - Math.cos(a))*(-legL)*0.2); ctx.stroke(); }
+  // arms (behind the body swing opposite the legs)
+  ctx.strokeStyle = C.skin; ctx.lineWidth = Math.max(2.4, 0.075*s);
+  for (const k of [1, -1]){ const a = -k*sw*0.8; ctx.beginPath(); ctx.moveTo(x, shY + 0.04*s); ctx.lineTo(x + Math.sin(a)*0.55*s*facing, shY + Math.cos(a)*0.55*s); ctx.stroke(); }
+  // body (shirt in the person's color)
+  ctx.fillStyle = col; rr(ctx, x - 0.15*s, shY - 0.02*s, 0.3*s, hipY - shY + 0.1*s, 0.09*s); ctx.fill();
+  // head and hair
+  ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(x, headY, headR, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.hair; ctx.beginPath(); ctx.arc(x, headY, headR, Math.PI*1.05, Math.PI*1.95); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x + facing*0.05*s, headY - 0.01*s, Math.max(1.2, 0.018*s), 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  void h;
+  return { hipY, headY, headR };
+}
+function drawRaft(ctx, g, xC, faint){
+  const L2 = RS.L*g.s, x0 = g.X(xC) - L2/2, yT = g.yDeck, th = 0.35*g.s;
+  ctx.save(); if (faint) ctx.globalAlpha = 0.55;
+  // logs under the deck
+  const n = Math.max(3, Math.round(RS.L/0.7)), r = Math.min(0.13*g.s, L2/(2*n));
+  ctx.fillStyle = C.woodDark;
+  for (let i = 0; i < n; i++){ const cx = x0 + (i + 0.5)*L2/n; ctx.beginPath(); ctx.ellipse(cx, yT + th*0.62, L2/(2*n)*0.92, th*0.42, 0, 0, Math.PI*2); ctx.fill(); }
+  void r;
+  // deck planks
+  ctx.fillStyle = C.wood; rr(ctx, x0, yT, L2, th*0.42, 3); ctx.fill();
+  ctx.strokeStyle = C.woodDark; ctx.lineWidth = 1;
+  const pl = Math.max(4, Math.round(RS.L/0.35));
+  ctx.beginPath(); for (let i = 1; i < pl; i++){ const px = Math.round(x0 + i*L2/pl) + 0.5; ctx.moveTo(px, yT + 1); ctx.lineTo(px, yT + th*0.42 - 1); } ctx.stroke();
+  ctx.strokeStyle = C.b; ctx.lineWidth = 2.4; rr(ctx, x0, yT, L2, th*0.42, 3); ctx.stroke();
+  ctx.restore();
+}
+function rForceColor(c){ return !rInSys(c) ? C.ink2 : RU.system === 'both' ? C.inside : C.imp; }
+function drawR(){
+  const g = RG, ctx = rctx; if (!g || !rM) return;
+  const { W, H, s } = g;
+  ctx.clearRect(0, 0, W, H);
+  const t = rState === 'setup' ? 0 : Math.min(rT, rM.tStop), st = rStateAt(t), s0 = rStateAt(0);
+  // water
+  ctx.fillStyle = C.water; ctx.fillRect(0, g.yW, W, g.yB - g.yW);
+  ctx.strokeStyle = C.waterLine; ctx.lineWidth = 2; ctx.beginPath();
+  for (let x = 0; x <= W; x += 6){ const y = g.yW + Math.sin(x/14)*1.6; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  // the dock post at x = 0: the fixed reference
+  const xd = g.X(0);
+  ctx.fillStyle = C.woodDark; ctx.fillRect(xd - 5, g.yDeck - 0.25*s, 10, g.yB - g.yDeck + 0.25*s);
+  text(ctx, 'dock post', xd + 8, g.yDeck - 0.25*s - 4, 'left', C.ink2, 11.5, false, C.panel);
+  // the bottom of the lake: a meter scale fixed to the ground
+  ctx.strokeStyle = C.groundLine; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, g.yB); ctx.lineTo(W, g.yB); ctx.stroke();
+  const stp = niceStep((rM.box.x1 - rM.box.x0)/(W >= 600 ? 10 : 6));
+  ctx.lineWidth = 1.2;
+  for (let k = 0; k <= rM.box.x1 + 1e-9; k += stp){
+    const x = g.X(k); if (x > W - 52) break;
+    ctx.beginPath(); ctx.moveTo(x, g.yB); ctx.lineTo(x, g.yB + 6); ctx.stroke();
+    text(ctx, fmtNum(k), x, g.yB + 19, 'center', C.ink2, 11.5);
+  }
+  drawRich(ctx, [{ t:'x', it:true }, { t:' (m)' }], W - 8, g.yB + 19, 'right', C.ink2, 12, C.panel);
+  // raft and person
+  drawRaft(ctx, g, st.xR, !rInSys('R'));
+  const facing = rM.dir;
+  ctx.save(); if (!rInSys('P')) ctx.globalAlpha = 0.55;
+  const pp = drawPerson(ctx, g.X(st.xP), g.yDeck, s, facing, st.step, st.walking);
+  ctx.restore();
+  // centers of each object: small dots
+  const dot = (x, y, col) => { ctx.fillStyle = C.panel; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill(); };
+  const yPc = g.yDeck - 0.95*s, yRc = g.yDeck + 0.15*s;
+  dot(g.X(st.xP), yPc, C.a); dot(g.X(st.xR), yRc, C.b);
+  // forces between feet and raft (horizontal only)
+  if (RU.fArrows && Math.abs(st.F) > 0.5){
+    const peak = RS.mP*rM.fR*(rM.d/(rM.T*rM.T))*2*Math.PI, kf = 0.9*s/Math.max(peak, 1e-6), len = Math.max(10, Math.abs(st.F)*kf);
+    const sg = Math.sign(st.F), xf = g.X(st.xP), y1 = g.yDeck - 0.1*s, y2 = g.yDeck + 0.22*s;
+    for (const [c, yy, sgn, lbl] of [['P', y1, sg, ['R', 'P']], ['R', y2, -sg, ['P', 'R']]]){
+      const col = rForceColor(c);
+      ctx.save(); if (!rInSys(c)) ctx.globalAlpha = 0.5;
+      haloArrow(ctx, xf, yy, xf + sgn*len, yy, col, 3, 11);
+      drawRich(ctx, [{ t:'F', it:true }, { t:`${lbl[0]} on ${lbl[1]}`, sub:true }], xf + sgn*(len + 6), yy + 4, sgn > 0 ? 'left' : 'right', col, 12, C.panel);
+      ctx.restore();
+    }
+  }
+  // velocity arrows
+  if (RU.vArrows){
+    const vmax = Math.max(rM.fR, rM.fP)*RS.vw, kv = Math.min(60/vmax, 1.2*s);
+    for (const [c, y] of [['P', pp.headY - pp.headR - 14], ['R', g.yW + 0.5*(g.yB - g.yW)]]){
+      const v = st['v' + c]; if (Math.abs(v) < 0.01) continue;
+      const x = g.X(st['x' + c]), col = c === 'P' ? C.a : C.b, x2 = x + v*kv;
+      ctx.save(); if (!rInSys(c)) ctx.globalAlpha = 0.5;
+      haloArrow(ctx, x, y, x2, y, col, 2.8, 10);
+      drawRich(ctx, sym('v', c), x2 + (v > 0 ? 6 : -6), y + 4, v > 0 ? 'left' : 'right', col, 12.5, C.panel);
+      ctx.restore();
+    }
+  }
+  // center of mass: the symbol at its real place, and a dashed line down to the scale
+  if (RU.cm){
+    const c = rCm(st), x = g.X(c.x);
+    let yc = 0, M = 0; for (const k of rList()){ M += rMass(k); yc += rMass(k)*(k === 'P' ? yPc : yRc); } yc /= M;
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.cm; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, yc + 8); ctx.lineTo(x, g.yB); ctx.stroke(); ctx.restore();
+    cmSymbol(ctx, x, yc, 7);
+    drawRich(ctx, [{ t:'v', it:true }, { t:'cm', sub:true }, { t:` = ${RU.numbers ? fmtV(c.v) + ' m/s' : ''}` }].slice(0, RU.numbers ? 3 : 2), x + 11, yc - 10, 'left', C.cm, 12.5, C.panel);
+  }
+  // how far each one has moved, under the scale
+  if (RU.disp){
+    const rows = [['P', g.yB + 44], ['R', g.yB + 70]];
+    for (const [c, y] of rows){
+      const x1 = g.X(s0['x' + c]), x2 = g.X(st['x' + c]), col = c === 'P' ? C.a : C.b, dx = st['x' + c] - s0['x' + c];
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = col; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x1, g.yB + 26); ctx.lineTo(x1, y + 6); ctx.stroke(); ctx.restore();
+      if (Math.abs(x2 - x1) > 2) haloArrow(ctx, x1, y, x2, y, col, 2.6, 9);
+      else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x1, y, 3, 0, Math.PI*2); ctx.fill(); }
+      const parts = [{ t:'Δ', b:true }, { t:'x', it:true }, { t:c, sub:true }].concat(RU.numbers ? [{ t:` = ${fmtS(dx)} m` }] : []);
+      const right = x2 >= x1, lx = right ? Math.max(x1, x2) + 8 : Math.min(x1, x2) - 8;
+      drawRich(ctx, parts, lx, y + 4, right ? 'left' : 'right', col, 12.5, C.panel);
+    }
+  }
+  text(ctx, `t = ${t.toFixed(2)} s`, W - 10, 18, 'right', C.ink2, 12.5, false, C.panel);
+}
+
+/* ---------- graphs ---------- */
+function rBands(){
+  if (!rM) return [];
+  return [{ a:RT0, b:RT0 + rM.T, fill:RU.system === 'both' ? C.insideFill : C.impFill }];
+}
+function rDrawCharts(){
+  const ctx = rcctx, lay = RCL; if (!lay || !rM) return;
+  ctx.clearRect(0, 0, lay.W, lay.H);
+  const tEnd = rM.tStop, samp = []; for (let i = 0; i <= 300; i++){ const t = tEnd*i/300; samp.push([t, rStateAt(t)]); }
+  const tNow = rState !== 'setup' ? Math.min(rT, tEnd) : null;
+  const upto = tNow === null ? [] : samp.filter(([t]) => t < tNow).concat([[tNow, rStateAt(tNow)]]);
+  const both = RU.system === 'both', each = !both || RU.each;
+  const ser = k => {
+    const out = [];
+    if (each) for (const c of rList()) out.push({ name:both ? (c === 'P' ? 'Person' : 'Raft') : (c === 'P' ? 'Person' : 'Raft') + ' (center of mass)', col:c === 'P' ? C.a : C.b,
+      lw:both ? 2.4 : 3, alpha:both ? 0.85 : 1, pts:upto.map(([t, s]) => [t, s[k + c]]) });
+    if (both) out.push({ name:'CM', col:C.cm, lw:3.6, pts:upto.map(([t, s]) => [t, rCm(s)[k]]) });
+    return out;
+  };
+  const xs = samp.flatMap(([, s]) => ['P', 'R'].filter(rInSys).map(c => s['x' + c])), vs = samp.flatMap(([, s]) => ['P', 'R'].filter(rInSys).map(c => s['v' + c]));
+  const [xlo, xhi] = niceRange(Math.min(...xs), Math.max(...xs)), [vlo, vhi] = niceRange(Math.min(...vs), Math.max(...vs), true);
+  const common = { tMax:tEnd, bands:rBands(), tNow, numbers:RU.numbers, empty:'Drawn as the person walks.' };
+  for (const pan of lay.panels){
+    if (pan.k === 'X') drawMotionPanel(ctx, pan, { ...common, title:'Position–time', sub:'measured from the dock post', yParts:[{ t:'x', it:true }, { t:' (m)' }], lo:xlo, hi:xhi, series:ser('x') });
+    else drawMotionPanel(ctx, pan, { ...common, title:'Velocity–time', sub:'+ is to the right', yParts:[{ t:'v', it:true }, { t:' (m/s)' }], lo:vlo, hi:vhi, series:ser('v') });
+  }
+  $('#rLegend').innerHTML = (both ? 'The purple line is the center of mass of the person and the raft. ' : `With only the ${rName(RU.system)} in the system, the center of mass is the center of the ${rName(RU.system)}. `)
+    + (both ? 'The gray strip marks the walk: the pushes between the feet and the raft are inside the system.' : `The amber strip marks the walk, when the ${rName(RU.system === 'P' ? 'R' : 'P')} pushes on the ${rName(RU.system)} from outside the system.`)
+    + ' Positions are measured from the dock post, which doesn’t move.';
+}
+function rBuildEq(){
+  const st = rStateAt(rState === 'setup' ? 0 : rT), s0 = rStateAt(0), cm = rCm(st), n = RU.numbers, M = RS.mP + RS.mR;
+  const ca = h => `<span class="ca">${h}</span>`, cb = h => `<span class="cb">${h}</span>`, cc = h => `<span class="ccm">${h}</span>`;
+  const i = (b, s) => `<i>${b}</i><sub>${s}</sub>`, rows = [];
+  if (RU.system === 'both'){
+    rows.push(`<div class="row sym">${cc(i('x', 'cm'))} = (${ca(i('m', 'P') + i('x', 'P'))} + ${cb(i('m', 'R') + i('x', 'R'))}) ÷ (${ca(i('m', 'P'))} + ${cb(i('m', 'R'))})`
+      + (n ? ` = (${ca(`(${fmtM(RS.mP)} kg)(${fmtX(st.xP)} m)`)} + ${cb(`(${fmtM(RS.mR)} kg)(${fmtX(st.xR)} m)`)}) ÷ ${fmtM(M)} kg = ${cc(fmtX(cm.x) + ' m')}` : '') + '</div>');
+    rows.push(`<div class="row">Total momentum: ${ca(i('m', 'P') + i('v', 'P'))} + ${cb(i('m', 'R') + i('v', 'R'))}`
+      + (n ? ` = ${ca(`(${fmtM(RS.mP)} kg)(${fmtV(st.vP)} m/s)`)} + ${cb(`(${fmtM(RS.mR)} kg)(${fmtV(st.vR)} m/s)`)} = ${fmtS(RS.mP*st.vP + RS.mR*st.vR)} kg·m/s` : '') + '</div>');
+    const dP = st.xP - s0.xP, dR = st.xR - s0.xR;
+    rows.push(`<div class="row">So far: ${ca(i('m', 'P') + '<i>Δx</i><sub>P</sub>')} + ${cb(i('m', 'R') + '<i>Δx</i><sub>R</sub>')}`
+      + (n ? ` = ${ca(`(${fmtM(RS.mP)} kg)(${fmtS(dP)} m)`)} + ${cb(`(${fmtM(RS.mR)} kg)(${fmtS(dR)} m)`)} = ${fmtS(RS.mP*dP + RS.mR*dR)} kg·m` : '') + '</div>');
+    rows.push('<div class="note">Horizontally, the only forces are the pushes between the person’s feet and the raft (friction). They are equal and opposite (Newton’s third law) and inside the system, and the water has no drag, so the total momentum stays zero and the center of mass never moves. When the person walks one way, the raft slides the other way, and the lighter object moves farther. Vertical forces (weight, the normal force, buoyancy) balance and aren’t drawn.</div>');
+  } else {
+    const c = RU.system, w = c === 'P' ? ca : cb, o = c === 'P' ? 'R' : 'P';
+    rows.push(`<div class="row sym">${cc(i('x', 'cm'))} = ${w(i('x', c))}${n ? ` = ${cc(fmtX(cm.x) + ' m')}` : ''}, &nbsp; ${cc(i('v', 'cm'))} = ${w(i('v', c))}${n ? ` = ${cc(fmtV(cm.v) + ' m/s')}` : ''}</div>`);
+    rows.push(`<div class="row">Momentum of the system: ${w(i('m', c) + i('v', c))}${n ? ` = (${fmtM(rMass(c))} kg)(${fmtV(cm.v)} m/s) = ${fmtS(rMass(c)*cm.v)} kg·m/s` : ''}</div>`);
+    rows.push(`<div class="note">The ${rName(o)} is outside this system, so its push on the ${rName(c)} is an outside force. That push starts the ${rName(c)} moving and then stops it, so this system’s center of mass (the center of the ${rName(c)}) does move.</div>`);
+  }
+  $('#rEq').innerHTML = rows.join('');
+}
+function rForceKey(){
+  $('#rForceKey').hidden = !RU.fArrows;
+  $('#rForceKey').innerHTML = '<span class="key out"></span>Amber arrows: forces from outside the system. <span class="key in"></span>Gray arrows: forces between objects inside the system. The arrows show the horizontal pushes between the feet and the raft: <i>F</i><sub>R on P</sub> is the raft’s push on the person, and <i>F</i><sub>P on R</sub> is the person’s push on the raft.'
+    + (RU.system !== 'both' ? ' Faint: the object outside the system.' : '');
+}
+function rDrawAll(){ drawR(); rDrawCharts(); rBuildEq(); }
+function rResize(){
+  const w = $('#rWrap').clientWidth, cw = $('#rChartWrap').clientWidth;
+  if (w < 60 || cw < 60 || !rM) return;
+  RG = rGeom(w); sizeCanvas(rCv, rctx, w, RG.H);
+  RCL = motionLayout(cw); sizeCanvas(rChartCv, rcctx, cw, RCL.H);
+  rDrawAll();
+}
+let rRoQ = 0;
+const rRo = new ResizeObserver(() => { if (!rRoQ) rRoQ = requestAnimationFrame(() => { rRoQ = 0; rResize(); }); });
+rRo.observe($('#rWrap')); rRo.observe($('#rChartWrap'));
+
+/* ---------- controls ---------- */
+function rShowVals(){
+  $('#rD').max = String(rDMax());
+  if (RS.d > rDMax() + 1e-9) RS.d = rDMax();
+  for (const [id, k] of [['#rMP', 'mP'], ['#rMR', 'mR'], ['#rL', 'L'], ['#rD', 'd'], ['#rVW', 'vw']]) $(id).value = String(RS[k]);
+  $('#rMPVal').textContent = `${fmtM(RS.mP)} kg`; $('#rMRVal').textContent = `${fmtM(RS.mR)} kg`;
+  $('#rLVal').textContent = `${RS.L.toFixed(1)} m`; $('#rDVal').textContent = `${RS.d.toFixed(1)} m`; $('#rVWVal').textContent = `${RS.vw} m/s`;
+  setPressed($('#rStartSeg'), RS.start);
+}
+const rRange = (id, key) => $(id).addEventListener('input', () => { RS[key] = parseFloat($(id).value); rShowVals(); rReset(); });
+rRange('#rMP', 'mP'); rRange('#rMR', 'mR'); rRange('#rL', 'L'); rRange('#rD', 'd'); rRange('#rVW', 'vw');
+segWire('#rStartSeg', v => { RS.start = v; rReset(); });
+segWire('#rSpeedSeg', v => { RU.speed = parseFloat(v); rSave(); });
+segWire('#rSysSeg', v => { RU.system = v; $('#rEachWrap').hidden = v !== 'both'; rForceKey(); rDrawAll(); rSave(); });
+const rChk = (id, key, after) => { const el = $(id); el.checked = RU[key]; el.addEventListener('change', () => { RU[key] = el.checked; if (after) after(); rDrawAll(); rSave(); }); };
+rChk('#rEachChk', 'each'); rChk('#rNumChk', 'numbers', () => { if (rState === 'done'){ rLastPhase = ''; rPhaseText(); } });
+rChk('#rVArrChk', 'vArrows'); rChk('#rCmChk', 'cm'); rChk('#rDispChk', 'disp', rResize); rChk('#rFArrChk', 'fArrows', rForceKey);
+$('#rRunBtn').addEventListener('click', rOnRun);
+$('#rResetBtn').addEventListener('click', rReset);
+
+/* ---------- remember the setup ---------- */
+let rSaveQ = 0;
+function rSave(){ clearTimeout(rSaveQ); rSaveQ = setTimeout(() => { try { localStorage.setItem(RKEY, JSON.stringify({ RS, RU })); } catch (e){} }, 250); }
+(function rLoad(){
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch (e){}
+  if (!j) return;
+  const s = j.RS || {}, u = j.RU || {};
+  const num = (o, k, lo, hi) => { if (Number.isFinite(o[k])) return Math.max(lo, Math.min(hi, o[k])); };
+  for (const [k, lo, hi] of [['mP', 20, 120], ['mR', 20, 400], ['L', 2, 8], ['d', 0.5, 7.4], ['vw', 0.5, 2]]){ const v = num(s, k, lo, hi); if (v !== undefined) RS[k] = v; }
+  if (['L', 'R'].includes(s.start)) RS.start = s.start;
+  if (['both', 'P', 'R'].includes(u.system)) RU.system = u.system;
+  if ([1, 0.5, 0.25].includes(u.speed)) RU.speed = u.speed;
+  for (const k of ['each', 'numbers', 'vArrows', 'cm', 'disp', 'fArrows']) if (typeof u[k] === 'boolean') RU[k] = u[k];
+})();
+for (const [id, k] of [['#rEachChk', 'each'], ['#rNumChk', 'numbers'], ['#rVArrChk', 'vArrows'], ['#rCmChk', 'cm'], ['#rDispChk', 'disp'], ['#rFArrChk', 'fArrows']]) $(id).checked = RU[k];
+setPressed($('#rSysSeg'), RU.system); setPressed($('#rSpeedSeg'), RU.speed); $('#rEachWrap').hidden = RU.system !== 'both';
+rShowVals(); rForceKey();
+rM = rModel(); rButtons(); rSetStatus('Set the masses and the walk, then press <strong>Walk</strong>.');
+if (mq.addEventListener) mq.addEventListener('change', () => { readColors(); rDrawAll(); });
+new MutationObserver(() => { readColors(); rDrawAll(); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class'] });
+window.__raft = { RS, RU, get M(){ return rM; }, stateAt:rStateAt, cm:rCm, reset:rReset,
+  setT:t => { rT = t; rState = t >= rM.tStop ? 'done' : 'paused'; rButtons(); rDrawAll(); rPhaseText(); } };
+
+/* ======================= tabs ======================= */
+const TABS = { carts:['#tabBtnCarts', '#tabCarts'], proj:['#tabBtnProj', '#tabProj'], raft:['#tabBtnRaft', '#tabRaft'] }, TABORDER = ['carts', 'proj', 'raft'];
+let TAB = 'carts';
+function showTab(k, focus){
+  TAB = k;
+  if (k !== 'carts' && runState === 'running') pauseRun();
+  if (k !== 'proj' && pState === 'running') pPause();
+  if (k !== 'raft' && rState === 'running') rPause();
+  for (const [key, [btn, panel]] of Object.entries(TABS)){
+    const on = key === k;
+    $(panel).hidden = !on; $(btn).setAttribute('aria-selected', String(on)); $(btn).tabIndex = on ? 0 : -1;
+  }
+  if (focus) $(TABS[k][0]).focus();
+  try { localStorage.setItem(TABKEY, k); } catch (e){}
+  requestAnimationFrame(() => { if (k === 'carts') resize(); else if (k === 'proj') pResize(); else rResize(); });
+}
+for (const k of TABORDER) $(TABS[k][0]).addEventListener('click', () => showTab(k));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const i = TABORDER.indexOf(TAB), n = TABORDER.length;
+  showTab(TABORDER[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n], true);
+});
+document.addEventListener('keydown', e => {
+  if ((TAB !== 'proj' && TAB !== 'raft') || e.code !== 'Space' || e.repeat) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (t && t.isContentEditable)) return;
+  e.preventDefault(); if (TAB === 'proj') pOnRun(); else rOnRun();
+});
+{ let saved = null; try { saved = localStorage.getItem(TABKEY); } catch (e){} showTab(TABORDER.includes(saved) ? saved : 'carts'); }
 
 
 /* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
