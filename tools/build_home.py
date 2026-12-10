@@ -21,6 +21,9 @@ ICONS = {
 }
 
 TOPICS = [
+ ('featured', '', '', [
+   ('basic-graphing-studio', 'Graphing and Linearization Studio', 'Graph your data and find the mathematical model.'),
+ ]),
  ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
    ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
    ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
@@ -66,7 +69,6 @@ TOPICS = [
    ('determining-coefficients-of-friction', 'Coefficients of Friction', 'Turntable, force sensor pull and tilting ramp labs.'),
    ('determining-acceleration-due-to-gravity', 'Acceleration Due to Gravity', 'Freefall and pendulum labs.'),
    ('determining-the-spring-constant', 'Determining the Spring Constant', 'Hanging spring, spring gun, launcher and oscillating spring labs.'),
-   ('basic-graphing-studio', 'Graphing and Linearization Studio', 'Graph your data and find the mathematical model.'),
  ]),
 ]
 
@@ -80,7 +82,7 @@ def flags(slug):
 nav, sections = [], []
 count = 0
 for tid, title, blurb, items in TOPICS:
-    nav.append(f'<a href="#{tid}"><span class="ico">{ICONS[tid]}</span>{html.escape(title)}</a>')
+    if tid != 'featured': nav.append(f'<a href="#{tid}"><span class="ico">{ICONS[tid]}</span>{html.escape(title)}</a>')
     cards = []
     for slug, t, d in items:
         assert os.path.exists(REPO + slug + '.html'), slug
@@ -96,6 +98,9 @@ for tid, title, blurb, items in TOPICS:
             f'<span class="thumb"><img src="assets/previews/{slug}.jpg" alt="Preview of {html.escape(t, quote=True)}" width="720" height="450" loading="lazy"></span>'
             f'<span class="body"><span class="name">{html.escape(t)}</span><span class="desc">{html.escape(d)}</span>'
             f'<span class="tags">{tags}</span></span></a></li>')
+    if tid == 'featured':
+        sections.append(f'<section class="topic featured" id="featured"><ul class="grid">{"".join(cards)}</ul></section>')
+        continue
     sections.append(
         f'<section class="topic" id="{tid}">'
         f'<div class="topic-head"><span class="ico big">{ICONS[tid]}</span>'
@@ -195,6 +200,7 @@ h2{font-size:1.5rem;line-height:1.2;margin:0}
 .outside small{display:block;font-weight:400;color:var(--ink-2);font-size:.9rem}
 .outside svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .empty.show{display:block}
+.featured{padding-top:28px}
 
 footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:.9rem}
 footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
@@ -254,14 +260,14 @@ footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;ga
 <script>
 (function(){
   var q = document.getElementById('q'), cards = [].slice.call(document.querySelectorAll('.card')),
-      topics = [].slice.call(document.querySelectorAll('.topic')), chips = [].slice.call(document.querySelectorAll('.chips a')),
+      topics = [].slice.call(document.querySelectorAll('.topic')),
       empty = document.getElementById('empty');
   function run(){
     var s = q.value.trim().toLowerCase(), any = false;
     cards.forEach(function(c){ c.hidden = !!s && c.getAttribute('data-text').indexOf(s) < 0; });
-    topics.forEach(function(t, i){
+    topics.forEach(function(t){
       var vis = t.querySelectorAll('.card:not([hidden])').length > 0;
-      t.hidden = !vis; chips[i].style.display = vis ? '' : 'none'; if (vis) any = true;
+      t.hidden = !vis; var chip = document.querySelector('.chips a[href="#' + t.id + '"]'); if (chip) chip.style.display = vis ? '' : 'none'; if (vis) any = true;
     });
     empty.classList.toggle('show', !any);
   }
