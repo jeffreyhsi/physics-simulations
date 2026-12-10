@@ -1,5 +1,5 @@
 <title>Center of Mass</title>
-<meta name="description" content="Two carts collide, stick or explode while you watch their center of mass, with optional outside forces.">
+<meta name="description" content="Two carts collide, stick or explode, and a cannon fires an object that explodes in flight, while you watch their center of mass.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
@@ -40,6 +40,14 @@
   --brick:#A8473A;
   --mortar:#D8CFC4;
   --rough:#8B7E6E;
+  --iron:#2F3438;
+  --iron-hi:#7A838A;
+  --rind:#2E7D3A;
+  --rind-stripe:#1B5426;
+  --flesh:#E8505B;
+  --seed:#1E1A1A;
+  --ground:#E4EADF;
+  --ground-line:#7E8C78;
   --cm:#6B3FA0;
   --inside:#66736E;
   --inside-fill:rgba(102,115,110,.16);
@@ -81,6 +89,14 @@
     --brick:#B5554A;
     --mortar:#4A423C;
     --rough:#6B6056;
+    --iron:#5C646B;
+    --iron-hi:#B3BCC3;
+    --rind:#3F9A4C;
+    --rind-stripe:#22612D;
+    --flesh:#F0707A;
+    --seed:#1E1A1A;
+    --ground:#26302A;
+    --ground-line:#7E9278;
     --cm:#C3A6F5;
     --inside:#A3B1AB;
     --inside-fill:rgba(163,177,171,.16);
@@ -122,6 +138,14 @@
   --brick:#B5554A;
   --mortar:#4A423C;
   --rough:#6B6056;
+  --iron:#5C646B;
+  --iron-hi:#B3BCC3;
+  --rind:#3F9A4C;
+  --rind-stripe:#22612D;
+  --flesh:#F0707A;
+  --seed:#1E1A1A;
+  --ground:#26302A;
+  --ground-line:#7E9278;
   --cm:#C3A6F5;
   --inside:#A3B1AB;
   --inside-fill:rgba(163,177,171,.16);
@@ -296,10 +320,14 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
 <div class="wrap">
   <header>
     <h1>Center of Mass</h1>
-    <p>Two carts collide, stick or explode apart while you watch their center of mass. Turn on outside forces to let a superhero, a hay stack, a brick wall, a ramp or friction act on the carts, then choose the system and compare how the center of mass moves.</p>
+    <p>Watch the center of mass of two objects as they collide, stick or explode apart. Choose the system, add outside forces, and compare how the center of mass moves.</p>
+    <div class="tabs" role="tablist" aria-label="Simulations">
+      <button type="button" role="tab" id="tabBtnCarts" aria-controls="tabCarts" aria-selected="true">Carts on a track</button>
+      <button type="button" role="tab" id="tabBtnProj" aria-controls="tabProj" aria-selected="false">Exploding projectile</button>
+    </div>
   </header>
 
-  <div class="layout">
+  <div class="layout" id="tabCarts" role="tabpanel" aria-labelledby="tabBtnCarts">
     <div class="main">
       <section class="card track-card" aria-label="Track">
         <div class="sim-top">
@@ -523,6 +551,113 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
       </div>
     </aside>
   </div>
+
+  <div class="layout" id="tabProj" role="tabpanel" aria-labelledby="tabBtnProj" hidden>
+    <div class="main">
+      <section class="card track-card" aria-label="Exploding projectile">
+        <div class="canvas-wrap" id="pWrap"><canvas id="pCv" aria-label="Side view of a projectile fired from a cannon that explodes into two pieces, with their center of mass"></canvas></div>
+        <div class="controls">
+          <button type="button" class="btn primary" id="pRunBtn">Fire</button>
+          <button type="button" class="btn" id="pResetBtn">Reset</button>
+          <span class="inline"><span class="group-label">Speed</span>
+            <span class="seg" id="pSpeedSeg" role="group" aria-label="Playback speed">
+              <button type="button" data-v="1" aria-pressed="false">1×</button>
+              <button type="button" data-v="0.5" aria-pressed="true">½×</button>
+              <button type="button" data-v="0.25" aria-pressed="false">¼×</button>
+            </span>
+          </span>
+          <label class="check"><input type="checkbox" id="pSlowChk" checked> <span>Slow motion during the explosion</span></label>
+        </div>
+        <div class="status" id="pStatus" aria-live="polite"></div>
+        <p class="hint force-key" id="pForceKey"></p>
+      </section>
+
+      <section class="card chart-card" aria-label="Motion graphs for the projectile">
+        <div class="chart-head">
+          <h2>Motion graphs</h2>
+          <span class="inline"><span class="group-label">System</span>
+            <span class="seg" id="pSysSeg" role="group" aria-label="Choose the system">
+              <button type="button" data-v="both" aria-pressed="true">Both pieces</button>
+              <button type="button" data-v="A" aria-pressed="false"><span class="dot a"></span>Piece A</button>
+              <button type="button" data-v="B" aria-pressed="false"><span class="dot b"></span>Piece B</button>
+            </span>
+          </span>
+          <label class="check" id="pEachWrap"><input type="checkbox" id="pEachChk" checked> Each piece</label>
+          <label class="check"><input type="checkbox" id="pNumChk" checked> Numbers</label>
+        </div>
+        <div class="canvas-wrap" id="pChartWrap"><canvas id="pChartCv" role="img" aria-label="Horizontal and vertical position–time and velocity–time graphs of the two pieces and their center of mass"></canvas></div>
+        <p class="legend" id="pLegend"></p>
+        <div class="eq" id="pEq" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="card" aria-label="Projectile setup">
+      <h2>Setup</h2>
+
+      <div class="sect">
+        <h3>What the cannon fires</h3>
+        <span class="seg" id="pLookSeg" role="group" aria-label="What the cannon fires">
+          <button type="button" data-v="ball" aria-pressed="true">Cannonball</button>
+          <button type="button" data-v="melon" aria-pressed="false">Watermelon</button>
+        </span>
+        <p class="type-desc">It is made of two pieces, A and B, that fly together until it explodes.</p>
+      </div>
+
+      <div class="sect">
+        <h3>Launch</h3>
+        <div class="slider-row">
+          <label for="pV0"><span>Launch speed</span><span id="pV0Val"></span></label>
+          <input type="range" id="pV0" min="10" max="25" step="1">
+        </div>
+        <div class="slider-row">
+          <label for="pAng"><span>Launch angle</span><span id="pAngVal"></span></label>
+          <input type="range" id="pAng" min="20" max="80" step="5">
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>The two pieces</h3>
+        <div class="slider-row">
+          <label for="pMA"><span><span class="dot a"></span>Piece A mass</span><span id="pMAVal"></span></label>
+          <input type="range" id="pMA" min="0.5" max="5" step="0.5">
+        </div>
+        <div class="slider-row">
+          <label for="pMB"><span><span class="dot b"></span>Piece B mass</span><span id="pMBVal"></span></label>
+          <input type="range" id="pMB" min="0.5" max="5" step="0.5">
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>The explosion</h3>
+        <div class="slider-row">
+          <label for="pTE"><span>Explodes at</span><span id="pTEVal"></span></label>
+          <input type="range" id="pTE" min="0.2" max="3" step="0.1">
+        </div>
+        <p class="hint" id="pTENote"></p>
+        <div class="slider-row">
+          <label for="pE"><span>Explosion energy</span><span id="pEVal"></span></label>
+          <input type="range" id="pE" min="0" max="400" step="10">
+        </div>
+        <div class="slider-row">
+          <label for="pPhi"><span>Piece A is pushed toward</span><span id="pPhiVal"></span></label>
+          <input type="range" id="pPhi" min="0" max="345" step="15">
+        </div>
+        <p class="hint">Measured counterclockwise from the right: 0° is right, 90° is up, 180° is left (backward). Piece B is pushed the opposite way. The dashed arrows on the picture show the directions.</p>
+      </div>
+
+      <div class="sect">
+        <h3>In the picture</h3>
+        <div class="stack">
+          <label class="check"><input type="checkbox" id="pGhostChk" checked> Path with no explosion (dashed)</label>
+          <label class="check"><input type="checkbox" id="pTrailChk" checked> Path of each piece</label>
+          <label class="check"><input type="checkbox" id="pVArrChk" checked> Velocity arrows on the pieces</label>
+          <label class="check"><input type="checkbox" id="pCmChk" checked> <span>Center of mass <span class="cm-sym" aria-hidden="true"></span> and its velocity</span></label>
+          <label class="check"><input type="checkbox" id="pMapChk" checked> Center-of-mass dots every 0.2 s</label>
+          <label class="check"><input type="checkbox" id="pFArrChk" checked> Force arrows</label>
+        </div>
+      </div>
+    </aside>
+  </div>
 </div>
 
 <script>
@@ -577,7 +712,8 @@ function readColors(){
     cm:g('--cm'), inside:g('--inside'), insideFill:g('--inside-fill'),
     rail:g('--rail'), railDark:g('--rail-dark'), stop:g('--stop'), slab:g('--slab'), wheel:g('--wheel'), rubber:g('--rubber'), velcro:g('--velcro'),
     heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
-    hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough') };
+    hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough'),
+    iron:g('--iron'), ironHi:g('--iron-hi'), rind:g('--rind'), rindStripe:g('--rind-stripe'), flesh:g('--flesh'), seed:g('--seed'), ground:g('--ground'), groundLine:g('--ground-line') };
 }
 
 /* ======================= physics =======================
@@ -1413,12 +1549,13 @@ function drawMotionPanel(ctx, pan, o){
   ctx.beginPath(); ctx.moveTo(X(o.tNow), t); ctx.lineTo(X(o.tNow), b); ctx.stroke(); ctx.restore();
   const ends = [];
   for (const s of o.series){
-    ctx.save(); if (s.alpha) ctx.globalAlpha = s.alpha;
+    if (!s.pts.length) continue;
+    ctx.save(); if (s.alpha) ctx.globalAlpha = s.alpha; if (s.dash) ctx.setLineDash(s.dash);
     ctx.strokeStyle = s.col; ctx.lineWidth = s.lw || 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
     s.pts.forEach(([tt, v], i) => { const x = X(tt), y = Y(v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke(); ctx.restore();
     const last = s.pts[s.pts.length - 1];
-    if (last){ const x = X(last[0]), y = Y(last[1]); ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2); ctx.fill(); ends.push({ x, y, s }); }
+    if (last && s.name){ const x = X(last[0]), y = Y(last[1]); ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2); ctx.fill(); ends.push({ x, y, s }); }
   }
   ends.sort((p, q) => p.y - q.y);
   let prev = -Infinity;
@@ -1668,7 +1805,7 @@ chk('#slowChk', 'slowmo'); chk('#vArrChk', 'vArrows'); chk('#cmChk', 'cm'); chk(
 $('#runBtn').addEventListener('click', onRun);
 $('#resetBtn').addEventListener('click', resetRun);
 document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || e.repeat) return;
+  if ($('#tabCarts').hidden || e.code !== 'Space' || e.repeat) return;
   const t = e.target, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (t && t.isContentEditable)) return;
   e.preventDefault(); onRun();
@@ -1712,6 +1849,544 @@ const mq = window.matchMedia('(prefers-color-scheme: dark)');
 const onTheme = () => { readColors(); drawAll(); };
 if (mq.addEventListener) mq.addEventListener('change', onTheme);
 new MutationObserver(onTheme).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class'] });
+
+/* ======================= Exploding projectile tab =======================
+   A cannon (a mortar set in the ground) fires one object made of two pieces, A and B. At the chosen time a short push
+   (0.04 s) between the pieces drives them apart along the chosen direction, sharing the chosen energy. Gravity acts on
+   each piece the whole time; a piece that reaches the ground stops there and the ground holds it up. Air is ignored.
+   The run is worked out ahead of time in small steps, then played back. */
+const PKEY = 'center-of-mass-proj-v1', TABKEY = 'center-of-mass-tab';
+const PTAU = 0.04, PDT = 2e-4, PREC = 5, PRDT = PDT*PREC, PTMAX = 15;
+const PS = { look:'ball', v0:18, ang:60, mA:1, mB:2, tE:1.6, E:150, phi:180 };
+const PU = { system:'both', each:true, numbers:true, vArrows:true, cm:true, map:true, trails:true, ghost:true, fArrows:true, speed:0.5, slowmo:true };
+const PF = { t:0, xA:1, yA:2, vxA:3, vyA:4, xB:5, yB:6, vxB:7, vyB:8, e:9, nA:10, nB:11 }, PNF = 12;
+let pP = null, pT = 0, pState = 'setup', pLastTs = null, pRaf = 0, pLastPhase = '', PG = null, PCL = null;
+const pCv = $('#pCv'), pctx = pCv.getContext('2d'), pChartCv = $('#pChartCv'), pcctx = pChartCv.getContext('2d');
+const pInSys = c => PU.system === 'both' || PU.system === c;
+const pList = () => PU.system === 'both' ? ['A', 'B'] : [PU.system];
+const pMass = c => c === 'A' ? PS.mA : PS.mB;
+
+function pFlightTime(){ return 2*PS.v0*Math.sin(PS.ang*Math.PI/180)/G; }
+function pApex(){ return PS.v0*Math.sin(PS.ang*Math.PI/180)/G; }
+function pTEMax(){ return Math.max(0.2, Math.floor((pFlightTime() - 0.15)*10)/10); }
+
+function pSimulate(){
+  const M = PS.mA + PS.mB, th = PS.ang*Math.PI/180, mu = PS.mA*PS.mB/M;
+  const vrel = Math.sqrt(2*PS.E/mu), J = mu*vrel, Fx = J/PTAU;
+  const ph = PS.phi*Math.PI/180, ex = Math.cos(ph), ey = Math.sin(ph);
+  const Tg = pFlightTime(), explodes = PS.tE < Tg - 1e-6;
+  const vx0 = PS.v0*Math.cos(th), vy0 = PS.v0*Math.sin(th);
+  const pc = [{ m:PS.mA, s:1, x:0, y:0, vx:vx0, vy:vy0, land:null }, { m:PS.mB, s:-1, x:0, y:0, vx:vx0, vy:vy0, land:null }];
+  const rows = [];
+  let t = 0, step = 0, tStop = null;
+  const rec = (fe) => rows.push(t, pc[0].x, pc[0].y, pc[0].vx, pc[0].vy, pc[1].x, pc[1].y, pc[1].vx, pc[1].vy, fe, pc[0].land !== null ? 1 : 0, pc[1].land !== null ? 1 : 0);
+  rec(0);
+  while (t < PTMAX){
+    const pushing = explodes && t >= PS.tE - 1e-12 && t < PS.tE + PTAU - 1e-12;
+    for (const p of pc){
+      if (p.land !== null) continue;
+      const ax = pushing ? p.s*Fx*ex/p.m : 0, ay = -G + (pushing ? p.s*Fx*ey/p.m : 0);
+      p.x += p.vx*PDT + 0.5*ax*PDT*PDT; p.y += p.vy*PDT + 0.5*ay*PDT*PDT;
+      p.vx += ax*PDT; p.vy += ay*PDT;
+      if (p.y < 0 && t > 0.02){
+        // back up to the moment it reached the ground, then stop it there
+        const f = p.vy < 0 ? Math.min(1, -p.y/(-p.vy*PDT)) : 0;
+        p.x -= p.vx*PDT*f; p.y = 0; p.vx = 0; p.vy = 0; p.land = t + PDT*(1 - f);
+      }
+    }
+    t += PDT; step++;
+    if (step % PREC === 0) rec(pushing ? 1 : 0);
+    if (tStop === null && pc[0].land !== null && pc[1].land !== null) tStop = Math.min(PTMAX, t + 0.4);
+    if (tStop !== null && t >= tStop - 1e-9){ if (step % PREC) rec(0); break; }
+  }
+  const D = Float64Array.from(rows), n = D.length/PNF;
+  // the picture's box: everything the pieces and the no-explosion path reach
+  let x0 = 0, x1 = vx0*Tg, y1 = vy0*vy0/(2*G);
+  for (let i = 0; i < n; i++){ const o = i*PNF; x0 = Math.min(x0, D[o + 1], D[o + 5]); x1 = Math.max(x1, D[o + 1], D[o + 5]); y1 = Math.max(y1, D[o + 2], D[o + 6]); }
+  const span = Math.max(1, x1 - x0);
+  let vmax = 1;
+  for (let i = 0; i < n; i++){ const o = i*PNF; vmax = Math.max(vmax, Math.hypot(D[o + 3], D[o + 4]), Math.hypot(D[o + 7], D[o + 8])); }
+  const ev = [];
+  if (explodes) ev.push({ k:'exp', a:PS.tE, b:PS.tE + PTAU });
+  if (pc[0].land !== null) ev.push({ k:'landA', a:pc[0].land, b:t });
+  if (pc[1].land !== null) ev.push({ k:'landB', a:pc[1].land, b:t });
+  return { D, n, tStop:t, Tg, explodes, vrel, ex, ey, ev, vmax, vx0, vy0, landA:pc[0].land, landB:pc[1].land,
+    box:{ x0:x0 - 0.1*span, x1:x1 + 0.06*span, y1:Math.max(1, y1*1.1) },
+    slow:explodes ? [{ a:PS.tE - 0.06, b:PS.tE + PTAU + 0.12, r:0.08 }] : [] };
+}
+function pStateAt(t){
+  const p = pP, D = p.D;
+  t = Math.max(0, Math.min(t, p.tStop));
+  let i = Math.floor(t/PRDT + 1e-9); if (i >= p.n - 1) i = p.n - 2; if (i < 0) i = 0;
+  const o = i*PNF, o2 = Math.min(i + 1, p.n - 1)*PNF;
+  const t0 = D[o], t1 = D[o2], f = t1 > t0 ? Math.max(0, Math.min(1, (t - t0)/(t1 - t0))) : 0;
+  const v = k => D[o + k] + (D[o2 + k] - D[o + k])*f;
+  return { t, xA:v(1), yA:v(2), vxA:v(3), vyA:v(4), xB:v(5), yB:v(6), vxB:v(7), vyB:v(8),
+    exp:pActive(t, 'exp'), nA:pActive(t, 'landA'), nB:pActive(t, 'landB') };
+}
+const pActive = (t, k) => pP.ev.some(e => e.k === k && t >= e.a - 1e-9 && t <= e.b + 1e-9);
+function pCm(st){
+  let M = 0, x = 0, y = 0, vx = 0, vy = 0;
+  for (const c of pList()){ const m = pMass(c); M += m; x += m*st['x' + c]; y += m*st['y' + c]; vx += m*st['vx' + c]; vy += m*st['vy' + c]; }
+  return { M, x:x/M, y:y/M, vx:vx/M, vy:vy/M };
+}
+// where the unexploded object would be
+function pGhost(t){
+  t = Math.max(0, Math.min(t, pP.Tg));
+  return { x:pP.vx0*t, y:Math.max(0, pP.vy0*t - 0.5*G*t*t), vx:t < pP.Tg ? pP.vx0 : 0, vy:t < pP.Tg ? pP.vy0 - G*t : 0 };
+}
+
+/* ---------- run control ---------- */
+function pRateAt(t){ let r = PU.speed; if (PU.slowmo) for (const w of pP.slow) if (t >= w.a && t < w.b) r = Math.min(r, w.r); return r; }
+function pNextEdge(t){
+  let b = pP.tStop;
+  if (PU.slowmo) for (const w of pP.slow){ if (w.a > t + 1e-12) b = Math.min(b, w.a); if (w.b > t + 1e-12) b = Math.min(b, w.b); }
+  return b;
+}
+function pAdvance(dtReal){
+  let remaining = dtReal, guard = 0;
+  while (remaining > 1e-7 && guard++ < 8){
+    const r = pRateAt(pT), boundary = pNextEdge(pT), dtSim = remaining*r;
+    if (pT + dtSim >= boundary){ remaining -= (boundary - pT)/r; pT = boundary; if (pT >= pP.tStop) remaining = 0; }
+    else { pT += dtSim; remaining = 0; }
+  }
+}
+function pFrame(ts){
+  pRaf = 0;
+  if (pState !== 'running') return;
+  if (pLastTs === null) pLastTs = ts;
+  const dt = Math.min(0.05, Math.max(0, (ts - pLastTs)/1000)); pLastTs = ts;
+  pAdvance(dt);
+  if (pT >= pP.tStop - 1e-9){ pT = pP.tStop; pState = 'done'; }
+  pDrawAll(); pPhaseText();
+  if (pState === 'running') pRaf = requestAnimationFrame(pFrame);
+  else pButtons();
+}
+function pStart(){
+  if (pState === 'setup' || pState === 'done') pT = 0;
+  pLastPhase = ''; pState = 'running'; pLastTs = null; pButtons();
+  if (!pRaf) pRaf = requestAnimationFrame(pFrame);
+}
+function pPause(){ pState = 'paused'; if (pRaf){ cancelAnimationFrame(pRaf); pRaf = 0; } pButtons(); pSetStatus('Paused. Press Resume to keep going.'); pDrawAll(); }
+function pReset(){
+  if (pRaf){ cancelAnimationFrame(pRaf); pRaf = 0; }
+  pState = 'setup'; pT = 0; pLastPhase = '';
+  pP = pSimulate(); pButtons(); pSetupStatus(); pResize(); pSave();
+}
+function pButtons(){ $('#pRunBtn').textContent = pState === 'running' ? 'Pause' : pState === 'paused' ? 'Resume' : pState === 'done' ? 'Fire again' : 'Fire'; }
+function pOnRun(){ if (pState === 'running') pPause(); else if (pState === 'done'){ pT = 0; pStart(); } else pStart(); }
+
+/* ---------- status text ---------- */
+function pSetStatus(h){ $('#pStatus').innerHTML = h; }
+function pSetupStatus(){
+  pSetStatus(pP.explodes ? 'Set up the launch and the explosion, then press <strong>Fire</strong>.'
+    : 'It lands before the explosion time, so it won’t explode. Choose an earlier time, or press <strong>Fire</strong> anyway.');
+}
+function pPhaseNow(t){
+  if (pP.explodes && t < PS.tE) return 'Flying as one object. Only gravity acts on it.';
+  if (!pP.explodes && t < pP.Tg) return 'Flying as one object. Only gravity acts on it.';
+  if (pActive(t, 'exp')) return 'Exploding! The two pieces push each other apart.';
+  const landed = ['A', 'B'].filter(c => pActive(t, 'land' + c));
+  if (!landed.length) return 'The pieces fly apart. Only gravity acts on them now.';
+  if (landed.length === 2) return 'Both pieces have landed. The ground holds them up.';
+  return `Piece ${landed[0]} has landed, and the ground now pushes up on it. Piece ${landed[0] === 'A' ? 'B' : 'A'} is still flying.`;
+}
+function pPhaseText(){
+  if (pState === 'done'){ if (pLastPhase !== 'done'){ pLastPhase = 'done'; pSetStatus(pDoneText()); } return; }
+  let s = pPhaseNow(pT);
+  if (PU.slowmo && pP.slow.some(w => pT >= w.a && pT < w.b)) s += ' (slow motion)';
+  if (s !== pLastPhase){ pLastPhase = s; pSetStatus(s); }
+}
+function pDoneText(){
+  const R = pP.vx0*pP.Tg, st = pStateAt(pP.tStop);
+  if (!pP.explodes) return `<strong>Done.</strong> It landed in one piece${PU.numbers ? ` at <i>x</i> = ${fmtX(R)} m` : ''}, before the explosion time. Choose an earlier explosion time to see it explode.`;
+  const M = PS.mA + PS.mB, xcm = (PS.mA*st.xA + PS.mB*st.xB)/M;
+  let s = '<strong>Done.</strong> Both pieces have landed. ';
+  if (PU.numbers) s += `The center of mass of both pieces ended at <i>x</i> = ${fmtX(xcm)} m. With no explosion, the object would have landed at <i>x</i> = ${fmtX(R)} m. `;
+  const dl = Math.abs(pP.landA - pP.landB);
+  if (dl < 0.01) s += 'They match: both pieces hit the ground at the same moment, so the ground never pushed on just one of them while the center of mass was still on the parabola.';
+  else { const first = pP.landA < pP.landB ? 'A' : 'B'; s += `They ${Math.abs(xcm - R) < 0.05 ? 'nearly match, but the center of mass still left the parabola' : 'differ'}: Piece ${first} hit the ground first, and the ground (an outside force) stopped it while Piece ${first === 'A' ? 'B' : 'A'} was still flying.`; }
+  return s;
+}
+
+/* ---------- the picture ---------- */
+function pGeom(W){
+  const H = W >= 600 ? Math.round(Math.min(440, Math.max(330, W*0.44))) : Math.round(Math.max(270, W*0.78));
+  const l = W >= 600 ? 46 : 36, r = 18, top = 30, bot = W >= 600 ? 54 : 46, b = pP.box;
+  const s = Math.min((W - l - r)/(b.x1 - b.x0), (H - top - bot)/b.y1);
+  const off = (W - l - r - s*(b.x1 - b.x0))/2;
+  return { W, H, s, l, r, gy:H - bot, X:x => l + off + (x - b.x0)*s, Y:y => H - bot - y*s, R:W >= 600 ? 15 : 11 };
+}
+// half of a round object, on the side its direction (ax, ay on screen) points to
+function halfPath(ctx, x, y, r, ang){ ctx.beginPath(); ctx.arc(x, y, r, ang - Math.PI/2, ang + Math.PI/2); ctx.closePath(); }
+function drawHalf(ctx, x, y, r, ang, c, split){
+  const col = c === 'A' ? C.a : C.b;
+  ctx.save();
+  if (PS.look === 'melon'){
+    halfPath(ctx, x, y, r, ang); ctx.fillStyle = C.rind; ctx.fill();
+    ctx.save(); halfPath(ctx, x, y, r, ang); ctx.clip();
+    ctx.strokeStyle = C.rindStripe; ctx.lineWidth = Math.max(1.5, r*0.2);
+    for (const k of [-0.55, 0, 0.55]){ ctx.beginPath(); ctx.ellipse(x, y, r*Math.abs(k) + 0.01, r*1.1, ang, 0, Math.PI*2); ctx.stroke(); }
+    ctx.restore();
+    if (split){
+      halfPath(ctx, x, y, r*0.8, ang); ctx.fillStyle = C.flesh; ctx.fill();
+      ctx.fillStyle = C.seed;
+      for (const [u, w] of [[0.35, -0.3], [0.5, 0.15], [0.3, 0.4], [0.15, -0.05]]){
+        const px = x + Math.cos(ang)*u*r - Math.sin(ang)*w*r, py = y + Math.sin(ang)*u*r + Math.cos(ang)*w*r;
+        ctx.beginPath(); ctx.ellipse(px, py, Math.max(1, r*0.07), Math.max(1.4, r*0.11), ang, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  } else {
+    halfPath(ctx, x, y, r, ang);
+    const g = ctx.createRadialGradient(x - r*0.35, y - r*0.4, r*0.1, x, y, r*1.05);
+    g.addColorStop(0, C.ironHi); g.addColorStop(1, C.iron); ctx.fillStyle = g; ctx.fill();
+  }
+  halfPath(ctx, x, y, r, ang); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+// The cannon sits in a small pit, so it fires from ground level (y = 0).
+function pitOf(g){
+  const th = PS.ang*Math.PI/180, R = g.R, len = 2.3*R, x = g.X(0);
+  return { th, R, len, x, xa:x - len*Math.cos(th) - 1.1*R, xb:x + 0.9*R, d:len*Math.sin(th) + 0.9*R };
+}
+function drawCannon(ctx, g){
+  const p = pitOf(g), R = p.R, y = g.gy;
+  ctx.save(); ctx.translate(p.x, y); ctx.rotate(-p.th);
+  ctx.fillStyle = C.railDark; ctx.beginPath();
+  ctx.moveTo(-p.len, -0.78*R); ctx.lineTo(0, -0.6*R); ctx.lineTo(0, 0.6*R); ctx.lineTo(-p.len, 0.78*R);
+  ctx.arc(-p.len, 0, 0.78*R, Math.PI/2, 3*Math.PI/2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.slab; rr(ctx, -0.32*R, -0.74*R, 0.42*R, 1.48*R, 2); ctx.fill();
+  ctx.restore();
+  // the stand under the back of the barrel
+  const bx = p.x - p.len*Math.cos(p.th), by = y + p.len*Math.sin(p.th);
+  ctx.fillStyle = C.slab; ctx.beginPath(); ctx.moveTo(bx - 0.5*R, y + p.d); ctx.lineTo(bx, by); ctx.lineTo(bx + 0.9*R, y + p.d); ctx.closePath(); ctx.fill();
+}
+function drawGround(ctx, g){
+  const { W, H, gy } = g;
+  const p = pitOf(g);
+  ctx.fillStyle = C.ground; ctx.beginPath();
+  ctx.moveTo(0, gy); ctx.lineTo(p.xa, gy); ctx.lineTo(p.xa, gy + p.d); ctx.lineTo(p.xb, gy + p.d); ctx.lineTo(p.xb, gy); ctx.lineTo(W, gy); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.groundLine; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath();
+  ctx.moveTo(0, gy); ctx.lineTo(p.xa, gy); ctx.lineTo(p.xa, gy + p.d); ctx.lineTo(p.xb, gy + p.d); ctx.lineTo(p.xb, gy); ctx.lineTo(W, gy); ctx.stroke();
+  // distance marks along the ground, and heights on the left
+  const b = pP.box, st = niceStep((b.x1 - b.x0)/(W >= 600 ? 8 : 5));
+  ctx.strokeStyle = C.groundLine; ctx.lineWidth = 1.2;
+  for (let k = Math.ceil(b.x0/st)*st; k <= b.x1 + 1e-9; k += st){
+    const x = g.X(k); if (x < 8 || x > W - 8 || (x > p.xa - 10 && x < p.xb + 10)) continue;
+    ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + 6); ctx.stroke();
+    text(ctx, fmtNum(k), x, gy + 20, 'center', C.ink2, 11.5);
+  }
+  drawRich(ctx, [{ t:'x', it:true }, { t:' (m)' }], W - 8, gy + 40, 'right', C.ink2, 12);
+  const sy = niceStep(b.y1/(g.H >= 330 ? 5 : 4)), ax = 8 + (W >= 600 ? 30 : 24);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let k = sy; k <= b.y1 + 1e-9; k += sy){
+    const y = g.Y(k); if (y < 14) continue;
+    ctx.beginPath(); ctx.moveTo(ax, y); ctx.lineTo(W - 8, y); ctx.stroke();
+    text(ctx, fmtNum(k), ax - 5, y + 4, 'right', C.ink2, 11);
+  }
+  drawRich(ctx, [{ t:'y', it:true }, { t:' (m)' }], 6, 14, 'left', C.ink2, 12);
+}
+function pForceColor(c, inside){ return !pInSys(c) ? C.ink2 : inside && PU.system === 'both' ? C.inside : C.imp; }
+function drawP(){
+  const g = PG, ctx = pctx; if (!g || !pP) return;
+  ctx.clearRect(0, 0, g.W, g.H);
+  drawGround(ctx, g); drawCannon(ctx, g);
+  const t = pState === 'setup' ? 0 : Math.min(pT, pP.tStop), st = pStateAt(t);
+  const before = pP.explodes ? t < PS.tE : true;
+  const ang = Math.atan2(-pP.ey, pP.ex);
+  // the no-explosion parabola
+  if (PU.ghost){
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = C.ink2; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let i = 0; i <= 120; i++){ const q = pGhost(pP.Tg*i/120), x = g.X(q.x), y = g.Y(q.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.restore();
+    const q = pGhost(pP.Tg*0.9);
+    text(ctx, 'no explosion', g.X(q.x) + 10, g.Y(q.y) + 4, 'left', C.ink2, 11.5, false, C.panel);
+  }
+  // where and which way it will explode (before the run)
+  if (pState === 'setup' && pP.explodes){
+    const q = pGhost(PS.tE), x = g.X(q.x), y = g.Y(q.y), L2 = 34;
+    ctx.save(); ctx.setLineDash([4, 4]);
+    arrow(ctx, x, y, x + Math.cos(ang)*L2, y + Math.sin(ang)*L2, C.a, 2, 9);
+    arrow(ctx, x, y, x - Math.cos(ang)*L2, y - Math.sin(ang)*L2, C.b, 2, 9);
+    ctx.restore();
+    text(ctx, 'A', x + Math.cos(ang)*(L2 + 10), y + Math.sin(ang)*(L2 + 10) + 4, 'center', C.a, 12.5, true, C.panel);
+    text(ctx, 'B', x - Math.cos(ang)*(L2 + 10), y - Math.sin(ang)*(L2 + 10) + 4, 'center', C.b, 12.5, true, C.panel);
+  }
+  // paths
+  if (PU.trails && t > 0){
+    const pts = c => { const out = []; for (let i = 0; i < pP.n; i++){ const o = i*PNF; if (pP.D[o] > t) break; out.push([pP.D[o + (c === 'A' ? 1 : 5)], pP.D[o + (c === 'A' ? 2 : 6)], pP.D[o]]); } return out; };
+    for (const c of ['A', 'B']){
+      const p = pts(c), tE = pP.explodes ? PS.tE : Infinity;
+      ctx.save(); ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.globalAlpha = pInSys(c) ? 0.55 : 0.25;
+      ctx.strokeStyle = c === 'A' ? C.a : C.b; ctx.beginPath();
+      let started = false;
+      for (const [x, y, tt] of p){ if (tt < tE) continue; const X = g.X(x), Y = g.Y(y); started ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); started = true; }
+      ctx.stroke(); ctx.restore();
+    }
+    ctx.save(); ctx.lineWidth = 2.4; ctx.globalAlpha = 0.6; ctx.strokeStyle = C.ink2; ctx.beginPath();
+    const tEnd = Math.min(t, pP.explodes ? PS.tE : pP.Tg);
+    for (let i = 0; i <= 80; i++){ const q = pGhost(tEnd*i/80), x = g.X(q.x), y = g.Y(q.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.restore();
+  }
+  // center-of-mass dots every 0.2 s
+  if (PU.cm && PU.map && t > 0){
+    ctx.fillStyle = C.cm;
+    for (let k = 0.2; k <= t + 1e-9; k += 0.2){ const c = pCm(pStateAt(k)); ctx.beginPath(); ctx.arc(g.X(c.x), g.Y(c.y), 3.2, 0, Math.PI*2); ctx.fill(); }
+  }
+  // burst
+  if (pP.explodes && t >= PS.tE && t < PS.tE + 0.2){
+    const q = pGhost(PS.tE), x = g.X(q.x), y = g.Y(q.y), u = (t - PS.tE)/0.2;
+    ctx.save(); ctx.globalAlpha = 1 - u; ctx.strokeStyle = C.imp; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    for (let k = 0; k < 10; k++){ const a = k*Math.PI/5 + 0.3, r1 = g.R*(1.2 + 1.4*u), r2 = g.R*(2.0 + 2.2*u);
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a)*r1, y + Math.sin(a)*r1); ctx.lineTo(x + Math.cos(a)*r2, y + Math.sin(a)*r2); ctx.stroke(); }
+    ctx.restore();
+  }
+  // the object or its two pieces
+  const M = PS.mA + PS.mB, rOf = c => g.R*Math.sqrt(2*pMass(c)/M);
+  const pos = c => ({ x:g.X(st['x' + c]), y:g.Y(st['y' + c]) });
+  const drawOrder = ['B', 'A'];
+  if (before){
+    const p = pos('A');
+    for (const c of drawOrder) drawHalf(ctx, p.x, p.y, rOf(c), c === 'A' ? ang : ang + Math.PI, c, false);
+  } else {
+    for (const c of drawOrder){
+      const p = pos(c), r = rOf(c);
+      ctx.save(); if (!pInSys(c)) ctx.globalAlpha = 0.55;
+      drawHalf(ctx, p.x, p.y - (st['n' + c] ? 0 : 0), r, c === 'A' ? ang : ang + Math.PI, c, true);
+      ctx.restore();
+      text(ctx, c, p.x + (c === 'A' ? 1 : -1)*Math.cos(ang)*(r + 9), p.y + (c === 'A' ? 1 : -1)*Math.sin(ang)*(r + 9) + 4, 'center', c === 'A' ? C.a : C.b, 12.5, true, C.panel);
+    }
+  }
+  // forces
+  if (PU.fArrows){
+    const kf = 44/(M*G);
+    if (before){
+      const p = pos('A'), len = kf*M*G, col = PU.system === 'both' ? C.imp : C.imp;
+      haloArrow(ctx, p.x, p.y, p.x, p.y + len, col, 2.6, 10);
+      drawRich(ctx, [{ t:'F', it:true }, { t:'g', sub:true }], p.x + 7, p.y + len - 2, 'left', col, 12.5, C.panel);
+    } else {
+      for (const c of ['A', 'B']){
+        const p = pos(c), m = pMass(c), len = kf*m*G, col = pForceColor(c, false), lbl = PU.system === 'both' ? '' : c;
+        ctx.save(); if (!pInSys(c)) ctx.globalAlpha = 0.45;
+        haloArrow(ctx, p.x, p.y, p.x, p.y + Math.max(10, len), col, 2.4, 9);
+        drawRich(ctx, [{ t:'F', it:true }, { t:'g', sub:true }], p.x + 6, p.y + Math.max(10, len) + 2, 'left', col, 11.5, C.panel);
+        if (st['n' + c]){
+          haloArrow(ctx, p.x, p.y, p.x, p.y - Math.max(10, len), col, 2.4, 9);
+          drawRich(ctx, [{ t:'F', it:true }, { t:'ground', sub:true }], p.x + 6, p.y - Math.max(10, len) + 4, 'left', col, 11.5, C.panel);
+        }
+        if (st.exp){
+          const s = c === 'A' ? 1 : -1, L2 = 46, dx = Math.cos(ang)*s, dy = Math.sin(ang)*s, cc = pForceColor(c, true);
+          haloArrow(ctx, p.x, p.y, p.x + dx*L2, p.y + dy*L2, cc, 3, 11);
+          text(ctx, `push from ${c === 'A' ? 'B' : 'A'}`, p.x + dx*(L2 + 8), p.y + dy*(L2 + 8) + 4, dx >= 0 ? 'left' : 'right', cc, 11.5, false, C.panel);
+        }
+        ctx.restore();
+        void lbl;
+      }
+    }
+  }
+  // velocity arrows
+  const kv = Math.min(2.6, 70/pP.vmax);
+  if (PU.vArrows){
+    const list = before ? [['A', '']] : [['A', 'A'], ['B', 'B']];
+    for (const [c, sub] of list){
+      const p = pos(c), vx = st['vx' + c], vy = st['vy' + c]; if (Math.hypot(vx, vy) < 0.05) continue;
+      const col = before ? C.ink : c === 'A' ? C.a : C.b, x2 = p.x + vx*kv, y2 = p.y - vy*kv;
+      ctx.save(); if (!before && !pInSys(c)) ctx.globalAlpha = 0.5;
+      haloArrow(ctx, p.x, p.y, x2, y2, col, 2.6, 10);
+      drawRich(ctx, sub ? sym('v', sub) : [{ t:'v', it:true }], x2 + (vx >= 0 ? 6 : -6), y2 - 4, vx >= 0 ? 'left' : 'right', col, 12.5, C.panel);
+      ctx.restore();
+    }
+  }
+  // center of mass and its velocity
+  if (PU.cm){
+    const c = pCm(st), x = g.X(c.x), y = g.Y(c.y);
+    if (Math.hypot(c.vx, c.vy) > 0.05){
+      const x2 = x + c.vx*kv, y2 = y - c.vy*kv;
+      haloArrow(ctx, x, y, x2, y2, C.cm, 3, 11);
+      drawRich(ctx, [{ t:'v', it:true }, { t:'cm', sub:true }].concat(PU.numbers ? [{ t:` = ${Math.hypot(c.vx, c.vy).toFixed(1)} m/s` }] : []),
+        x2 + (c.vx >= 0 ? 7 : -7), y2 + (c.vy >= 0 ? -6 : 14), c.vx >= 0 ? 'left' : 'right', C.cm, 12.5, C.panel);
+    }
+    cmSymbol(ctx, x, y, 6);
+  }
+  text(ctx, `t = ${t.toFixed(2)} s`, g.W - 10, 18, 'right', C.ink2, 12.5, false, C.panel);
+}
+
+/* ---------- graphs ---------- */
+function pLayout(W){
+  if (W >= 600){
+    const gap = 18, pw = (W - gap)/2, ph = Math.round(Math.min(320, Math.max(250, W*0.3)));
+    return { W, H:2*ph + gap, panels:[{ k:'x', x:0, y:0, w:pw, h:ph }, { k:'vx', x:pw + gap, y:0, w:pw, h:ph },
+      { k:'y', x:0, y:ph + gap, w:pw, h:ph }, { k:'vy', x:pw + gap, y:ph + gap, w:pw, h:ph }] };
+  }
+  const ph = 240, gap = 12;
+  return { W, H:4*ph + 3*gap, panels:['x', 'vx', 'y', 'vy'].map((k, i) => ({ k, x:0, y:i*(ph + gap), w:W, h:ph })) };
+}
+function pBands(){
+  const out = [];
+  for (const e of pP.ev){
+    if (e.k === 'exp') out.push({ a:e.a, b:e.b, fill:PU.system === 'both' ? C.insideFill : C.impFill });
+    else if (pInSys(e.k.slice(-1))) out.push({ a:e.a, b:e.b, fill:C.impFill });
+  }
+  return out;
+}
+function pDrawCharts(){
+  const ctx = pcctx, lay = PCL; if (!lay || !pP) return;
+  ctx.clearRect(0, 0, lay.W, lay.H);
+  const tEnd = pP.tStop, ts = [];
+  for (let i = 0; i <= 400; i++) ts.push(tEnd*i/400);
+  if (pP.explodes) for (let i = 0; i <= 30; i++) ts.push(PS.tE + PTAU*i/30);
+  for (const e of pP.ev) if (e.k !== 'exp') ts.push(e.a);
+  ts.sort((a, b) => a - b);
+  const samp = ts.filter((t, i) => i === 0 || t - ts[i - 1] > 1e-9).map(t => [t, pStateAt(t)]);
+  const tNow = pState !== 'setup' ? Math.min(pT, tEnd) : null;
+  const upto = tNow === null ? [] : samp.filter(([t]) => t < tNow).concat([[tNow, pStateAt(tNow)]]);
+  const both = PU.system === 'both', showEach = !both || PU.each;
+  const range = (k, symm) => {
+    const vals = samp.flatMap(([, s]) => ['A', 'B'].filter(pInSys).map(c => s[k + c]));
+    if (PU.ghost && both) for (const [t] of samp) vals.push(pGhost(t)[k]);
+    return niceRange(Math.min(...vals), Math.max(...vals), symm);
+  };
+  const ser = k => {
+    const out = [];
+    if (PU.ghost && both && tNow !== null){
+      const g = upto.filter(([t]) => t <= pP.Tg).map(([t]) => [t, pGhost(t)[k]]);
+      out.push({ name:'', col:C.ink2, lw:1.6, alpha:0.8, dash:[6, 5], pts:g });
+    }
+    if (showEach) for (const c of pList()) out.push({ name:both ? c : c + ' (center of mass)', col:c === 'A' ? C.a : C.b, lw:both ? 2.2 : 3, alpha:both ? 0.8 : 1, pts:upto.map(([t, s]) => [t, s[k + c]]) });
+    if (both) out.push({ name:'CM', col:C.cm, lw:3.6, pts:upto.map(([t, s]) => [t, pCm(s)[k]]) });
+    return out;
+  };
+  const common = { tMax:tEnd, bands:pBands(), tNow, numbers:PU.numbers, empty:'Drawn as it flies.' };
+  const [xlo, xhi] = range('x'), [ylo, yhi] = range('y'), [vxlo, vxhi] = range('vx', true), [vylo, vyhi] = range('vy', true);
+  const def = {
+    x:{ title:'Horizontal position', sub:'x–t', y:[{ t:'x', it:true }, { t:' (m)' }], lo:xlo, hi:xhi },
+    y:{ title:'Height', sub:'y–t', y:[{ t:'y', it:true }, { t:' (m)' }], lo:Math.min(0, ylo), hi:yhi },
+    vx:{ title:'Horizontal velocity', sub:'vx–t, + is to the right', y:sym('v', 'x', ' (m/s)'), lo:vxlo, hi:vxhi },
+    vy:{ title:'Vertical velocity', sub:'vy–t, + is up', y:sym('v', 'y', ' (m/s)'), lo:vylo, hi:vyhi } };
+  for (const pan of lay.panels){ const d = def[pan.k]; drawMotionPanel(ctx, pan, { ...common, title:d.title, sub:d.sub, yParts:d.y, lo:d.lo, hi:d.hi, series:ser(pan.k) }); }
+  $('#pLegend').innerHTML = (both ? 'The purple line is the center of mass of both pieces'
+      + (PU.ghost ? ', and the dashed line is the object with no explosion' : '') + '. ' : `With only Piece ${PU.system} in the system, the center of mass is the center of that piece. `)
+    + `Gravity acts the whole time, so it isn’t shaded. Amber strips mark when another force from outside acts on the system${both ? ' (the ground, after a piece lands); the gray strip marks the explosion, which is inside the system' : ` (the push from Piece ${PU.system === 'A' ? 'B' : 'A'} in the explosion, and the ground after it lands)`}.`;
+}
+function pBuildEq(){
+  const st = pStateAt(pState === 'setup' ? 0 : pT), cm = pCm(st), n = PU.numbers;
+  const ca = h => `<span class="ca">${h}</span>`, cb = h => `<span class="cb">${h}</span>`, cc = h => `<span class="ccm">${h}</span>`;
+  const i = (b, s) => `<i>${b}</i><sub>${s}</sub>`, rows = [];
+  if (PU.system === 'both'){
+    const M = PS.mA + PS.mB;
+    const row = (q, unit, f, fmt) => `<div class="row sym">${cc(i(q, 'cm'))} = (${ca(i('m', 'A') + i(q, 'A'))} + ${cb(i('m', 'B') + i(q, 'B'))}) ÷ (${ca(i('m', 'A'))} + ${cb(i('m', 'B'))})`
+      + (n ? ` = (${ca(`(${fmtM(PS.mA)} kg)(${fmt(st[f + 'A'])} ${unit})`)} + ${cb(`(${fmtM(PS.mB)} kg)(${fmt(st[f + 'B'])} ${unit})`)}) ÷ ${fmtM(M)} kg = ${cc(fmt(cm[f]) + ' ' + unit)}` : '') + '</div>';
+    rows.push(row('x', 'm', 'x', fmtX), row('y', 'm', 'y', fmtX));
+    const vrow = (sub, f) => `<div class="row">${cc(`<i>v</i><sub>cm,${sub}</sub>`)} = (${ca(`<i>m</i><sub>A</sub><i>v</i><sub>A,${sub}</sub>`)} + ${cb(`<i>m</i><sub>B</sub><i>v</i><sub>B,${sub}</sub>`)}) ÷ (${ca(i('m', 'A'))} + ${cb(i('m', 'B'))})${n ? ` = ${cc(fmtV(cm[f]) + ' m/s')}` : ''}</div>`;
+    rows.push(vrow('x', 'vx'), vrow('y', 'vy'));
+  } else {
+    const c = PU.system, w = c === 'A' ? ca : cb;
+    rows.push(`<div class="row sym">${cc(i('x', 'cm'))} = ${w(i('x', c))}${n ? ` = ${cc(fmtX(cm.x) + ' m')}` : ''}, &nbsp; ${cc(i('y', 'cm'))} = ${w(i('y', c))}${n ? ` = ${cc(fmtX(cm.y) + ' m')}` : ''}</div>`);
+    rows.push(`<div class="row">${cc('<i>v</i><sub>cm,x</sub>')} = ${w(`<i>v</i><sub>${c},x</sub>`)}${n ? ` = ${cc(fmtV(cm.vx) + ' m/s')}` : ''}, &nbsp; ${cc('<i>v</i><sub>cm,y</sub>')} = ${w(`<i>v</i><sub>${c},y</sub>`)}${n ? ` = ${cc(fmtV(cm.vy) + ' m/s')}` : ''}</div>`);
+  }
+  const other = PU.system === 'A' ? 'B' : 'A';
+  rows.push(`<div class="note">${PU.system === 'both'
+    ? 'While the pieces fly, the only outside force on them is gravity, so the center of mass accelerates at <i>g</i> = 9.8 m/s² downward and keeps following the same parabola as the object with no explosion: <i>v</i><sub>cm,x</sub> stays the same and <i>v</i><sub>cm,y</sub> drops by 9.8 m/s every second. The explosion pushes are inside the system, so they can’t change that. Once a piece hits the ground, the ground pushes on it from outside, and the center of mass leaves the parabola.'
+    : `Piece ${other} is outside this system, so its push in the explosion is an outside force on Piece ${PU.system}. That push changes Piece ${PU.system}’s velocity suddenly, so its path leaves the parabola at the explosion. After that only gravity acts on it until it lands.`}</div>`);
+  $('#pEq').innerHTML = rows.join('');
+}
+function pForceKey(){
+  $('#pForceKey').hidden = !PU.fArrows;
+  $('#pForceKey').innerHTML = '<span class="key out"></span>Amber arrows: forces from outside the system. <span class="key in"></span>Gray arrows: forces between objects inside the system. The explosion pushes are much larger than shown.'
+    + (PU.system !== 'both' ? ' Faint arrows: forces on the piece outside the system.' : '');
+}
+function pDrawAll(){ drawP(); pDrawCharts(); pBuildEq(); }
+function pResize(){
+  const w = $('#pWrap').clientWidth, cw = $('#pChartWrap').clientWidth;
+  if (w < 60 || cw < 60 || !pP) return;
+  PG = pGeom(w); sizeCanvas(pCv, pctx, w, PG.H);
+  PCL = pLayout(cw); sizeCanvas(pChartCv, pcctx, cw, PCL.H);
+  pDrawAll();
+}
+let pRoQ = 0;
+const pRo = new ResizeObserver(() => { if (!pRoQ) pRoQ = requestAnimationFrame(() => { pRoQ = 0; pResize(); }); });
+pRo.observe($('#pWrap')); pRo.observe($('#pChartWrap'));
+
+/* ---------- controls ---------- */
+const deg = '°';
+function pShowVals(){
+  $('#pTE').max = String(pTEMax());
+  if (PS.tE > pTEMax() + 1e-9) PS.tE = pTEMax();
+  const set = (id, v) => { $(id).value = String(v); };
+  set('#pV0', PS.v0); set('#pAng', PS.ang); set('#pMA', PS.mA); set('#pMB', PS.mB); set('#pTE', PS.tE); set('#pE', PS.E); set('#pPhi', PS.phi);
+  $('#pV0Val').textContent = `${PS.v0} m/s`; $('#pAngVal').textContent = PS.ang + deg;
+  $('#pMAVal').textContent = `${fmtM(PS.mA)} kg`; $('#pMBVal').textContent = `${fmtM(PS.mB)} kg`;
+  $('#pTEVal').textContent = `${PS.tE.toFixed(1)} s`; $('#pEVal').textContent = `${PS.E} J`;
+  const dirWord = { 0:'right', 90:'up', 180:'left', 270:'down' }[PS.phi];
+  $('#pPhiVal').textContent = PS.phi + deg + (dirWord ? ` (${dirWord})` : '');
+  $('#pTENote').textContent = `It reaches its highest point at ${pApex().toFixed(2)} s and would land at ${pFlightTime().toFixed(2)} s with no explosion.`;
+  setPressed($('#pLookSeg'), PS.look);
+}
+const pRange = (id, key, num) => $(id).addEventListener('input', () => { PS[key] = num ? parseFloat($(id).value) : $(id).value; pShowVals(); pReset(); });
+pRange('#pV0', 'v0', 1); pRange('#pAng', 'ang', 1); pRange('#pMA', 'mA', 1); pRange('#pMB', 'mB', 1); pRange('#pTE', 'tE', 1); pRange('#pE', 'E', 1); pRange('#pPhi', 'phi', 1);
+segWire('#pLookSeg', v => { PS.look = v; pDrawAll(); pSave(); });
+segWire('#pSpeedSeg', v => { PU.speed = parseFloat(v); pSave(); });
+segWire('#pSysSeg', v => { PU.system = v; $('#pEachWrap').hidden = v !== 'both'; pForceKey(); pDrawAll(); pSave(); if (pState === 'done'){ pLastPhase = ''; pPhaseText(); } });
+const pChk = (id, key, after) => { const el = $(id); el.checked = PU[key]; el.addEventListener('change', () => { PU[key] = el.checked; if (after) after(); pDrawAll(); pSave(); }); };
+pChk('#pEachChk', 'each'); pChk('#pNumChk', 'numbers', () => { if (pState === 'done'){ pLastPhase = ''; pPhaseText(); } });
+pChk('#pSlowChk', 'slowmo'); pChk('#pVArrChk', 'vArrows'); pChk('#pCmChk', 'cm'); pChk('#pMapChk', 'map');
+pChk('#pFArrChk', 'fArrows', pForceKey); pChk('#pGhostChk', 'ghost'); pChk('#pTrailChk', 'trails');
+$('#pRunBtn').addEventListener('click', pOnRun);
+$('#pResetBtn').addEventListener('click', pReset);
+
+/* ---------- tabs ---------- */
+let TAB = 'carts';
+function showTab(k, focus){
+  TAB = k;
+  const carts = k === 'carts';
+  if (!carts && runState === 'running') pauseRun();
+  if (carts && pState === 'running') pPause();
+  $('#tabCarts').hidden = !carts; $('#tabProj').hidden = carts;
+  $('#tabBtnCarts').setAttribute('aria-selected', String(carts)); $('#tabBtnProj').setAttribute('aria-selected', String(!carts));
+  $('#tabBtnCarts').tabIndex = carts ? 0 : -1; $('#tabBtnProj').tabIndex = carts ? -1 : 0;
+  if (focus) (carts ? $('#tabBtnCarts') : $('#tabBtnProj')).focus();
+  try { localStorage.setItem(TABKEY, k); } catch (e){}
+  requestAnimationFrame(() => { if (carts) resize(); else pResize(); });
+}
+$('#tabBtnCarts').addEventListener('click', () => showTab('carts'));
+$('#tabBtnProj').addEventListener('click', () => showTab('proj'));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault(); showTab(TAB === 'carts' ? 'proj' : 'carts', true);
+});
+document.addEventListener('keydown', e => {
+  if (TAB !== 'proj' || e.code !== 'Space' || e.repeat) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (t && t.isContentEditable)) return;
+  e.preventDefault(); pOnRun();
+});
+
+/* ---------- remember the setup ---------- */
+let pSaveQ = 0;
+function pSave(){ clearTimeout(pSaveQ); pSaveQ = setTimeout(() => { try { localStorage.setItem(PKEY, JSON.stringify({ PS, PU })); } catch (e){} }, 250); }
+function pLoad(){
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e){}
+  if (!j) return;
+  const s = j.PS || {}, u = j.PU || {};
+  const num = (o, k, lo, hi) => { if (Number.isFinite(o[k])) return Math.max(lo, Math.min(hi, o[k])); };
+  const put = (dst, k, v) => { if (v !== undefined) dst[k] = v; };
+  if (['ball', 'melon'].includes(s.look)) PS.look = s.look;
+  for (const [k, lo, hi] of [['v0', 10, 25], ['ang', 20, 80], ['mA', 0.5, 5], ['mB', 0.5, 5], ['tE', 0.2, 6], ['E', 0, 400], ['phi', 0, 345]]) put(PS, k, num(s, k, lo, hi));
+  if (['both', 'A', 'B'].includes(u.system)) PU.system = u.system;
+  if ([1, 0.5, 0.25].includes(u.speed)) PU.speed = u.speed;
+  for (const k of ['each', 'numbers', 'vArrows', 'cm', 'map', 'trails', 'ghost', 'fArrows', 'slowmo']) if (typeof u[k] === 'boolean') PU[k] = u[k];
+}
+pLoad();
+for (const [id, k] of [['#pEachChk', 'each'], ['#pNumChk', 'numbers'], ['#pSlowChk', 'slowmo'], ['#pVArrChk', 'vArrows'], ['#pCmChk', 'cm'], ['#pMapChk', 'map'], ['#pFArrChk', 'fArrows'], ['#pGhostChk', 'ghost'], ['#pTrailChk', 'trails']]) $(id).checked = PU[k];
+setPressed($('#pSysSeg'), PU.system); setPressed($('#pSpeedSeg'), PU.speed); $('#pEachWrap').hidden = PU.system !== 'both';
+pShowVals(); pForceKey();
+pP = pSimulate(); pButtons(); pSetupStatus();
+{ let saved = null; try { saved = localStorage.getItem(TABKEY); } catch (e){} showTab(saved === 'proj' ? 'proj' : 'carts'); }
+if (mq.addEventListener) mq.addEventListener('change', () => { readColors(); pDrawAll(); });
+window.__proj = { PS, PU, get P(){ return pP; }, stateAt:pStateAt, cm:pCm, ghost:pGhost, reset:pReset, showTab, setT:t => { pT = t; pState = t >= pP.tStop ? 'done' : 'paused'; pButtons(); pDrawAll(); pPhaseText(); } };
+new MutationObserver(() => { readColors(); pDrawAll(); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class'] });
+
 
 /* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
    A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.

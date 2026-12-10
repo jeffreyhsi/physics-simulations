@@ -45,7 +45,7 @@ TOPICS = [
  ]),
  ('momentum', 'Momentum and Collisions', 'Impulse, momentum bar graphs, collisions and explosions.', [
    ('collision-carts', 'Collision Carts', 'Two-cart collisions and explosions with momentum bar graphs.'),
-   ('center-of-mass', 'Center of Mass', 'Watch the center of mass of two carts, with or without outside forces.'),
+   ('center-of-mass', 'Center of Mass', 'Watch the center of mass of two carts, or of a cannon shot that explodes in flight.'),
    ('momentum-challenge', 'Momentum Challenge', 'Build momentum bar graphs for twelve problems.'),
    ('momentum-problem-practice', 'Momentum Problem Practice', 'Step-by-step conservation and impulse problems.'),
  ]),
