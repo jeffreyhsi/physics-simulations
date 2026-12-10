@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Center of Mass</title>
 <meta name="description" content="Two carts collide, stick or explode while you watch their center of mass, with optional outside forces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -486,6 +485,13 @@ aside h2{ font-size:1.18rem; margin:0 0 12px; }
             </span>
           </div>
           <div id="rampOpts">
+            <div class="field"><span class="flabel">Ramp</span>
+              <span class="seg" id="rampWhereSeg" role="group" aria-label="Where the ramp is">
+                <button type="button" data-v="L" aria-pressed="false">Left end</button>
+                <button type="button" data-v="R" aria-pressed="true">Right end</button>
+                <button type="button" data-v="W" aria-pressed="false">Whole track</button>
+              </span>
+            </div>
             <div class="field"><span class="flabel">The ramp goes</span>
               <span class="seg" id="rampSeg" role="group" aria-label="Ramp direction">
                 <button type="button" data-v="up" aria-pressed="true">Up</button>
@@ -543,7 +549,7 @@ const MINUS = '−';
 const KEY = 'center-of-mass-v1';
 
 const S = { type:'elastic', e:0.5, E:1.5, mA:1, mB:3, vA:2, vB:0, v0:0, xA:1.0, xB:2.4, xAexp:1.75 };
-const OF = { on:false, src:'hero', heroCart:'A', heroDir:'right', F:4, dt:0.5, t0:1.0, where:'R', fricWhere:'R', wall:'stick', ramp:'up', ang:15, mu:0.2 };
+const OF = { on:false, src:'hero', heroCart:'A', heroDir:'right', F:4, dt:0.5, t0:1.0, where:'R', rampWhere:'R', fricWhere:'R', wall:'stick', ramp:'up', ang:15, mu:0.2 };
 const UI = { system:'both', carts:true, numbers:true, vArrows:true, cm:true, map:true, fArrows:true, speed:0.5, slowmo:true };
 
 const SRC = {
@@ -585,21 +591,23 @@ function readColors(){
 const ext = () => OF.on ? OF.src : 'none';
 function rampInfo(){
   if (ext() !== 'ramp') return null;
-  const dir = OF.where === 'R' ? 1 : -1, th = OF.ang*Math.PI/180;
-  return { dir, th, start:FEAT.ramp[OF.where], sg:OF.ramp === 'up' ? 1 : -1 };
+  const th = OF.ang*Math.PI/180, sg = OF.ramp === 'up' ? 1 : -1;
+  // the whole track tilted: "up" means it rises to the right
+  if (OF.rampWhere === 'W') return { dir:1, th, start:0, len:L, sg, whole:true };
+  return { dir:OF.rampWhere === 'R' ? 1 : -1, th, start:FEAT.ramp[OF.rampWhere], len:RAMP_L, sg };
 }
 // Track position s → world point (x, y) and slope angle (rising to the right is positive).
 function worldOf(s, r){
   if (!r) return { x:s, y:0, ang:0 };
   const d = (s - r.start)*r.dir, c = Math.cos(r.th), sn = Math.sin(r.th);
   if (d <= 0) return { x:s, y:0, ang:0 };
-  if (d <= RAMP_L) return { x:r.start + r.dir*d*c, y:r.sg*d*sn, ang:r.sg*r.dir*r.th };
-  return { x:r.start + r.dir*(RAMP_L*c + d - RAMP_L), y:r.sg*RAMP_L*sn, ang:0 };
+  if (d <= r.len) return { x:r.start + r.dir*d*c, y:r.sg*d*sn, ang:r.sg*r.dir*r.th };
+  return { x:r.start + r.dir*(r.len*c + d - r.len), y:r.sg*r.len*sn, ang:0 };
 }
 function rampForce(s, m, r){
   if (!r) return 0;
   const d = (s - r.start)*r.dir;
-  return d > 0 && d <= RAMP_L ? -r.sg*r.dir*m*G*Math.sin(r.th) : 0;
+  return (d > 0 || r.whole) && d <= r.len ? -r.sg*r.dir*m*G*Math.sin(r.th) : 0;
 }
 function barrierInfo(){
   const src = ext();
@@ -952,13 +960,19 @@ function cmSymbol(ctx, x, y, r){
 /* ======================= track drawing ======================= */
 let TG = null;
 function trackGeom(W){
-  const pad = Math.max(16, Math.min(30, W*0.03));
-  const s = (W - 2*pad)/L;
+  let pad = Math.max(16, Math.min(30, W*0.03));
+  const r = rampInfo();
+  let s = (W - 2*pad)/L;
+  if (r && r.whole){
+    // a tilted track: shrink it so it isn't too tall, and center it
+    s = Math.min(s/Math.cos(r.th), 230/(L*Math.sin(r.th)), s*1.15);
+    pad = (W - L*Math.cos(r.th)*s)/2;
+  }
   const wheelR = Math.max(3.5, Math.min(8, s*0.035));
   const bodyH = Math.max(13, Math.min(28, s*0.1));
   const slabH = Math.max(2.4, Math.min(5, s*0.016));
   const stackMax = 10*(slabH + 1);
-  const r = rampInfo(), rise = r ? Math.sin(r.th)*RAMP_L*s : 0;
+  const rise = r ? Math.sin(r.th)*r.len*s : 0;
   const up = r && r.sg > 0 ? rise : 0, down = r && r.sg < 0 ? rise : 0;
   const top = 58 + up;
   const arrowY = top + 14;
@@ -1111,7 +1125,7 @@ function drawTrack(){
   const railH = Math.max(6, Math.min(10, sp*0.03));
   const W = s => worldOf(s, ramp);
   // rail (follows the ramp)
-  const pts = ramp ? [0, ramp.start, ramp.start + ramp.dir*RAMP_L, L].sort((a, b) => a - b).map(s => W(s)) : [W(0), W(L)];
+  const pts = ramp ? [0, ramp.start, ramp.start + ramp.dir*ramp.len, L].sort((a, b) => a - b).map(s => W(s)) : [W(0), W(L)];
   if (ramp){
     const yb = Math.max(...pts.map(q => Y(q.y))) + railH + 32;
     ctx.fillStyle = C.grid; ctx.beginPath(); ctx.moveTo(X(pts[0].x), yb);
@@ -1153,7 +1167,7 @@ function drawTrack(){
     drawRich(ctx, parts, X(q.x), Y(q.y) + railH + 40, 'center', C.ink2, 12, C.panel);
   }
   if (ramp){
-    const a = W(ramp.start), b = W(ramp.start + ramp.dir*RAMP_L);
+    const a = W(ramp.start), b = W(ramp.start + ramp.dir*ramp.len);
     const lo = a.y <= b.y ? a : b, hi = a.y <= b.y ? b : a;
     const dirH = Math.sign(hi.x - lo.x) || 1, r = Math.max(22, Math.min(40, sp*0.22));
     ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.2;
@@ -1617,15 +1631,15 @@ function applyOFUI(){
   $('#ofChk').checked = OF.on;
   $('#ofBox').hidden = !OF.on; $('#ofOffNote').hidden = OF.on;
   $('#srcSel').value = OF.src;
-  $('#srcDesc').textContent = SRC[OF.src].desc;
+  $('#srcDesc').textContent = OF.src === 'ramp' && OF.rampWhere === 'W' ? 'The whole track is a ramp. Everywhere on it, part of gravity pulls each cart down the slope. Positions and velocities are measured along the track.' : SRC[OF.src].desc;
   $('#heroOpts').hidden = OF.src !== 'hero';
-  $('#whereRow').hidden = !['hay', 'wall', 'ramp'].includes(OF.src);
+  $('#whereRow').hidden = !['hay', 'wall'].includes(OF.src);
   $('#fricWhereRow').hidden = OF.src !== 'friction';
   $('#wallRow').hidden = OF.src !== 'wall';
   $('#rampOpts').hidden = OF.src !== 'ramp';
   $('#fricOpts').hidden = OF.src !== 'friction';
   setPressed($('#heroCartSeg'), OF.heroCart); setPressed($('#heroDirSeg'), OF.heroDir);
-  setPressed($('#whereSeg'), OF.where); setPressed($('#fricWhereSeg'), OF.fricWhere);
+  setPressed($('#whereSeg'), OF.where); setPressed($('#fricWhereSeg'), OF.fricWhere); setPressed($('#rampWhereSeg'), OF.rampWhere);
   setPressed($('#wallSeg'), OF.wall); setPressed($('#rampSeg'), OF.ramp);
   $('#fRange').value = OF.F; $('#fVal').textContent = OF.F + ' N';
   $('#dtRange').value = OF.dt; $('#dtVal').textContent = OF.dt.toFixed(1) + ' s';
@@ -1639,6 +1653,7 @@ segWire('#heroCartSeg', v => { OF.heroCart = v; resetRun(); });
 segWire('#heroDirSeg', v => { OF.heroDir = v; resetRun(); });
 segWire('#whereSeg', v => { OF.where = v; resetRun(); });
 segWire('#fricWhereSeg', v => { OF.fricWhere = v; resetRun(); });
+segWire('#rampWhereSeg', v => { OF.rampWhere = v; applyOFUI(); resetRun(); });
 segWire('#wallSeg', v => { OF.wall = v; resetRun(); });
 segWire('#rampSeg', v => { OF.ramp = v; resetRun(); });
 for (const [id, key, f] of [['#fRange', 'F', Number], ['#dtRange', 'dt', Number], ['#t0Range', 't0', Number], ['#angRange', 'ang', Number], ['#muRange', 'mu', Number]])
@@ -1677,7 +1692,7 @@ function load(){
   for (const [k, lo, hi] of [['e', 0.1, 0.9], ['E', 0.5, 12], ['mA', 0.5, 5], ['mB', 0.5, 5], ['vA', -4, 4], ['vB', -4, 4], ['v0', -2, 2], ['xA', 0, L], ['xB', 0, L], ['xAexp', 0, L]]) put(S, k, num(s, k, lo, hi));
   if (o && typeof o.on === 'boolean') OF.on = o.on;
   put(OF, 'src', pick(o, 'src', Object.keys(SRC))); put(OF, 'heroCart', pick(o, 'heroCart', ['A', 'B'])); put(OF, 'heroDir', pick(o, 'heroDir', ['left', 'right']));
-  put(OF, 'where', pick(o, 'where', ['L', 'R'])); put(OF, 'fricWhere', pick(o, 'fricWhere', ['L', 'R', 'W'])); put(OF, 'wall', pick(o, 'wall', ['stick', 'bounce'])); put(OF, 'ramp', pick(o, 'ramp', ['up', 'down']));
+  put(OF, 'where', pick(o, 'where', ['L', 'R'])); put(OF, 'fricWhere', pick(o, 'fricWhere', ['L', 'R', 'W'])); put(OF, 'rampWhere', pick(o, 'rampWhere', ['L', 'R', 'W'])); put(OF, 'wall', pick(o, 'wall', ['stick', 'bounce'])); put(OF, 'ramp', pick(o, 'ramp', ['up', 'down']));
   for (const [k, lo, hi] of [['F', 1, 10], ['dt', 0.1, 2], ['t0', 0, 3], ['ang', 5, 30], ['mu', 0.05, 0.5]]) put(OF, k, num(o, k, lo, hi));
   put(UI, 'system', pick(u, 'system', ['both', 'A', 'B'])); put(UI, 'speed', pick(u, 'speed', [1, 0.5, 0.25]));
   for (const k of ['carts', 'numbers', 'vArrows', 'cm', 'map', 'fArrows', 'slowmo']) if (u && typeof u[k] === 'boolean') UI[k] = u[k];
@@ -1773,5 +1788,3 @@ window.__cm = { S, OF, UI, get P(){ return P; }, simulate, stateAt, cmOf, reset:
 
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
-
-</body></html>
