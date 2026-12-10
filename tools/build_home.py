@@ -240,7 +240,7 @@ footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;ga
         <span>Kai's Raft: Center of Mass<small>Walk on a floating raft and watch the center of mass.</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
       <li><a href="https://physicscentral.hinsdale86.org/x9/pluginfile.php/23995/mod_resource/content/4/U2A%20FBD%20Simulator-1.html" target="_blank" rel="noopener">
-        <span>U2A Free-Body Diagram Simulator<small>Free-body diagram simulator from another site.</small></span>
+        <span>U2A Free-Body Diagram Simulator<small>Build free-body diagrams, a simpler version of the Free-Body Diagram Challenge.</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
     </ul>
   </section>
