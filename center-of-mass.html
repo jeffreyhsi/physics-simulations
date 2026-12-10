@@ -1,0 +1,1777 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Center of Mass</title>
+<meta name="description" content="Two carts collide, stick or explode while you watch their center of mass, with optional outside forces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+:root{
+  --paper:#E3EBE5;
+  --panel:#FAFCFA;
+  --panel-2:#F0F5F1;
+  --ink:#1B2925;
+  --ink-2:#53625D;
+  --line:#C5D3C9;
+  --grid:#D6E2D9;
+  --grid-strong:#A9BEB0;
+  --accent:#155E57;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#D3E7E1;
+  --cart-a:#C42E3A;
+  --cart-a-fill:rgba(196,46,58,.24);
+  --cart-b:#1F5FB4;
+  --cart-b-fill:rgba(31,95,180,.22);
+  --impulse:#A86A00;
+  --impulse-fill:rgba(222,150,20,.30);
+  --rail:#AAB5B1;
+  --rail-dark:#6C7874;
+  --stop:#3A4642;
+  --slab:#66737A;
+  --wheel:#2D3835;
+  --rubber:#47524F;
+  --velcro:#D9D2BF;
+  --focus:#D18F00;
+  --hero-suit:#1E7A6E;
+  --hero-cape:#E39B1B;
+  --hero-trim:#F4ECD8;
+  --hero-visor:#FFFFFF;
+  --hay:#E2B84E;
+  --hay-line:#9A7420;
+  --brick:#A8473A;
+  --mortar:#D8CFC4;
+  --rough:#8B7E6E;
+  --cm:#6B3FA0;
+  --inside:#66736E;
+  --inside-fill:rgba(102,115,110,.16);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916;
+    --panel:#18221E;
+    --panel-2:#1D2924;
+    --ink:#E1EBE5;
+    --ink-2:#A2B2AB;
+    --line:#31423B;
+    --grid:#25332D;
+    --grid-strong:#3F544A;
+    --accent:#5DC3B5;
+    --accent-ink:#0D1916;
+    --accent-soft:#1F3B35;
+    --cart-a:#F2646F;
+    --cart-a-fill:rgba(242,100,111,.27);
+    --cart-b:#6CA5F6;
+    --cart-b-fill:rgba(108,165,246,.25);
+    --impulse:#F2B544;
+    --impulse-fill:rgba(242,181,68,.27);
+    --rail:#56635E;
+    --rail-dark:#8B9893;
+    --stop:#9DAAA5;
+    --slab:#8C989E;
+    --wheel:#C7D2CD;
+    --rubber:#7B8783;
+    --velcro:#6E6858;
+    --focus:#F2B544;
+    --hero-suit:#3DB3A1;
+    --hero-cape:#F2B544;
+    --hero-trim:#F4ECD8;
+    --hero-visor:#0E1A17;
+    --hay:#C79B35;
+    --hay-line:#6E5418;
+    --brick:#B5554A;
+    --mortar:#4A423C;
+    --rough:#6B6056;
+    --cm:#C3A6F5;
+    --inside:#A3B1AB;
+    --inside-fill:rgba(163,177,171,.16);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916;
+  --panel:#18221E;
+  --panel-2:#1D2924;
+  --ink:#E1EBE5;
+  --ink-2:#A2B2AB;
+  --line:#31423B;
+  --grid:#25332D;
+  --grid-strong:#3F544A;
+  --accent:#5DC3B5;
+  --accent-ink:#0D1916;
+  --accent-soft:#1F3B35;
+  --cart-a:#F2646F;
+  --cart-a-fill:rgba(242,100,111,.27);
+  --cart-b:#6CA5F6;
+  --cart-b-fill:rgba(108,165,246,.25);
+  --impulse:#F2B544;
+  --impulse-fill:rgba(242,181,68,.27);
+  --rail:#56635E;
+  --rail-dark:#8B9893;
+  --stop:#9DAAA5;
+  --slab:#8C989E;
+  --wheel:#C7D2CD;
+  --rubber:#7B8783;
+  --velcro:#6E6858;
+  --focus:#F2B544;
+  --hero-suit:#3DB3A1;
+  --hero-cape:#F2B544;
+  --hero-trim:#F4ECD8;
+  --hero-visor:#0E1A17;
+  --hay:#C79B35;
+  --hay-line:#6E5418;
+  --brick:#B5554A;
+  --mortar:#4A423C;
+  --rough:#6B6056;
+  --cm:#C3A6F5;
+  --inside:#A3B1AB;
+  --inside-fill:rgba(163,177,171,.16);
+  color-scheme: dark;
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+*,*::before,*::after{ box-sizing:border-box; }
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;
+}
+.wrap{
+  max-width:1280px; margin:0 auto;
+  padding:22px calc(20px + env(safe-area-inset-right,0px)) 72px calc(20px + env(safe-area-inset-left,0px));
+}
+header h1{ font-size:clamp(1.65rem, 1.15rem + 1.7vw, 2.4rem); line-height:1.08; margin:0 0 8px; letter-spacing:-0.012em; }
+header p{ margin:0; color:var(--ink-2); max-width:70ch; }
+.tabs{ display:flex; gap:4px; margin-top:16px; border-bottom:1.5px solid var(--line); }
+.tabs button{
+  font:inherit; font-weight:700; font-size:1.05rem; padding:10px 16px 9px; border:0; background:transparent; color:var(--ink-2);
+  cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1.5px; border-radius:8px 8px 0 0;
+}
+.tabs button:hover{ color:var(--ink); }
+.tabs button[aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+.tabs button:focus-visible{ outline-offset:-3px; }
+.sys-note{ font-size:.95rem; }
+.layout{ display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; margin-top:20px; align-items:start; }
+.main{ display:grid; gap:18px; min-width:0; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.track-card{ padding:10px 10px 12px; }
+.canvas-wrap{ position:relative; width:100%; }
+canvas{ display:block; width:100%; }
+#trackCv{ touch-action:pan-y; border-radius:10px; }
+.controls{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:10px 6px 2px; }
+.btn{
+  font:inherit; font-weight:700; border-radius:10px; padding:9px 18px; cursor:pointer;
+  border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px;
+}
+.btn.primary{ background:var(--accent); color:var(--accent-ink); min-width:118px; }
+.btn:hover{ filter:brightness(1.06); }
+.seg{ display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.seg button{
+  font:inherit; font-size:.95rem; border:0; background:transparent; color:var(--ink); padding:7px 12px; cursor:pointer; min-height:38px;
+  border-right:1px solid var(--line);
+}
+.seg button:last-child{ border-right:0; }
+.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+.group-label{ font-size:.92rem; color:var(--ink-2); margin-right:2px; }
+.inline{ display:inline-flex; align-items:center; gap:8px; }
+.check{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:.95rem; user-select:none; }
+.check input{ width:18px; height:18px; accent-color:var(--accent); margin:0; cursor:pointer; }
+.status{ min-height:1.45em; padding:6px 8px 0; color:var(--ink-2); font-size:.95rem; }
+.status strong{ color:var(--ink); }
+
+.chart-card{ padding:14px 14px 16px; }
+.chart-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:12px; }
+.chart-head h2{ font-size:1.18rem; margin:0 8px 0 2px; }
+.dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; position:relative; top:-1px; }
+.dot.a{ background:var(--cart-a); } .dot.b{ background:var(--cart-b); }
+.seg button[aria-pressed="true"] .dot{ outline:2px solid var(--accent-ink); outline-offset:0; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.chart-head .view-select{ width:auto; font-size:1.1rem; font-weight:700; min-height:40px; padding:6px 38px 6px 12px; }
+.legend{ margin:10px 4px 0; font-size:.92rem; color:var(--ink-2); max-width:90ch; }
+.eq{
+  margin-top:12px; padding:12px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line);
+  font-size:1.02rem; overflow-x:auto;
+}
+.eq .row{ padding:2px 0; }
+.eq .ca, .eq .cb, .eq .cj{ white-space:nowrap; }
+.eq .row.sym{ font-size:1.1rem; }
+.eq .note{ white-space:normal; color:var(--ink-2); font-size:.95rem; margin-top:6px; }
+.eq i{ font-style:italic; }
+.ca{ color:var(--cart-a); font-weight:700; }
+.cb{ color:var(--cart-b); font-weight:700; }
+.cj{ color:var(--impulse); font-weight:700; }
+.q{ color:var(--ink-2); }
+
+aside.card{ padding:16px 16px 18px; position:relative; }
+aside h2{ font-size:1.18rem; margin:0 0 12px; }
+.sect{ padding:12px 0 14px; border-top:1px solid var(--line); }
+.sect:first-of-type{ border-top:0; padding-top:0; }
+.sect h3{ font-size:1rem; margin:0 0 8px; display:flex; align-items:center; }
+.type-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.type-grid button{
+  font:inherit; font-size:.95rem; padding:8px 8px; border-radius:9px; border:1.5px solid var(--line);
+  background:var(--panel-2); color:var(--ink); cursor:pointer; min-height:40px;
+}
+.type-grid button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+.type-desc{ font-size:.92rem; color:var(--ink-2); margin:8px 0 0; }
+.field{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; }
+.field > label, .flabel{ font-size:.95rem; }
+.stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel-2); }
+.stepper button{
+  font:inherit; font-size:1.15rem; font-weight:700; width:38px; height:38px; border:0; background:transparent; color:var(--accent); cursor:pointer;
+}
+.stepper input{
+  font:inherit; width:58px; height:38px; text-align:right; border:0; border-left:1px solid var(--line); background:var(--panel); color:var(--ink);
+  padding:0 4px;
+}
+.stepper .unit{ height:38px; display:inline-flex; align-items:center; padding:0 8px 0 4px; background:var(--panel); color:var(--ink-2); font-size:.9rem; border-right:1px solid var(--line); min-width:42px; }
+.select{
+  font:inherit; font-size:.98rem; width:100%; min-height:42px; padding:8px 36px 8px 12px; border-radius:10px;
+  border:1.5px solid var(--line); background-color:var(--panel-2); color:var(--ink); cursor:pointer; appearance:none; -webkit-appearance:none;
+  background-image:linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position:calc(100% - 18px) 52%, calc(100% - 12px) 52%; background-size:6px 6px, 6px 6px; background-repeat:no-repeat;
+}
+.select:focus-visible{ outline-offset:1px; }
+.hint{ font-size:.86rem; color:var(--ink-2); margin:2px 0 0; }
+.slider-row{ margin-top:10px; }
+.slider-row label{ display:flex; justify-content:space-between; font-size:.95rem; }
+.slider-row input[type=range]{ width:100%; accent-color:var(--accent); margin:6px 0 0; }
+.cart-block{ border-left:4px solid var(--cart-a); padding-left:10px; }
+/* the type menu, centered above the simulation, with its slider beside it */
+.sim-top{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 16px; padding:2px 4px 8px; }
+.select.type-select{ width:auto; min-height:36px; padding:5px 34px 5px 12px; font-size:.95rem; font-weight:700; }
+.mini-slider{ display:inline-flex; align-items:center; gap:8px; font-size:.92rem; }
+.mini-slider input[type=range]{ width:120px; margin:0; accent-color:var(--accent); }
+.mini-slider output{ min-width:2.4em; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* mass and velocity side by side; they wrap when the panel is too narrow */
+.frow{ display:grid; grid-template-columns:repeat(auto-fit, minmax(124px, 1fr)); gap:8px 10px; }
+.frow.tight{ grid-template-columns:repeat(auto-fit, minmax(80px, 1fr)); gap:8px; }
+.frow .field{ display:grid; grid-template-columns:minmax(0, 1fr); justify-content:stretch; gap:3px; margin:0; }
+.frow .flabel{ font-size:.88rem; color:var(--ink-2); }
+.frow .stepper{ display:flex; width:100%; max-width:190px; }
+.frow .stepper button{ width:30px; height:36px; flex:none; }
+.frow .stepper input{ flex:1 1 auto; width:0; min-width:0; height:36px; }
+.frow .stepper .unit{ height:36px; min-width:0; padding:0 6px 0 2px; }
+.frow.tight .stepper button{ width:24px; }
+.frow.tight .stepper .unit{ display:none; }
+.frow.tight .stepper input{ font-size:.95rem; padding:0 3px; text-align:center; border-right:1px solid var(--line); }
+.cart-block.b{ border-left-color:var(--cart-b); }
+.cart-block.shared{ border-left-color:var(--ink-2); }
+.stack{ display:grid; gap:6px; }
+
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.seg button:focus-visible, .stepper button:focus-visible, .stepper input:focus-visible{ outline-offset:-3px; }
+[hidden]{ display:none !important; }
+
+.tabs{ flex-wrap:wrap; }
+.tabs button{ white-space:nowrap; }
+
+.ccm{ color:var(--cm); font-weight:700; white-space:nowrap; }
+.eq .row{ white-space:nowrap; }
+.force-key{ padding:0 8px 2px; margin:4px 0 0; }
+.key{ display:inline-block; width:18px; height:4px; border-radius:2px; vertical-align:middle; margin:0 6px 2px 0; }
+.key.out{ background:var(--impulse); } .key.in{ background:var(--inside); margin-left:8px; }
+.of-sect h3{ margin-bottom:4px; }
+.of-switch{ font-size:1rem; font-weight:700; }
+.of-switch input{ width:20px; height:20px; }
+#ofBox{ display:grid; gap:4px; margin-top:8px; }
+#ofBox .field{ flex-wrap:wrap; margin:8px 0 0; }
+.cm-sym{ display:inline-block; width:14px; height:14px; border-radius:50%; border:1.5px solid var(--ink); vertical-align:-2px;
+  background:conic-gradient(var(--ink) 0 25%, var(--panel) 0 50%, var(--ink) 0 75%, var(--panel) 0); }
+.chart-head h2{ margin-right:4px; }
+@media (max-width:560px){ .eq .row{ white-space:normal; } }
+
+@media (max-width:1023px){
+  .layout{ grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:560px){
+  .wrap{ padding-left:calc(10px + env(safe-area-inset-left,0px)); padding-right:calc(10px + env(safe-area-inset-right,0px)); padding-top:14px; }
+  .track-card{ padding:6px 6px 10px; }
+  .chart-card{ padding:12px 10px 14px; }
+  .btn.primary{ min-width:96px; }
+  header{ padding-top:28px; }
+  .seg button{ padding:7px 10px; }
+}
+
+</style>
+<div class="wrap">
+  <header>
+    <h1>Center of Mass</h1>
+    <p>Two carts collide, stick or explode apart while you watch their center of mass. Turn on outside forces to let a superhero, a hay stack, a brick wall, a ramp or friction act on the carts, then choose the system and compare how the center of mass moves.</p>
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      <section class="card track-card" aria-label="Track">
+        <div class="sim-top">
+          <label class="sr-only" for="typeSel">Collision type</label>
+          <select class="select type-select" id="typeSel">
+            <option value="elastic">Elastic</option>
+            <option value="inelastic">Inelastic</option>
+            <option value="sticky">Sticky</option>
+            <option value="explosion">Explosion</option>
+          </select>
+          <span class="mini-slider" id="eRow" hidden title="1 would be elastic, 0 would be sticky.">
+            <label for="eRange">Bounciness</label>
+            <input type="range" id="eRange" min="0.1" max="0.9" step="0.1" value="0.5">
+            <output id="eVal" for="eRange"></output>
+          </span>
+          <span class="mini-slider" id="ERow" hidden title="Energy stored in the compressed spring plunger.">
+            <label for="ERange">Spring energy</label>
+            <input type="range" id="ERange" min="0.5" max="12" step="0.5" value="1.5">
+            <output id="EVal" for="ERange"></output>
+          </span>
+        </div>
+        <div class="canvas-wrap" id="trackWrap"><canvas id="trackCv" aria-label="Side view of two carts on a track, with their center of mass. Drag a cart to move it."></canvas></div>
+        <div class="controls">
+          <button type="button" class="btn primary" id="runBtn">Run</button>
+          <button type="button" class="btn" id="resetBtn">Reset</button>
+          <span class="inline"><span class="group-label">Speed</span>
+            <span class="seg" id="speedSeg" role="group" aria-label="Playback speed">
+              <button type="button" data-v="1" aria-pressed="false">1×</button>
+              <button type="button" data-v="0.5" aria-pressed="true">½×</button>
+              <button type="button" data-v="0.25" aria-pressed="false">¼×</button>
+            </span>
+          </span>
+          <label class="check"><input type="checkbox" id="slowChk" checked> <span>Slow motion during quick collisions</span></label>
+        </div>
+        <div class="status" id="status" aria-live="polite"></div>
+        <p class="hint force-key" id="forceKey"></p>
+      </section>
+
+      <section class="card chart-card" aria-label="Motion graphs">
+        <div class="chart-head">
+          <h2>Motion graphs</h2>
+          <span class="inline"><span class="group-label">System</span>
+            <span class="seg" id="sysSeg" role="group" aria-label="Choose the system">
+              <button type="button" data-v="both" aria-pressed="true">Both carts</button>
+              <button type="button" data-v="A" aria-pressed="false"><span class="dot a"></span>Cart A</button>
+              <button type="button" data-v="B" aria-pressed="false"><span class="dot b"></span>Cart B</button>
+            </span>
+          </span>
+          <label class="check" id="cartsWrap"><input type="checkbox" id="cartsChk" checked> Each cart</label>
+          <label class="check"><input type="checkbox" id="numChk" checked> Numbers</label>
+        </div>
+        <div class="canvas-wrap" id="chartWrap"><canvas id="chartCv" role="img" aria-label="Position–time and velocity–time graphs of the carts and their center of mass"></canvas></div>
+        <p class="legend" id="legend"></p>
+        <div class="eq" id="eq" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="card" aria-label="Setup">
+      <h2>Setup</h2>
+
+      <div class="sect">
+        <h3><span class="dot a"></span>Cart A</h3>
+        <div class="cart-block stack">
+          <div class="frow">
+            <div class="field"><span class="flabel">Mass</span>
+              <span class="stepper" data-key="mA" data-min="0.5" data-max="5" data-step="0.5">
+                <button type="button" class="dec" aria-label="Decrease Cart A mass">−</button>
+                <input type="text" inputmode="decimal" aria-label="Cart A mass in kilograms">
+                <span class="unit">kg</span>
+                <button type="button" class="inc" aria-label="Increase Cart A mass">+</button>
+              </span>
+            </div>
+            <div class="field velrow"><span class="flabel">Velocity</span>
+              <span class="stepper" data-key="vA" data-min="-4" data-max="4" data-step="0.5">
+                <button type="button" class="dec" aria-label="Decrease Cart A velocity">−</button>
+                <input type="text" inputmode="text" aria-label="Cart A velocity in meters per second">
+                <span class="unit">m/s</span>
+                <button type="button" class="inc" aria-label="Increase Cart A velocity">+</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3><span class="dot b"></span>Cart B</h3>
+        <div class="cart-block b stack">
+          <div class="frow">
+            <div class="field"><span class="flabel">Mass</span>
+              <span class="stepper" data-key="mB" data-min="0.5" data-max="5" data-step="0.5">
+                <button type="button" class="dec" aria-label="Decrease Cart B mass">−</button>
+                <input type="text" inputmode="decimal" aria-label="Cart B mass in kilograms">
+                <span class="unit">kg</span>
+                <button type="button" class="inc" aria-label="Increase Cart B mass">+</button>
+              </span>
+            </div>
+            <div class="field velrow"><span class="flabel">Velocity</span>
+              <span class="stepper" data-key="vB" data-min="-4" data-max="4" data-step="0.5">
+                <button type="button" class="dec" aria-label="Decrease Cart B velocity">−</button>
+                <input type="text" inputmode="text" aria-label="Cart B velocity in meters per second">
+                <span class="unit">m/s</span>
+                <button type="button" class="inc" aria-label="Increase Cart B velocity">+</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sect" id="sharedSect" hidden>
+        <h3>Both carts together</h3>
+        <div class="cart-block shared stack">
+          <div class="field"><span class="flabel">Starting velocity</span>
+            <span class="stepper" data-key="v0" data-min="-2" data-max="2" data-step="0.5">
+              <button type="button" class="dec" aria-label="Decrease starting velocity">−</button>
+              <input type="text" inputmode="text" aria-label="Starting velocity of both carts in meters per second">
+              <span class="unit">m/s</span>
+              <button type="button" class="inc" aria-label="Increase starting velocity">+</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">Velocity to the right is positive, to the left is negative. Drag a cart on the track to move it.</p>
+
+      <div class="sect of-sect">
+        <h3><label class="check of-switch"><input type="checkbox" id="ofChk" role="switch"> <span>Outside forces</span></label></h3>
+        <p class="hint" id="ofOffNote">Off: nothing outside the two carts pushes or pulls on them along the track.</p>
+        <div id="ofBox" hidden>
+          <label class="sr-only" for="srcSel">Source of the outside force</label>
+          <select class="select" id="srcSel">
+            <option value="hero">Superhero push</option>
+            <option value="hay">Hay stack (soft collision)</option>
+            <option value="wall">Brick wall (hard collision)</option>
+            <option value="ramp">Ramp (up or down)</option>
+            <option value="friction">Friction (rough strip)</option>
+          </select>
+          <p class="type-desc" id="srcDesc"></p>
+
+          <div id="heroOpts">
+            <div class="field"><span class="flabel">Pushes on</span>
+              <span class="seg" id="heroCartSeg" role="group" aria-label="Which cart the superhero pushes">
+                <button type="button" data-v="A" aria-pressed="true"><span class="dot a"></span>Cart A</button>
+                <button type="button" data-v="B" aria-pressed="false"><span class="dot b"></span>Cart B</button>
+              </span>
+            </div>
+            <div class="field"><span class="flabel">Pushes to the</span>
+              <span class="seg" id="heroDirSeg" role="group" aria-label="Direction the superhero pushes">
+                <button type="button" data-v="left" aria-pressed="false">Left</button>
+                <button type="button" data-v="right" aria-pressed="true">Right</button>
+              </span>
+            </div>
+            <div class="slider-row">
+              <label for="fRange"><span>Force (constant)</span><span id="fVal"></span></label>
+              <input type="range" id="fRange" min="1" max="10" step="1">
+            </div>
+            <div class="slider-row">
+              <label for="dtRange"><span>Push time Δ<i>t</i></span><span id="dtVal"></span></label>
+              <input type="range" id="dtRange" min="0.1" max="2" step="0.1">
+            </div>
+            <div class="slider-row">
+              <label for="t0Range"><span>Push starts at</span><span id="t0Val"></span></label>
+              <input type="range" id="t0Range" min="0" max="3" step="0.1">
+            </div>
+          </div>
+
+          <div class="field" id="whereRow"><span class="flabel">Where</span>
+            <span class="seg" id="whereSeg" role="group" aria-label="Which end of the track">
+              <button type="button" data-v="L" aria-pressed="false">Left end</button>
+              <button type="button" data-v="R" aria-pressed="true">Right end</button>
+            </span>
+          </div>
+          <div class="field" id="fricWhereRow"><span class="flabel">Rough strip</span>
+            <span class="seg" id="fricWhereSeg" role="group" aria-label="Where the rough strip is">
+              <button type="button" data-v="L" aria-pressed="false">Left</button>
+              <button type="button" data-v="R" aria-pressed="true">Right</button>
+              <button type="button" data-v="W" aria-pressed="false">Whole track</button>
+            </span>
+          </div>
+          <div class="field" id="wallRow"><span class="flabel">The cart</span>
+            <span class="seg" id="wallSeg" role="group" aria-label="What a cart does at the wall">
+              <button type="button" data-v="stick" aria-pressed="true">Sticks</button>
+              <button type="button" data-v="bounce" aria-pressed="false">Bounces</button>
+            </span>
+          </div>
+          <div id="rampOpts">
+            <div class="field"><span class="flabel">The ramp goes</span>
+              <span class="seg" id="rampSeg" role="group" aria-label="Ramp direction">
+                <button type="button" data-v="up" aria-pressed="true">Up</button>
+                <button type="button" data-v="down" aria-pressed="false">Down</button>
+              </span>
+            </div>
+            <div class="slider-row">
+              <label for="angRange"><span>Ramp angle <i>θ</i></span><span id="angVal"></span></label>
+              <input type="range" id="angRange" min="5" max="30" step="5">
+            </div>
+          </div>
+          <div id="fricOpts">
+            <div class="slider-row">
+              <label for="muRange"><span>Coefficient of friction <i>μ</i></span><span id="muVal"></span></label>
+              <input type="range" id="muRange" min="0.05" max="0.5" step="0.05">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>On the track</h3>
+        <div class="stack">
+          <label class="check"><input type="checkbox" id="vArrChk" checked> Velocity arrows on the carts</label>
+          <label class="check"><input type="checkbox" id="cmChk" checked> <span>Center of mass <span class="cm-sym" aria-hidden="true"></span> and its velocity</span></label>
+          <label class="check"><input type="checkbox" id="mapChk" checked> Center-of-mass dots every 0.2 s</label>
+          <label class="check"><input type="checkbox" id="fArrChk" checked> Force arrows</label>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- constants (meters, seconds, kilograms) — the same carts and track as Collision Carts ---------- */
+const L = 4.0;            // track length
+const CL = 0.36;          // cart body length
+const BMP = 0.07;         // bumper length on each facing side
+const DC = CL + 2*BMP;    // center-to-center distance when bumpers just touch
+const XCAP = 0.12;        // most the bumpers squash
+const T1D = 0.10;         // squash time for slow collisions
+const TED = 0.10;         // spring push time for slow explosions
+const FUSE = 0.35;        // time before the explosion spring is released
+const EM = 0.06;          // closest a cart can be placed to a track end
+const G = 9.8;
+const DT = 1e-4, REC = 5, RDT = DT*REC, TMAX = 15;   // step, record every 5 steps, longest run
+const HAY_Q = 0.3, HAY_CAP = 0.6, WALL_Q = 0.01, WALL_CAP = 0.03, RAMP_L = 1.0, HAY_DEEP = 0.9;
+// where the outside objects sit: L = left end, R = right end
+const FEAT = { hay:{ L:0.7, R:3.3 }, wall:{ L:0.4, R:3.6 }, ramp:{ L:1.1, R:2.9 }, strip:{ L:[0, 1.5], R:[2.5, 4], W:[0, 4] } };
+const FONT = "'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif";
+const MINUS = '−';
+const KEY = 'center-of-mass-v1';
+
+const S = { type:'elastic', e:0.5, E:1.5, mA:1, mB:3, vA:2, vB:0, v0:0, xA:1.0, xB:2.4, xAexp:1.75 };
+const OF = { on:false, src:'hero', heroCart:'A', heroDir:'right', F:4, dt:0.5, t0:1.0, where:'R', fricWhere:'R', wall:'stick', ramp:'up', ang:15, mu:0.2 };
+const UI = { system:'both', carts:true, numbers:true, vArrows:true, cm:true, map:true, fArrows:true, speed:0.5, slowmo:true };
+
+const SRC = {
+  hero:{ name:'the superhero', desc:'A superhero flies in and pushes one cart with a constant force for a set time.' },
+  hay:{ name:'the hay stack', desc:'A soft hay stack sits at one end of the track. It squishes and stops a cart that runs into it.' },
+  wall:{ name:'the brick wall', desc:'A brick wall sits at one end of the track. It stops or bounces a cart in about 0.02 s.' },
+  ramp:{ name:'Earth’s pull (gravity along the ramp)', desc:'A 1.0 m ramp near one end of the track. On the ramp, part of gravity pulls a cart back down the slope. Positions and velocities are measured along the track.' },
+  friction:{ name:'friction from the rough strip', desc:'A rough strip on the track. Friction acts against a cart’s motion only while the cart is on the strip.' }
+};
+
+let P = null, simT = 0, runState = 'setup', lastTs = null, rafId = 0, lastPhase = '';
+
+const $ = s => document.querySelector(s);
+const trackCv = $('#trackCv'), chartCv = $('#chartCv');
+const tctx = trackCv.getContext('2d'), cctx = chartCv.getContext('2d');
+
+/* ---------- colors from CSS ---------- */
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue(n).trim();
+  C = { paper:g('--paper'), panel:g('--panel'), panel2:g('--panel-2'), ink:g('--ink'), ink2:g('--ink-2'), line:g('--line'),
+    grid:g('--grid'), gridStrong:g('--grid-strong'), accent:g('--accent'), accentInk:g('--accent-ink'), accentSoft:g('--accent-soft'),
+    a:g('--cart-a'), aFill:g('--cart-a-fill'), b:g('--cart-b'), bFill:g('--cart-b-fill'), imp:g('--impulse'), impFill:g('--impulse-fill'),
+    cm:g('--cm'), inside:g('--inside'), insideFill:g('--inside-fill'),
+    rail:g('--rail'), railDark:g('--rail-dark'), stop:g('--stop'), slab:g('--slab'), wheel:g('--wheel'), rubber:g('--rubber'), velcro:g('--velcro'),
+    heroSuit:g('--hero-suit'), heroCape:g('--hero-cape'), heroTrim:g('--hero-trim'), heroVisor:g('--hero-visor'),
+    hay:g('--hay'), hayLine:g('--hay-line'), brick:g('--brick'), mortar:g('--mortar'), rough:g('--rough') };
+}
+
+/* ======================= physics =======================
+   The run is worked out ahead of time in small steps (0.1 ms), then played back.
+   - Between the carts: bumpers act like springs. Elastic bumpers give all the energy back; inelastic ones give back
+     e² of it (so the carts separate at e times the speed they met with); sticky (Velcro) bumpers lock the carts together
+     when they stop squashing. Explosion: a compressed spring plunger is released at t = 0.35 s.
+   - Outside forces: a superhero's constant push; a hay stack or brick wall at one end of the track (they push only
+     outward, and a hay stack or a "sticks" wall never pushes a cart back out); part of gravity along a ramp; kinetic
+     friction on a rough strip, which can also hold a cart still. */
+const ext = () => OF.on ? OF.src : 'none';
+function rampInfo(){
+  if (ext() !== 'ramp') return null;
+  const dir = OF.where === 'R' ? 1 : -1, th = OF.ang*Math.PI/180;
+  return { dir, th, start:FEAT.ramp[OF.where], sg:OF.ramp === 'up' ? 1 : -1 };
+}
+// Track position s → world point (x, y) and slope angle (rising to the right is positive).
+function worldOf(s, r){
+  if (!r) return { x:s, y:0, ang:0 };
+  const d = (s - r.start)*r.dir, c = Math.cos(r.th), sn = Math.sin(r.th);
+  if (d <= 0) return { x:s, y:0, ang:0 };
+  if (d <= RAMP_L) return { x:r.start + r.dir*d*c, y:r.sg*d*sn, ang:r.sg*r.dir*r.th };
+  return { x:r.start + r.dir*(RAMP_L*c + d - RAMP_L), y:r.sg*RAMP_L*sn, ang:0 };
+}
+function rampForce(s, m, r){
+  if (!r) return 0;
+  const d = (s - r.start)*r.dir;
+  return d > 0 && d <= RAMP_L ? -r.sg*r.dir*m*G*Math.sin(r.th) : 0;
+}
+function barrierInfo(){
+  const src = ext();
+  if (src !== 'hay' && src !== 'wall') return null;
+  return { src, face:FEAT[src][OF.where], R:OF.where === 'R', e:src === 'wall' && OF.wall === 'bounce' ? 1 : 0,
+    q:src === 'hay' ? HAY_Q : WALL_Q, cap:src === 'hay' ? HAY_CAP : WALL_CAP };
+}
+function explosionX0(){
+  const mu = S.mA*S.mB/(S.mA + S.mB), vrel = Math.sqrt(2*S.E/mu), w = Math.max(Math.PI/(2*TED), vrel/XCAP);
+  return { x0:vrel/w, k:mu*w*w };
+}
+// Squash force for a bumper or barrier that keeps track of its deepest squash (dmax).
+// It loads along k·d and unloads along a steeper line, so it gives back e² of the energy.
+function squash(c, d, e){
+  if (d >= c.dmax){ c.dmax = d; return c.k*d; }
+  const d0 = c.dmax*(1 - e*e);
+  return d > d0 ? c.k*c.dmax*(d - d0)/(c.dmax - d0) : 0;
+}
+// recorded fields
+const F_ = { t:0, xA:1, xB:2, vA:3, vB:4, ab:5, hA:6, hB:7, gA:8, gB:9, fA:10, fB:11, bA:12, bB:13 }, NF = 14;
+
+function simulate(){
+  const mA = S.mA, mB = S.mB, M = mA + mB, mu = mA*mB/M, src = ext();
+  const ramp = rampInfo(), bar = barrierInfo();
+  const strip = src === 'friction' ? FEAT.strip[OF.fricWhere] : null;
+  const hero = src === 'hero' ? { c:OF.heroCart, F:(OF.heroDir === 'right' ? 1 : -1)*OF.F, t0:OF.t0, t1:OF.t0 + OF.dt } : null;
+  const eAB = S.type === 'sticky' ? 0 : S.type === 'inelastic' ? S.e : 1;
+  const p = { mA, mB, M, src, type:S.type, ramp, bar, strip, hero, ev:[], blocked:false };
+  const maxN = Math.ceil(TMAX/RDT) + 3, D = new Float64Array(maxN*NF);
+  let n = 0;
+  let xA, xB, vA, vB, stuck = false, latched = false, sep = 0;
+  const AB = { on:false, k:0, dmax:0 }, BR = { on:false, k:0, dmax:0 };
+  if (S.type === 'explosion'){
+    const ex = explosionX0();
+    p.x0 = ex.x0; AB.k = ex.k; AB.dmax = ex.x0;
+    xA = S.xAexp; xB = xA + DC - ex.x0; vA = vB = S.v0; stuck = latched = true; sep = xB - xA;
+  } else { xA = S.xA; xB = S.xB; vA = S.vA; vB = S.vB; }
+  // activity intervals, for shading the graphs, slow motion and the status line
+  const open = {};
+  const mark = (k, on, t, slow) => {
+    const o = open[k];
+    if (on){ if (!o){ open[k] = { k, a:t, b:t, slow:!!slow }; p.ev.push(open[k]); } }
+    else if (o){ o.b = t; open[k] = null; }
+  };
+  const fr = new Float64Array(NF);
+  const rec = (t) => {
+    fr[0] = t; fr[1] = xA; fr[2] = xB; fr[3] = vA; fr[4] = vB;
+    D.set(fr, n*NF); n++;
+  };
+  let lastAct = 0, step = 0, t = 0, reason = 'time', stillSince = -1;
+  const onStrip = s => strip && s >= strip[0] && s <= strip[1];
+  rec(0);
+  while (true){
+    // explosion: the latch lets go
+    if (latched && t >= FUSE - 1e-12){ latched = false; stuck = false; AB.on = true; AB.slow = true; }
+    // --- forces that don't depend on the new velocity ---
+    const hA = hero && hero.c === 'A' && t >= hero.t0 && t < hero.t1 ? hero.F : 0;
+    const hB = hero && hero.c === 'B' && t >= hero.t0 && t < hero.t1 ? hero.F : 0;
+    const gA = rampForce(xA, mA, ramp), gB = rampForce(xB, mB, ramp);
+    let fAB = 0;                       // force on B from A (positive = to the right)
+    if (!stuck){
+      const d = DC - (xB - xA);
+      if (d > 0){
+        if (!AB.on){
+          const vrel = vA - vB, w = Math.max(Math.PI/(2*T1D), vrel/XCAP);
+          AB.on = true; AB.k = mu*w*w; AB.dmax = 0;
+        }
+        fAB = squash(AB, d, eAB);
+      } else AB.on = false;
+    }
+    // barrier: pushes on the outer cart (or on both, when they are stuck together)
+    let bF = 0;
+    if (bar){
+      const db = bar.R ? xB + CL/2 - bar.face : bar.face - (xA - CL/2);
+      if (db > 0){
+        if (!BR.on){
+          const vin = bar.R ? vB : -vA, meff = stuck ? M : (bar.R ? mB : mA), w = Math.max(Math.PI/(2*bar.q), vin/bar.cap);
+          BR.on = true; BR.k = meff*w*w; BR.dmax = 0;
+        }
+        bF = squash(BR, db, bar.e);
+      } else BR.on = false;
+    }
+    const sgB = bar && bar.R ? -1 : 1;   // direction the barrier pushes
+    let nA, nB, fA = 0, fB = 0, bA = 0, bB = 0, intF = 0;
+    if (stuck){
+      // one body
+      const Fo = hA + hB + gA + gB, v0 = vA;
+      let Fb = bF;
+      if (bar && bar.e === 0 && Fb > 0){ const vNo = v0 + Fo/M*DT, allow = Math.max(0, sgB*(-1)*M*vNo)/DT; Fb = Math.min(Fb, allow); }
+      let vp = v0 + (Fo + sgB*Fb)/M*DT;
+      const mS = (onStrip(xA) ? mA : 0) + (onStrip(xB) ? mB : 0);
+      let fr_ = 0;
+      if (mS > 0){ const dv = Math.min(Math.abs(vp), OF.mu*mS*G*DT/M); fr_ = -Math.sign(vp)*dv*M/DT; vp += -Math.sign(vp)*dv; }
+      nA = nB = vp;
+      if (mS > 0){ fA = onStrip(xA) ? fr_*mA/mS : 0; fB = onStrip(xB) ? fr_*mB/mS : 0; }
+      if (bar){ if (bar.R) bB = sgB*Fb; else bA = sgB*Fb; }
+      const a = (vp - v0)/DT;
+      intF = mB*a - (hB + gB + fB + bB);       // what A must do to B to keep them together
+      if (Math.abs(intF) < 1e-6) intF = 0;
+      fAB = intF;
+    } else {
+      // two bodies
+      let FA = hA + gA - fAB, FB = hB + gB + fAB;
+      if (bar && bF > 0){
+        if (bar.R){
+          let Fb = bF;
+          if (bar.e === 0){ const vNo = vB + FB/mB*DT; Fb = Math.min(Fb, Math.max(0, mB*vNo)/DT); }
+          bB = -Fb; FB += bB;
+        } else {
+          let Fb = bF;
+          if (bar.e === 0){ const vNo = vA + FA/mA*DT; Fb = Math.min(Fb, Math.max(0, -mA*vNo)/DT); }
+          bA = Fb; FA += bA;
+        }
+      }
+      nA = vA + FA/mA*DT; nB = vB + FB/mB*DT;
+      if (onStrip(xA)){ const dv = Math.min(Math.abs(nA), OF.mu*G*DT); fA = -Math.sign(nA)*dv*mA/DT; nA -= Math.sign(nA)*dv; }
+      if (onStrip(xB)){ const dv = Math.min(Math.abs(nB), OF.mu*G*DT); fB = -Math.sign(nB)*dv*mB/DT; nB -= Math.sign(nB)*dv; }
+    }
+    vA = nA; vB = nB;
+    xA += vA*DT; xB = stuck ? xA + sep : xB + vB*DT;
+    // sticky bumpers lock when the carts stop squashing together
+    if (!stuck && AB.on && S.type === 'sticky' && vA - vB <= 0){
+      const v = (mA*vA + mB*vB)/M; vA = vB = v; stuck = true; sep = xB - xA; AB.on = false;
+    }
+    step++; t = step*DT;
+    if (Math.abs(fA) < 1e-9) fA = 0; if (Math.abs(fB) < 1e-9) fB = 0;
+    // activity
+    const contact = !stuck && AB.on && Math.abs(fAB) > 1e-9;
+    mark('ab', contact, t, true);
+    mark('abi', stuck && !latched && Math.abs(fAB) > 1e-6, t);
+    mark('heroA', hA !== 0, t); mark('heroB', hB !== 0, t);
+    mark('rampA', gA !== 0, t); mark('rampB', gB !== 0, t);
+    mark('fricA', fA !== 0, t); mark('fricB', fB !== 0, t);
+    const wl = bar && bar.src === 'wall'; mark('barA', bA !== 0, t, wl); mark('barB', bB !== 0, t, wl);
+    const active = contact || hA || hB || gA || gB || fA || fB || bA || bB || (stuck && fAB);
+    if (active) lastAct = t;
+    if (step % REC === 0){
+      rec(t);
+      const o = (n - 1)*NF;
+      D[o + 5] = fAB; D[o + 6] = hA; D[o + 7] = hB; D[o + 8] = gA; D[o + 9] = gB; D[o + 10] = fA; D[o + 11] = fB; D[o + 12] = bA; D[o + 13] = bB;
+    }
+    // --- when to stop ---
+    if (xA - CL/2 <= 0 || xB + CL/2 >= L){ reason = xA - CL/2 <= 0 ? 'endA' : 'endB'; break; }
+    if (t >= TMAX){ reason = 'time'; break; }
+    if (step % 20 === 0){
+      let pending = latched || (hero && t < hero.t1) || (!stuck && vA - vB > 1e-9);
+      if (!pending && bar) pending = bar.R ? vB > 1e-9 : vA < -1e-9;
+      if (!pending && ramp){
+        for (const [x, v] of [[xA, vA], [xB, vB]]) if ((x - ramp.start)*ramp.dir <= 0 && v*ramp.dir > 1e-9) pending = true;
+      }
+      if (!pending && strip){
+        for (const [x, v] of [[xA, vA], [xB, vB]]) if ((x < strip[0] && v > 1e-9) || (x > strip[1] && v < -1e-9)) pending = true;
+      }
+      const still = Math.abs(vA) < 1e-6 && Math.abs(vB) < 1e-6 && !(hero && t < hero.t1) && !latched;
+      if (!still) stillSince = -1; else if (stillSince < 0) stillSince = t;
+      if (still && t >= stillSince + 0.6){ reason = 'still'; break; }
+      if (!pending && t >= lastAct + 2.5){ reason = 'quiet'; break; }
+    }
+  }
+  // last sample exactly at the stop time
+  if (D[(n - 1)*NF] < t - 1e-12 && n < maxN){
+    rec(t); const o = (n - 1)*NF, q = (n - 2)*NF; for (let i = 5; i < NF; i++) D[o + i] = D[q + i];
+  }
+  for (const k in open) if (open[k]) open[k].b = t;
+  p.ev = p.ev.filter(e => e.b - e.a > 2e-3);
+  p.D = D; p.n = n; p.tStop = t; p.reason = reason;
+  // peaks, for arrow sizes
+  let pc = 0, ps = 0;
+  for (let i = 0; i < n; i++){
+    const o = i*NF;
+    pc = Math.max(pc, Math.abs(D[o + 5]), Math.abs(D[o + 12]), Math.abs(D[o + 13]));
+    ps = Math.max(ps, Math.abs(D[o + 6]), Math.abs(D[o + 7]), Math.abs(D[o + 8]), Math.abs(D[o + 9]), Math.abs(D[o + 10]), Math.abs(D[o + 11]));
+  }
+  p.peakContact = pc; p.peakSteady = ps;
+  // slow-motion windows around quick collisions
+  p.slow = p.ev.filter(e => e.slow && e.b - e.a < 0.4).map(e => { const D_ = Math.max(e.b - e.a, 0.004); return { a:Math.max(0, e.a - 0.3*D_), b:e.b + 0.3*D_, r:D_/2.2 }; });
+  p.v0A = D[3]; p.v0B = D[4];
+  return p;
+}
+function stateAt(t){
+  const p = P, D = p.D;
+  t = Math.max(0, Math.min(t, p.tStop));
+  let i = Math.floor(t/RDT + 1e-9); if (i >= p.n - 1) i = p.n - 2; if (i < 0) i = 0;
+  const o = i*NF, o2 = Math.min(i + 1, p.n - 1)*NF;
+  const t0 = D[o], t1 = D[o2], f = t1 > t0 ? Math.max(0, Math.min(1, (t - t0)/(t1 - t0))) : 0;
+  const v = k => D[o + k] + (D[o2 + k] - D[o + k])*f;
+  return { t, xA:v(1), xB:v(2), vA:v(3), vB:v(4), ab:v(5), hA:v(6), hB:v(7), gA:v(8), gB:v(9), fA:v(10), fB:v(11), bA:v(12), bB:v(13) };
+}
+function cmOf(st){
+  const list = sysList(), m = c => c === 'A' ? S.mA : S.mB;
+  let M = 0, x = 0, v = 0;
+  for (const c of list){ M += m(c); x += m(c)*st['x' + c]; v += m(c)*st['v' + c]; }
+  return { M, x:x/M, v:v/M };
+}
+const activeAt = (t, k) => P.ev.some(e => e.k === k && t >= e.a - 1e-9 && t <= e.b + 1e-9);
+
+/* ---------- run control ---------- */
+function rateAt(t){
+  let r = UI.speed;
+  if (UI.slowmo) for (const w of P.slow) if (t >= w.a && t < w.b) r = Math.min(r, w.r);
+  return r;
+}
+function nextEdge(t){
+  let b = P.tStop;
+  if (UI.slowmo) for (const w of P.slow){ if (w.a > t + 1e-12) b = Math.min(b, w.a); if (w.b > t + 1e-12) b = Math.min(b, w.b); }
+  return b;
+}
+function advance(dtReal){
+  let remaining = dtReal, guard = 0;
+  while (remaining > 1e-7 && guard++ < 8){
+    const r = rateAt(simT), boundary = nextEdge(simT), dtSim = remaining*r;
+    if (simT + dtSim >= boundary){ remaining -= (boundary - simT)/r; simT = boundary; if (simT >= P.tStop) remaining = 0; }
+    else { simT += dtSim; remaining = 0; }
+  }
+}
+function frame(ts){
+  rafId = 0;
+  if (runState !== 'running') return;
+  if (lastTs === null) lastTs = ts;
+  const dt = Math.min(0.05, Math.max(0, (ts - lastTs)/1000)); lastTs = ts;
+  advance(dt);
+  if (simT >= P.tStop - 1e-9){ simT = P.tStop; runState = 'done'; }
+  drawAll(); updatePhaseText();
+  if (runState === 'running') rafId = requestAnimationFrame(frame);
+  else updateButtons();
+}
+function startRun(){
+  if (runState === 'setup' || runState === 'done') simT = 0;
+  lastPhase = ''; runState = 'running'; lastTs = null; updateButtons();
+  if (!rafId) rafId = requestAnimationFrame(frame);
+}
+function pauseRun(){ runState = 'paused'; if (rafId){ cancelAnimationFrame(rafId); rafId = 0; } updateButtons(); setStatus('Paused. Press Resume to keep going.'); drawAll(); }
+function resetRun(){
+  if (rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+  runState = 'setup'; simT = 0; lastPhase = '';
+  clampPositions(); P = simulate();
+  updateButtons(); setupStatus(); resize(); save();
+}
+function updateButtons(){
+  $('#runBtn').textContent = runState === 'running' ? 'Pause' : runState === 'paused' ? 'Resume' : runState === 'done' ? 'Run again' : 'Run';
+}
+function onRun(){
+  if (runState === 'running') pauseRun();
+  else if (runState === 'done'){ simT = 0; startRun(); }
+  else startRun();
+}
+
+/* ---------- status text ---------- */
+function setStatus(html){ $('#status').innerHTML = html; }
+function setupStatus(){
+  setStatus(S.type === 'explosion' ? 'Drag the carts to move them, then press <strong>Run</strong> to release the spring.' : 'Drag a cart to move it, then press <strong>Run</strong>.');
+}
+function phaseNow(t){
+  const out = [];
+  if (activeAt(t, 'ab')) out.push(S.type === 'explosion' && t < FUSE + 0.5 ? 'The spring is pushing the carts apart' : 'The carts are colliding');
+  for (const c of ['A', 'B']){
+    if (activeAt(t, 'hero' + c)) out.push(`The superhero is pushing Cart ${c}`);
+    if (activeAt(t, 'bar' + c)) out.push(P.bar.src === 'hay' ? `Cart ${c} is squishing into the hay` : `Cart ${c} is hitting the wall`);
+    if (activeAt(t, 'ramp' + c)) out.push(`Cart ${c} is on the ramp`);
+    if (activeAt(t, 'fric' + c)) out.push(`Friction is acting on Cart ${c}`);
+  }
+  return out;
+}
+function updatePhaseText(){
+  if (runState === 'done'){ if (lastPhase !== 'done'){ lastPhase = 'done'; setStatus(doneText()); } return; }
+  const ph = phaseNow(simT);
+  const slow = UI.slowmo && P.slow.some(w => simT >= w.a && simT < w.b);
+  let s = ph.length ? ph.join('. ') + '.' : (S.type === 'explosion' && simT < FUSE ? 'The spring is about to be released…' : 'Running…');
+  if (slow) s += ' (slow motion)';
+  if (s !== lastPhase){ lastPhase = s; setStatus(s); }
+}
+function doneText(){
+  const a = stateAt(0), b = stateAt(P.tStop), ca = cmOf(a), cb = cmOf(b);
+  const why = P.reason === 'endA' ? 'Cart A reached the end of the track.' : P.reason === 'endB' ? 'Cart B reached the end of the track.'
+    : P.reason === 'still' ? 'Everything has stopped.' : P.reason === 'time' ? 'Time is up.' : 'Nothing else will happen.';
+  const sys = UI.system === 'both' ? 'Center of mass' : `Cart ${UI.system} (its center of mass)`;
+  if (!UI.numbers) return `<strong>Done.</strong> ${why}`;
+  return `<strong>Done.</strong> ${why} ${sys}: ${fmtV(ca.v)} → ${fmtV(cb.v)} m/s.`;
+}
+
+/* ---------- formatting ---------- */
+function dec(x){ const r1 = Math.round(x*10)/10; return Math.abs(x - r1) < 0.004 ? 1 : 2; }
+function fmtS(x){ if (Math.abs(x) < 0.005) return '0'; return (x < 0 ? MINUS : '+') + Math.abs(x).toFixed(dec(x)); }
+function fmtV(x){ return fmtS(x); }
+function fmtM(m){ const r = Math.round(m*10)/10; return Number.isInteger(r) ? String(r) : r.toFixed(1); }
+function fmtX(x){ return (x < 0 ? MINUS : '') + Math.abs(x).toFixed(2); }
+const fmtNum = x => String(Math.round(x*1000)/1000);
+
+/* ---------- canvas helpers ---------- */
+function sizeCanvas(cv, ctx, w, h){
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.style.height = h + 'px';
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function rr(ctx, x, y, w, h, r){
+  r = Math.max(0, Math.min(r, Math.abs(w)/2, Math.abs(h)/2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function fontFor(p, size){ const s = p.sub ? size*0.74 : size; return `${p.it ? 'italic ' : ''}${p.b ? '700 ' : '400 '}${s}px ${FONT}`; }
+function richW(ctx, parts, size){ let w = 0; for (const p of parts){ ctx.font = fontFor(p, size); w += ctx.measureText(p.t).width; } return w; }
+function drawRich(ctx, parts, x, y, align, color, size, halo){
+  const w = richW(ctx, parts, size);
+  let cx = align === 'center' ? x - w/2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (const p of parts){
+    ctx.font = fontFor(p, size);
+    const dy = p.sub ? size*0.3 : 0;
+    if (halo){ ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = halo; ctx.strokeText(p.t, cx, y + dy); }
+    ctx.fillStyle = p.color || color; ctx.fillText(p.t, cx, y + dy);
+    cx += ctx.measureText(p.t).width;
+  }
+  return w;
+}
+const sym = (base, sub, extra) => { const a = [{ t:base, it:true }]; if (sub) a.push({ t:sub, sub:true }); if (extra) a.push({ t:extra }); return a; };
+function text(ctx, s, x, y, align, color, size, bold, halo){ return drawRich(ctx, [{ t:s, b:bold }], x, y, align, color, size, halo); }
+function arrow(ctx, x1, y1, x2, y2, color, lw, head){
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ux = dx/len, uy = dy/len; head = Math.min(head, len*0.6);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux*head*0.7, y2 - uy*head*0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux*head - uy*head*0.55, y2 - uy*head + ux*head*0.55);
+  ctx.lineTo(x2 - ux*head + uy*head*0.55, y2 - uy*head - ux*head*0.55);
+  ctx.closePath(); ctx.fill();
+}
+function haloArrow(ctx, x1, y1, x2, y2, color, lw, head){ arrow(ctx, x1, y1, x2, y2, C.panel, lw + 4, head + 2); arrow(ctx, x1, y1, x2, y2, color, lw, head); }
+function niceStep(x){
+  if (x <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(x))), f = x/p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10)*p;
+}
+// The center-of-mass symbol: a circle in four quarters
+function cmSymbol(ctx, x, y, r){
+  ctx.save();
+  ctx.fillStyle = C.panel; ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI*2); ctx.fill();
+  for (let q = 0; q < 4; q++){
+    ctx.fillStyle = q % 2 ? C.panel : C.ink;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, q*Math.PI/2 - Math.PI/2, (q + 1)*Math.PI/2 - Math.PI/2); ctx.closePath(); ctx.fill();
+  }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
+
+/* ======================= track drawing ======================= */
+let TG = null;
+function trackGeom(W){
+  const pad = Math.max(16, Math.min(30, W*0.03));
+  const s = (W - 2*pad)/L;
+  const wheelR = Math.max(3.5, Math.min(8, s*0.035));
+  const bodyH = Math.max(13, Math.min(28, s*0.1));
+  const slabH = Math.max(2.4, Math.min(5, s*0.016));
+  const stackMax = 10*(slabH + 1);
+  const r = rampInfo(), rise = r ? Math.sin(r.th)*RAMP_L*s : 0;
+  const up = r && r.sg > 0 ? rise : 0, down = r && r.sg < 0 ? rise : 0;
+  const top = 58 + up;
+  const arrowY = top + 14;
+  const bodyTop = arrowY + 30 + stackMax;
+  const bodyBottom = bodyTop + bodyH;
+  const railTop = bodyBottom + wheelR*1.7;
+  const laneY = railTop + down + 66;
+  const H = Math.round(laneY + 30);
+  return { W, H, pad, s, wheelR, bodyH, slabH, arrowY, bodyTop, bodyBottom, railTop, laneY, X:x => pad + x*s };
+}
+function bumperLens(xA, xB){
+  const overlap = DC - (xB - xA);
+  if (S.type === 'explosion') return { a:2*BMP - Math.max(0, overlap), b:0, overlap };
+  if (overlap > 0) return { a:BMP - overlap/2, b:BMP - overlap/2, overlap };
+  return { a:BMP, b:BMP, overlap };
+}
+function drawCart(ctx, g, which, x, m, blen, opts){
+  opts = opts || {};
+  const X = g.X, s = g.s;
+  const col = which === 'A' ? C.a : C.b;
+  const x0 = X(x - CL/2), x1 = X(x + CL/2), w = x1 - x0;
+  const wy = g.bodyBottom + g.wheelR*0.7;
+  ctx.fillStyle = C.wheel;
+  for (const fx of [0.22, 0.78]){ ctx.beginPath(); ctx.arc(x0 + w*fx, wy, g.wheelR, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = C.rail;
+  for (const fx of [0.22, 0.78]){ ctx.beginPath(); ctx.arc(x0 + w*fx, wy, g.wheelR*0.35, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = col; rr(ctx, x0, g.bodyTop, w, g.bodyH, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x0 + 3, g.bodyTop + 2, w - 6, 2);
+  text(ctx, which, x0 + w/2, g.bodyTop + g.bodyH*0.5 + 5, 'center', '#FFFFFF', Math.min(15, g.bodyH*0.75), true);
+  const n = Math.max(1, Math.round(m/0.5));
+  const sw = w*0.64, sx = x0 + (w - sw)/2;
+  for (let i = 0; i < n; i++){
+    const y = g.bodyTop - (i + 1)*(g.slabH + 1);
+    ctx.fillStyle = C.slab; rr(ctx, sx, y, sw, g.slabH, 1); ctx.fill();
+  }
+  const stackTop = g.bodyTop - n*(g.slabH + 1);
+  text(ctx, fmtM(m) + ' kg', x0 + w/2, stackTop - 5, 'center', C.ink2, 12, false, C.panel);
+  const by = g.bodyTop + g.bodyH*0.5, bh = g.bodyH*0.62;
+  const face = which === 'A' ? x1 : x0, dir = which === 'A' ? 1 : -1;
+  const lenPx = Math.max(0, blen*s);
+  if (S.type === 'explosion' && which === 'B'){ ctx.fillStyle = C.stop; ctx.fillRect(face - 3, by - bh/2, 3, bh); return; }
+  if (S.type === 'elastic' || S.type === 'explosion'){
+    const plate = 3, springLen = Math.max(2, lenPx - plate);
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath();
+    const coils = 6; ctx.moveTo(face, by);
+    for (let i = 1; i <= coils*2; i++){
+      const px = face + dir*springLen*i/(coils*2);
+      const py = i === coils*2 ? by : by + (i % 2 ? -1 : 1)*bh*0.42;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = C.stop;
+    const pxp = face + dir*springLen; ctx.fillRect(dir > 0 ? pxp : pxp - plate, by - bh/2, plate, bh);
+  } else if (S.type === 'inelastic'){
+    ctx.fillStyle = C.rubber; rr(ctx, dir > 0 ? face : face - lenPx, by - bh*0.5, lenPx, bh, Math.min(4, lenPx/2)); ctx.fill();
+  } else {
+    ctx.fillStyle = C.velcro; rr(ctx, dir > 0 ? face : face - lenPx, by - bh*0.55, lenPx, bh*1.1, 2); ctx.fill();
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.globalAlpha = 0.55; ctx.beginPath();
+    for (let i = 1; i < 6; i++){ const yy = by - bh*0.55 + bh*1.1*i/6; ctx.moveTo(dir > 0 ? face + 1 : face - lenPx + 1, yy); ctx.lineTo(dir > 0 ? face + lenPx - 1 : face - 1, yy + 1.5); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+}
+
+/* --- superhero figure (the same one as in Collision Carts) --- */
+function drawHero(ctx, x, y, facing, tilt, u, t, flying){
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(facing, 1); ctx.rotate(tilt);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const w1 = Math.sin(t*13)*0.12*u, w2 = Math.sin(t*13 + 1.4)*0.22*u, w3 = Math.sin(t*13 + 2.6)*0.18*u;
+  if (flying){
+    ctx.strokeStyle = C.ink2; ctx.globalAlpha *= 0.45; ctx.lineWidth = Math.max(1, 0.07*u);
+    for (const [yy, l] of [[-0.35, 0.9], [0.05, 1.2], [0.4, 0.7]]){
+      ctx.beginPath(); ctx.moveTo(-3.35*u, yy*u); ctx.lineTo(-(3.35 + l)*u, yy*u); ctx.stroke();
+    }
+    ctx.globalAlpha /= 0.45;
+  }
+  ctx.fillStyle = C.heroCape;
+  ctx.beginPath();
+  ctx.moveTo(-1.1*u, -0.32*u);
+  ctx.quadraticCurveTo(-2.0*u, -0.72*u + w1, -3.25*u, -0.62*u + w2);
+  ctx.lineTo(-2.95*u, -0.36*u + w3);
+  ctx.lineTo(-3.2*u, -0.12*u + w2*0.7);
+  ctx.quadraticCurveTo(-2.2*u, -0.02*u + w1*0.5, -1.5*u, 0.02*u);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.heroSuit; ctx.lineWidth = 0.27*u;
+  ctx.beginPath(); ctx.moveTo(-2.0*u, 0.0*u); ctx.lineTo(-2.8*u, -0.06*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.0*u, 0.12*u); ctx.lineTo(-2.75*u, 0.24*u); ctx.stroke();
+  ctx.strokeStyle = C.heroCape; ctx.lineWidth = 0.25*u;
+  ctx.beginPath(); ctx.moveTo(-2.8*u, -0.06*u); ctx.lineTo(-2.98*u, -0.08*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.75*u, 0.24*u); ctx.lineTo(-2.93*u, 0.28*u); ctx.stroke();
+  ctx.fillStyle = C.heroSuit; rr(ctx, -2.15*u, -0.24*u, 1.12*u, 0.5*u, 0.22*u); ctx.fill();
+  ctx.fillStyle = C.heroTrim; ctx.fillRect(-1.98*u, -0.24*u, 0.1*u, 0.5*u);
+  ctx.beginPath(); ctx.arc(-1.5*u, 0.01*u, 0.16*u, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = C.heroCape; ctx.fillStyle = C.heroCape; ctx.lineWidth = 0.05*u;
+  ctx.beginPath(); ctx.moveTo(-1.6*u, 0.01*u); ctx.lineTo(-1.44*u, 0.01*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-1.38*u, 0.01*u); ctx.lineTo(-1.47*u, -0.06*u); ctx.lineTo(-1.47*u, 0.08*u); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = C.heroSuit; ctx.lineWidth = 0.2*u;
+  ctx.beginPath(); ctx.moveTo(-1.2*u, -0.12*u); ctx.lineTo(-0.12*u, -0.1*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-1.2*u, 0.05*u); ctx.lineTo(-0.12*u, 0.1*u); ctx.stroke();
+  ctx.fillStyle = C.heroCape;
+  ctx.beginPath(); ctx.arc(-0.1*u, -0.1*u, 0.12*u, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-0.1*u, 0.1*u, 0.12*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.heroSuit; ctx.beginPath(); ctx.arc(-0.92*u, -0.36*u, 0.26*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = C.heroVisor; rr(ctx, -0.96*u, -0.46*u, 0.28*u, 0.1*u, 0.05*u); ctx.fill();
+  ctx.restore();
+}
+
+/* --- the things the carts run into --- */
+function hash(i){ const x = Math.sin(i*127.1 + 311.7)*43758.5453; return x - Math.floor(x); }
+function drawHay(ctx, X, Y, bar, dIn, sp){
+  const dir = bar.R ? 1 : -1, k = 1 - dIn/HAY_DEEP;
+  const bales = [[0, HAY_DEEP, 0, 0.36], [0.2, HAY_DEEP*0.78, 0.36, 0.64]];
+  for (const [a0, b0, y0, y1] of bales){
+    const a = dIn + a0*k, b = dIn + b0*k;
+    const xa = X(bar.face + dir*a), xb = X(bar.face + dir*b), l = Math.min(xa, xb), w = Math.abs(xb - xa);
+    const top = Y(y1), h = Y(y0) - Y(y1);
+    ctx.fillStyle = C.hay; rr(ctx, l, top, w, h, Math.min(10, h*0.25)); ctx.fill();
+    ctx.save(); rr(ctx, l, top, w, h, Math.min(10, h*0.25)); ctx.clip();
+    ctx.strokeStyle = C.hayLine; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.55; ctx.beginPath();
+    const n = Math.round(w*h/90);
+    for (let i = 0; i < n; i++){
+      const x = l + hash(i + a0*97)*w, y = top + hash(i*3.1 + 7 + a0*13)*h, ang = (hash(i*5.7 + 1) - 0.5)*0.9, L2 = 6 + hash(i*2.3)*10;
+      ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang)*L2, y + Math.sin(ang)*L2);
+    }
+    ctx.stroke(); ctx.globalAlpha = 0.8; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (const f of [0.3, 0.7]){ ctx.moveTo(l + w*f, top); ctx.lineTo(l + w*f, top + h); }
+    ctx.stroke(); ctx.restore();
+  }
+}
+function drawWall(ctx, X, Y, bar, sp){
+  const dir = bar.R ? 1 : -1;
+  const xa = X(bar.face), xb = X(bar.face + dir*0.32), l = Math.min(xa, xb), w = Math.abs(xb - xa);
+  const top = Y(0.72), h = Y(0) - top;
+  ctx.fillStyle = C.mortar; ctx.fillRect(l, top, w, h);
+  const bh = 0.08*sp, bl = 0.2*sp, gap = Math.max(1.2, sp*0.008);
+  ctx.save(); ctx.beginPath(); ctx.rect(l, top, w, h); ctx.clip(); ctx.fillStyle = C.brick;
+  for (let r = 0; r*bh < h; r++){
+    const y = Y(0) - (r + 1)*bh, off = (r % 2) ? bl/2 : 0;
+    for (let x = l - off; x < l + w; x += bl) ctx.fillRect(x + gap/2, y + gap/2, bl - gap, bh - gap);
+  }
+  ctx.restore();
+}
+
+function drawTrack(){
+  const ctx = tctx, g = TG; if (!g || !P) return;
+  ctx.clearRect(0, 0, g.W, g.H);
+  const sp = g.s, t = runState === 'setup' ? 0 : simT, st = stateAt(t);
+  const ramp = P.ramp, bar = P.bar;
+  const X = x => g.pad + x*sp, Y = y => g.railTop - y*sp;
+  const railH = Math.max(6, Math.min(10, sp*0.03));
+  const W = s => worldOf(s, ramp);
+  // rail (follows the ramp)
+  const pts = ramp ? [0, ramp.start, ramp.start + ramp.dir*RAMP_L, L].sort((a, b) => a - b).map(s => W(s)) : [W(0), W(L)];
+  if (ramp){
+    const yb = Math.max(...pts.map(q => Y(q.y))) + railH + 32;
+    ctx.fillStyle = C.grid; ctx.beginPath(); ctx.moveTo(X(pts[0].x), yb);
+    pts.forEach(q => ctx.lineTo(X(q.x), Y(q.y) + railH)); ctx.lineTo(X(pts[pts.length - 1].x), yb); ctx.closePath(); ctx.fill();
+  }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+  ctx.strokeStyle = C.rail; ctx.lineWidth = railH; ctx.beginPath();
+  pts.forEach((q, i) => i ? ctx.lineTo(X(q.x), Y(q.y) + railH/2) : ctx.moveTo(X(q.x) - 4, Y(q.y) + railH/2)); ctx.stroke();
+  ctx.strokeStyle = C.railDark; ctx.lineWidth = 2; ctx.beginPath();
+  pts.forEach((q, i) => i ? ctx.lineTo(X(q.x), Y(q.y) + railH - 1) : ctx.moveTo(X(q.x) - 4, Y(q.y) + railH - 1)); ctx.stroke();
+  // end stops
+  ctx.fillStyle = C.stop;
+  const e0 = pts[0], e1 = pts[pts.length - 1];
+  rr(ctx, X(e0.x) - 10, Y(e0.y) - 16, 8, 16 + railH, 2); ctx.fill();
+  rr(ctx, X(e1.x) + 2, Y(e1.y) - 16, 8, 16 + railH, 2); ctx.fill();
+  // strip under the carts
+  if (P.strip){
+    const [a, b] = P.strip;
+    ctx.save(); ctx.strokeStyle = C.rough; ctx.lineWidth = railH + 4; ctx.lineCap = 'round';
+    const ws = []; for (let k = 0; k <= 40; k++) ws.push(W(a + (b - a)*k/40));
+    ctx.beginPath(); ws.forEach((q, i) => i ? ctx.lineTo(X(q.x), Y(q.y) + railH/2 - 1) : ctx.moveTo(X(q.x), Y(q.y) + railH/2 - 1)); ctx.stroke();
+    ctx.fillStyle = C.panel; ctx.globalAlpha = 0.45;
+    const w = X(W(b).x) - X(W(a).x);
+    for (let i = 0; i < w/3; i++){ const q = W(a + (b - a)*hash(i)); ctx.fillRect(X(q.x), Y(q.y) - 2 + hash(i*7.7)*(railH + 1), 1.4, 1.4); }
+    ctx.restore();
+  }
+  // meter marks along the track
+  ctx.strokeStyle = C.ink2; ctx.lineWidth = 1;
+  for (let k = 0; k <= L*4; k++){
+    const w = W(k/4), x = X(w.x), y = Y(w.y) + railH, major = k % 4 === 0;
+    ctx.globalAlpha = major ? 0.85 : 0.4;
+    ctx.beginPath(); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + (major ? 10 : 6)); ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (major) text(ctx, (k/4) + ' m', x, y + 24, 'center', C.ink2, 12);
+  }
+  if (P.strip){
+    const [a, b] = P.strip, q = W((a + b)/2);
+    const parts = UI.numbers ? [{ t:'rough strip (' }, { t:'μ', it:true }, { t:' = ' + OF.mu.toFixed(2) + ')' }] : [{ t:'rough strip' }];
+    drawRich(ctx, parts, X(q.x), Y(q.y) + railH + 40, 'center', C.ink2, 12, C.panel);
+  }
+  if (ramp){
+    const a = W(ramp.start), b = W(ramp.start + ramp.dir*RAMP_L);
+    const lo = a.y <= b.y ? a : b, hi = a.y <= b.y ? b : a;
+    const dirH = Math.sign(hi.x - lo.x) || 1, r = Math.max(22, Math.min(40, sp*0.22));
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(X(lo.x), Y(lo.y)); ctx.lineTo(X(lo.x) + dirH*r*1.6, Y(lo.y)); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.4; ctx.beginPath();
+    if (dirH > 0) ctx.arc(X(lo.x), Y(lo.y), r, -ramp.th, 0); else ctx.arc(X(lo.x), Y(lo.y), r, Math.PI, Math.PI + ramp.th);
+    ctx.stroke();
+    const parts = UI.numbers ? [{ t:'θ', it:true }, { t:' = ' + OF.ang + '°' }] : [{ t:'θ', it:true }];
+    drawRich(ctx, parts, X(lo.x) + dirH*(r + 8), Y(lo.y) - 4, dirH > 0 ? 'left' : 'right', C.ink2, 12.5, C.panel);
+  }
+
+  // where each cart is drawn (a brick wall doesn't squash, so a cart is drawn touching it, not inside it)
+  let xA = st.xA, xB = st.xB;
+  if (bar && bar.src === 'wall'){
+    if (bar.R){ const pen = Math.max(0, xB + CL/2 - bar.face); if (pen){ xB -= pen; if (DC - (st.xB - st.xA) > 0) xA -= pen; } }
+    else { const pen = Math.max(0, bar.face - (xA - CL/2)); if (pen){ xA += pen; if (DC - (st.xB - st.xA) > 0) xB += pen; } }
+  }
+  if (bar && bar.src === 'hay'){
+    const dIn = Math.max(0, bar.R ? st.xB + CL/2 - bar.face : bar.face - (st.xA - CL/2));
+    drawHay(ctx, X, Y, bar, Math.min(dIn, HAY_DEEP*0.85), sp);
+  }
+  if (bar && bar.src === 'wall') drawWall(ctx, X, Y, bar, sp);
+
+  // local frame of each cart: lx along the track, ly measured from the rail (up is negative)
+  const frame = c => { const w = W(c === 'A' ? xA : xB); return { cx:X(w.x), cy:Y(w.y), a:w.ang }; };
+  const fr = { A:frame('A'), B:frame('B') };
+  const L2S = (c, lx, ly) => { const f = fr[c], co = Math.cos(f.a), si = Math.sin(f.a); return { x:f.cx + lx*co + ly*si, y:f.cy - lx*si + ly*co }; };
+  const lg = Object.assign({}, g, { X:x => x*sp, bodyTop:g.bodyTop - g.railTop, bodyBottom:g.bodyBottom - g.railTop, railTop:0 });
+  const bl = bumperLens(st.xA, st.xB);
+
+  // system boundary
+  {
+    let l = Infinity, r = -Infinity, tp = Infinity, bt = -Infinity;
+    for (const c of sysList()){
+      const m = c === 'A' ? S.mA : S.mB, n = Math.max(1, Math.round(m/0.5));
+      const top = lg.bodyTop - n*(g.slabH + 1) - 18;
+      const left = c === 'A' ? -CL/2*sp : -CL/2*sp - bl.b*sp, right = c === 'A' ? CL/2*sp + bl.a*sp : CL/2*sp;
+      for (const [lx, ly] of [[left, top], [right, top], [left, -1], [right, -1]]){
+        const q = L2S(c, lx, ly); l = Math.min(l, q.x); r = Math.max(r, q.x); tp = Math.min(tp, q.y); bt = Math.max(bt, q.y);
+      }
+    }
+    l -= 9; r += 9; tp -= 6;
+    ctx.save(); ctx.setLineDash([7, 5]); ctx.lineWidth = 1.6; ctx.strokeStyle = C.ink; ctx.globalAlpha = 0.75;
+    rr(ctx, l, tp, r - l, bt - tp, 10); ctx.stroke(); ctx.restore();
+    text(ctx, 'System', l + 8, tp - 5, 'left', C.ink, 12, true, C.panel);
+  }
+  for (const c of ['A', 'B']){
+    const f = fr[c];
+    ctx.save(); ctx.translate(f.cx, f.cy); ctx.rotate(-f.a);
+    drawCart(ctx, lg, c, 0, c === 'A' ? S.mA : S.mB, c === 'A' ? bl.a : bl.b);
+    ctx.restore();
+  }
+
+  // force arrows: amber = from outside the system, gray = between objects inside the system, faint = on a cart outside the system
+  if (UI.fArrows && runState !== 'setup') drawForces(ctx, g, st, L2S, sp);
+
+  // the superhero
+  if (P.hero) drawHeroAt(ctx, g, t, L2S, fr);
+
+  // velocity arrows on the carts
+  if (UI.vArrows){
+    const per = 0.18*sp, cap = 1.4*sp, ay = g.arrowY - g.railTop, labels = [];
+    for (const c of ['A', 'B']){
+      const v = st['v' + c], col = c === 'A' ? C.a : C.b, len = Math.max(-cap, Math.min(cap, v*per));
+      const p0 = L2S(c, 0, ay), p1 = L2S(c, len, ay);
+      if (Math.abs(v) >= 0.005) arrow(ctx, p0.x, p0.y, p1.x, p1.y, col, 3, 10);
+      else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p0.x, p0.y, 3.5, 0, Math.PI*2); ctx.fill(); }
+      const parts = UI.numbers ? sym('v', c, ' = ' + fmtV(v) + ' m/s') : sym('v', c, Math.abs(v) < 0.005 ? ' = 0' : '');
+      const mid = Math.abs(v) < 0.005 ? p0 : { x:(p0.x + p1.x)/2, y:(p0.y + p1.y)/2 };
+      labels.push({ parts, x:mid.x, y:mid.y - 9, col, w:richW(ctx, parts, 13) });
+    }
+    for (const q of labels) q.x = Math.max(q.w/2 + 4, Math.min(g.W - q.w/2 - 4, q.x));
+    const [a, b] = labels;
+    if (Math.abs(a.x - b.x) < (a.w + b.w)/2 + 8 && Math.abs(a.y - b.y) < 16) b.y = Math.min(a.y, b.y) - 18;
+    for (const q of labels) drawRich(ctx, q.parts, q.x, q.y, 'center', q.col, 13, C.panel);
+  }
+
+  // center of mass of the chosen system
+  const cm = cmOf(st);
+  if (UI.cm || UI.map){
+    let M = 0, sx = 0, sy = 0, vx = 0, vy = 0;
+    const mid = lg.bodyBottom + g.wheelR*0.7;
+    for (const c of sysList()){
+      const m = c === 'A' ? S.mA : S.mB, q = L2S(c, 0, mid), a = fr[c].a;
+      M += m; sx += m*q.x; sy += m*q.y; vx += m*st['v' + c]*Math.cos(a); vy -= m*st['v' + c]*Math.sin(a);
+    }
+    const px = sx/M, py = sy/M; vx /= M; vy /= M;
+    const ly = g.laneY, lx = cmScreenX(st, X, W);
+    // a line under the track that follows the center of mass
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.pad, ly); ctx.lineTo(g.W - g.pad, ly); ctx.stroke();
+    text(ctx, 'Center of mass' + (UI.map ? ', every 0.2 s' : ''), g.pad, ly + 22, 'left', C.ink2, 12, false, C.panel);
+    if (UI.map){
+      const shown = runState === 'setup' ? 0 : Math.floor(t/0.2 + 1e-9);
+      ctx.fillStyle = C.cm;
+      for (let i = 0; i <= shown; i++){ const q = cmScreenX(stateAt(i*0.2), X, W); ctx.beginPath(); ctx.arc(q, ly, 3.6, 0, Math.PI*2); ctx.fill(); }
+    }
+    if (UI.cm){
+      ctx.save(); ctx.globalAlpha = 0.4; ctx.setLineDash([3, 4]); ctx.strokeStyle = C.cm; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px, py + 9); ctx.lineTo(lx, ly - 9); ctx.stroke(); ctx.restore();
+      cmSymbol(ctx, px, py, 6);
+      // velocity arrow on the line below (along the track)
+      const per = 0.18*sp, capL = 1.4*sp, len = Math.max(-capL, Math.min(capL, cm.v*per));
+      if (Math.abs(cm.v) >= 0.005) haloArrow(ctx, lx, ly, lx + len + Math.sign(len)*10, ly, C.cm, 3.4, 12);
+      cmSymbol(ctx, lx, ly, 7.5);
+      const parts = UI.numbers ? sym('v', 'cm', ' = ' + fmtV(cm.v) + ' m/s') : sym('v', 'cm', Math.abs(cm.v) < 0.005 ? ' = 0' : '');
+      const w = richW(ctx, parts, 13);
+      const tx = Math.abs(cm.v) < 0.005 ? lx - w/2 : lx + len/2 - w/2;
+      drawRich(ctx, parts, Math.max(4, Math.min(g.W - w - 4, tx)), ly - 14, 'left', C.cm, 13, C.panel);
+    }
+  }
+
+  // clock + slow motion chip
+  text(ctx, 't = ' + t.toFixed(2) + ' s', 8, 18, 'left', C.ink2, 13);
+  if (runState === 'running' && UI.slowmo && P.slow.some(w => simT >= w.a && simT < w.b)){
+    ctx.font = `700 12px ${FONT}`;
+    const w = ctx.measureText('Slow motion').width + 18;
+    ctx.fillStyle = C.accentSoft; rr(ctx, g.W - w - 8, 34, w, 22, 11); ctx.fill();
+    text(ctx, 'Slow motion', g.W - w/2 - 8, 49, 'center', C.ink, 12, true);
+  }
+}
+function cmScreenX(st, X, W){
+  let M = 0, x = 0;
+  for (const c of sysList()){ const m = c === 'A' ? S.mA : S.mB; M += m; x += m*W(st['x' + c]).x; }
+  return X(x/M);
+}
+const inSys = c => UI.system === 'both' || UI.system === c;
+// color of a force on cart `on` from `from` ('A', 'B' or 'out')
+function forceColor(on, from){
+  if (!inSys(on)) return { col:C.ink2, faint:true };
+  if (from !== 'out' && inSys(from)) return { col:C.inside, faint:false };
+  return { col:C.imp, faint:false };
+}
+function drawForces(ctx, g, st, L2S, sp){
+  const mid = g.bodyTop - g.railTop + g.bodyH*0.5, low = g.bodyBottom - g.railTop + g.wheelR*0.7, topY = g.bodyTop - g.railTop + 2;
+  const hiY = mid - g.bodyH*0.22, loY = mid + g.bodyH*0.22;
+  const lenOf = (F, peak) => (0.10 + 0.30*Math.min(1, Math.abs(F)/Math.max(peak, 1e-9)))*sp;
+  const items = [];
+  const add = (on, from, F, peak, lx0, ly, name) => { if (Math.abs(F) < 1e-6) return; items.push({ on, from, F, peak, lx0, ly, name }); };
+  const b = bumperLens(st.xA, st.xB);
+  // between the carts, at the bumpers
+  if (Math.abs(st.ab) > 1e-6){
+    add('A', 'B', -st.ab, P.peakContact, CL/2*sp + Math.max(0, b.a)*sp, loY, 'B on A');
+    add('B', 'A', st.ab, P.peakContact, -CL/2*sp - Math.max(0, b.b)*sp, loY, 'A on B');
+  }
+  for (const c of ['A', 'B']){
+    const h = st['h' + c];
+    if (h) add(c, 'out', h, P.peakSteady, -Math.sign(h)*CL/2*sp, hiY, 'hero on ' + c);
+    const gr = st['g' + c];
+    if (gr) add(c, 'out', gr, P.peakSteady, 0, topY, 'gravity, along ramp');
+    const f = st['f' + c];
+    if (f) add(c, 'out', f, P.peakSteady, 0, -1, 'friction');
+    const bb = st['b' + c];
+    if (bb) add(c, 'out', bb, P.peakContact, -Math.sign(bb)*CL/2*sp, hiY, (P.bar.src === 'hay' ? 'hay' : 'wall') + ' on ' + c);
+  }
+  for (const it of items){
+    const { col, faint } = forceColor(it.on, it.from), dir = Math.sign(it.F), len = lenOf(it.F, it.peak);
+    const p0 = L2S(it.on, it.lx0, it.ly), p1 = L2S(it.on, it.lx0 + dir*len, it.ly);
+    ctx.save(); if (faint) ctx.globalAlpha = 0.45;
+    haloArrow(ctx, p0.x, p0.y, p1.x, p1.y, col, faint ? 2.6 : 3.4, 11);
+    const parts = sym(it.name === 'friction' ? 'f' : 'F', it.name === 'friction' ? '' : it.name);
+    const w = richW(ctx, parts, 12), lx = Math.max(4, Math.min(TG.W - w - 4, dir > 0 ? p1.x + 5 : p1.x - 5 - w));
+    ctx.fillStyle = C.panel; ctx.globalAlpha *= 0.85; rr(ctx, lx - 3, p1.y - 9, w + 6, 16, 5); ctx.fill(); ctx.globalAlpha /= 0.85;
+    drawRich(ctx, parts, lx, p1.y + 3.5, 'left', col, 12);
+    ctx.restore();
+  }
+}
+function drawHeroAt(ctx, g, t, L2S, fr){
+  const h = P.hero, c = h.c, side = Math.sign(h.F);
+  const mid = g.bodyTop - g.railTop + g.bodyH*0.5;
+  const q = L2S(c, -side*CL/2*g.s, mid);
+  const u = Math.max(13, g.bodyH*1.25);
+  const appr = Math.min(1, h.t0);
+  let x, y, facing = side, tilt = 0, alpha = 1, flying = true;
+  if (t < h.t0){
+    const p = appr > 0 ? Math.max(0, Math.min(1, (t - (h.t0 - appr))/appr)) : 1, e = 1 - Math.pow(1 - p, 3);
+    x = q.x - side*0.8*g.s*(1 - e); y = q.y - 72*(1 - e); tilt = 0.45*(1 - e);
+  } else if (t < h.t1){
+    x = q.x; y = q.y; flying = false; tilt = -fr[c].a*side;
+  } else {
+    const k = Math.min(1, (t - h.t1)/1.0), e = k*k;
+    facing = -side;
+    x = q.x - side*(3.2*u + 1.8*g.s*e); y = q.y - 90*e; tilt = -0.5*e;
+    alpha = 1 - Math.max(0, (k - 0.65)/0.35);
+  }
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; drawHero(ctx, x, y, facing, tilt, u, t, flying && runState !== 'setup'); ctx.restore();
+}
+
+/* ======================= motion graphs ======================= */
+let CL_ = null;
+function sysList(){ return UI.system === 'both' ? ['A', 'B'] : [UI.system]; }
+function motionLayout(W){
+  if (W >= 600){
+    const gap = 18, pw = (W - gap)/2, ph = Math.round(Math.min(360, Math.max(280, W*0.34)));
+    return { W, H:ph, panels:[{ k:'X', x:0, y:0, w:pw, h:ph }, { k:'V', x:pw + gap, y:0, w:pw, h:ph }] };
+  }
+  const ph = 260, gap = 12;
+  return { W, H:2*ph + gap, panels:[{ k:'X', x:0, y:0, w:W, h:ph }, { k:'V', x:0, y:ph + gap, w:W, h:ph }] };
+}
+function drawPanelFrame(ctx, pan, title, sub){
+  ctx.fillStyle = C.panel2; rr(ctx, pan.x + 0.5, pan.y + 0.5, pan.w - 1, pan.h - 1, 10); ctx.fill();
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+  text(ctx, title, pan.x + 14, pan.y + 24, 'left', C.ink, 16, true);
+  if (sub) text(ctx, sub, pan.x + 14, pan.y + 42, 'left', C.ink2, 12.5);
+}
+function niceRange(lo, hi, symm){
+  if (symm){
+    const m = Math.max(Math.abs(lo), Math.abs(hi), 0.5), st = niceStep(m/2);
+    const M = Math.ceil((m*1.08 + 1e-9)/st)*st; return [-M, M];
+  }
+  if (hi - lo < 0.5){ const c = (hi + lo)/2; lo = c - 0.25; hi = c + 0.25; }
+  const st = niceStep((hi - lo)/4);
+  return [Math.floor((lo - 0.04*(hi - lo))/st)*st, Math.ceil((hi + 0.04*(hi - lo))/st)*st];
+}
+function drawMotionPanel(ctx, pan, o){
+  drawPanelFrame(ctx, pan, o.title, o.sub);
+  const l = pan.x + 50, r = pan.x + pan.w - 16, t = pan.y + 66, b = pan.y + pan.h - 44;
+  const X = tt => l + tt/o.tMax*(r - l), Y = v => b - (v - o.lo)/(o.hi - o.lo)*(b - t);
+  const live = o.tNow !== null;
+  // strips: when a force acts on the system from outside (amber) or between the carts (gray)
+  if (live) for (const bd of o.bands){
+    if (o.tNow <= bd.a) continue;
+    const xa = X(bd.a), xb = Math.max(X(Math.min(o.tNow, bd.b)), xa + 2);
+    ctx.fillStyle = bd.fill; ctx.fillRect(xa, t, xb - xa, b - t);
+  }
+  const vStep = niceStep((o.hi - o.lo)/5), tStep = niceStep(o.tMax/6);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let v = Math.ceil(o.lo/vStep - 1e-9)*vStep; v <= o.hi + 1e-9; v += vStep){ const y = Math.round(Y(v)) + 0.5; ctx.moveTo(l, y); ctx.lineTo(r, y); }
+  for (let tt = tStep; tt <= o.tMax + 1e-9; tt += tStep){ const x = Math.round(X(tt)) + 0.5; ctx.moveTo(x, t); ctx.lineTo(x, b); }
+  ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(l, t - 4); ctx.lineTo(l, b); ctx.lineTo(r + 4, b); ctx.stroke();
+  if (o.lo < 0 && o.hi > 0){ ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(l, Y(0)); ctx.lineTo(r, Y(0)); ctx.stroke(); }
+  if (o.numbers){
+    for (let v = Math.ceil(o.lo/vStep - 1e-9)*vStep; v <= o.hi + 1e-9; v += vStep)
+      text(ctx, Math.abs(v) < 1e-9 ? '0' : (v < 0 ? MINUS : '') + fmtNum(Math.abs(v)), l - 6, Y(v) + 4, 'right', C.ink2, 11.5);
+    for (let tt = 0; tt <= o.tMax + 1e-9; tt += tStep) text(ctx, fmtNum(tt), X(tt), b + 17, 'center', C.ink2, 11.5);
+  }
+  drawRich(ctx, o.yParts, l - 4, t - 9, 'left', C.ink2, 12.5);
+  drawRich(ctx, [{ t:'t', it:true }, { t:' (s)' }], r, b + 34, 'right', C.ink2, 12.5);
+  if (!live){ text(ctx, o.empty, (l + r)/2, t + 0.3*(b - t), 'center', C.ink2, 13, false, C.panel2); return; }
+  ctx.save(); ctx.globalAlpha = 0.45; ctx.strokeStyle = C.ink2; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(o.tNow), t); ctx.lineTo(X(o.tNow), b); ctx.stroke(); ctx.restore();
+  const ends = [];
+  for (const s of o.series){
+    ctx.save(); if (s.alpha) ctx.globalAlpha = s.alpha;
+    ctx.strokeStyle = s.col; ctx.lineWidth = s.lw || 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+    s.pts.forEach(([tt, v], i) => { const x = X(tt), y = Y(v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke(); ctx.restore();
+    const last = s.pts[s.pts.length - 1];
+    if (last){ const x = X(last[0]), y = Y(last[1]); ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2); ctx.fill(); ends.push({ x, y, s }); }
+  }
+  ends.sort((p, q) => p.y - q.y);
+  let prev = -Infinity;
+  for (const e of ends){
+    const y = Math.max(e.y + 4, prev + 14), right = e.x + 34 < r; prev = y;
+    drawRich(ctx, [{ t:e.s.name, b:true }], right ? e.x + 8 : e.x - 8, y, right ? 'left' : 'right', e.s.col, 12.5, C.panel2);
+  }
+}
+function sampleTimes(){
+  const tEnd = P.tStop, ts = [];
+  for (let i = 0; i <= 400; i++) ts.push(tEnd*i/400);
+  for (const e of P.ev) if (e.b - e.a < 0.5) for (let i = 0; i <= 60; i++) ts.push(e.a + (e.b - e.a)*i/60);
+  ts.sort((a, b) => a - b);
+  return ts.filter((t, i) => i === 0 || t - ts[i - 1] > 1e-9);
+}
+// When forces act from outside the chosen system (amber), or between objects inside it (gray)
+function bands(){
+  const out = [];
+  const add = (e, fill) => out.push({ a:e.a, b:e.b, fill });
+  for (const e of P.ev){
+    if (e.k === 'ab' || e.k === 'abi'){ if (UI.system === 'both') add(e, C.insideFill); else add(e, C.impFill); }
+    else { const c = e.k.slice(-1); if (inSys(c)) add(e, C.impFill); }
+  }
+  return out;
+}
+function drawCharts(){
+  const ctx = cctx, lay = CL_; if (!lay || !P) return;
+  ctx.clearRect(0, 0, lay.W, lay.H);
+  const tEnd = P.tStop, samp = sampleTimes().map(t => [t, stateAt(t)]);
+  const tNow = runState !== 'setup' ? Math.min(simT, tEnd) : null;
+  const upto = tNow === null ? [] : samp.filter(([t]) => t < tNow).concat([[tNow, stateAt(tNow)]]);
+  const both = UI.system === 'both', showCarts = !both || UI.carts;
+  const vs = samp.flatMap(([, s]) => ['A', 'B'].filter(inSys).map(c => s['v' + c]));
+  const [vlo, vhi] = niceRange(Math.min(...vs), Math.max(...vs), true);
+  const ser = k => {
+    const out = [];
+    if (showCarts) for (const c of sysList()) out.push({ name:both ? c : c + ' (center of mass)', col:c === 'A' ? C.a : C.b, lw:both ? 2.2 : 3, alpha:both ? 0.8 : 1,
+      pts:upto.map(([t, s]) => [t, s[k + c]]) });
+    if (both) out.push({ name:'CM', col:C.cm, lw:3.6, pts:upto.map(([t, s]) => [t, cmOf(s)[k === 'x' ? 'x' : 'v']]) });
+    return out;
+  };
+  const common = { tMax:tEnd, bands:bands(), tNow, numbers:UI.numbers, empty:'Drawn as the carts move.' };
+  for (const pan of lay.panels){
+    if (pan.k === 'X') drawMotionPanel(ctx, pan, { ...common, title:'Position–time', sub:P.ramp ? 'measured along the track' : 'center of each cart, and the center of mass',
+      yParts:[{ t:'x', it:true }, { t:' (m)' }], lo:0, hi:L, series:ser('x') });
+    else drawMotionPanel(ctx, pan, { ...common, title:'Velocity–time', sub:'+ is to the right',
+      yParts:[{ t:'v', it:true }, { t:' (m/s)' }], lo:vlo, hi:vhi, series:ser('v') });
+  }
+  const outsideWord = UI.system === 'both' ? 'an outside force acts on the carts' : `a force from outside acts on Cart ${UI.system} (including Cart ${UI.system === 'A' ? 'B' : 'A'}’s push)`;
+  $('#legend').innerHTML = (both ? 'The purple line is the center of mass. ' : `With only Cart ${UI.system} in the system, the center of mass is the center of that cart. `)
+    + `Amber strips mark when ${outsideWord}${both ? '; gray strips mark the pushes between the carts, which are inside the system' : ''}. `
+    + 'The slope of the position–time graph is the velocity, and the slope of the velocity–time graph is the acceleration.';
+}
+
+/* ---------- the center-of-mass equations under the graphs ---------- */
+function buildEq(){
+  const st = stateAt(runState === 'setup' ? 0 : simT), cm = cmOf(st), n = UI.numbers;
+  const ca = h => `<span class="ca">${h}</span>`, cb = h => `<span class="cb">${h}</span>`, cc = h => `<span class="ccm">${h}</span>`;
+  const i = (b, s) => `<i>${b}</i><sub>${s}</sub>`;
+  const rows = [];
+  if (UI.system === 'both'){
+    rows.push(`<div class="row sym">${cc(i('x', 'cm'))} = (${ca(i('m', 'A') + i('x', 'A'))} + ${cb(i('m', 'B') + i('x', 'B'))}) ÷ (${ca(i('m', 'A'))} + ${cb(i('m', 'B'))})`
+      + (n ? ` = (${ca(`(${fmtM(S.mA)} kg)(${fmtX(st.xA)} m)`)} + ${cb(`(${fmtM(S.mB)} kg)(${fmtX(st.xB)} m)`)}) ÷ ${fmtM(S.mA + S.mB)} kg = ${cc(fmtX(cm.x) + ' m')}` : '') + '</div>');
+    rows.push(`<div class="row sym">${cc(i('v', 'cm'))} = (${ca(i('m', 'A') + i('v', 'A'))} + ${cb(i('m', 'B') + i('v', 'B'))}) ÷ (${ca(i('m', 'A'))} + ${cb(i('m', 'B'))})`
+      + (n ? ` = (${ca(`(${fmtM(S.mA)} kg)(${fmtV(st.vA)} m/s)`)} + ${cb(`(${fmtM(S.mB)} kg)(${fmtV(st.vB)} m/s)`)}) ÷ ${fmtM(S.mA + S.mB)} kg = ${cc(fmtV(cm.v) + ' m/s')}` : '') + '</div>');
+  } else {
+    const c = UI.system, w = c === 'A' ? ca : cb, m = c === 'A' ? S.mA : S.mB;
+    rows.push(`<div class="row sym">${cc(i('x', 'cm'))} = ${w(i('x', c))}${n ? ` = ${cc(fmtX(cm.x) + ' m')}` : ''}, &nbsp; ${cc(i('v', 'cm'))} = ${w(i('v', c))}${n ? ` = ${cc(fmtV(cm.v) + ' m/s')}` : ''}</div>`);
+    rows.push(`<div class="row">Momentum of the system: ${w(i('m', c) + i('v', c))}${n ? ` = (${fmtM(m)} kg)(${fmtV(cm.v)} m/s) = ${fmtS(m*cm.v)} kg·m/s` : ''}</div>`);
+  }
+  if (UI.system === 'both') rows.push(`<div class="row">Total momentum: (${ca(i('m', 'A'))} + ${cb(i('m', 'B'))})${cc(i('v', 'cm'))}${n ? ` = (${fmtM(S.mA + S.mB)} kg)(${fmtV(cm.v)} m/s) = ${fmtS((S.mA + S.mB)*cm.v)} kg·m/s` : ''}</div>`);
+  rows.push(`<div class="note">${eqNote()}</div>`);
+  $('#eq').innerHTML = rows.join('');
+}
+function eqNote(){
+  const src = ext(), other = UI.system === 'A' ? 'B' : 'A';
+  if (UI.system === 'both'){
+    if (src === 'none') return 'Nothing outside the two carts pushes on them along the track. The pushes between the carts are equal and opposite (Newton’s third law), so the total momentum stays the same, and the center of mass keeps moving at a steady velocity, even during the collision.';
+    return `${cap(SRC[src].name)} is outside the system. Only while it pushes or pulls on a cart does the center of mass change velocity: the net outside force equals (<i>m</i><sub>A</sub> + <i>m</i><sub>B</sub>)<i>a</i><sub>cm</sub>. The pushes between the carts are inside the system, so they can’t change it.`;
+  }
+  return `Cart ${other} is outside this system, so its push on Cart ${UI.system} is an outside force. The center of mass (the center of Cart ${UI.system}) changes velocity whenever Cart ${other}${src === 'none' ? '' : ' or ' + SRC[src].name} pushes or pulls on it.`;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function forceKey(){
+  $('#forceKey').hidden = !UI.fArrows;
+  $('#forceKey').innerHTML = '<span class="key out"></span>Amber arrows: forces from outside the system. <span class="key in"></span>Gray arrows: forces between objects inside the system.'
+    + (UI.system !== 'both' ? ' Faint arrows: forces on the cart outside the system.' : '');
+}
+
+function drawAll(){ drawTrack(); drawCharts(); buildEq(); }
+
+/* ---------- layout / resize ---------- */
+function resize(){
+  const tw = $('#trackWrap').clientWidth;
+  if (tw < 60 || $('#chartWrap').clientWidth < 60) return;
+  TG = trackGeom(tw); sizeCanvas(trackCv, tctx, tw, TG.H);
+  const cw = $('#chartWrap').clientWidth;
+  CL_ = motionLayout(cw); sizeCanvas(chartCv, cctx, cw, CL_.H);
+  drawAll();
+}
+let roQ = 0;
+const ro = new ResizeObserver(() => { if (!roQ) roQ = requestAnimationFrame(() => { roQ = 0; resize(); }); });
+ro.observe($('#trackWrap')); ro.observe($('#chartWrap'));
+
+/* ---------- where the carts may sit ---------- */
+function limits(){
+  let lo = CL/2 + EM, hi = L - CL/2 - EM;
+  const bar = barrierInfo();
+  if (bar){ if (bar.R) hi = Math.min(hi, bar.face - CL/2 - 0.02); else lo = Math.max(lo, bar.face + CL/2 + 0.02); }
+  return { lo, hi };
+}
+function clampPositions(){
+  const { lo, hi } = limits();
+  if (S.type === 'explosion'){
+    const width = DC - explosionX0().x0;
+    S.xAexp = Math.max(lo, Math.min(hi - width, S.xAexp));
+  } else {
+    S.xA = Math.max(lo, Math.min(hi - DC, S.xA));
+    S.xB = Math.max(S.xA + DC, Math.min(hi, S.xB));
+  }
+}
+
+/* ---------- dragging carts ---------- */
+let drag = null;
+function trackSFromX(px){
+  // pointer x → position along the track (the ramp makes this a search)
+  const r = rampInfo(), target = (px - TG.pad)/TG.s;
+  if (!r) return target;
+  let a = -1, b = L + 1;
+  for (let i = 0; i < 40; i++){ const m = (a + b)/2; if (worldOf(m, r).x < target) a = m; else b = m; }
+  return (a + b)/2;
+}
+function hitCart(px, py){
+  if (!TG || !P) return null;
+  const st = stateAt(0), r = rampInfo();
+  for (const c of ['A', 'B']){
+    const w = worldOf(st['x' + c], r), cx = TG.pad + w.x*TG.s, cy = TG.railTop - w.y*TG.s;
+    if (Math.abs(px - cx) <= CL/2*TG.s + 14 && py >= cy - (TG.railTop - TG.arrowY) && py <= cy + 8) return c;
+  }
+  return null;
+}
+function pointerPos(e){ const r = trackCv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+trackCv.addEventListener('pointerdown', e => {
+  const p = pointerPos(e), c = hitCart(p.x, p.y);
+  if (!c) return;
+  if (runState !== 'setup') resetRun();
+  const xm = trackSFromX(p.x);
+  const base = S.type === 'explosion' ? S.xAexp : (c === 'A' ? S.xA : S.xB);
+  drag = { c, off:xm - base };
+  trackCv.setPointerCapture(e.pointerId);
+  trackCv.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+trackCv.addEventListener('pointermove', e => {
+  const p = pointerPos(e);
+  if (!drag){ trackCv.style.cursor = (runState === 'setup' || runState === 'done') && hitCart(p.x, p.y) ? 'grab' : 'default'; return; }
+  let x = Math.round((trackSFromX(p.x) - drag.off)/0.05)*0.05;
+  const { lo, hi } = limits();
+  if (S.type === 'explosion'){ S.xAexp = x; clampPositions(); }
+  else if (drag.c === 'A') S.xA = Math.max(lo, Math.min(S.xB - DC, x));
+  else S.xB = Math.max(S.xA + DC, Math.min(hi, x));
+  P = simulate(); drawAll();
+});
+function endDrag(){ if (!drag) return; drag = null; trackCv.style.cursor = 'grab'; P = simulate(); drawAll(); save(); }
+trackCv.addEventListener('pointerup', endDrag);
+trackCv.addEventListener('pointercancel', endDrag);
+
+/* ---------- setup controls ---------- */
+function setPressed(container, v){ container.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }
+function segWire(id, fn){ $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); setPressed($(id), b.dataset.v); }); }
+function applyTypeUI(){
+  $('#typeSel').value = S.type;
+  $('#eRow').hidden = S.type !== 'inelastic';
+  $('#ERow').hidden = S.type !== 'explosion';
+  $('#sharedSect').hidden = S.type !== 'explosion';
+  document.querySelectorAll('.velrow').forEach(r => r.hidden = S.type === 'explosion');
+  $('#eRange').value = S.e; $('#eVal').textContent = S.e.toFixed(1);
+  $('#ERange').value = S.E; $('#EVal').textContent = fmtM(S.E) + ' J';
+}
+$('#typeSel').addEventListener('change', e => {
+  const prev = S.type; S.type = e.target.value;
+  if (S.type === 'explosion' && prev !== 'explosion') S.xAexp = 1.75;
+  if (prev === 'explosion' && S.type !== 'explosion' && S.xB - S.xA < DC){ S.xA = 1.0; S.xB = 2.4; }
+  applyTypeUI(); resetRun();
+});
+$('#eRange').addEventListener('input', e => { S.e = +e.target.value; $('#eVal').textContent = S.e.toFixed(1); resetRun(); });
+$('#ERange').addEventListener('input', e => { S.E = +e.target.value; $('#EVal').textContent = fmtM(S.E) + ' J'; resetRun(); });
+
+function parseNum(str){ const n = parseFloat(String(str).replace(/−/g, '-').replace(',', '.').trim()); return Number.isFinite(n) ? n : null; }
+function showStepper(st){
+  const key = st.dataset.key, v = S[key], inp = st.querySelector('input');
+  inp.value = key.startsWith('m') ? (Math.round(v*10)/10).toFixed(1) : (v < 0 ? MINUS : '') + Math.abs(v).toFixed(1);
+}
+document.querySelectorAll('.stepper').forEach(st => {
+  const key = st.dataset.key, min = +st.dataset.min, max = +st.dataset.max, step = +st.dataset.step;
+  const set = v => { v = Math.max(min, Math.min(max, Math.round(v*10)/10)); S[key] = v; showStepper(st); resetRun(); };
+  st.querySelector('.dec').addEventListener('click', () => set(Math.round((S[key] - step)*10)/10));
+  st.querySelector('.inc').addEventListener('click', () => set(Math.round((S[key] + step)*10)/10));
+  const inp = st.querySelector('input');
+  inp.addEventListener('change', () => { const n = parseNum(inp.value); if (n === null) showStepper(st); else set(n); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') inp.blur();
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); set(S[key] + step); }
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); set(S[key] - step); }
+  });
+});
+
+/* ---------- outside forces ---------- */
+function applyOFUI(){
+  $('#ofChk').checked = OF.on;
+  $('#ofBox').hidden = !OF.on; $('#ofOffNote').hidden = OF.on;
+  $('#srcSel').value = OF.src;
+  $('#srcDesc').textContent = SRC[OF.src].desc;
+  $('#heroOpts').hidden = OF.src !== 'hero';
+  $('#whereRow').hidden = !['hay', 'wall', 'ramp'].includes(OF.src);
+  $('#fricWhereRow').hidden = OF.src !== 'friction';
+  $('#wallRow').hidden = OF.src !== 'wall';
+  $('#rampOpts').hidden = OF.src !== 'ramp';
+  $('#fricOpts').hidden = OF.src !== 'friction';
+  setPressed($('#heroCartSeg'), OF.heroCart); setPressed($('#heroDirSeg'), OF.heroDir);
+  setPressed($('#whereSeg'), OF.where); setPressed($('#fricWhereSeg'), OF.fricWhere);
+  setPressed($('#wallSeg'), OF.wall); setPressed($('#rampSeg'), OF.ramp);
+  $('#fRange').value = OF.F; $('#fVal').textContent = OF.F + ' N';
+  $('#dtRange').value = OF.dt; $('#dtVal').textContent = OF.dt.toFixed(1) + ' s';
+  $('#t0Range').value = OF.t0; $('#t0Val').textContent = 't = ' + OF.t0.toFixed(1) + ' s';
+  $('#angRange').value = OF.ang; $('#angVal').textContent = OF.ang + '°';
+  $('#muRange').value = OF.mu; $('#muVal').textContent = OF.mu.toFixed(2);
+}
+$('#ofChk').addEventListener('change', e => { OF.on = e.target.checked; applyOFUI(); resetRun(); });
+$('#srcSel').addEventListener('change', e => { OF.src = e.target.value; applyOFUI(); resetRun(); });
+segWire('#heroCartSeg', v => { OF.heroCart = v; resetRun(); });
+segWire('#heroDirSeg', v => { OF.heroDir = v; resetRun(); });
+segWire('#whereSeg', v => { OF.where = v; resetRun(); });
+segWire('#fricWhereSeg', v => { OF.fricWhere = v; resetRun(); });
+segWire('#wallSeg', v => { OF.wall = v; resetRun(); });
+segWire('#rampSeg', v => { OF.ramp = v; resetRun(); });
+for (const [id, key, f] of [['#fRange', 'F', Number], ['#dtRange', 'dt', Number], ['#t0Range', 't0', Number], ['#angRange', 'ang', Number], ['#muRange', 'mu', Number]])
+  $(id).addEventListener('input', e => { OF[key] = f(e.target.value); applyOFUI(); resetRun(); });
+
+/* ---------- graph + playback controls ---------- */
+segWire('#sysSeg', v => { UI.system = v; $('#cartsWrap').hidden = v !== 'both'; forceKey(); drawAll(); if (runState === 'done') setStatus(doneText()); save(); });
+segWire('#speedSeg', v => { UI.speed = +v; save(); });
+const chk = (id, key, after) => { const el = $(id); el.checked = UI[key]; el.addEventListener('change', () => { UI[key] = el.checked; if (after) after(); drawAll(); save(); }); };
+chk('#cartsChk', 'carts'); chk('#numChk', 'numbers', () => { if (runState === 'done') setStatus(doneText()); });
+chk('#slowChk', 'slowmo'); chk('#vArrChk', 'vArrows'); chk('#cmChk', 'cm'); chk('#mapChk', 'map'); chk('#fArrChk', 'fArrows', forceKey);
+$('#runBtn').addEventListener('click', onRun);
+$('#resetBtn').addEventListener('click', resetRun);
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (t && t.isContentEditable)) return;
+  e.preventDefault(); onRun();
+});
+
+/* ---------- remember the setup in this browser ---------- */
+let saveQ = 0;
+function save(){
+  clearTimeout(saveQ);
+  saveQ = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ S, OF, UI })); } catch (e){} }, 250);
+}
+function load(){
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e){}
+  if (!j) return;
+  const num = (o, k, lo, hi) => { if (o && Number.isFinite(o[k])) return Math.max(lo, Math.min(hi, o[k])); };
+  const pick = (o, k, list) => o && list.includes(o[k]) ? o[k] : undefined;
+  const put = (dst, k, v) => { if (v !== undefined) dst[k] = v; };
+  const s = j.S, o = j.OF, u = j.UI;
+  put(S, 'type', pick(s, 'type', ['elastic', 'inelastic', 'sticky', 'explosion']));
+  for (const [k, lo, hi] of [['e', 0.1, 0.9], ['E', 0.5, 12], ['mA', 0.5, 5], ['mB', 0.5, 5], ['vA', -4, 4], ['vB', -4, 4], ['v0', -2, 2], ['xA', 0, L], ['xB', 0, L], ['xAexp', 0, L]]) put(S, k, num(s, k, lo, hi));
+  if (o && typeof o.on === 'boolean') OF.on = o.on;
+  put(OF, 'src', pick(o, 'src', Object.keys(SRC))); put(OF, 'heroCart', pick(o, 'heroCart', ['A', 'B'])); put(OF, 'heroDir', pick(o, 'heroDir', ['left', 'right']));
+  put(OF, 'where', pick(o, 'where', ['L', 'R'])); put(OF, 'fricWhere', pick(o, 'fricWhere', ['L', 'R', 'W'])); put(OF, 'wall', pick(o, 'wall', ['stick', 'bounce'])); put(OF, 'ramp', pick(o, 'ramp', ['up', 'down']));
+  for (const [k, lo, hi] of [['F', 1, 10], ['dt', 0.1, 2], ['t0', 0, 3], ['ang', 5, 30], ['mu', 0.05, 0.5]]) put(OF, k, num(o, k, lo, hi));
+  put(UI, 'system', pick(u, 'system', ['both', 'A', 'B'])); put(UI, 'speed', pick(u, 'speed', [1, 0.5, 0.25]));
+  for (const k of ['carts', 'numbers', 'vArrows', 'cm', 'map', 'fArrows', 'slowmo']) if (u && typeof u[k] === 'boolean') UI[k] = u[k];
+}
+
+/* ---------- start ---------- */
+load();
+readColors();
+applyTypeUI(); applyOFUI();
+document.querySelectorAll('.stepper').forEach(showStepper);
+setPressed($('#sysSeg'), UI.system); setPressed($('#speedSeg'), UI.speed);
+$('#cartsWrap').hidden = UI.system !== 'both';
+for (const [id, k] of [['#cartsChk', 'carts'], ['#numChk', 'numbers'], ['#slowChk', 'slowmo'], ['#vArrChk', 'vArrows'], ['#cmChk', 'cm'], ['#mapChk', 'map'], ['#fArrChk', 'fArrows']]) $(id).checked = UI[k];
+forceKey();
+clampPositions(); P = simulate(); updateButtons(); setupStatus(); resize();
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+const onTheme = () => { readColors(); drawAll(); };
+if (mq.addEventListener) mq.addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme', 'class'] });
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
+
+
+SAVEBADGE.init();
+
+window.__cm = { S, OF, UI, get P(){ return P; }, simulate, stateAt, cmOf, reset:resetRun,
+  setT:t => { simT = t; runState = t >= P.tStop ? 'done' : 'paused'; updateButtons(); drawAll(); updatePhaseText(); } };
+})();
+
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+
+</body></html>
