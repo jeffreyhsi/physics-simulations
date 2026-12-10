@@ -102,19 +102,7 @@ for tid, title, blurb, items in TOPICS:
         f'<div><h2>{html.escape(title)}</h2><p>{html.escape(blurb)}</p></div></div>'
         f'<ul class="grid">{"".join(cards)}</ul></section>')
 
-HERO_SVG = '''<svg class="hero-art" viewBox="0 0 520 300" role="img" aria-label="Decorative physics diagram with a projectile path, an orbit and a wave">
-<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M20 268H500" class="ground"/>
-<path d="M36 268C80 70 200 40 300 268" class="arc"/>
-<g class="dots"><circle cx="66" cy="164" r="6"/><circle cx="96" cy="108" r="6"/><circle cx="132" cy="74" r="6"/><circle cx="170" cy="62" r="6"/><circle cx="208" cy="80" r="6"/><circle cx="244" cy="130" r="6"/><circle cx="276" cy="212" r="6"/></g>
-<path d="M170 62L214 62" class="vec a" marker-end="url(#ah)"/>
-<path d="M170 62L170 108" class="vec b" marker-end="url(#ah)"/>
-<ellipse cx="408" cy="124" rx="88" ry="58" class="orbit"/>
-<circle cx="408" cy="124" r="15" class="planet"/>
-<circle cx="478" cy="88" r="7" class="sat"/>
-<path d="M332 214c14-24 28-24 42 0s28 24 42 0 28-24 42 0 20 20 30 12" class="wave"/>
-</g></svg>'''
+HERO_SVG = ('<img class="banner" src="assets/banner.jpg" width="1600" height="686" alt="Cartoon amusement park with a roller coaster loop. Arrows show velocity, normal force, gravity and acceleration on a rider, and the title reads Physics Simulations.">')
 
 TEMPLATE = r'''<!doctype html>
 <html lang="en">
@@ -151,7 +139,9 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:'Atkinson Hyp
 
 /* hero */
 .hero{background:linear-gradient(180deg,var(--accent-soft),var(--paper));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:20px;padding-top:44px;padding-bottom:36px}
+.hero .wrap{padding-top:26px;padding-bottom:30px}
+.banner{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);margin:0 0 26px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .eyebrow{display:inline-block;font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
 h1{font-size:clamp(2.1rem,1.4rem + 3vw,3.4rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
 .lede{font-size:1.12rem;color:var(--ink-2);max-width:46ch;margin:0 0 22px}
@@ -159,16 +149,6 @@ h1{font-size:clamp(2.1rem,1.4rem + 3vw,3.4rem);line-height:1.05;letter-spacing:-
 .search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;pointer-events:none}
 .search input{width:100%;font:inherit;font-size:1.02rem;padding:13px 16px 13px 44px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 .search input::placeholder{color:var(--ink-2);opacity:.85}
-.hero-art{width:100%;height:auto;color:var(--accent);max-height:300px}
-.hero-art .ground{stroke:var(--ink-2);stroke-width:2;opacity:.5}
-.hero-art .arc{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:2 8;opacity:.7}
-.hero-art .dots circle{fill:var(--accent);stroke:var(--panel);stroke-width:2}
-.hero-art .dots circle:nth-child(4){fill:var(--red)}
-.hero-art .vec{stroke-width:3}.hero-art .vec.a{stroke:var(--blue);color:var(--blue)}.hero-art .vec.b{stroke:var(--red);color:var(--red)}
-.hero-art .orbit{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:5 6;opacity:.7}
-.hero-art .planet{fill:var(--blue);stroke:var(--panel);stroke-width:3}
-.hero-art .sat{fill:var(--amber);stroke:var(--panel);stroke-width:2}
-.hero-art .wave{stroke:var(--accent);stroke-width:3}
 
 /* topic chips */
 .chips{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -212,8 +192,8 @@ footer{border-top:1px solid var(--line);color:var(--ink-2);font-size:.9rem}
 footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 
 @media (max-width:820px){
-  .hero .wrap{grid-template-columns:1fr;padding-top:30px;padding-bottom:26px}
-  .hero-art{max-height:190px;order:-1}
+  .hero .wrap{padding-top:16px;padding-bottom:22px}
+  .banner{border-radius:12px;margin-bottom:18px}
 }
 @media (max-width:480px){ .grid{grid-template-columns:1fr} .topic-head h2{font-size:1.3rem} }
 @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .card a,.thumb img{transition:none} }
@@ -222,16 +202,16 @@ footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;ga
 <body>
 <header class="hero">
   <div class="wrap">
+    __HERO__
     <div>
       <span class="eyebrow">H·S·I Physics</span>
-      <h1>Physics Simulations</h1>
+      <h1 class="sr-only">Physics Simulations</h1>
       <p class="lede">Pick a topic, open a simulation, and work through it. Look at the preview first to find the one you need.</p>
       <label class="search"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search simulations</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search simulations" autocomplete="off">
       </label>
     </div>
-    __HERO__
   </div>
 </header>
 
