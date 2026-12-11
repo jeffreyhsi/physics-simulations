@@ -255,6 +255,9 @@ footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;ga
       <li><a href="https://buildphysics.com/" target="_blank" rel="noopener">
         <span>Build Physics Sandbox<small>A free physics sandbox for building and running mechanics problems.</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
+      <li><a href="https://physicsfigures.com/" target="_blank" rel="noopener">
+        <span>Physics Figures<small>A free tool for making physics diagrams and graphs for worksheets and slides.</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
     </ul>
   </section>
 </main>
