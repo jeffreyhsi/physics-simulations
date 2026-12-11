@@ -259,7 +259,7 @@ footer .wrap{padding-top:22px;padding-bottom:34px;display:flex;flex-wrap:wrap;ga
   </section>
 </main>
 
-<footer><div class="wrap"><span>H·S·I Physics Simulations</span><span>__COUNT__ simulations in __TOPICS__ topics</span></div></footer>
+<footer><div class="wrap"><span>H·S·I Physics Simulations</span><span>__COUNT__ simulations in __TOPICS__ topics</span><span>© 2026 H·S·I Physics. All rights reserved.</span></div></footer>
 
 <script>
 (function(){
