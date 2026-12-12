@@ -1,0 +1,3391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Determining Rotational Inertia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root { --navy: #0f243e; --bg: #f8fafc; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .axis-input::placeholder,
+    .model-input::placeholder {
+      color: #94a3b8;
+      opacity: 0.72;
+      font-style: italic;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .sim-canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #f1f5f9;
+      user-select: none;
+    }
+    .sim-canvas-wrap canvas,
+    .graph-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .graph-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 315px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .graph-canvas-wrap { height: 260px; }
+    }
+    .cheat-table th, .cheat-table td {
+      border: 1px solid #94a3b8;
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .cheat-table th {
+      background: #0f243e;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    .drop-active {
+      outline: 2px dashed #2563eb;
+      outline-offset: -4px;
+      background-color: #eff6ff !important;
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: #0f243e;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    @keyframes saveDotPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+      60% { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .save-dot-pulse { animation: saveDotPulse 0.65s ease-out; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .tab-panel { display: none !important; }
+      .tab-panel.active { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NON-STICKY ACADEMIC HEADER -->
+  <header class="bg-[#0f243e] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v8l5 3" />
+            </svg>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Determining Rotational Inertia (I)</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="saveStatusBadge" role="status" aria-live="polite" title="Auto-saves tables, graphs, models, settings, and answers in this browser." class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition-colors duration-200">
+            <span id="saveStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="saveStatusText">Saved in browser</span>
+          </span>
+          <button id="openCheatSheetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm shadow transition">
+            Cheat Sheet
+          </button>
+          <button id="headerExportPdfBtn" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow transition">
+            Export PDF
+          </button>
+          <button id="resetAllDataBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-100 font-bold text-xs sm:text-sm border border-slate-600 transition">
+            Reset Lab Data
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Persistent Lab Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/50 p-1 rounded-xl border border-slate-700/70 w-fit" role="tablist">
+        <button type="button" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow" data-tab="tab1">
+          Lab 1: Falling Mass &amp; Rotary Pulley
+        </button>
+        <button type="button" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800" data-tab="tab2">
+          Lab 2: Rolling Down an Incline
+        </button>
+        <button type="button" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800" data-tab="tab3">
+          Lab 3: Rotational Impulse (Area Under &tau;-t)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: LAB 1 — FALLING MASS & ROTARY PULLEY (RIM-WRAP + RULER)   -->
+    <!-- ================================================================ -->
+    <section id="tab1" class="tab-panel active space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Lab 1: Falling Mass &amp; Rotary Pulley — Torque (&tau;) vs. Angular Acceleration (&alpha;)</h2>
+            <p class="text-xs text-slate-500">Drag the 1:1 calibrated ruler to measure the rotor's outer radius R and the falling mass drop height h. Time the drop to calculate a = 2h/t&sup2; and &alpha; = a/R, and read string tension T from the inline Force Sensor.</p>
+          </div>
+          <span id="rpStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Held at Rest — Ready
+          </span>
+        </div>
+
+        <div class="p-3 sm:p-5 space-y-4">
+          <div class="rounded-xl overflow-hidden border border-slate-300 bg-slate-100 shadow-sm">
+            <!-- Docked Top HUD Bar -->
+            <div class="bg-[#0f172a] text-white px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
+              <div class="flex items-center gap-1.5">
+                <button id="rpReleaseBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs shadow transition flex items-center gap-1 whitespace-nowrap">
+                  <span>&#9654;</span> Release
+                </button>
+                <button id="rpResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition whitespace-nowrap">
+                  &#8634; Reset
+                </button>
+                <button id="rpPauseBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition whitespace-nowrap">
+                  Pause
+                </button>
+              </div>
+
+              <!-- Simulation-Time Stopwatch -->
+              <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">
+                <span id="rpStopwatchDisplay" class="font-mono font-extrabold text-xs sm:text-sm text-emerald-400 tabular-nums whitespace-nowrap px-1">0.0000 s</span>
+                <button id="rpSwStartStopBtn" type="button" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 whitespace-nowrap">
+                  <span id="rpSwBtnLabel">Start</span>
+                  <span class="hidden sm:inline text-[10px] font-semibold px-1 rounded bg-white/20 text-blue-50">Space</span>
+                </button>
+                <button id="rpSwResetBtn" type="button" class="px-2 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs transition whitespace-nowrap">
+                  Zero
+                </button>
+              </div>
+
+              <!-- 5-Level Slow-Mo -->
+              <div class="flex items-center gap-0.5 bg-slate-950 border border-slate-700 rounded-lg p-0.5">
+                <span class="text-[10px] font-bold uppercase text-slate-400 px-1.5 hidden md:inline">Speed</span>
+                <button type="button" class="rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold bg-amber-400 text-slate-950 transition" data-speed="1">1x</button>
+                <button type="button" class="rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.5">0.5x</button>
+                <button type="button" class="rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.25">0.25x</button>
+                <button type="button" class="rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.1">0.1x</button>
+                <button type="button" class="rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.05">0.05x</button>
+              </div>
+            </div>
+
+            <div class="sim-canvas-wrap h-[400px] sm:h-[465px]">
+              <canvas id="rpCanvas"></canvas>
+              <div class="absolute top-2 right-2 pointer-events-none z-10">
+                <div id="rpSlowBadge" class="hidden px-2 py-0.5 rounded-md bg-amber-400/95 text-slate-950 font-bold text-[10px] sm:text-[11px] shadow">
+                  0.25&times; Slow-Mo (True Sim Time)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Sensor Readouts -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-4">
+                <label for="rpObjectSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mystery Rotating Object</label>
+                <select id="rpObjectSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+              </div>
+              <div class="md:col-span-4 space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-700">
+                  <label for="rpMassSlider">Hanging Mass (m)</label>
+                  <span id="rpMassVal" class="font-mono font-bold text-blue-700 tabular-nums">0.35 kg</span>
+                </div>
+                <input id="rpMassSlider" type="range" min="0.10" max="1.00" step="0.05" value="0.35" class="w-full" />
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>0.10 kg</span><span>1.00 kg</span>
+                </div>
+              </div>
+              <div class="md:col-span-4 space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-700">
+                  <label for="rpHeightSlider">Drop Height (h)</label>
+                  <span class="text-[11px] text-slate-400 italic">Measure with ruler</span>
+                </div>
+                <input id="rpHeightSlider" type="range" min="0.22" max="0.62" step="0.01" value="0.48" class="w-full" />
+                <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                  <span>Low</span><span>High</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+              <div class="bg-slate-900 text-white rounded-lg px-3.5 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Inline Force Sensor (T)</span>
+                <span id="rpTensionReadout" class="font-mono font-bold text-base text-emerald-400 tabular-nums">0.000 N</span>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Rotor Mass (M)</span>
+                <span id="rpObjMassReadout" class="font-mono font-bold text-sm text-slate-800 tabular-nums">1.60 kg (measure R)</span>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Last 3 Drop Times</span>
+                <span id="rpLastTimes" class="font-mono font-bold text-xs text-blue-700 tabular-nums">&mdash;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="graphingHost1"></div>
+      <div id="questionsHost1"></div>
+      <div id="bottomBarHost1"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: LAB 2 — ROLLING DOWN AN INCLINE (ENERGY CONSERVATION)     -->
+    <!-- ================================================================ -->
+    <section id="tab2" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Lab 2: Rolling Down an Incline — Translational &amp; Rotational Energy</h2>
+            <p class="text-xs text-slate-500">Drag the ruler on the zoomed-in incline to measure the vertical Center-of-Mass drop &Delta;h, then click <strong>Release</strong>—the view smoothly zooms out so you can time the constant-speed roll across the d = 1.00 m flat zone.</p>
+          </div>
+          <span id="riStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Held on Incline — Ready
+          </span>
+        </div>
+
+        <div class="p-3 sm:p-5 space-y-4">
+          <div class="rounded-xl overflow-hidden border border-slate-300 bg-slate-100 shadow-sm">
+            <!-- Docked Top HUD Bar -->
+            <div class="bg-[#0f172a] text-white px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
+              <div class="flex items-center gap-1.5">
+                <button id="riReleaseBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs shadow transition flex items-center gap-1 whitespace-nowrap">
+                  <span>&#9654;</span> Release
+                </button>
+                <button id="riResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition whitespace-nowrap">
+                  &#8634; Reset
+                </button>
+                <button id="riPauseBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition whitespace-nowrap">
+                  Pause
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">
+                <span id="riStopwatchDisplay" class="font-mono font-extrabold text-xs sm:text-sm text-emerald-400 tabular-nums whitespace-nowrap px-1">0.0000 s</span>
+                <button id="riSwStartStopBtn" type="button" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 whitespace-nowrap">
+                  <span id="riSwBtnLabel">Start</span>
+                  <span class="hidden sm:inline text-[10px] font-semibold px-1 rounded bg-white/20 text-blue-50">Space</span>
+                </button>
+                <button id="riSwResetBtn" type="button" class="px-2 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs transition whitespace-nowrap">
+                  Zero
+                </button>
+              </div>
+
+              <div class="flex items-center gap-0.5 bg-slate-950 border border-slate-700 rounded-lg p-0.5">
+                <span class="text-[10px] font-bold uppercase text-slate-400 px-1.5 hidden md:inline">Speed</span>
+                <button type="button" class="ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold bg-amber-400 text-slate-950 transition" data-speed="1">1x</button>
+                <button type="button" class="ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.25">0.25x</button>
+                <button type="button" class="ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.1">0.1x</button>
+                <button type="button" class="ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.05">0.05x</button>
+                <button type="button" class="ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition" data-speed="0.02">0.02x</button>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-lg p-0.5">
+                <button id="riViewAutoBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white transition whitespace-nowrap" title="Zoomed in to measure height, automatically zooms out when released">
+                  Auto Zoom
+                </button>
+                <button id="riViewZoomBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition whitespace-nowrap">
+                  Incline
+                </button>
+                <button id="riViewFullBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition whitespace-nowrap">
+                  Full Track
+                </button>
+              </div>
+            </div>
+
+            <div class="sim-canvas-wrap h-[370px] sm:h-[445px]">
+              <canvas id="riCanvas"></canvas>
+              <div class="absolute top-2 right-2 pointer-events-none z-10">
+                <div id="riSlowBadge" class="hidden px-2 py-0.5 rounded-md bg-amber-400/95 text-slate-950 font-bold text-[10px] sm:text-[11px] shadow">
+                  0.1&times; Slow-Mo (True Sim Time)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-4">
+                <label for="riObjectSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mystery Rolling Object</label>
+                <select id="riObjectSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+              </div>
+              <div class="md:col-span-4 space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-700">
+                  <label for="riHeightSlider">Release Height (&Delta;h)</label>
+                  <span class="text-[11px] text-slate-400 italic">Measure with ruler</span>
+                </div>
+                <input id="riHeightSlider" type="range" min="0.10" max="0.62" step="0.01" value="0.38" class="w-full" />
+                <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                  <span>Very Low</span><span>Very High</span>
+                </div>
+              </div>
+              <div class="md:col-span-4 bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Object Specs</span>
+                <span id="riObjSpecReadout" class="font-mono font-bold text-xs text-slate-800 tabular-nums">M = 1.60 kg, R = 0.160 m</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Last 3 Times:</span>
+                <span id="riLastTimes" class="px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 font-mono font-bold tabular-nums">&mdash;</span>
+              </div>
+              <span class="text-[11px] text-slate-500">Tip: Press <strong>Spacebar</strong> as the center of mass crosses 0.00 m and 1.00 m.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="graphingHost2"></div>
+      <div id="questionsHost2"></div>
+      <div id="bottomBarHost2"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: LAB 3 — ROTATIONAL IMPULSE (AREA UNDER TORQUE-TIME GRAPH) -->
+    <!-- ================================================================ -->
+    <section id="tab3" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Lab 3: Rotational Impulse — Area Under Torque vs. Time (&Delta;L = &int;&tau; dt = I&Delta;&omega;)</h2>
+            <p class="text-xs text-slate-500">Fire a tangential thruster pulse to spin the frictionless air-bearing rotor from rest. Click and drag across the Torque vs. Time graph to integrate the shaded Area (&Delta;L), then plot &Delta;L vs. &Delta;&omega;.</p>
+          </div>
+          <span id="imStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            At Rest — Ready to Fire
+          </span>
+        </div>
+
+        <div class="p-3 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 sim-canvas-wrap rounded-xl border border-slate-300 h-[290px] sm:h-[375px]">
+              <canvas id="imSimCanvas"></canvas>
+            </div>
+            <div class="lg:col-span-7 sim-canvas-wrap rounded-xl border border-slate-300 bg-white h-[310px] sm:h-[375px]">
+              <canvas id="imGraphCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-3">
+                <label for="imObjectSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mystery Rotor</label>
+                <select id="imObjectSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+              </div>
+              <div class="md:col-span-3 space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-700">
+                  <label for="imThrustSlider">Thruster Setting</label>
+                  <span id="imThrustVal" class="font-mono font-bold text-blue-700 tabular-nums">55%</span>
+                </div>
+                <input id="imThrustSlider" type="range" min="15" max="100" step="5" value="55" class="w-full" />
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>Gentle</span><span>Full Thrust</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-700">
+                  <label for="imDurSlider">Pulse Duration</label>
+                  <span id="imDurVal" class="font-mono font-bold text-blue-700 tabular-nums">1.00 s</span>
+                </div>
+                <input id="imDurSlider" type="range" min="0.40" max="1.60" step="0.10" value="1.00" class="w-full" />
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>0.40 s</span><span>1.60 s</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex flex-wrap items-center gap-2 justify-end">
+                <button id="imFireBtn" type="button" class="flex-1 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition whitespace-nowrap">
+                  &#9654; Fire Pulse
+                </button>
+                <button id="imResetBtn" type="button" class="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow transition">
+                  &#8634; Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+              <div class="bg-slate-900 text-white rounded-lg px-3.5 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Angular Speed (&Delta;&omega;)</span>
+                <span id="imOmegaVal" class="font-mono font-bold text-base text-emerald-400 tabular-nums">0.00 rad/s</span>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Shaded Area (&int;&tau; dt)</span>
+                <span id="imAreaVal" class="font-mono font-bold text-base text-indigo-700 tabular-nums">Drag on graph</span>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Object Specs</span>
+                <span id="imSpecVal" class="font-mono font-bold text-xs text-slate-800 tabular-nums">M=1.60kg, R=0.16m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="graphingHost3"></div>
+      <div id="questionsHost3"></div>
+      <div id="bottomBarHost3"></div>
+    </section>
+
+  </main>
+
+  <!-- CLASSIC 4-COLUMN MODELING PHYSICS CHEAT SHEET MODAL -->
+  <div id="cheatSheetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-300">
+      <div class="px-5 py-3.5 bg-[#0f243e] text-white flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold">Modeling Physics — Linearization Cheat Sheet</h3>
+        <button id="closeCheatSheetBtn" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg font-bold transition">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="overflow-x-auto">
+          <table class="cheat-table w-full border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th class="w-32">Graph Shape</th>
+                <th>Written Relationship</th>
+                <th>Modification to Linearize</th>
+                <th>Mathematical Model</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-center"><svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto"><line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="28" x2="78" y2="28" stroke="#2563eb" stroke-width="2.5"/></svg></td>
+                <td class="font-semibold">No Relation<br><span class="font-normal text-slate-600">As <em>x</em> increases, <em>y</em> remains constant.</span></td>
+                <td class="text-center text-slate-600">None</td>
+                <td class="text-center font-bold italic text-slate-900">y = b</td>
+              </tr>
+              <tr>
+                <td class="text-center"><svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto"><line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="40" x2="78" y2="12" stroke="#2563eb" stroke-width="2.5"/></svg></td>
+                <td class="font-semibold">Linear Relation<br><span class="font-normal text-slate-600"><em>y</em> varies linearly with <em>x</em>.</span></td>
+                <td class="text-center text-slate-600">None</td>
+                <td class="text-center font-bold italic text-slate-900">y = mx + b</td>
+              </tr>
+              <tr>
+                <td class="text-center"><svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto"><line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="78" y2="12" stroke="#2563eb" stroke-width="2.5"/></svg></td>
+                <td class="font-semibold">Direct Proportion<br><span class="font-normal text-slate-600"><em>y</em> is directly proportional to <em>x</em>.</span></td>
+                <td class="text-center text-slate-600">None</td>
+                <td class="text-center font-bold italic text-slate-900">y = mx</td>
+              </tr>
+              <tr>
+                <td class="text-center"><svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto"><line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/><path d="M 14 54 Q 55 52 78 10" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg></td>
+                <td class="font-semibold">Parabolic Relation<br><span class="font-normal text-slate-600"><em>y</em> is proportional to the square of <em>x</em>.</span></td>
+                <td class="text-center">Graph <strong>y</strong> vs. <strong>x&sup2;</strong></td>
+                <td class="text-center font-bold italic text-slate-900">y = mx&sup2;</td>
+              </tr>
+              <tr>
+                <td class="text-center"><svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto"><line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/><path d="M 14 54 Q 20 20 78 14" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg></td>
+                <td class="font-semibold">Parabolic Relation<br><span class="font-normal text-slate-600">The square of <em>y</em> is proportional to <em>x</em> (or <em>y</em> &prop; &radic;<em>x</em>).</span></td>
+                <td class="text-center">Graph <strong>y&sup2;</strong> vs. <strong>x</strong><br><span class="text-xs text-slate-500">(or <strong>y</strong> vs. <strong>&radic;x</strong>)</span></td>
+                <td class="text-center font-bold italic text-slate-900">y&sup2; = mx<br><span class="text-xs font-normal text-slate-500">(or y = m&radic;x)</span></td>
+              </tr>
+              <tr>
+                <td class="text-center"><svg viewBox="0 0 90 65" class="w-20 h-14 mx-auto"><line x1="14" y1="54" x2="82" y2="54" stroke="#0f172a" stroke-width="2"/><line x1="14" y1="54" x2="14" y2="8" stroke="#0f172a" stroke-width="2"/><path d="M 20 12 Q 26 46 78 49" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg></td>
+                <td class="font-semibold">Inverse Proportion<br><span class="font-normal text-slate-600"><em>y</em> is inversely proportional to <em>x</em>.</span></td>
+                <td class="text-center">Graph <strong>y</strong> vs. <strong>1/x</strong></td>
+                <td class="text-center font-bold italic text-slate-900">y = m(1/x)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rounded-xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-blue-950">
+          <strong>Two-Step Inverse-Square Linearization (y &prop; 1/x&sup2;):</strong> If graphing <em>y</em> vs. <em>1/x</em> in Step 1 still curves upward like a parabola, apply a second modification in <strong>2. Modified Data</strong> by squaring the horizontal axis (<strong>X&#8321;&sup2; = 1/x&sup2;</strong>) to reveal <strong>3. Linearized Data</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED PASTE DATA MODAL -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3 bg-[#0f243e] text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">Paste Tabular Data (CSV / TSV / Spreadsheet)</h3>
+        <button id="closePasteModalBtn" type="button" class="text-xl leading-none px-2 hover:text-slate-300">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Paste two columns copied from Google Sheets, Excel, or a text file. Headers like <code>Angular Accel (rad/s^2), Torque (N*m)</code> are auto-detected.</p>
+        <textarea id="pasteTextarea" rows="7" class="w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Alpha (rad/s^2)&#9;Torque (N*m)&#10;3.4&#9;0.14&#10;7.2&#9;0.29"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="cancelPasteBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">Cancel</button>
+          <button id="confirmPasteBtn" type="button" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs">Import Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Copied!</div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1. CONSTANTS, MYSTERY RIGID BODIES & STORAGE UTILITIES
+       ============================================================ */
+    const G = 9.81;
+    const STORAGE_KEY = 'rotational_inertia_labs_v2';
+    const SERIES_COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5'];
+
+    // 6 Mystery Rigid Bodies — I = c * M * R^2 (both I and c are strictly HIDDEN from UI!)
+    const OBJECTS = [
+      { id: 'disk',     name: 'Object A — Solid Brass Disk',      M: 1.60, R: 0.160, c: 0.50, style: 'disk',     col1: '#f59e0b', col2: '#92400e' },
+      { id: 'hoop',     name: 'Object B — Thin Steel Hoop',       M: 1.20, R: 0.180, c: 1.00, style: 'hoop',     col1: '#94a3b8', col2: '#334155' },
+      { id: 'sphere',   name: 'Object C — Solid Acrylic Sphere',  M: 1.50, R: 0.150, c: 0.40, style: 'sphere',   col1: '#38bdf8', col2: '#0369a1' },
+      { id: 'hollow',   name: 'Object D — Hollow Aluminum Shell', M: 1.10, R: 0.170, c: 0.667, style: 'hollow',  col1: '#cbd5e1', col2: '#475569' },
+      { id: 'flywheel', name: 'Object E — Weighted Rim Flywheel', M: 2.00, R: 0.190, c: 0.82, style: 'flywheel', col1: '#475569', col2: '#0f172a' },
+      { id: 'mystery',  name: 'Object F — Mystery Lab Rotor',     M: 1.80, R: 0.160, c: 0.65, style: 'mystery',  col1: '#8b5cf6', col2: '#4c1d95' }
+    ];
+
+    function getObject(id) {
+      return OBJECTS.find((o) => o.id === id) || OBJECTS[0];
+    }
+    function getInertia(obj) {
+      return obj.c * obj.M * obj.R * obj.R;
+    }
+    function populateObjectSelect(sel) {
+      sel.innerHTML = '';
+      OBJECTS.forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = o.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    let activeTabId = 'tab1';
+    let storageAvailable = true;
+    let saveBadgeTimer = null;
+    let suppressSave = false;
+
+    function formatSaveTime(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+      catch (e) { return ''; }
+    }
+
+    function setSaveStatus(mode, ts, pulse) {
+      const badge = document.getElementById('saveStatusBadge');
+      const dot = document.getElementById('saveStatusDot');
+      const txt = document.getElementById('saveStatusText');
+      if (!badge || !dot || !txt) return;
+      clearTimeout(saveBadgeTimer);
+
+      if (mode === 'blocked' || !storageAvailable) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/50 transition-colors duration-200';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'Browser storage blocked — export PDF before closing';
+        return;
+      }
+      const suf = ts ? ` • ${formatSaveTime(ts)}` : '';
+      if (mode === 'restored') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/25 text-sky-100 border border-sky-400/50 transition-colors duration-200';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-300';
+        txt.textContent = `Restored from browser${suf}`;
+        saveBadgeTimer = setTimeout(() => setSaveStatus('saved', ts, false), 2600);
+        return;
+      }
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition-colors duration-200';
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      txt.textContent = `Saved in browser${suf}`;
+      if (pulse) { void dot.offsetWidth; dot.classList.add('save-dot-pulse'); }
+    }
+
+    function testStorage() {
+      try {
+        localStorage.setItem('__ri_test__', '1');
+        localStorage.removeItem('__ri_test__');
+        storageAvailable = true;
+      } catch (e) { storageAvailable = false; }
+      setSaveStatus(storageAvailable ? 'saved' : 'blocked', null, false);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg || 'Copied!'); }
+      catch (e) { showToast('Could not copy automatically.'); }
+      document.body.removeChild(ta);
+    }
+
+    function fmtNum(v, dec) {
+      if (!Number.isFinite(v)) return '';
+      if (Math.abs(v) > 0 && (Math.abs(v) < 0.001 || Math.abs(v) >= 1e5)) return v.toExponential(3);
+      return Number(v.toFixed(dec !== undefined ? dec : 3)).toString();
+    }
+
+    function sizeCanvasHiDPI(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(120, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    /* ============================================================
+       2. SHARED DRAWING HELPERS (CLASSROOM, ROTOR & RULER BADGE)
+       ============================================================ */
+    function drawClassroomBackdrop(ctx, w, h, benchY) {
+      ctx.save();
+      const wall = ctx.createLinearGradient(0, 0, 0, benchY);
+      wall.addColorStop(0, '#f5f2ea');
+      wall.addColorStop(1, '#e7e1d2');
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, w, benchY);
+
+      if (w > 400 && benchY > 180) {
+        const wbX = Math.max(24, w * 0.14);
+        const wbW = Math.min(w - 48, w * 0.72);
+        const wbY = 18;
+        const wbH = Math.max(70, benchY - 60);
+        ctx.fillStyle = '#fcfdfa';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(wbX, wbY, wbW, wbH, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, benchY, w, 4);
+      ctx.fillStyle = '#d4b383';
+      ctx.fillRect(0, benchY + 4, w, 12);
+      ctx.fillStyle = '#e5dccb';
+      ctx.fillRect(0, benchY + 16, w, Math.max(0, h - benchY - 16));
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, benchY);
+      ctx.lineTo(w, benchY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMysteryRotor(ctx, cx, cy, radPx, angle, obj) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      if (obj.style === 'hoop') {
+        ctx.strokeStyle = obj.col2;
+        ctx.lineWidth = Math.max(5, radPx * 0.17);
+        ctx.beginPath();
+        ctx.arc(0, 0, radPx - ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = obj.col1;
+        ctx.lineWidth = Math.max(2, radPx * 0.07);
+        ctx.beginPath();
+        ctx.arc(0, 0, radPx - radPx * 0.08, 0, Math.PI * 2);
+        ctx.stroke();
+        // Thin massless spokes
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * (radPx - 4), Math.sin(a) * (radPx - 4));
+          ctx.stroke();
+        }
+      } else if (obj.style === 'flywheel') {
+        const g = ctx.createRadialGradient(0, 0, radPx * 0.2, 0, 0, radPx);
+        g.addColorStop(0, '#cbd5e1');
+        g.addColorStop(0.68, '#94a3b8');
+        g.addColorStop(0.70, '#334155');
+        g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, radPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Cutout holes inside web
+        ctx.fillStyle = '#f8fafc';
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * radPx * 0.45, Math.sin(a) * radPx * 0.45, radPx * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        const g = ctx.createRadialGradient(-radPx * 0.3, -radPx * 0.3, radPx * 0.1, 0, 0, radPx);
+        g.addColorStop(0, obj.col1);
+        g.addColorStop(1, obj.col2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, radPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        if (obj.style === 'hollow') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(0, 0, radPx * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Crisp radial reference spoke + bright marker dot so rotation is unmistakable
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(radPx - 3, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(radPx * 0.74, 0, Math.max(3, radPx * 0.09), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Center axle hub
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(4, radPx * 0.11), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawDragRulerBadge(ctx, bx, by, dir) {
+      ctx.save();
+      ctx.fillStyle = '#0f243e';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 76, 20, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#0f243e';
+      ctx.beginPath();
+      if (dir === 'down') {
+        ctx.moveTo(bx + 14, by + 20);
+        ctx.lineTo(bx + 18, by + 26);
+        ctx.lineTo(bx + 22, by + 20);
+      } else {
+        ctx.moveTo(bx, by + 6);
+        ctx.lineTo(bx - 6, by + 10);
+        ctx.lineTo(bx, by + 14);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 9.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Drag ruler', bx + 38, by + 10);
+      ctx.restore();
+    }
+
+    /* ============================================================
+       3. MODALS (CHEAT SHEET & PASTE DATA)
+       ============================================================ */
+    const cheatModal = document.getElementById('cheatSheetModal');
+    const openCheat = () => { cheatModal.classList.remove('hidden'); cheatModal.classList.add('flex'); };
+    const closeCheat = () => { cheatModal.classList.add('hidden'); cheatModal.classList.remove('flex'); };
+    document.getElementById('openCheatSheetBtn').addEventListener('click', openCheat);
+    document.getElementById('closeCheatSheetBtn').addEventListener('click', closeCheat);
+    cheatModal.addEventListener('click', (e) => { if (e.target === cheatModal) closeCheat(); });
+
+    const pasteModal = document.getElementById('pasteModal');
+    const pasteTextarea = document.getElementById('pasteTextarea');
+    let activePasteTargetStudio = null;
+    function openPasteModal(studio) {
+      activePasteTargetStudio = studio;
+      pasteTextarea.value = '';
+      pasteModal.classList.remove('hidden');
+      pasteModal.classList.add('flex');
+      setTimeout(() => pasteTextarea.focus(), 40);
+    }
+    function closePasteModal() {
+      pasteModal.classList.add('hidden');
+      pasteModal.classList.remove('flex');
+      activePasteTargetStudio = null;
+    }
+    document.getElementById('closePasteModalBtn').addEventListener('click', closePasteModal);
+    document.getElementById('cancelPasteBtn').addEventListener('click', closePasteModal);
+    pasteModal.addEventListener('click', (e) => { if (e.target === pasteModal) closePasteModal(); });
+    document.getElementById('confirmPasteBtn').addEventListener('click', () => {
+      if (activePasteTargetStudio && pasteTextarea.value.trim()) {
+        activePasteTargetStudio.importDelimitedText(pasteTextarea.value);
+      }
+      closePasteModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeCheat(); closePasteModal(); }
+    });
+
+    /* ============================================================
+       4. INTERACTIVE CANVAS 2D GRAPH ENGINE
+       ============================================================ */
+    function computeRegression(pts, fitType) {
+      if (!pts || pts.length < 2 || fitType === 'none') return null;
+      const n = pts.length;
+      const sxMax = Math.max(...pts.map((p) => Math.abs(p.x)), 1e-12);
+      const syMax = Math.max(...pts.map((p) => Math.abs(p.y)), 1e-12);
+      const nx = pts.map((p) => p.x / sxMax);
+      const ny = pts.map((p) => p.y / syMax);
+
+      if (fitType === 'proportional') {
+        let sxx = 0, sxy = 0, sy = 0;
+        for (let i = 0; i < n; i++) { sxx += nx[i] * nx[i]; sxy += nx[i] * ny[i]; sy += ny[i]; }
+        if (Math.abs(sxx) < 1e-18) return null;
+        const mn = sxy / sxx;
+        const m = mn * (syMax / sxMax);
+        const meanY = sy / n;
+        let ssRes = 0, ssTot = 0;
+        for (let i = 0; i < n; i++) {
+          ssRes += (ny[i] - mn * nx[i]) ** 2;
+          ssTot += (ny[i] - meanY) ** 2;
+        }
+        return { type: 'proportional', m, b: 0, r2: ssTot > 1e-18 ? Math.max(0, 1 - ssRes / ssTot) : 1 };
+      }
+
+      let sx = 0, sy = 0;
+      for (let i = 0; i < n; i++) { sx += nx[i]; sy += ny[i]; }
+      const mx = sx / n, my = sy / n;
+      let sxx = 0, sxy = 0, syy = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = nx[i] - mx, dy = ny[i] - my;
+        sxx += dx * dx; sxy += dx * dy; syy += dy * dy;
+      }
+      if (Math.abs(sxx) < 1e-18) return null;
+      const mn = sxy / sxx, bn = my - mn * mx;
+      const m = mn * (syMax / sxMax), b = bn * syMax;
+      let ssRes = 0;
+      for (let i = 0; i < n; i++) ssRes += (ny[i] - (mn * nx[i] + bn)) ** 2;
+      return { type: 'linear', m, b, r2: syy > 1e-18 ? Math.max(0, 1 - ssRes / syy) : 1 };
+    }
+
+    function niceTicks(minV, maxV, count) {
+      if (!Number.isFinite(minV) || !Number.isFinite(maxV) || maxV <= minV) return [0, 1, 2, 3, 4, 5];
+      const range = maxV - minV;
+      const rough = range / Math.max(2, count);
+      const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+      const norm = rough / mag;
+      const step = norm > 5 ? 10 * mag : (norm > 2 ? 5 * mag : (norm > 1 ? 2 * mag : mag));
+      const start = Math.ceil(minV / step) * step;
+      const ticks = [];
+      for (let v = start; v <= maxV + step * 0.001; v += step) {
+        ticks.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+        if (ticks.length > 15) break;
+      }
+      return ticks;
+    }
+
+    class InteractiveGraph {
+      constructor(canvas, fitSelectEl, zeroOriginEl, onStateChange) {
+        this.canvas = canvas;
+        this.fitSelectEl = fitSelectEl;
+        this.zeroOriginEl = zeroOriginEl;
+        this.onStateChange = onStateChange;
+        this.series = [];
+        this.xLabel = 'Horizontal (X)';
+        this.yLabel = 'Vertical (Y)';
+        this.fitType = 'none';
+        this.zeroOrigin = true;
+        this.closeBoxRect = null;
+        this.hoverPt = null;
+        this.selRange = null;
+        this.draggingSel = false;
+        this.dragStartPx = null;
+        this.dragCurPx = null;
+        this._bounds = null;
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          const r = this.canvas.getBoundingClientRect();
+          const mx = e.clientX - r.left, my = e.clientY - r.top;
+          if (this.closeBoxRect) {
+            const b = this.closeBoxRect;
+            if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+              this.fitType = 'none';
+              if (this.fitSelectEl) this.fitSelectEl.value = 'none';
+              if (this.onStateChange) this.onStateChange();
+              this.render();
+              return;
+            }
+          }
+          if (this._bounds && mx >= this._bounds.padL && mx <= this._bounds.padL + this._bounds.pw) {
+            this.draggingSel = true;
+            this.dragStartPx = mx;
+            this.dragCurPx = mx;
+            this.canvas.setPointerCapture(e.pointerId);
+          }
+        });
+        this.canvas.addEventListener('pointermove', (e) => {
+          const r = this.canvas.getBoundingClientRect();
+          const mx = e.clientX - r.left, my = e.clientY - r.top;
+          if (this.draggingSel) { this.dragCurPx = mx; this.render(); return; }
+          this.updateHover(mx, my);
+        });
+        this.canvas.addEventListener('pointerup', () => {
+          if (!this.draggingSel) return;
+          this.draggingSel = false;
+          if (this._bounds && Math.abs(this.dragCurPx - this.dragStartPx) > 8) {
+            const x1 = this.pxToDataX(Math.min(this.dragStartPx, this.dragCurPx));
+            const x2 = this.pxToDataX(Math.max(this.dragStartPx, this.dragCurPx));
+            this.selRange = [x1, x2];
+          } else { this.selRange = null; }
+          this.render();
+        });
+        this.canvas.addEventListener('pointerleave', () => {
+          if (!this.draggingSel) { this.hoverPt = null; this.render(); }
+        });
+      }
+
+      pxToDataX(px) {
+        const b = this._bounds;
+        return b.minX + ((px - b.padL) / b.pw) * (b.maxX - b.minX);
+      }
+
+      updateHover(mx, my) {
+        if (!this._bounds) return;
+        let best = null, bestD = 14;
+        this.series.forEach((s) => s.points.forEach((p) => {
+          const px = this._bounds.toPxX(p.x), py = this._bounds.toPxY(p.y);
+          const d = Math.hypot(mx - px, my - py);
+          if (d < bestD) { bestD = d; best = { x: p.x, y: p.y, px, py }; }
+        }));
+        const changed = (best === null) !== (this.hoverPt === null) || (best && this.hoverPt && (best.x !== this.hoverPt.x || best.y !== this.hoverPt.y));
+        this.hoverPt = best;
+        if (changed) this.render();
+      }
+
+      setData(series, xLabel, yLabel) {
+        this.series = series;
+        this.xLabel = xLabel || 'Horizontal (X)';
+        this.yLabel = yLabel || 'Vertical (Y)';
+        this.render();
+      }
+      setFitType(t) { this.fitType = t || 'none'; this.render(); }
+      setZeroOrigin(z) { this.zeroOrigin = !!z; this.render(); }
+
+      render() {
+        const { ctx, w, h } = sizeCanvasHiDPI(this.canvas);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = w < 420 ? 48 : 58, padR = 16, padT = 18, padB = 40;
+        const pw = Math.max(40, w - padL - padR), ph = Math.max(40, h - padT - padB);
+        const allPts = [];
+        this.series.forEach((s) => s.points.forEach((p) => allPts.push(p)));
+
+        let minX = 0, maxX = 10, minY = 0, maxY = 10;
+        if (allPts.length > 0) {
+          minX = Math.min(...allPts.map((p) => p.x));
+          maxX = Math.max(...allPts.map((p) => p.x));
+          minY = Math.min(...allPts.map((p) => p.y));
+          maxY = Math.max(...allPts.map((p) => p.y));
+          if (this.zeroOrigin) { minX = Math.min(0, minX); minY = Math.min(0, minY); }
+          const dx = maxX - minX || Math.abs(maxX) * 0.2 || 1;
+          const dy = maxY - minY || Math.abs(maxY) * 0.2 || 1;
+          maxX += dx * 0.1; maxY += dy * 0.12;
+          if (!this.zeroOrigin) { minX -= dx * 0.08; minY -= dy * 0.08; }
+        }
+
+        const toPxX = (x) => padL + ((x - minX) / (maxX - minX)) * pw;
+        const toPxY = (y) => padT + ph - ((y - minY) / (maxY - minY)) * ph;
+        this._bounds = { padL, padT, pw, ph, minX, maxX, minY, maxY, toPxX, toPxY };
+
+        if (this.draggingSel && Math.abs(this.dragCurPx - this.dragStartPx) > 4) {
+          const sx = Math.max(padL, Math.min(this.dragStartPx, this.dragCurPx));
+          const ex = Math.min(padL + pw, Math.max(this.dragStartPx, this.dragCurPx));
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+          ctx.fillRect(sx, padT, ex - sx, ph);
+        } else if (this.selRange) {
+          const sx = Math.max(padL, toPxX(this.selRange[0]));
+          const ex = Math.min(padL + pw, toPxX(this.selRange[1]));
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
+          ctx.fillRect(sx, padT, Math.max(0, ex - sx), ph);
+        }
+
+        const xTicks = niceTicks(minX, maxX, 6), yTicks = niceTicks(minY, maxY, 5);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = '#475569';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        xTicks.forEach((t) => {
+          const px = toPxX(t);
+          if (px < padL - 2 || px > padL + pw + 2) return;
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
+          ctx.fillText(fmtNum(t, 2), px, padT + ph + 6);
+        });
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        yTicks.forEach((t) => {
+          const py = toPxY(t);
+          if (py < padT - 2 || py > padT + ph + 2) return;
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pw, py); ctx.stroke();
+          ctx.fillText(fmtNum(t, 2), padL - 7, py);
+        });
+
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(this.xLabel, padL + pw / 2, h - 5);
+        ctx.save(); ctx.translate(14, padT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(this.yLabel, 0, 0); ctx.restore();
+
+        if (allPts.length === 0) {
+          ctx.fillStyle = '#94a3b8'; ctx.font = '13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('Enter data in the table to plot points', padL + pw / 2, padT + ph / 2);
+          this.closeBoxRect = null; ctx.restore(); return;
+        }
+
+        const fits = [];
+        this.series.forEach((s) => {
+          if (!s.points.length) return;
+          const fitPts = this.selRange ? s.points.filter((p) => p.x >= this.selRange[0] && p.x <= this.selRange[1]) : s.points;
+          const fit = computeRegression(fitPts, this.fitType);
+          if (fit) {
+            fits.push({ name: s.name, color: s.color, fit });
+            ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+            ctx.strokeStyle = s.color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(toPxX(minX), toPxY(fit.m * minX + fit.b)); ctx.lineTo(toPxX(maxX), toPxY(fit.m * maxX + fit.b)); ctx.stroke();
+            ctx.restore();
+          }
+          s.points.forEach((p) => {
+            ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(toPxX(p.x), toPxY(p.y), 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+          });
+        });
+
+        if (this.series.length > 1) {
+          let lx = padL + 10; const ly = padT + 10;
+          ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          this.series.forEach((s) => {
+            if (!s.points.length) return;
+            ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(lx + 4, ly, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.fillText(s.name, lx + 12, ly);
+            lx += ctx.measureText(s.name).width + 24;
+          });
+        }
+
+        this.closeBoxRect = null;
+        if (fits.length > 0) {
+          const primary = fits[0].fit;
+          const cardW = Math.min(198, pw - 12);
+          const cardH = fits.length > 1 ? 30 + fits.length * 16 : 64;
+          const cx = padL + pw - cardW - 8, cy = padT + 8;
+          ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(cx, cy, cardW, cardH, 6); ctx.fill(); ctx.stroke();
+
+          const bx = cx + cardW - 20, by = cy + 4, bw = 16, bh = 16;
+          this.closeBoxRect = { x: bx, y: by, w: bw, h: bh };
+          ctx.fillStyle = '#f1f5f9'; ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('×', bx + bw / 2, by + bh / 2);
+
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#0f243e'; ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText(primary.type === 'proportional' ? 'Proportional (y = mx)' : 'Linear (y = mx + b)', cx + 8, cy + 6);
+          ctx.font = '11px monospace';
+          if (fits.length === 1) {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(`m = ${fmtNum(primary.m, 4)}`, cx + 8, cy + 22);
+            if (primary.type === 'linear') {
+              ctx.fillText(`b = ${fmtNum(primary.b, 4)}`, cx + 8, cy + 36);
+              ctx.fillText(`R² = ${primary.r2.toFixed(4)}`, cx + 8, cy + 50);
+            } else {
+              ctx.fillText(`R² = ${primary.r2.toFixed(4)}`, cx + 8, cy + 36);
+            }
+          } else {
+            fits.forEach((item, idx) => {
+              ctx.fillStyle = item.color;
+              ctx.fillText(`${item.name.slice(0, 8)}: m=${fmtNum(item.fit.m, 3)}`, cx + 8, cy + 24 + idx * 15);
+            });
+          }
+        }
+
+        if (this.hoverPt) {
+          const hp = this.hoverPt;
+          ctx.strokeStyle = '#0f243e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hp.px, hp.py, 7, 0, Math.PI * 2); ctx.stroke();
+          const lbl = `(${fmtNum(hp.x, 3)}, ${fmtNum(hp.y, 3)})`;
+          ctx.font = 'bold 11px monospace';
+          const tw = ctx.measureText(lbl).width + 12;
+          const tx = Math.min(padL + pw - tw - 4, Math.max(padL + 4, hp.px - tw / 2));
+          const ty = Math.max(padT + 4, hp.py - 28);
+          ctx.fillStyle = '#0f243e'; ctx.beginPath(); ctx.roundRect(tx, ty, tw, 20, 4); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, tx + tw / 2, ty + 10);
+        }
+        ctx.restore();
+      }
+    }
+
+    /* ============================================================
+       5. REUSABLE GRAPHING & LINEARIZATION STUDIO
+       ============================================================ */
+    function applyAxisTransform(val, op) {
+      if (!Number.isFinite(val)) return NaN;
+      if (op === 'sq') return val * val;
+      if (op === 'sqrt') return val >= 0 ? Math.sqrt(val) : NaN;
+      if (op === 'inv') return Math.abs(val) > 1e-12 ? 1 / val : NaN;
+      return val;
+    }
+
+    function formatTransformedLabel(baseName, baseUnit, op1, op2, fallbackAxis) {
+      const wrap = (s, op) => (op === 'sq' ? `(${s})²` : (op === 'sqrt' ? `√(${s})` : (op === 'inv' ? `1/(${s})` : s)));
+      let n = baseName || fallbackAxis;
+      let u = baseUnit || '';
+      if (op1 && op1 !== 'orig') { n = wrap(n, op1); if (u) u = wrap(u, op1); }
+      if (op2 && op2 !== 'orig') { n = wrap(n, op2); if (u) u = wrap(u, op2); }
+      return u ? `${n} (${u})` : n;
+    }
+
+    class GraphingStudio {
+      constructor(hostEl, prefix, title, onChange) {
+        this.hostEl = hostEl;
+        this.p = prefix;
+        this.title = title;
+        this.onChange = onChange;
+        this.datasets = [this.createEmptyDataset('Data Set 1', SERIES_COLORS[0])];
+        this.activeIdx = 0;
+        this.plotAll = false;
+        this.mod1 = { x: 'orig', y: 'orig' };
+        this.mod2 = { x: 'orig', y: 'orig' };
+        this.buildDOM();
+        this.bindEvents();
+        this.syncUIFromDataset();
+      }
+
+      createEmptyDataset(name, color, copyMeta) {
+        return {
+          name, color,
+          xName: copyMeta ? copyMeta.xName : '',
+          xUnit: copyMeta ? copyMeta.xUnit : '',
+          yName: copyMeta ? copyMeta.yName : '',
+          yUnit: copyMeta ? copyMeta.yUnit : '',
+          rows: Array.from({ length: 6 }, () => ({ x: '', y: '' }))
+        };
+      }
+      get ds() { return this.datasets[this.activeIdx]; }
+      el(id) { return document.getElementById(`${this.p}_${id}`); }
+
+      buildDOM() {
+        const p = this.p;
+        const modBtns = (stage, axis) => ['orig', 'sq', 'sqrt', 'inv'].map((op) => {
+          const lbl = { orig: 'Orig', sq: '²', sqrt: '√', inv: '1/' }[op];
+          return `<button type="button" class="mod-btn px-2.5 py-1 rounded-md text-xs font-bold border transition ${op === 'orig' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}" data-stage="${stage}" data-axis="${axis}" data-op="${op}">${lbl}</button>`;
+        }).join('');
+
+        this.hostEl.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#0f243e] text-white flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold">Graphing &amp; Linearization Studio — ${this.title}</h3>
+                <p class="text-[11px] text-slate-300">Enter simulation or real-lab measurements, linearize if necessary, and construct your mathematical model.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="${p}_dsSwatch" class="w-3.5 h-3.5 rounded-full border border-white/70 shrink-0" style="background:#2563eb;"></span>
+                <select id="${p}_dsSelect" class="rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 focus:outline-none"></select>
+                <button id="${p}_renameBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">Rename</button>
+                <div id="${p}_renameWrap" class="hidden items-center gap-1">
+                  <input id="${p}_renameInput" type="text" class="w-28 rounded px-2 py-1 text-xs text-slate-900" />
+                  <button id="${p}_renameSave" type="button" class="px-2 py-1 rounded bg-emerald-500 text-white text-xs font-bold">Save</button>
+                  <button id="${p}_renameCancel" type="button" class="px-2 py-1 rounded bg-slate-600 text-white text-xs">Cancel</button>
+                </div>
+                <button id="${p}_newDsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold transition">+ New Data Set</button>
+                <button id="${p}_delDsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 disabled:opacity-40 text-xs font-semibold transition">Delete</button>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-6">
+              <div class="space-y-4">
+                <div class="border-b border-slate-200 pb-2">
+                  <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">1. Raw Data &amp; Graph</h4>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="col-span-2 text-[11px] font-bold uppercase text-slate-500">Horizontal Axis (X)</div>
+                    <input id="${p}_xName" type="text" value="" placeholder="Name of Variable" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                    <input id="${p}_xUnit" type="text" value="" placeholder="Unit" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="col-span-2 text-[11px] font-bold uppercase text-slate-500">Vertical Axis (Y)</div>
+                    <input id="${p}_yName" type="text" value="" placeholder="Name of Variable" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                    <input id="${p}_yUnit" type="text" value="" placeholder="Unit" class="axis-input rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div id="${p}_tableDropZone" class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col justify-between gap-3 transition">
+                    <div class="overflow-x-auto max-h-72 overflow-y-auto">
+                      <table class="w-full text-xs border-collapse">
+                        <thead class="sticky top-0 bg-slate-200 text-slate-700">
+                          <tr>
+                            <th class="p-1.5 text-center w-8">#</th>
+                            <th id="${p}_thX" class="p-1.5 text-left">Horizontal (X)</th>
+                            <th id="${p}_thY" class="p-1.5 text-left">Vertical (Y)</th>
+                            <th class="p-1.5 w-8"></th>
+                          </tr>
+                        </thead>
+                        <tbody id="${p}_rawTbody" class="bg-white divide-y divide-slate-200"></tbody>
+                      </table>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200">
+                      <button id="${p}_addRowBtn" type="button" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Add Row</button>
+                      <button id="${p}_pasteBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold">Paste Data</button>
+                      <button id="${p}_importCsvBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold">Import CSV / TXT</button>
+                      <button id="${p}_copyTsvBtn" type="button" class="px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Copy Table (TSV)</button>
+                      <input id="${p}_csvFileInput" type="file" accept=".csv,.tsv,.txt" class="hidden" />
+                      <div class="flex items-center gap-1.5 ml-auto">
+                        <button id="${p}_switchAxesBtn" type="button" class="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold transition">⇄ Switch Axes</button>
+                        <button id="${p}_clearTableBtn" type="button" class="px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">Clear Table</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-7 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <select id="${p}_rawFitSelect" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                          <option value="none">None (No Curve Fit)</option>
+                          <option value="linear">Linear (y = mx + b)</option>
+                          <option value="proportional">Proportional (y = mx)</option>
+                        </select>
+                        <button id="${p}_plotAllBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-200 text-slate-800 hover:bg-slate-300 transition">Plot All Data Sets: OFF</button>
+                      </div>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="${p}_rawZeroOrigin" type="checkbox" checked class="rounded text-blue-600" />
+                        Include (0,0)
+                      </label>
+                    </div>
+                    <div class="graph-canvas-wrap"><canvas id="${p}_rawCanvas"></canvas></div>
+                    <div class="text-[11px] text-slate-400">Tip: Drag horizontally across the graph to fit a subset of points; click once to clear selection.</div>
+                  </div>
+                </div>
+
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs font-bold text-blue-950">Step 1 — Modify Axes to Linearize:</div>
+                  <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-1.5"><span class="text-xs font-bold text-slate-700">Modify Horizontal (X):</span>${modBtns(1, 'x')}</div>
+                    <div class="flex items-center gap-1.5"><span class="text-xs font-bold text-slate-700">Modify Vertical (Y):</span>${modBtns(1, 'y')}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="${p}_mod1Section" class="hidden space-y-4 pt-3 border-t-2 border-slate-200">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-indigo-900">2. Modified Data</h4>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 overflow-x-auto max-h-72 overflow-y-auto">
+                    <table class="w-full text-xs border-collapse">
+                      <thead class="sticky top-0 bg-indigo-100 text-indigo-900">
+                        <tr><th class="p-1.5 text-center w-8">#</th><th id="${p}_mod1ThX" class="p-1.5 text-left">X₁</th><th id="${p}_mod1ThY" class="p-1.5 text-left">Y₁</th></tr>
+                      </thead>
+                      <tbody id="${p}_mod1Tbody" class="bg-white divide-y divide-slate-200 font-mono"></tbody>
+                    </table>
+                  </div>
+                  <div class="lg:col-span-7 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                      <select id="${p}_mod1FitSelect" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                        <option value="none">None (No Curve Fit)</option>
+                        <option value="linear">Linear (y = mx + b)</option>
+                        <option value="proportional">Proportional (y = mx)</option>
+                      </select>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="${p}_mod1ZeroOrigin" type="checkbox" checked class="rounded text-blue-600" />
+                        Include (0,0)
+                      </label>
+                    </div>
+                    <div class="graph-canvas-wrap"><canvas id="${p}_mod1Canvas"></canvas></div>
+                  </div>
+                </div>
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs font-bold text-indigo-950">Step 2 — Modify Axes Again (if still curved):</div>
+                  <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-1.5"><span class="text-xs font-bold text-slate-700">Modify Horizontal (X₁):</span>${modBtns(2, 'x')}</div>
+                    <div class="flex items-center gap-1.5"><span class="text-xs font-bold text-slate-700">Modify Vertical (Y₁):</span>${modBtns(2, 'y')}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="${p}_mod2Section" class="hidden space-y-4 pt-3 border-t-2 border-slate-200">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-900">3. Linearized Data</h4>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 overflow-x-auto max-h-72 overflow-y-auto">
+                    <table class="w-full text-xs border-collapse">
+                      <thead class="sticky top-0 bg-emerald-100 text-emerald-900">
+                        <tr><th class="p-1.5 text-center w-8">#</th><th id="${p}_mod2ThX" class="p-1.5 text-left">X₂</th><th id="${p}_mod2ThY" class="p-1.5 text-left">Y₂</th></tr>
+                      </thead>
+                      <tbody id="${p}_mod2Tbody" class="bg-white divide-y divide-slate-200 font-mono"></tbody>
+                    </table>
+                  </div>
+                  <div class="lg:col-span-7 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                      <select id="${p}_mod2FitSelect" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                        <option value="none">None (No Curve Fit)</option>
+                        <option value="linear">Linear (y = mx + b)</option>
+                        <option value="proportional">Proportional (y = mx)</option>
+                      </select>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="${p}_mod2ZeroOrigin" type="checkbox" checked class="rounded text-blue-600" />
+                        Include (0,0)
+                      </label>
+                    </div>
+                    <div class="graph-canvas-wrap"><canvas id="${p}_mod2Canvas"></canvas></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t-2 border-slate-200 space-y-3">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">4. Mathematical Model Builder</h4>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Y-Axis Variable</label>
+                      <input id="${p}_mYVar" type="text" value="" placeholder="e.g., τ or v²" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">X-Axis Variable</label>
+                      <input id="${p}_mXVar" type="text" value="" placeholder="e.g., α or h" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Slope (m)</label>
+                      <input id="${p}_mSlope" type="text" value="" placeholder="e.g., 0.0205" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Slope Unit</label>
+                      <input id="${p}_mSlopeUnit" type="text" value="" placeholder="e.g., kg·m²" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Y-Intercept (b)</label>
+                      <input id="${p}_mInt" type="text" value="" placeholder="e.g., 0.002" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Intercept Unit</label>
+                      <input id="${p}_mIntUnit" type="text" value="" placeholder="e.g., N·m" class="model-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
+                    </div>
+                  </div>
+
+                  <div class="bg-[#0f243e] text-white rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Formatted Mathematical Model</div>
+                      <div id="${p}_eqPreview" class="text-base sm:text-lg font-mono font-bold text-sky-300 break-words">[Y variable] = [m] · [X variable] + [b]</div>
+                      <div id="${p}_fivePctNote" class="text-xs text-slate-300"></div>
+                    </div>
+                    <div class="flex flex-col items-start md:items-end gap-2.5 shrink-0">
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-100 cursor-pointer">
+                        <input id="${p}_fivePctCheck" type="checkbox" checked class="rounded text-blue-500" />
+                        Apply 5% Rule
+                      </label>
+                      <button id="${p}_copyEqBtn" type="button" class="px-4 py-2 rounded-lg bg-[#059669] hover:bg-emerald-600 text-white font-bold text-xs shadow transition">
+                        Copy Equation
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const notify = () => { if (this.onChange) this.onChange(); };
+        this.rawGraph = new InteractiveGraph(this.el('rawCanvas'), this.el('rawFitSelect'), this.el('rawZeroOrigin'), notify);
+        this.mod1Graph = new InteractiveGraph(this.el('mod1Canvas'), this.el('mod1FitSelect'), this.el('mod1ZeroOrigin'), notify);
+        this.mod2Graph = new InteractiveGraph(this.el('mod2Canvas'), this.el('mod2FitSelect'), this.el('mod2ZeroOrigin'), notify);
+      }
+
+      bindEvents() {
+        const notify = () => { if (this.onChange) this.onChange(); };
+        this.el('dsSelect').addEventListener('change', (e) => { this.activeIdx = Number(e.target.value) || 0; this.syncUIFromDataset(); notify(); });
+        this.el('renameBtn').addEventListener('click', () => {
+          this.el('renameInput').value = this.ds.name;
+          this.el('renameBtn').classList.add('hidden');
+          this.el('renameWrap').classList.remove('hidden'); this.el('renameWrap').classList.add('flex');
+          this.el('renameInput').focus();
+        });
+        const closeRen = () => {
+          this.el('renameWrap').classList.add('hidden'); this.el('renameWrap').classList.remove('flex');
+          this.el('renameBtn').classList.remove('hidden');
+        };
+        this.el('renameSave').addEventListener('click', () => {
+          const v = this.el('renameInput').value.trim();
+          if (v) this.ds.name = v;
+          closeRen(); this.refreshDatasetDropdown(); this.updateAllGraphs(); notify();
+        });
+        this.el('renameCancel').addEventListener('click', closeRen);
+        this.el('newDsBtn').addEventListener('click', () => {
+          const idx = this.datasets.length + 1;
+          this.datasets.push(this.createEmptyDataset(`Data Set ${idx}`, SERIES_COLORS[(idx - 1) % SERIES_COLORS.length], this.ds));
+          this.activeIdx = this.datasets.length - 1; this.syncUIFromDataset(); notify();
+        });
+        this.el('delDsBtn').addEventListener('click', () => {
+          if (this.datasets.length <= 1) return;
+          this.datasets.splice(this.activeIdx, 1);
+          this.activeIdx = Math.max(0, this.activeIdx - 1); this.syncUIFromDataset(); notify();
+        });
+        ['xName', 'xUnit', 'yName', 'yUnit'].forEach((k) => {
+          this.el(k).addEventListener('input', (e) => { this.ds[k] = e.target.value; this.updateHeadersAndGraphs(); notify(); });
+        });
+        this.el('addRowBtn').addEventListener('click', () => { this.ds.rows.push({ x: '', y: '' }); this.renderRawTable(); notify(); });
+        this.el('copyTsvBtn').addEventListener('click', () => this.copyTableTSV(false));
+        this.el('switchAxesBtn').addEventListener('click', () => {
+          this.datasets.forEach((d) => {
+            [d.xName, d.yName] = [d.yName, d.xName];
+            [d.xUnit, d.yUnit] = [d.yUnit, d.xUnit];
+            d.rows.forEach((r) => { [r.x, r.y] = [r.y, r.x]; });
+          });
+          this.syncUIFromDataset(); notify(); showToast('Switched X and Y axes');
+        });
+        this.el('clearTableBtn').addEventListener('click', () => {
+          this.ds.rows = Array.from({ length: 6 }, () => ({ x: '', y: '' }));
+          this.renderRawTable(); this.updateAllGraphs(); notify();
+        });
+        this.el('pasteBtn').addEventListener('click', () => openPasteModal(this));
+        this.el('importCsvBtn').addEventListener('click', () => this.el('csvFileInput').click());
+        this.el('csvFileInput').addEventListener('change', (e) => {
+          const file = e.target.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => { this.importDelimitedText(String(reader.result || '')); e.target.value = ''; };
+          reader.readAsText(file);
+        });
+        const dz = this.el('tableDropZone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drop-active'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault(); dz.classList.remove('drop-active');
+          const file = e.dataTransfer.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => this.importDelimitedText(String(reader.result || ''));
+          reader.readAsText(file);
+        });
+        this.el('plotAllBtn').addEventListener('click', () => { this.plotAll = !this.plotAll; this.updatePlotAllBtnUI(); this.updateAllGraphs(); notify(); });
+        this.el('rawFitSelect').addEventListener('change', (e) => { this.rawGraph.setFitType(e.target.value); notify(); });
+        this.el('rawZeroOrigin').addEventListener('change', (e) => { this.rawGraph.setZeroOrigin(e.target.checked); notify(); });
+        this.el('mod1FitSelect').addEventListener('change', (e) => { this.mod1Graph.setFitType(e.target.value); notify(); });
+        this.el('mod1ZeroOrigin').addEventListener('change', (e) => { this.mod1Graph.setZeroOrigin(e.target.checked); notify(); });
+        this.el('mod2FitSelect').addEventListener('change', (e) => { this.mod2Graph.setFitType(e.target.value); notify(); });
+        this.el('mod2ZeroOrigin').addEventListener('change', (e) => { this.mod2Graph.setZeroOrigin(e.target.checked); notify(); });
+
+        this.hostEl.querySelectorAll('.mod-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const st = Number(btn.dataset.stage), ax = btn.dataset.axis, op = btn.dataset.op;
+            if (st === 1) { this.mod1[ax] = op; if (this.mod1.x === 'orig' && this.mod1.y === 'orig') this.mod2 = { x: 'orig', y: 'orig' }; }
+            else { this.mod2[ax] = op; }
+            this.updateModButtonsUI(); this.updateAllGraphs(); notify();
+          });
+        });
+
+        ['mYVar', 'mXVar', 'mSlope', 'mSlopeUnit', 'mInt', 'mIntUnit', 'fivePctCheck'].forEach((id) => {
+          this.el(id).addEventListener('input', () => { this.updateEquationPreview(); notify(); });
+          this.el(id).addEventListener('change', () => { this.updateEquationPreview(); notify(); });
+        });
+        this.el('copyEqBtn').addEventListener('click', () => copyTextToClipboard(this.el('eqPreview').textContent, 'Mathematical model copied!'));
+      }
+
+      updatePlotAllBtnUI() {
+        const btn = this.el('plotAllBtn');
+        btn.textContent = `Plot All Data Sets: ${this.plotAll ? 'ON' : 'OFF'}`;
+        btn.className = this.plotAll
+          ? 'px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition'
+          : 'px-2.5 py-1 rounded-md text-xs font-bold bg-slate-200 text-slate-800 hover:bg-slate-300 transition';
+      }
+
+      refreshDatasetDropdown() {
+        const sel = this.el('dsSelect'); sel.innerHTML = '';
+        this.datasets.forEach((d, i) => {
+          const opt = document.createElement('option'); opt.value = i; opt.textContent = d.name;
+          if (i === this.activeIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        this.el('dsSwatch').style.background = this.ds.color;
+        this.el('delDsBtn').disabled = this.datasets.length <= 1;
+      }
+
+      syncUIFromDataset() {
+        this.refreshDatasetDropdown();
+        ['xName', 'xUnit', 'yName', 'yUnit'].forEach((k) => { this.el(k).value = this.ds[k] || ''; });
+        this.updatePlotAllBtnUI();
+        this.renderRawTable();
+        this.updateModButtonsUI();
+        this.updateHeadersAndGraphs();
+      }
+
+      renderRawTable() {
+        const tbody = this.el('rawTbody'); tbody.innerHTML = '';
+        this.ds.rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-1 text-center text-slate-400 font-mono">${idx + 1}</td>
+            <td class="p-1"><input type="text" data-r="${idx}" data-c="x" value="${row.x}" class="raw-cell w-full px-1.5 py-1 border border-slate-200 rounded font-mono text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none" /></td>
+            <td class="p-1"><input type="text" data-r="${idx}" data-c="y" value="${row.y}" class="raw-cell w-full px-1.5 py-1 border border-slate-200 rounded font-mono text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none" /></td>
+            <td class="p-1 text-center"><button type="button" data-del="${idx}" class="text-slate-400 hover:text-rose-600 font-bold px-1">&times;</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('.raw-cell').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const r = Number(e.target.dataset.r), c = e.target.dataset.c;
+            this.ds.rows[r][c] = e.target.value;
+            if (r === this.ds.rows.length - 1 && (this.ds.rows[r].x !== '' || this.ds.rows[r].y !== '')) {
+              this.ds.rows.push({ x: '', y: '' }); this.renderRawTable();
+              const next = tbody.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+              if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+            }
+            this.updateAllGraphs();
+            if (this.onChange) this.onChange();
+          });
+          inp.addEventListener('paste', (e) => {
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (text && (text.includes('\t') || text.includes('\n'))) { e.preventDefault(); this.importDelimitedText(text); }
+          });
+        });
+        tbody.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const r = Number(e.target.dataset.del);
+            if (this.ds.rows.length > 1) this.ds.rows.splice(r, 1); else this.ds.rows[0] = { x: '', y: '' };
+            this.renderRawTable(); this.updateAllGraphs();
+            if (this.onChange) this.onChange();
+          });
+        });
+      }
+
+      importDelimitedText(text) {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        const splitLine = (l) => l.includes('\t') ? l.split('\t') : l.split(',');
+        let startIdx = 0;
+        const firstCols = splitLine(lines[0]).map((s) => s.trim());
+        if (firstCols.length >= 2 && isNaN(parseFloat(firstCols[0])) && isNaN(parseFloat(firstCols[1]))) {
+          const parseHdr = (h) => {
+            const m = h.match(/^([^\(\[]+)[\(\[]([^\)\]]+)[\)\]]/);
+            return m ? { name: m[1].trim(), unit: m[2].trim() } : { name: h.trim(), unit: '' };
+          };
+          const hx = parseHdr(firstCols[0]), hy = parseHdr(firstCols[1]);
+          if (hx.name) this.ds.xName = hx.name; if (hx.unit) this.ds.xUnit = hx.unit;
+          if (hy.name) this.ds.yName = hy.name; if (hy.unit) this.ds.yUnit = hy.unit;
+          startIdx = 1;
+        }
+        const parsed = [];
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = splitLine(lines[i]).map((s) => s.trim());
+          if (cols.length >= 2 && cols[0] !== '' && cols[1] !== '') parsed.push({ x: cols[0], y: cols[1] });
+        }
+        if (parsed.length) {
+          this.ds.rows = parsed.concat([{ x: '', y: '' }]);
+          this.syncUIFromDataset();
+          if (this.onChange) this.onChange();
+          showToast(`Imported ${parsed.length} data rows!`);
+        }
+      }
+
+      getValidPoints(dataset) {
+        const pts = [];
+        dataset.rows.forEach((r) => {
+          const x = parseFloat(r.x), y = parseFloat(r.y);
+          if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+        });
+        return pts;
+      }
+
+      getAxisLabels(stage) {
+        const d = this.ds;
+        if (stage === 0) return {
+          xLabel: d.xName ? (d.xUnit ? `${d.xName} (${d.xUnit})` : d.xName) : 'Horizontal (X)',
+          yLabel: d.yName ? (d.yUnit ? `${d.yName} (${d.yUnit})` : d.yName) : 'Vertical (Y)'
+        };
+        if (stage === 1) return {
+          xLabel: formatTransformedLabel(d.xName, d.xUnit, this.mod1.x, null, 'X'),
+          yLabel: formatTransformedLabel(d.yName, d.yUnit, this.mod1.y, null, 'Y')
+        };
+        return {
+          xLabel: formatTransformedLabel(d.xName, d.xUnit, this.mod1.x, this.mod2.x, 'X'),
+          yLabel: formatTransformedLabel(d.yName, d.yUnit, this.mod1.y, this.mod2.y, 'Y')
+        };
+      }
+
+      updateModButtonsUI() {
+        this.hostEl.querySelectorAll('.mod-btn').forEach((btn) => {
+          const st = Number(btn.dataset.stage), ax = btn.dataset.axis, op = btn.dataset.op;
+          const active = (st === 1 ? this.mod1[ax] : this.mod2[ax]) === op;
+          btn.className = active
+            ? 'mod-btn px-2.5 py-1 rounded-md text-xs font-bold border transition bg-blue-600 text-white border-blue-600'
+            : 'mod-btn px-2.5 py-1 rounded-md text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        });
+      }
+
+      updateHeadersAndGraphs() {
+        const l0 = this.getAxisLabels(0);
+        this.el('thX').textContent = l0.xLabel;
+        this.el('thY').textContent = l0.yLabel;
+        this.updateAllGraphs();
+      }
+
+      updateAllGraphs() {
+        const l0 = this.getAxisLabels(0);
+        const rawSeries = this.plotAll
+          ? this.datasets.map((d) => ({ name: d.name, color: d.color, points: this.getValidPoints(d) }))
+          : [{ name: this.ds.name, color: this.ds.color, points: this.getValidPoints(this.ds) }];
+        this.rawGraph.setData(rawSeries, l0.xLabel, l0.yLabel);
+
+        const hasMod1 = this.mod1.x !== 'orig' || this.mod1.y !== 'orig';
+        const mod1Sec = this.el('mod1Section'), mod2Sec = this.el('mod2Section');
+        const pts0 = this.getValidPoints(this.ds);
+
+        if (hasMod1) {
+          mod1Sec.classList.remove('hidden');
+          const l1 = this.getAxisLabels(1);
+          this.el('mod1ThX').textContent = l1.xLabel; this.el('mod1ThY').textContent = l1.yLabel;
+          const pts1 = pts0.map((pt) => ({ x: applyAxisTransform(pt.x, this.mod1.x), y: applyAxisTransform(pt.y, this.mod1.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+          this.el('mod1Tbody').innerHTML = pts1.map((pt, i) => `<tr><td class="p-1.5 text-center text-slate-400">${i + 1}</td><td class="p-1.5">${fmtNum(pt.x, 4)}</td><td class="p-1.5">${fmtNum(pt.y, 4)}</td></tr>`).join('');
+          this.mod1Graph.setData([{ name: this.ds.name, color: this.ds.color, points: pts1 }], l1.xLabel, l1.yLabel);
+
+          if (this.mod2.x !== 'orig' || this.mod2.y !== 'orig') {
+            mod2Sec.classList.remove('hidden');
+            const l2 = this.getAxisLabels(2);
+            this.el('mod2ThX').textContent = l2.xLabel; this.el('mod2ThY').textContent = l2.yLabel;
+            const pts2 = pts1.map((pt) => ({ x: applyAxisTransform(pt.x, this.mod2.x), y: applyAxisTransform(pt.y, this.mod2.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+            this.el('mod2Tbody').innerHTML = pts2.map((pt, i) => `<tr><td class="p-1.5 text-center text-slate-400">${i + 1}</td><td class="p-1.5">${fmtNum(pt.x, 4)}</td><td class="p-1.5">${fmtNum(pt.y, 4)}</td></tr>`).join('');
+            this.mod2Graph.setData([{ name: this.ds.name, color: this.ds.color, points: pts2 }], l2.xLabel, l2.yLabel);
+          } else { mod2Sec.classList.add('hidden'); }
+        } else { mod1Sec.classList.add('hidden'); mod2Sec.classList.add('hidden'); }
+        this.updateEquationPreview();
+      }
+
+      getActiveStage() {
+        if (this.mod1.x === 'orig' && this.mod1.y === 'orig') return 0;
+        return (this.mod2.x === 'orig' && this.mod2.y === 'orig') ? 1 : 2;
+      }
+
+      getStagePoints(stage) {
+        let pts = this.getValidPoints(this.ds);
+        if (stage >= 1) pts = pts.map((pt) => ({ x: applyAxisTransform(pt.x, this.mod1.x), y: applyAxisTransform(pt.y, this.mod1.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+        if (stage === 2) pts = pts.map((pt) => ({ x: applyAxisTransform(pt.x, this.mod2.x), y: applyAxisTransform(pt.y, this.mod2.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+        return pts;
+      }
+
+      updateEquationPreview() {
+        const yVar = this.el('mYVar').value.trim() || '[Y variable]';
+        const xVar = this.el('mXVar').value.trim() || '[X variable]';
+        const mVal = this.el('mSlope').value.trim() || '[m]';
+        const mUnit = this.el('mSlopeUnit').value.trim();
+        const bRaw = this.el('mInt').value.trim();
+        const bUnit = this.el('mIntUnit').value.trim();
+        const use5 = this.el('fivePctCheck').checked;
+
+        const pts = this.getStagePoints(this.getActiveStage());
+        const maxY = pts.length ? Math.max(...pts.map((pt) => Math.abs(pt.y))) : 0;
+        const bNum = parseFloat(bRaw);
+        let dropB = false, note = '';
+        if (use5 && Number.isFinite(bNum) && maxY > 0) {
+          const pct = (Math.abs(bNum) / maxY) * 100;
+          if (pct <= 5) { dropB = true; note = `5% Rule: |b| (${pct.toFixed(1)}%) ≤ 5% of max Y → intercept dropped`; }
+          else { note = `5% Rule: |b| (${pct.toFixed(1)}%) > 5% of max Y → intercept kept`; }
+        }
+        this.el('fivePctNote').textContent = note;
+        let eq = `${yVar} = ${mUnit ? `(${mVal} ${mUnit})` : mVal} · ${xVar}`;
+        if (!dropB) {
+          if (bRaw === '') { if (!use5) eq += ' + [b]'; }
+          else { eq += `${Number.isFinite(bNum) && bNum < 0 ? ' − ' : ' + '}${Number.isFinite(bNum) ? Math.abs(bNum) : bRaw}${bUnit ? ' ' + bUnit : ''}`; }
+        }
+        this.el('eqPreview').textContent = eq;
+      }
+
+      copyTableTSV(useLinearized) {
+        const st = useLinearized ? this.getActiveStage() : 0;
+        const lbl = this.getAxisLabels(st), pts = this.getStagePoints(st);
+        const lines = [`${lbl.xLabel}\t${lbl.yLabel}`];
+        pts.forEach((pt) => lines.push(`${fmtNum(pt.x, 4)}\t${fmtNum(pt.y, 4)}`));
+        copyTextToClipboard(lines.join('\n'), useLinearized ? 'Linearized table copied!' : 'Table copied (TSV)!');
+      }
+
+      resizeAll() {
+        this.rawGraph.render();
+        if (!this.el('mod1Section').classList.contains('hidden')) this.mod1Graph.render();
+        if (!this.el('mod2Section').classList.contains('hidden')) this.mod2Graph.render();
+      }
+
+      serialize() {
+        return {
+          datasets: this.datasets, activeIdx: this.activeIdx, plotAll: this.plotAll, mod1: this.mod1, mod2: this.mod2,
+          fits: {
+            raw: this.el('rawFitSelect').value, rawZero: this.el('rawZeroOrigin').checked,
+            mod1: this.el('mod1FitSelect').value, mod1Zero: this.el('mod1ZeroOrigin').checked,
+            mod2: this.el('mod2FitSelect').value, mod2Zero: this.el('mod2ZeroOrigin').checked
+          },
+          model: {
+            yVar: this.el('mYVar').value, xVar: this.el('mXVar').value,
+            slope: this.el('mSlope').value, slopeUnit: this.el('mSlopeUnit').value,
+            intVal: this.el('mInt').value, intUnit: this.el('mIntUnit').value,
+            fivePct: this.el('fivePctCheck').checked
+          }
+        };
+      }
+
+      hydrate(data) {
+        if (!data) return;
+        if (Array.isArray(data.datasets) && data.datasets.length) this.datasets = data.datasets;
+        this.activeIdx = Math.min(data.activeIdx || 0, this.datasets.length - 1);
+        this.plotAll = !!data.plotAll;
+        if (data.mod1) this.mod1 = { x: data.mod1.x || 'orig', y: data.mod1.y || 'orig' };
+        if (data.mod2) this.mod2 = { x: data.mod2.x || 'orig', y: data.mod2.y || 'orig' };
+        if (data.fits) {
+          this.el('rawFitSelect').value = data.fits.raw || 'none'; this.rawGraph.setFitType(data.fits.raw || 'none');
+          this.el('rawZeroOrigin').checked = data.fits.rawZero !== false; this.rawGraph.setZeroOrigin(this.el('rawZeroOrigin').checked);
+          this.el('mod1FitSelect').value = data.fits.mod1 || 'none'; this.mod1Graph.setFitType(data.fits.mod1 || 'none');
+          this.el('mod1ZeroOrigin').checked = data.fits.mod1Zero !== false; this.mod1Graph.setZeroOrigin(this.el('mod1ZeroOrigin').checked);
+          this.el('mod2FitSelect').value = data.fits.mod2 || 'none'; this.mod2Graph.setFitType(data.fits.mod2 || 'none');
+          this.el('mod2ZeroOrigin').checked = data.fits.mod2Zero !== false; this.mod2Graph.setZeroOrigin(this.el('mod2ZeroOrigin').checked);
+        }
+        if (data.model) {
+          this.el('mYVar').value = data.model.yVar || ''; this.el('mXVar').value = data.model.xVar || '';
+          this.el('mSlope').value = data.model.slope || ''; this.el('mSlopeUnit').value = data.model.slopeUnit || '';
+          this.el('mInt').value = data.model.intVal || ''; this.el('mIntUnit').value = data.model.intUnit || '';
+          this.el('fivePctCheck').checked = data.model.fivePct !== false;
+        }
+        this.syncUIFromDataset();
+      }
+
+      reset() {
+        this.datasets = [this.createEmptyDataset('Data Set 1', SERIES_COLORS[0])];
+        this.activeIdx = 0; this.plotAll = false;
+        this.mod1 = { x: 'orig', y: 'orig' }; this.mod2 = { x: 'orig', y: 'orig' };
+        ['raw', 'mod1', 'mod2'].forEach((k) => {
+          this.el(`${k}FitSelect`).value = 'none';
+          this.el(`${k}ZeroOrigin`).checked = true;
+        });
+        [this.rawGraph, this.mod1Graph, this.mod2Graph].forEach((gr) => { gr.setFitType('none'); gr.selRange = null; gr.setZeroOrigin(true); });
+        ['mYVar', 'mXVar', 'mSlope', 'mSlopeUnit', 'mInt', 'mIntUnit'].forEach((id) => { this.el(id).value = ''; });
+        this.el('fivePctCheck').checked = true;
+        this.syncUIFromDataset();
+      }
+    }
+
+    /* ============================================================
+       6. CONCEPTUAL & ANALYTICAL LAB QUESTIONS (15 TOTAL)
+       ============================================================ */
+    const LAB_QUESTIONS = {
+      tab1: [
+        { id: 'rp_q1', title: 'Question 1 — Linear Acceleration to Angular Acceleration', prompt: 'Explain how you used the 1:1 calibrated ruler and stopwatch to determine the falling mass’s linear acceleration (a = 2h/t²) and converted it into the rotor’s angular acceleration (α = a/R). What assumption connects the string’s motion to the rotor’s rim?' },
+        { id: 'rp_q2', title: 'Question 2 — Why String Tension T Is Less Than mg', prompt: 'Compare the inline Force Sensor tension reading (T) while the mass is accelerating downward to the weight of the hanging mass (mg). Draw/describe a free-body diagram of the hanging mass to explain why T < mg.' },
+        { id: 'rp_q3', title: 'Question 3 — Determining Rotational Inertia (I) from Torque vs. α', prompt: 'Using your measured outer radius R and tension T, calculate the torque τ = R·T for several hanging masses and plot τ (vertical) vs. α (horizontal). What physical quantity does the slope represent, and what value of I (with units) did you find?' },
+        { id: 'rp_q4', title: 'Question 4 — Identifying the Shape Factor (c = I / MR²)', prompt: 'Using the stated mass M of your Mystery Object and your ruler-measured radius R, compute the dimensionless ratio c = I / (MR²). Does your value match a solid disk (0.50), solid sphere (0.40), hollow shell (0.67), or thin hoop (1.00)?' },
+        { id: 'rp_q5', title: 'Question 5 — Effect of Mass Distribution', prompt: 'Repeat one trial with Object A (Solid Brass Disk) and Object B (Thin Steel Hoop) using the same hanging mass and drop height. Even though the hoop has LESS total mass than the disk, why does it accelerate more slowly?' }
+      ],
+      tab2: [
+        { id: 'ri_q1', title: 'Question 1 — Linearizing Speed vs. Release Height', prompt: 'From conservation of mechanical energy (Mgh = ½Mv² + ½Iω² with ω = v/R), describe the shape of a raw v vs. h graph. Which axis modification linearized your data?' },
+        { id: 'ri_q2', title: 'Question 2 — Solving for Rotational Inertia (I) from the Slope', prompt: 'Derive the algebraic relationship between the slope of your v² vs. h graph, g = 9.81 m/s², mass M, radius R, and rotational inertia I. Use your experimental slope to calculate I with proper units.' },
+        { id: 'ri_q3', title: 'Question 3 — The Rolling Race (Disk vs. Hoop vs. Sphere)', prompt: 'Without changing the release height h, compare the final rolling speed of the Solid Sphere, Solid Disk, and Thin Hoop. Which reaches the highest speed at the bottom, and why does total mass M cancel out when comparing objects of the same shape?' },
+        { id: 'ri_q4', title: 'Question 4 — Energy Partition (Translational vs. Rotational)', prompt: 'For your chosen Mystery Object, what percentage of the initial gravitational potential energy (Mgh) converts into translational kinetic energy (½Mv²) versus rotational kinetic energy (½Iω²) at the bottom of the incline?' },
+        { id: 'ri_q5', title: 'Question 5 — Role of Static Friction on the Incline', prompt: 'If the incline were completely frictionless so the object slid without rolling, would its speed at the bottom be faster, slower, or the same? Explain how static friction enables rolling without dissipating mechanical energy.' }
+      ],
+      tab3: [
+        { id: 'im_q1', title: 'Question 1 — Physical Meaning of Area Under Torque vs. Time', prompt: 'What physical quantity is represented by the shaded area under the Torque vs. Time graph (∫τ dt)? Show algebraically that its units (N·m·s) are equivalent to the units of angular momentum (kg·m²/s).' },
+        { id: 'im_q2', title: 'Question 2 — Finding Rotational Inertia (I) from ΔL vs. Δω', prompt: 'Vary the thruster setting and pulse duration to collect at least 5 pairs of (Δω, ΔL). Plot Angular Impulse ΔL (vertical) vs. Change in Angular Velocity Δω (horizontal). State your slope and experimental value of I with units.' },
+        { id: 'im_q3', title: 'Question 3 — Pulse Shape Independence', prompt: 'Compare a short, high-thrust pulse to a long, gentle pulse that produces the same total shaded Area (ΔL). How do the final angular speeds (Δω) compare, and why?' },
+        { id: 'im_q4', title: 'Question 4 — Comparing All Three Experimental Methods', prompt: 'Pick one Mystery Object and compare the rotational inertia I you measured in Lab 1 (Torque & α), Lab 2 (Rolling Energy), and Lab 3 (Rotational Impulse). Which lab had the smallest source of human timing/measurement uncertainty?' },
+        { id: 'im_q5', title: 'Question 5 — Rotational vs. Linear Analogy', prompt: 'In linear mechanics, Area under a Force vs. Time graph equals Δp = mΔv. Explain the exact rotational analogy demonstrated in Lab 3, identifying the rotational counterparts of F, J, p, m, and v.' }
+      ]
+    };
+
+    function renderLabQuestions(tabKey, hostId) {
+      const host = document.getElementById(hostId);
+      host.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Conceptual &amp; Analytical Lab Questions</h3>
+            <span class="text-xs text-slate-500">Auto-saved locally &amp; included in PDF report</span>
+          </div>
+          <div class="p-4 sm:p-5 space-y-4">
+            ${LAB_QUESTIONS[tabKey].map((q) => `
+              <div class="space-y-1.5">
+                <label for="ans_${q.id}" class="block text-xs sm:text-sm font-bold text-slate-800">${q.title}</label>
+                <p class="text-xs text-slate-600">${q.prompt}</p>
+                <textarea id="ans_${q.id}" rows="3" class="lab-q-input w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Write your physics explanation and calculations here..."></textarea>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      host.querySelectorAll('.lab-q-input').forEach((ta) => ta.addEventListener('input', saveAllState));
+    }
+
+    function renderBottomBar(tabKey, hostId, labNum) {
+      const host = document.getElementById(hostId);
+      host.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 no-print">
+          <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[220px]">
+            <label for="studentName_${tabKey}" class="text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Student Name:</label>
+            <input id="studentName_${tabKey}" type="text" placeholder="Enter your full name" class="student-name-sync flex-1 min-w-[180px] max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="copyLinBtn_${tabKey}" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">Copy Linearized Table</button>
+            <button type="button" id="exportPdfBtn_${tabKey}" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">Export PDF Report</button>
+          </div>
+        </div>
+      `;
+      const nameInp = document.getElementById(`studentName_${tabKey}`);
+      nameInp.addEventListener('input', (e) => {
+        document.querySelectorAll('.student-name-sync').forEach((o) => { if (o !== e.target) o.value = e.target.value; });
+        saveAllState();
+      });
+      document.getElementById(`copyLinBtn_${tabKey}`).addEventListener('click', () => studios[tabKey].copyTableTSV(true));
+      document.getElementById(`exportPdfBtn_${tabKey}`).addEventListener('click', () => exportLabPDF(tabKey, labNum));
+    }
+
+    /* ============================================================
+       7. TAB 1 SIMULATION: FALLING MASS & ROTARY PULLEY (RIM-WRAP)
+          Exact physics:
+            a = m*g / (m + I / R^2), alpha = a / R, T = m*(g - a)
+          1:1 Calibrated Ruler lets students measure BOTH R and h!
+       ============================================================ */
+    const rpCanvas = document.getElementById('rpCanvas');
+    const rpObjectSel = document.getElementById('rpObjectSelect');
+    const rpMassSlider = document.getElementById('rpMassSlider');
+    const rpHeightSlider = document.getElementById('rpHeightSlider');
+    populateObjectSelect(rpObjectSel);
+
+    const rpState = {
+      objectId: OBJECTS[0].id,
+      hangingMassKg: 0.35,
+      dropHeightM: 0.48,
+      status: 'ready', // 'ready' | 'falling' | 'landed'
+      paused: false,
+      speedMult: 1,
+      dropM: 0,
+      velM: 0,
+      theta: 0,
+      tensionN: 0,
+      impactFlash: 0,
+      swRunning: false,
+      swTime: 0,
+      lastTimes: [],
+      rulerX: 24,
+      rulerBottomY: 360,
+      rulerInit: false,
+      rulerTouched: false,
+      draggingRuler: false,
+      dragOffX: 0,
+      dragOffY: 0
+    };
+
+    function getRpGeometry(w, h) {
+      const isNarrow = w < 540;
+      const benchY = h - 34;
+      const padH = 8;
+      const padTopY = benchY - padH;
+      const pxPerM = Math.min((padTopY - 40) / 0.82, isNarrow ? (w - 40) / 0.88 : (w - 150) / 1.35);
+      const obj = getObject(rpState.objectId);
+      const radPx = obj.R * pxPerM;
+      const rulerW = isNarrow ? 38 : 46;
+      const cx = isNarrow ? Math.max(rulerW + radPx + 18, w * 0.41) : Math.max(170, w * 0.36);
+      const cy = padTopY - 0.62 * pxPerM;
+      const guideR = isNarrow ? 9 : 11;
+      const guideX = isNarrow
+        ? Math.min(w - 34, Math.max(cx + radPx + 58, w * 0.82))
+        : Math.min(w - 92, cx + radPx + Math.max(135, 0.38 * pxPerM));
+      const topStringY = cy - radPx;
+      const mw = isNarrow ? (22 + rpState.hangingMassKg * 16) : (26 + rpState.hangingMassKg * 26);
+      const mh = isNarrow ? (22 + rpState.hangingMassKg * 10) : (26 + rpState.hangingMassKg * 14);
+      const massStartBotY = padTopY - rpState.dropHeightM * pxPerM;
+      const massCurBotY = massStartBotY + rpState.dropM * pxPerM;
+      return { isNarrow, benchY, padH, padTopY, pxPerM, obj, radPx, rulerW, cx, cy, guideX, guideR, topStringY, mw, mh, massStartBotY, massCurBotY };
+    }
+
+    function rpInitRuler(w, h) {
+      if (!rpState.rulerInit) {
+        const g = getRpGeometry(w, h);
+        rpState.rulerX = g.isNarrow ? 6 : 24;
+        rpState.rulerBottomY = g.padTopY;
+        rpState.rulerInit = true;
+      }
+    }
+
+    function rpUpdateStopwatchUI() {
+      document.getElementById('rpStopwatchDisplay').textContent = `${rpState.swTime.toFixed(4)} s`;
+      document.getElementById('rpLastTimes').textContent = rpState.lastTimes.length
+        ? rpState.lastTimes.map((t) => `${t.toFixed(4)}s`).join(' | ') : '—';
+      const btn = document.getElementById('rpSwStartStopBtn');
+      document.getElementById('rpSwBtnLabel').textContent = rpState.swRunning ? 'Stop' : 'Start';
+      btn.className = rpState.swRunning
+        ? 'px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 whitespace-nowrap';
+    }
+
+    function rpUpdateUI() {
+      const obj = getObject(rpState.objectId);
+      rpObjectSel.value = rpState.objectId;
+      rpMassSlider.value = rpState.hangingMassKg.toFixed(2);
+      rpHeightSlider.value = rpState.dropHeightM.toFixed(2);
+      document.getElementById('rpMassVal').textContent = `${rpState.hangingMassKg.toFixed(2)} kg`;
+      document.getElementById('rpTensionReadout').textContent = `${rpState.tensionN.toFixed(3)} N`;
+      document.getElementById('rpObjMassReadout').textContent = `${obj.M.toFixed(2)} kg (measure R)`;
+
+      document.querySelectorAll('.rp-speed-btn').forEach((btn) => {
+        const active = Math.abs(parseFloat(btn.dataset.speed) - rpState.speedMult) < 1e-4;
+        btn.className = active
+          ? 'rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+          : 'rp-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition';
+      });
+      const sb = document.getElementById('rpSlowBadge');
+      sb.classList.toggle('hidden', rpState.speedMult >= 1);
+      sb.textContent = `${rpState.speedMult}× Slow-Mo (True Sim Time)`;
+
+      const pBtn = document.getElementById('rpPauseBtn');
+      pBtn.textContent = rpState.paused ? 'Resume' : 'Pause';
+      pBtn.className = rpState.paused
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500 text-white transition whitespace-nowrap'
+        : 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition whitespace-nowrap';
+
+      const st = document.getElementById('rpStatusBadge');
+      if (rpState.status === 'falling') {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Accelerating — Read T &amp; Time Drop';
+      } else if (rpState.status === 'landed') {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500"></span>Hit Landing Pad';
+      } else {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Held at Rest — Ready';
+      }
+    }
+
+    function rpReset() {
+      rpState.status = 'ready';
+      rpState.paused = false;
+      rpState.dropM = 0;
+      rpState.velM = 0;
+      rpState.theta = 0;
+      rpState.impactFlash = 0;
+      // Static tension while rotor is held locked at rest = m * g
+      rpState.tensionN = rpState.hangingMassKg * G;
+      rpUpdateUI();
+    }
+
+    function rpRelease() {
+      if (rpState.status === 'falling') return;
+      rpReset();
+      const obj = getObject(rpState.objectId);
+      const I = getInertia(obj);
+      const a = (rpState.hangingMassKg * G) / (rpState.hangingMassKg + I / (obj.R * obj.R));
+      rpState.tensionN = rpState.hangingMassKg * (G - a);
+      rpState.status = 'falling';
+      rpUpdateUI();
+    }
+
+    function rpToggleStopwatch() {
+      if (rpState.swRunning) {
+        rpState.swRunning = false;
+        if (rpState.swTime > 0.001) {
+          rpState.lastTimes.unshift(rpState.swTime);
+          if (rpState.lastTimes.length > 3) rpState.lastTimes.pop();
+        }
+      } else { rpState.swRunning = true; }
+      rpUpdateStopwatchUI();
+    }
+
+    rpObjectSel.addEventListener('change', (e) => { rpState.objectId = e.target.value; rpReset(); saveAllState(); });
+    rpMassSlider.addEventListener('input', (e) => { rpState.hangingMassKg = parseFloat(e.target.value); rpReset(); saveAllState(); });
+    rpHeightSlider.addEventListener('input', (e) => { rpState.dropHeightM = parseFloat(e.target.value); rpReset(); saveAllState(); });
+    document.getElementById('rpReleaseBtn').addEventListener('click', (e) => { e.currentTarget.blur(); rpRelease(); });
+    document.getElementById('rpResetBtn').addEventListener('click', (e) => { e.currentTarget.blur(); rpReset(); });
+    document.getElementById('rpPauseBtn').addEventListener('click', (e) => { e.currentTarget.blur(); rpState.paused = !rpState.paused; rpUpdateUI(); });
+    document.getElementById('rpSwStartStopBtn').addEventListener('click', (e) => { e.currentTarget.blur(); rpToggleStopwatch(); });
+    document.getElementById('rpSwResetBtn').addEventListener('click', (e) => { e.currentTarget.blur(); rpState.swRunning = false; rpState.swTime = 0; rpUpdateStopwatchUI(); });
+    document.querySelectorAll('.rp-speed-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => { e.currentTarget.blur(); rpState.speedMult = parseFloat(btn.dataset.speed) || 1; rpUpdateUI(); saveAllState(); });
+    });
+
+    function rpHitTestRuler(mx, my, w, h) {
+      const g = getRpGeometry(w, h);
+      const rH = 0.80 * g.pxPerM;
+      const rTop = rpState.rulerBottomY - rH;
+      return mx >= rpState.rulerX && mx <= rpState.rulerX + g.rulerW && my >= rTop && my <= rpState.rulerBottomY;
+    }
+
+    rpCanvas.addEventListener('pointerdown', (e) => {
+      const r = rpCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (rpHitTestRuler(mx, my, r.width, r.height)) {
+        rpState.draggingRuler = true; rpState.rulerTouched = true;
+        rpState.dragOffX = mx - rpState.rulerX; rpState.dragOffY = my - rpState.rulerBottomY;
+        rpCanvas.style.cursor = 'grabbing'; rpCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+    rpCanvas.addEventListener('pointermove', (e) => {
+      const r = rpCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (rpState.draggingRuler) {
+        const g = getRpGeometry(r.width, r.height);
+        rpState.rulerX = Math.max(4, Math.min(r.width - g.rulerW - 4, mx - rpState.dragOffX));
+        rpState.rulerBottomY = Math.max(100, Math.min(r.height - 6, my - rpState.dragOffY));
+        return;
+      }
+      rpCanvas.style.cursor = rpHitTestRuler(mx, my, r.width, r.height) ? 'grab' : 'default';
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => rpCanvas.addEventListener(ev, () => {
+      if (rpState.draggingRuler) { rpState.draggingRuler = false; rpCanvas.style.cursor = 'grab'; saveAllState(); }
+    }));
+
+    function stepRotaryPulley(dt) {
+      if (rpState.impactFlash > 0) rpState.impactFlash = Math.max(0, rpState.impactFlash - dt * 2.2);
+      if (rpState.paused) return;
+      const simDt = dt * rpState.speedMult;
+      if (rpState.swRunning) { rpState.swTime += simDt; rpUpdateStopwatchUI(); }
+
+      if (rpState.status === 'falling') {
+        const obj = getObject(rpState.objectId);
+        const I = getInertia(obj);
+        const a = (rpState.hangingMassKg * G) / (rpState.hangingMassKg + I / (obj.R * obj.R));
+        rpState.tensionN = rpState.hangingMassKg * (G - a);
+        const nextDrop = rpState.dropM + rpState.velM * simDt + 0.5 * a * simDt * simDt;
+        if (nextDrop >= rpState.dropHeightM) {
+          rpState.dropM = rpState.dropHeightM;
+          rpState.theta = rpState.dropM / obj.R;
+          rpState.velM = 0;
+          rpState.tensionN = 0;
+          rpState.status = 'landed';
+          rpState.impactFlash = 1.0;
+          rpUpdateUI();
+        } else {
+          rpState.velM += a * simDt;
+          rpState.dropM = nextDrop;
+          rpState.theta = rpState.dropM / obj.R;
+        }
+      }
+    }
+
+    function drawRotaryPulley() {
+      const { ctx, w, h } = sizeCanvasHiDPI(rpCanvas);
+      const g = getRpGeometry(w, h);
+      rpInitRuler(w, h);
+      drawClassroomBackdrop(ctx, w, h, g.benchY);
+
+      ctx.save();
+      // Rotor support stand
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(g.cx - 8, g.cy, 16, g.benchY - g.cy);
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(g.cx - (g.isNarrow ? 36 : 54), g.benchY - 11, g.isNarrow ? 72 : 108, 11, 3); ctx.fill();
+
+      // Guide pulley post
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(g.guideX - 4, g.topStringY + g.guideR, 8, g.benchY - (g.topStringY + g.guideR));
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(g.guideX - 22, g.benchY - 11, 44, 11, 3); ctx.fill();
+
+      // Landing pad under hanging mass (h = 0)
+      const massAxisX = g.guideX + g.guideR;
+      const padW = g.isNarrow ? 50 : 74;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(massAxisX - padW / 2, g.padTopY, padW, g.padH, 3); ctx.fill();
+      ctx.strokeStyle = rpState.status === 'landed' ? '#38bdf8' : '#64748b';
+      ctx.lineWidth = 1.5; ctx.stroke();
+
+      if (rpState.impactFlash > 0) {
+        const rr = 12 + (1 - rpState.impactFlash) * 34;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${rpState.impactFlash.toFixed(2)})`;
+        ctx.lineWidth = 3 * rpState.impactFlash;
+        ctx.beginPath(); ctx.ellipse(massAxisX, g.padTopY + 1, rr, rr * 0.25, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Dashed ruler guides for R (Rim & Center) and h (Start h & Pad Top)
+      const guideLeftX = g.isNarrow ? Math.max(g.rulerW + 8, g.cx - g.radPx - 14) : (g.cx - g.radPx - 36);
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(guideLeftX, g.cy); ctx.lineTo(g.cx + g.radPx + 10, g.cy);
+      ctx.moveTo(guideLeftX, g.topStringY); ctx.lineTo(g.cx, g.topStringY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(225, 29, 72, 0.50)';
+      ctx.beginPath();
+      ctx.moveTo(massAxisX - (g.isNarrow ? 44 : 58), g.massStartBotY);
+      ctx.lineTo(Math.min(w - 6, massAxisX + (g.isNarrow ? 18 : 34)), g.massStartBotY);
+      ctx.moveTo(massAxisX - (g.isNarrow ? 44 : 58), g.padTopY);
+      ctx.lineTo(massAxisX - padW / 2, g.padTopY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#1e40af'; ctx.font = 'bold 9px Inter, sans-serif';
+      if (g.isNarrow) {
+        ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('Rim', guideLeftX, g.topStringY - 3);
+        ctx.fillText('Center', guideLeftX, g.cy - 3);
+      } else {
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText('Rim', guideLeftX - 2, g.topStringY);
+        ctx.fillText('Center', guideLeftX - 2, g.cy);
+      }
+      ctx.fillStyle = '#be123c';
+      if (g.isNarrow) {
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('Start h', massAxisX - g.mw / 2 - 4, g.massStartBotY - 3);
+      } else {
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('Start h', massAxisX + 36, g.massStartBotY);
+      }
+
+      // Rotating Mystery Object
+      drawMysteryRotor(ctx, g.cx, g.cy, g.radPx, rpState.theta, g.obj);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(g.cx - 4.5, g.cy); ctx.lineTo(g.cx + 4.5, g.cy);
+      ctx.moveTo(g.cx, g.cy - 4.5); ctx.lineTo(g.cx, g.cy + 4.5);
+      ctx.stroke();
+
+      // String & Inline Force Sensor
+      const sensorW = g.isNarrow ? 58 : 76, sensorH = g.isNarrow ? 22 : 26;
+      const sensorMidX = g.isNarrow
+        ? Math.min(g.guideX - sensorW / 2 - 8, Math.max(g.cx + sensorW / 2 + 10, (g.cx + g.guideX) * 0.56))
+        : (g.cx + g.guideX) * 0.54;
+      const massTopY = g.massCurBotY - g.mh;
+
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(g.cx, g.topStringY); ctx.lineTo(sensorMidX - sensorW / 2, g.topStringY);
+      ctx.moveTo(sensorMidX + sensorW / 2, g.topStringY); ctx.lineTo(g.guideX, g.topStringY);
+      ctx.moveTo(massAxisX, g.topStringY + g.guideR); ctx.lineTo(massAxisX, massTopY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a'; ctx.beginPath();
+      ctx.roundRect(sensorMidX - sensorW / 2, g.topStringY - sensorH / 2, sensorW, sensorH, 5); ctx.fill();
+      ctx.fillStyle = '#bbf7d0';
+      ctx.fillRect(sensorMidX - sensorW / 2 + 4, g.topStringY - sensorH / 2 + 3.5, sensorW - 8, sensorH - 7);
+      ctx.fillStyle = '#064e3b'; ctx.font = g.isNarrow ? 'bold 9.5px monospace' : 'bold 10px monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`${rpState.tensionN.toFixed(2)}N`, sensorMidX, g.topStringY + 0.5);
+      ctx.fillStyle = '#0f243e'; ctx.font = g.isNarrow ? 'bold 8.5px Inter, sans-serif' : 'bold 9.5px Inter, sans-serif';
+      ctx.fillText(g.isNarrow ? 'Force Sensor' : 'Inline Force Sensor', sensorMidX, g.topStringY - (g.isNarrow ? 17 : 20));
+
+      // Guide pulley wheel
+      ctx.save(); ctx.translate(g.guideX, g.topStringY + g.guideR); ctx.rotate(rpState.dropM / 0.02);
+      ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, g.guideR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-g.guideR + 3, 0); ctx.lineTo(g.guideR - 3, 0); ctx.stroke();
+      ctx.restore();
+
+      // Hanging mass
+      const mx = massAxisX - g.mw / 2;
+      const mGrad = ctx.createLinearGradient(mx, massTopY, mx + g.mw, massTopY);
+      mGrad.addColorStop(0, '#b45309'); mGrad.addColorStop(0.35, '#fbbf24'); mGrad.addColorStop(1, '#78350f');
+      ctx.fillStyle = mGrad; ctx.beginPath(); ctx.roundRect(mx, massTopY, g.mw, g.mh, 4); ctx.fill();
+      ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = g.isNarrow ? 'bold 8.5px monospace' : 'bold 10px monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`${rpState.hangingMassKg.toFixed(2)}kg`, massAxisX, massTopY + g.mh / 2);
+
+      // Left-parked 1:1 Calibrated Draggable Vertical Ruler (0–80 cm, dual-edge ticks)
+      const rH = 0.80 * g.pxPerM, rW = g.rulerW;
+      const rX = Math.max(4, Math.min(w - rW - 4, rpState.rulerX));
+      const rTop = rpState.rulerBottomY - rH;
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.92)'; ctx.fillRect(rX, rTop, rW, rH);
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2; ctx.strokeRect(rX, rTop, rW, rH);
+
+      ctx.strokeStyle = '#78350f'; ctx.fillStyle = '#78350f';
+      ctx.font = g.isNarrow ? 'bold 8px monospace' : 'bold 8.5px monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const labelStep = g.pxPerM < 160 ? 20 : 10;
+      for (let cm = 0; cm <= 80; cm++) {
+        const y = rpState.rulerBottomY - (cm / 100) * g.pxPerM;
+        const is10 = cm % 10 === 0, is5 = cm % 5 === 0;
+        const tw = is10 ? (g.isNarrow ? 9 : 11) : (is5 ? 6.5 : 3.5);
+        ctx.lineWidth = is10 ? 1.2 : 0.7;
+        ctx.beginPath();
+        ctx.moveTo(rX, y); ctx.lineTo(rX + tw, y);
+        ctx.moveTo(rX + rW, y); ctx.lineTo(rX + rW - tw, y);
+        ctx.stroke();
+        if (cm % labelStep === 0) ctx.fillText(String(cm), rX + rW / 2, y);
+      }
+      ctx.fillStyle = 'rgba(180, 83, 9, 0.35)';
+      ctx.fillRect(rX + 7, rTop + 3, rW - 14, 3);
+      ctx.fillRect(rX + 7, rTop + rH - 6, rW - 14, 3);
+      if (!rpState.rulerTouched) {
+        if (g.isNarrow) drawDragRulerBadge(ctx, rX, Math.max(6, rTop - 28), 'down');
+        else drawDragRulerBadge(ctx, rX + rW + 8, rTop + 26, 'left');
+      }
+      ctx.restore();
+    }
+
+    /* ============================================================
+       8. TAB 2 SIMULATION: ROLLING DOWN AN INCLINE
+       ============================================================ */
+    const riCanvas = document.getElementById('riCanvas');
+    const riObjectSel = document.getElementById('riObjectSelect');
+    const riHeightSlider = document.getElementById('riHeightSlider');
+    populateObjectSelect(riObjectSel);
+
+    const RI_SLOPE_RAD = (30 * Math.PI) / 180;
+    const RI_LEAD_M = 0.65; // Generous empty flat run-up space between incline foot and START (0.00 m)
+    const RI_TIMED_M = 1.00;
+    const RI_END_M = 1.20;
+
+    const riState = {
+      objectId: OBJECTS[0].id,
+      heightM: 0.38,
+      viewMode: 'auto', // 'auto' | 'zoom' | 'full'
+      camT: 0,          // Smooth camera zoom factor: 0 = Incline Height Zoom, 1 = Full Track
+      status: 'ready',  // 'ready' | 'ramp' | 'flat' | 'stopped'
+      paused: false,
+      speedMult: 1,
+      sRamp: 0,
+      xFlat: -RI_LEAD_M,
+      v: 0,
+      rotAngle: 0,
+      swRunning: false,
+      swTime: 0,
+      lastTimes: [],
+      // World-anchored ruler coordinates (meters relative to ramp foot and benchY) so it scales smoothly during zoom
+      rulerWorldX: -1.55,
+      rulerWorldBotY: 0.16,
+      rulerInit: false,
+      rulerTouched: false,
+      draggingRuler: false,
+      dragOffX: 0,
+      dragOffY: 0
+    };
+
+    function riGetTargetCamT() {
+      if (riState.viewMode === 'zoom') return 0;
+      if (riState.viewMode === 'full') return 1;
+      // Auto Zoom: zoomed in on incline while ready to measure h; smoothly zooms out once released
+      return riState.status === 'ready' ? 0 : 1;
+    }
+
+    function getRiGeometry(w, h) {
+      const isNarrow = w < 540;
+      const benchY = h - (isNarrow ? 60 : 72);
+      const maxRampH = 0.70;
+      const maxRampHoriz = maxRampH / Math.tan(RI_SLOPE_RAD);
+      const obj = getObject(riState.objectId);
+      const rulerW = isNarrow ? 36 : 44;
+
+      // Framing 0: Zoomed in on the incline + draggable vertical ruler (camT = 0)
+      const worldLeft0 = -maxRampHoriz - (isNarrow ? 0.36 : 0.44);
+      const worldRight0 = isNarrow ? 0.28 : 0.45;
+      const span0 = worldRight0 - worldLeft0;
+      const pxPerM_0 = Math.min((benchY - 46) / 0.86, (w - 20) / span0);
+      const padL0 = Math.max(10, (w - span0 * pxPerM_0) / 2);
+      const rampFootX_0 = padL0 + (-worldLeft0) * pxPerM_0;
+
+      // Framing 1: Zoomed out to frame the incline, generous 0.65 m empty run-up space, and 1.00 m timed zone (camT = 1)
+      const worldLeft1 = -maxRampHoriz - (isNarrow ? 0.14 : 0.22);
+      const worldRight1 = RI_LEAD_M + RI_END_M + 0.22;
+      const span1 = worldRight1 - worldLeft1;
+      const pxPerM_1 = Math.min((benchY - 58) / 0.84, (w - 20) / span1);
+      const padL1 = Math.max(10, (w - span1 * pxPerM_1) / 2);
+      const rampFootX_1 = padL1 + (-worldLeft1) * pxPerM_1;
+
+      // Smoothly interpolate scale and horizontal camera origin
+      const t = riState.camT;
+      const pxPerM = pxPerM_0 + (pxPerM_1 - pxPerM_0) * t;
+      const rampFootX = rampFootX_0 + (rampFootX_1 - rampFootX_0) * t;
+      const startGateX = rampFootX + RI_LEAD_M * pxPerM;
+      const stopGateX = startGateX + RI_TIMED_M * pxPerM;
+      const endX = startGateX + RI_END_M * pxPerM;
+      const radPx = Math.max(11, obj.R * pxPerM);
+
+      return { isNarrow, camT: t, benchY, pxPerM, rampFootX, startGateX, stopGateX, endX, radPx, maxRampHoriz, rulerW };
+    }
+
+    function riInitRuler(w, h) {
+      if (!riState.rulerInit) {
+        const g = getRiGeometry(w, h);
+        const obj = getObject(riState.objectId);
+        riState.rulerWorldX = -g.maxRampHoriz - (g.isNarrow ? 0.30 : 0.36);
+        riState.rulerWorldBotY = obj.R;
+        riState.rulerInit = true;
+      }
+    }
+
+    function riGetRulerScreenRect(g, w) {
+      const rH = 0.80 * g.pxPerM;
+      const rW = g.rulerW;
+      const rawX = g.rampFootX + riState.rulerWorldX * g.pxPerM;
+      const rX = Math.max(4, Math.min(w - rW - 4, rawX));
+      const rBot = g.benchY - riState.rulerWorldBotY * g.pxPerM;
+      const rTop = rBot - rH;
+      return { rX, rTop, rBot, rW, rH };
+    }
+
+    function riUpdateStopwatchUI() {
+      document.getElementById('riStopwatchDisplay').textContent = `${riState.swTime.toFixed(4)} s`;
+      document.getElementById('riLastTimes').textContent = riState.lastTimes.length
+        ? riState.lastTimes.map((t) => `${t.toFixed(4)} s`).join('  |  ') : '—';
+      const btn = document.getElementById('riSwStartStopBtn');
+      document.getElementById('riSwBtnLabel').textContent = riState.swRunning ? 'Stop' : 'Start';
+      btn.className = riState.swRunning
+        ? 'px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1 whitespace-nowrap';
+    }
+
+    function riUpdateUI() {
+      const obj = getObject(riState.objectId);
+      riObjectSel.value = riState.objectId;
+      riHeightSlider.value = riState.heightM.toFixed(2);
+      document.getElementById('riObjSpecReadout').textContent = `M = ${obj.M.toFixed(2)} kg, R = ${obj.R.toFixed(3)} m`;
+
+      document.querySelectorAll('.ri-speed-btn').forEach((btn) => {
+        const active = Math.abs(parseFloat(btn.dataset.speed) - riState.speedMult) < 1e-4;
+        btn.className = active
+          ? 'ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+          : 'ri-speed-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition';
+      });
+      const sb = document.getElementById('riSlowBadge');
+      sb.classList.toggle('hidden', riState.speedMult >= 1);
+      sb.textContent = `${riState.speedMult}× Slow-Mo (True Sim Time)`;
+
+      const pBtn = document.getElementById('riPauseBtn');
+      pBtn.textContent = riState.paused ? 'Resume' : 'Pause';
+      pBtn.className = riState.paused
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500 text-white transition whitespace-nowrap'
+        : 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition whitespace-nowrap';
+
+      const activeViewCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white transition whitespace-nowrap';
+      const idleViewCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:bg-white/10 transition whitespace-nowrap';
+      document.getElementById('riViewAutoBtn').className = riState.viewMode === 'auto' ? activeViewCls : idleViewCls;
+      document.getElementById('riViewZoomBtn').className = riState.viewMode === 'zoom' ? activeViewCls : idleViewCls;
+      document.getElementById('riViewFullBtn').className = riState.viewMode === 'full' ? activeViewCls : idleViewCls;
+
+      const st = document.getElementById('riStatusBadge');
+      if (riState.status === 'ramp') {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Rolling Down Incline';
+      } else if (riState.status === 'flat') {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500"></span>Constant Speed on Flat Track';
+      } else if (riState.status === 'stopped') {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span>Reached End Bumper';
+      } else {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Held on Incline — Ready';
+      }
+    }
+
+    function riReset() {
+      riState.status = 'ready';
+      riState.paused = false;
+      riState.sRamp = 0;
+      riState.xFlat = -RI_LEAD_M;
+      riState.v = 0;
+      riState.rotAngle = 0;
+      riUpdateUI();
+    }
+
+    function riRelease() {
+      if (riState.status === 'ramp' || riState.status === 'flat') return;
+      riReset();
+      riState.status = 'ramp';
+      riUpdateUI();
+    }
+
+    function riToggleStopwatch() {
+      if (riState.swRunning) {
+        riState.swRunning = false;
+        if (riState.swTime > 0.001) {
+          riState.lastTimes.unshift(riState.swTime);
+          if (riState.lastTimes.length > 3) riState.lastTimes.pop();
+        }
+      } else { riState.swRunning = true; }
+      riUpdateStopwatchUI();
+    }
+
+    riObjectSel.addEventListener('change', (e) => { riState.objectId = e.target.value; riReset(); saveAllState(); });
+    riHeightSlider.addEventListener('input', (e) => { riState.heightM = parseFloat(e.target.value); riReset(); saveAllState(); });
+    document.getElementById('riReleaseBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riRelease(); });
+    document.getElementById('riResetBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riReset(); });
+    document.getElementById('riPauseBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riState.paused = !riState.paused; riUpdateUI(); });
+    document.getElementById('riSwStartStopBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riToggleStopwatch(); });
+    document.getElementById('riSwResetBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riState.swRunning = false; riState.swTime = 0; riUpdateStopwatchUI(); });
+    document.querySelectorAll('.ri-speed-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => { e.currentTarget.blur(); riState.speedMult = parseFloat(btn.dataset.speed) || 1; riUpdateUI(); saveAllState(); });
+    });
+    document.getElementById('riViewAutoBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riState.viewMode = 'auto'; riUpdateUI(); saveAllState(); });
+    document.getElementById('riViewFullBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riState.viewMode = 'full'; riUpdateUI(); saveAllState(); });
+    document.getElementById('riViewZoomBtn').addEventListener('click', (e) => { e.currentTarget.blur(); riState.viewMode = 'zoom'; riUpdateUI(); saveAllState(); });
+
+    // Focus-safe Spacebar stopwatch shortcut for Labs 1 & 2
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space') return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (activeTabId === 'tab1') { e.preventDefault(); rpToggleStopwatch(); }
+      else if (activeTabId === 'tab2') { e.preventDefault(); riToggleStopwatch(); }
+    });
+
+    function riHitTestRuler(mx, my, w, h) {
+      const g = getRiGeometry(w, h);
+      const rr = riGetRulerScreenRect(g, w);
+      return mx >= rr.rX && mx <= rr.rX + rr.rW && my >= rr.rTop && my <= rr.rBot;
+    }
+
+    riCanvas.addEventListener('pointerdown', (e) => {
+      const r = riCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (riHitTestRuler(mx, my, r.width, r.height)) {
+        const g = getRiGeometry(r.width, r.height);
+        const rr = riGetRulerScreenRect(g, r.width);
+        riState.draggingRuler = true;
+        riState.rulerTouched = true;
+        riState.dragOffX = mx - rr.rX;
+        riState.dragOffY = my - rr.rBot;
+        riCanvas.style.cursor = 'grabbing';
+        riCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+    riCanvas.addEventListener('pointermove', (e) => {
+      const r = riCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (riState.draggingRuler) {
+        const g = getRiGeometry(r.width, r.height);
+        const newRX = Math.max(4, Math.min(r.width - g.rulerW - 4, mx - riState.dragOffX));
+        const newRBot = Math.max(80, Math.min(r.height - 6, my - riState.dragOffY));
+        riState.rulerWorldX = (newRX - g.rampFootX) / g.pxPerM;
+        riState.rulerWorldBotY = (g.benchY - newRBot) / g.pxPerM;
+        return;
+      }
+      riCanvas.style.cursor = riHitTestRuler(mx, my, r.width, r.height) ? 'grab' : 'default';
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => riCanvas.addEventListener(ev, () => {
+      if (riState.draggingRuler) { riState.draggingRuler = false; riCanvas.style.cursor = 'grab'; saveAllState(); }
+    }));
+
+    function stepRollingIncline(dt) {
+      // Smooth real-time camera transition (independent of Slow-Mo and Pause) so view finishes zooming out before START gate
+      const targetCamT = riGetTargetCamT();
+      const camDiff = targetCamT - riState.camT;
+      if (Math.abs(camDiff) < 0.002) {
+        riState.camT = targetCamT;
+      } else {
+        riState.camT += camDiff * Math.min(1, dt * 8.5);
+      }
+
+      if (riState.paused) return;
+      const simDt = dt * riState.speedMult;
+      if (riState.swRunning) { riState.swTime += simDt; riUpdateStopwatchUI(); }
+
+      const obj = getObject(riState.objectId);
+      if (riState.status === 'ramp') {
+        const aRamp = (G * Math.sin(RI_SLOPE_RAD)) / (1 + obj.c);
+        const totalS = riState.heightM / Math.sin(RI_SLOPE_RAD);
+        const nextS = riState.sRamp + riState.v * simDt + 0.5 * aRamp * simDt * simDt;
+        if (nextS >= totalS) {
+          const vBot = Math.sqrt((2 * G * riState.heightM) / (1 + obj.c));
+          const remS = totalS - riState.sRamp;
+          const tToBot = aRamp > 1e-6 ? (vBot - riState.v) / aRamp : 0;
+          const extraDt = Math.max(0, simDt - tToBot);
+          riState.sRamp = totalS;
+          riState.v = vBot;
+          riState.xFlat = -RI_LEAD_M + vBot * extraDt;
+          riState.rotAngle += (remS + vBot * extraDt) / obj.R;
+          riState.status = 'flat';
+          riUpdateUI();
+        } else {
+          riState.v += aRamp * simDt;
+          riState.rotAngle += (nextS - riState.sRamp) / obj.R;
+          riState.sRamp = nextS;
+        }
+      } else if (riState.status === 'flat') {
+        const dx = riState.v * simDt;
+        riState.xFlat += dx;
+        riState.rotAngle += dx / obj.R;
+        if (riState.xFlat >= RI_END_M) {
+          riState.xFlat = RI_END_M;
+          riState.v = 0;
+          riState.status = 'stopped';
+          riUpdateUI();
+        }
+      }
+    }
+
+    function drawRollingIncline() {
+      const { ctx, w, h } = sizeCanvasHiDPI(riCanvas);
+      const g = getRiGeometry(w, h);
+      riInitRuler(w, h);
+      drawClassroomBackdrop(ctx, w, h, g.benchY);
+
+      ctx.save();
+      const obj = getObject(riState.objectId);
+      const rampTopX = g.rampFootX - g.maxRampHoriz * g.pxPerM;
+      const rampTopY = g.benchY - 0.70 * g.pxPerM;
+
+      // Incline wedge
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(rampTopX, rampTopY); ctx.lineTo(g.rampFootX, g.benchY); ctx.lineTo(rampTopX, g.benchY); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Flat horizontal track (includes generous 0.65 m empty run-up space + 1.00 m timed zone)
+      const trackEnd = Math.max(w, g.endX + g.radPx + 14);
+      ctx.fillStyle = '#334155'; ctx.fillRect(g.rampFootX, g.benchY, Math.max(20, trackEnd - g.rampFootX), 11);
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(g.rampFootX, g.benchY, Math.max(20, trackEnd - g.rampFootX), 3);
+
+      // Subtle dashed transition marker at foot of incline separating incline from empty run-up space
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(g.rampFootX, g.benchY - 42);
+      ctx.lineTo(g.rampFootX, g.benchY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // End bumper & 1.00 m timed zone (smoothly glide into view as camera zooms out)
+      if (g.startGateX < w + 80) {
+        const gateAlpha = Math.max(0.25, Math.min(1, g.camT * 1.4));
+        ctx.save();
+        ctx.globalAlpha = gateAlpha;
+
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(g.endX + g.radPx, g.benchY - 24, 7, 24);
+
+        const gateTopY = 34;
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+        ctx.fillRect(g.startGateX, gateTopY, g.stopGateX - g.startGateX, g.benchY - gateTopY);
+
+        // Subtle label for empty run-up zone between incline foot and START gate
+        const runUpMidX = (g.rampFootX + g.startGateX) / 2;
+        if (g.startGateX - g.rampFootX > 52) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = g.isNarrow ? '600 8.5px Inter, sans-serif' : '600 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(g.isNarrow ? 'Run-Up' : 'Flat Run-Up (Constant Speed)', runUpMidX, g.benchY + 18);
+        }
+
+        const passedStart = riState.status !== 'ready' && riState.status !== 'ramp' && riState.xFlat >= 0;
+        const passedStop = riState.status !== 'ready' && riState.status !== 'ramp' && riState.xFlat >= RI_TIMED_M;
+        const badgeW = g.isNarrow ? 50 : 84;
+
+        ctx.strokeStyle = passedStart ? '#10b981' : '#2563eb'; ctx.lineWidth = passedStart ? 2.8 : 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(g.startGateX, gateTopY + 10); ctx.lineTo(g.startGateX, g.benchY); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = passedStart ? '#059669' : '#1d4ed8';
+        ctx.beginPath(); ctx.roundRect(g.startGateX - badgeW / 2, 16, badgeW, 18, 5); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(g.isNarrow ? '0.00 m' : 'START (0.00m)', g.startGateX, 25);
+
+        ctx.strokeStyle = passedStop ? '#e11d48' : '#d97706'; ctx.lineWidth = passedStop ? 2.8 : 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(g.stopGateX, gateTopY + 10); ctx.lineTo(g.stopGateX, g.benchY); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = passedStop ? '#be123c' : '#b45309';
+        ctx.beginPath(); ctx.roundRect(g.stopGateX - badgeW / 2, 16, badgeW, 18, 5); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(g.isNarrow ? '1.00 m' : 'STOP (1.00m)', g.stopGateX, 25);
+
+        // Prominent 1.00 m dimension bracket below timed zone
+        const dimY = g.benchY + 24;
+        ctx.strokeStyle = '#0f243e'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(g.startGateX, dimY); ctx.lineTo(g.stopGateX, dimY);
+        ctx.moveTo(g.startGateX, dimY - 5); ctx.lineTo(g.startGateX, dimY + 5);
+        ctx.moveTo(g.stopGateX, dimY - 5); ctx.lineTo(g.stopGateX, dimY + 5);
+        ctx.stroke();
+        ctx.fillStyle = '#0f243e'; ctx.font = g.isNarrow ? 'bold 10px Inter, sans-serif' : 'bold 11.5px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('d = 1.00 m', (g.startGateX + g.stopGateX) / 2, dimY + 5);
+
+        ctx.restore();
+      }
+
+      // Height measurement CoM guide lines (crisp while zoomed in on incline, softer when zoomed out)
+      const flatComY = g.benchY - g.radPx;
+      const startComY = flatComY - riState.heightM * g.pxPerM;
+      const totalRampS = riState.heightM / Math.sin(RI_SLOPE_RAD);
+      const lineLeft = Math.max(g.rulerW + 8, rampTopX - 10);
+      const lineRight = g.camT < 0.4 ? Math.min(w - 14, g.rampFootX + 26) : (g.rampFootX + 10);
+
+      ctx.save();
+      ctx.globalAlpha = 1 - g.camT * 0.45;
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.60)'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(lineLeft, startComY); ctx.lineTo(lineRight, startComY);
+      ctx.moveTo(lineLeft, flatComY); ctx.lineTo(lineRight, flatComY);
+      ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.fillStyle = '#1e40af'; ctx.font = g.isNarrow ? 'bold 9px Inter, sans-serif' : 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText((g.camT < 0.5 || !g.isNarrow) ? 'Release CoM' : 'h', lineLeft + 2, startComY - 3);
+      ctx.fillText((g.camT < 0.5 || !g.isNarrow) ? 'Flat Track CoM (h = 0)' : 'h=0', lineLeft + 2, flatComY - 3);
+      ctx.restore();
+
+      // Rolling Mystery Object
+      let objX, objY;
+      if (riState.status === 'ready' || riState.status === 'ramp') {
+        const remS = Math.max(0, totalRampS - riState.sRamp);
+        const contactX = g.rampFootX - remS * Math.cos(RI_SLOPE_RAD) * g.pxPerM;
+        const contactY = g.benchY - remS * Math.sin(RI_SLOPE_RAD) * g.pxPerM;
+        objX = contactX + g.radPx * Math.sin(RI_SLOPE_RAD);
+        objY = contactY - g.radPx * Math.cos(RI_SLOPE_RAD);
+      } else {
+        objX = g.startGateX + riState.xFlat * g.pxPerM;
+        objY = flatComY;
+      }
+      if (objX - g.radPx < w + 20) {
+        drawMysteryRotor(ctx, objX, objY, g.radPx, riState.rotAngle, obj);
+        // Bright center-of-mass sighting crosshair for pinpoint START/STOP timing
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(objX - 4.5, objY); ctx.lineTo(objX + 4.5, objY);
+        ctx.moveTo(objX, objY - 4.5); ctx.lineTo(objX, objY + 4.5);
+        ctx.stroke();
+      }
+
+      // World-anchored Calibrated Draggable Vertical Ruler (0–80 cm, gently dims while rolling)
+      const rr = riGetRulerScreenRect(g, w);
+      const isRolling = riState.status === 'ramp' || riState.status === 'flat';
+      ctx.save();
+      ctx.globalAlpha = (isRolling && !riState.draggingRuler) ? 0.30 : 0.94;
+      ctx.fillStyle = '#fef9c3'; ctx.fillRect(rr.rX, rr.rTop, rr.rW, rr.rH);
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2; ctx.strokeRect(rr.rX, rr.rTop, rr.rW, rr.rH);
+      ctx.strokeStyle = '#78350f'; ctx.fillStyle = '#78350f';
+      ctx.font = g.isNarrow ? 'bold 8px monospace' : 'bold 8.5px monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+
+      const labelStep = g.pxPerM < 130 ? 20 : 10;
+      const tickStep = g.pxPerM < 110 ? 2 : 1;
+      for (let cm = 0; cm <= 80; cm += tickStep) {
+        const y = rr.rBot - (cm / 100) * g.pxPerM;
+        const is10 = cm % 10 === 0, is5 = cm % 5 === 0;
+        const tw = is10 ? (g.isNarrow ? 12 : 15) : (is5 ? 9 : 4.5);
+        ctx.lineWidth = is10 ? 1.2 : 0.7;
+        ctx.beginPath(); ctx.moveTo(rr.rX + rr.rW, y); ctx.lineTo(rr.rX + rr.rW - tw, y); ctx.stroke();
+        if (cm % labelStep === 0) ctx.fillText(String(cm), rr.rX + 3, y);
+      }
+      ctx.fillStyle = 'rgba(180, 83, 9, 0.35)';
+      ctx.fillRect(rr.rX + 6, rr.rTop + 3, rr.rW - 12, 3);
+      ctx.fillRect(rr.rX + 6, rr.rTop + rr.rH - 6, rr.rW - 12, 3);
+      if (!riState.rulerTouched && !isRolling) {
+        if (g.isNarrow) drawDragRulerBadge(ctx, rr.rX, Math.max(6, rr.rTop - 28), 'down');
+        else drawDragRulerBadge(ctx, rr.rX + rr.rW + 8, rr.rTop + 20, 'left');
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /* ============================================================
+       9. TAB 3 SIMULATION: ROTATIONAL IMPULSE (AREA UNDER τ-t)
+          Smooth sin^2 torque pulse; click-and-drag integral window!
+       ============================================================ */
+    const imSimCanvas = document.getElementById('imSimCanvas');
+    const imGraphCanvas = document.getElementById('imGraphCanvas');
+    const imObjectSel = document.getElementById('imObjectSelect');
+    const imThrustSlider = document.getElementById('imThrustSlider');
+    const imDurSlider = document.getElementById('imDurSlider');
+    populateObjectSelect(imObjectSel);
+
+    const IM_MAX_T = 2.6;
+    const IM_T0 = 0.35;
+
+    const imState = {
+      objectId: OBJECTS[0].id,
+      thrustPct: 55,
+      durSec: 1.00,
+      firing: false,
+      done: false,
+      t: 0,
+      theta: 0,
+      omega: 0,
+      curTorque: 0,
+      peakTorque: 0,
+      history: [],
+      selT1: null,
+      selT2: null,
+      draggingSel: false,
+      dragStartT: null,
+      _graphBounds: null
+    };
+
+    function imCalcTorqueAt(t) {
+      const obj = getObject(imState.objectId);
+      const maxForce = 3.6 * (imState.thrustPct / 100);
+      const peakTau = maxForce * obj.R;
+      const u = (t - IM_T0) / imState.durSec;
+      if (u <= 0 || u >= 1) return 0;
+      const s = Math.sin(Math.PI * u);
+      return peakTau * s * s; // Smooth pulse: Area = 0.5 * peakTau * durSec
+    }
+
+    function imComputeSelectedArea() {
+      if (imState.selT1 === null || imState.selT2 === null || imState.history.length < 2) return null;
+      const tA = Math.min(imState.selT1, imState.selT2);
+      const tB = Math.max(imState.selT1, imState.selT2);
+      if (tB - tA < 0.02) return null;
+      let area = 0;
+      for (let i = 1; i < imState.history.length; i++) {
+        const p0 = imState.history[i - 1], p1 = imState.history[i];
+        const a = Math.max(tA, p0.t), b = Math.min(tB, p1.t);
+        if (b > a && p1.t > p0.t) {
+          const fA = p0.tau + ((a - p0.t) / (p1.t - p0.t)) * (p1.tau - p0.tau);
+          const fB = p0.tau + ((b - p0.t) / (p1.t - p0.t)) * (p1.tau - p0.tau);
+          area += 0.5 * (fA + fB) * (b - a);
+        }
+      }
+      return area;
+    }
+
+    function imUpdateUI() {
+      const obj = getObject(imState.objectId);
+      imObjectSel.value = imState.objectId;
+      imThrustSlider.value = String(imState.thrustPct);
+      imDurSlider.value = imState.durSec.toFixed(2);
+      document.getElementById('imThrustVal').textContent = `${imState.thrustPct}%`;
+      document.getElementById('imDurVal').textContent = `${imState.durSec.toFixed(2)} s`;
+      document.getElementById('imOmegaVal').textContent = `${imState.omega.toFixed(2)} rad/s`;
+      document.getElementById('imSpecVal').textContent = `M=${obj.M.toFixed(2)}kg, R=${obj.R.toFixed(2)}m`;
+
+      const area = imComputeSelectedArea();
+      document.getElementById('imAreaVal').textContent = area !== null ? `${area.toFixed(4)} N·m·s` : 'Drag on graph';
+
+      const st = document.getElementById('imStatusBadge');
+      if (imState.firing) {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Firing Thruster Pulse...';
+      } else if (imState.done) {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500"></span>Pulse Complete — Drag Graph to Integrate';
+      } else {
+        st.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>At Rest — Ready to Fire';
+      }
+    }
+
+    function imReset() {
+      imState.firing = false;
+      imState.done = false;
+      imState.t = 0;
+      imState.theta = 0;
+      imState.omega = 0;
+      imState.curTorque = 0;
+      imState.peakTorque = 0;
+      imState.history = [];
+      imState.selT1 = null;
+      imState.selT2 = null;
+      imUpdateUI();
+    }
+
+    function imFirePulse() {
+      imReset();
+      imState.firing = true;
+      imState.history.push({ t: 0, tau: 0 });
+      imUpdateUI();
+    }
+
+    imObjectSel.addEventListener('change', (e) => { imState.objectId = e.target.value; imReset(); saveAllState(); });
+    imThrustSlider.addEventListener('input', (e) => { imState.thrustPct = parseInt(e.target.value, 10); imReset(); saveAllState(); });
+    imDurSlider.addEventListener('input', (e) => { imState.durSec = parseFloat(e.target.value); imReset(); saveAllState(); });
+    document.getElementById('imFireBtn').addEventListener('click', imFirePulse);
+    document.getElementById('imResetBtn').addEventListener('click', imReset);
+
+    // Click-and-drag integral selection on Torque vs. Time canvas
+    imGraphCanvas.addEventListener('pointerdown', (e) => {
+      if (!imState._graphBounds || imState.history.length < 2) return;
+      const r = imGraphCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const b = imState._graphBounds;
+      const t = Math.max(0, Math.min(IM_MAX_T, ((mx - b.padL) / b.pw) * IM_MAX_T));
+      imState.draggingSel = true;
+      imState.dragStartT = t;
+      imState.selT1 = t;
+      imState.selT2 = t;
+      imGraphCanvas.setPointerCapture(e.pointerId);
+      imUpdateUI();
+    });
+    imGraphCanvas.addEventListener('pointermove', (e) => {
+      if (!imState.draggingSel || !imState._graphBounds) return;
+      const r = imGraphCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const b = imState._graphBounds;
+      imState.selT2 = Math.max(0, Math.min(IM_MAX_T, ((mx - b.padL) / b.pw) * IM_MAX_T));
+      imUpdateUI();
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => imGraphCanvas.addEventListener(ev, () => {
+      if (!imState.draggingSel) return;
+      imState.draggingSel = false;
+      if (Math.abs((imState.selT2 || 0) - (imState.selT1 || 0)) < 0.03) {
+        imState.selT1 = null; imState.selT2 = null;
+      }
+      imUpdateUI();
+    }));
+
+    function stepImpulse(dt) {
+      const obj = getObject(imState.objectId);
+      const I = getInertia(obj);
+      if (imState.firing) {
+        const sub = 6;
+        const hDt = dt / sub;
+        for (let i = 0; i < sub; i++) {
+          const prevT = imState.t;
+          const prevTau = imCalcTorqueAt(prevT);
+          imState.t = Math.min(IM_MAX_T, imState.t + hDt);
+          const curTau = imCalcTorqueAt(imState.t);
+          const avgTau = 0.5 * (prevTau + curTau);
+          imState.omega += (avgTau / I) * (imState.t - prevT);
+          imState.theta += imState.omega * (imState.t - prevT);
+          imState.curTorque = curTau;
+          imState.peakTorque = Math.max(imState.peakTorque, curTau);
+        }
+        imState.history.push({ t: imState.t, tau: imState.curTorque });
+        if (imState.t >= IM_MAX_T) {
+          imState.firing = false;
+          imState.done = true;
+          imState.curTorque = 0;
+        }
+        imUpdateUI();
+      } else if (imState.done) {
+        imState.theta = (imState.theta + imState.omega * dt) % (Math.PI * 2);
+      }
+    }
+
+    function drawImpulseSim() {
+      const { ctx, w, h } = sizeCanvasHiDPI(imSimCanvas);
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle top-down air-bearing lab table grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < w; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 20; y < h; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const obj = getObject(imState.objectId);
+      const cx = w * 0.50, cy = h * 0.54;
+      const radPx = Math.min(w, h) * 0.31;
+
+      // Air-bearing halo
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.30)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, radPx + 8, 0, Math.PI * 2); ctx.stroke();
+
+      drawMysteryRotor(ctx, cx, cy, radPx, imState.theta, obj);
+
+      // Tangential Thruster Nozzle mounted at top rim of rotor
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(imState.theta);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-10, -radPx - 8, 20, 10);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(-10, -radPx - 8, 20, 10);
+
+      // Animated jet flame proportional to live torque
+      if (imState.curTorque > 0.005) {
+        const frac = Math.min(1, imState.curTorque / Math.max(0.05, imState.peakTorque || 0.3));
+        const flameLen = 14 + frac * 44;
+        const fl = ctx.createLinearGradient(-10, -radPx - 3, -10 - flameLen, -radPx - 3);
+        fl.addColorStop(0, '#fef08a');
+        fl.addColorStop(0.5, '#f97316');
+        fl.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = fl;
+        ctx.beginPath();
+        ctx.moveTo(-10, -radPx - 7);
+        ctx.lineTo(-10 - flameLen, -radPx - 3);
+        ctx.lineTo(-10, -radPx + 1);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Top-left tachometer badge
+      ctx.fillStyle = 'rgba(15, 36, 62, 0.88)';
+      ctx.beginPath(); ctx.roundRect(10, 10, 146, 42, 7); ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('TOP-DOWN AIR BEARING', 18, 16);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px monospace';
+      ctx.fillText(`ω = ${imState.omega.toFixed(2)} rad/s`, 18, 30);
+
+      ctx.restore();
+    }
+
+    function drawImpulseGraph() {
+      const { ctx, w, h } = sizeCanvasHiDPI(imGraphCanvas);
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = w < 420 ? 48 : 56, padR = 16, padT = 28, padB = 38;
+      const pw = Math.max(40, w - padL - padR), ph = Math.max(40, h - padT - padB);
+      const obj = getObject(imState.objectId);
+      const maxTau = Math.max(0.4, Math.ceil((3.6 * obj.R * 1.15) * 5) / 5);
+
+      const toX = (t) => padL + (t / IM_MAX_T) * pw;
+      const toY = (tau) => padT + ph - (tau / maxTau) * ph;
+      imState._graphBounds = { padL, padT, pw, ph };
+
+      // Grid
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#475569'; ctx.font = '10.5px Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let t = 0; t <= IM_MAX_T + 0.01; t += 0.5) {
+        const x = toX(t);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+        ctx.fillText(`${t.toFixed(1)}`, x, padT + ph + 5);
+      }
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      const tauStep = maxTau <= 0.6 ? 0.1 : 0.2;
+      for (let tau = 0; tau <= maxTau + 0.001; tau += tauStep) {
+        const y = toY(tau);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+        ctx.fillText(tau.toFixed(2), padL - 6, y);
+      }
+
+      // Shaded Integral Window (Click & Drag Area Under Curve!)
+      const area = imComputeSelectedArea();
+      if (imState.selT1 !== null && imState.selT2 !== null && imState.history.length > 1) {
+        const tA = Math.min(imState.selT1, imState.selT2);
+        const tB = Math.max(imState.selT1, imState.selT2);
+
+        // Background selection band
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.08)';
+        ctx.fillRect(toX(tA), padT, toX(tB) - toX(tA), ph);
+
+        // Exact shaded area under torque curve between tA and tB
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.34)';
+        ctx.beginPath();
+        ctx.moveTo(toX(tA), toY(0));
+        imState.history.forEach((pt) => {
+          if (pt.t >= tA && pt.t <= tB) ctx.lineTo(toX(pt.t), toY(pt.tau));
+        });
+        ctx.lineTo(toX(tB), toY(0));
+        ctx.closePath();
+        ctx.fill();
+
+        // Selection bracket lines
+        ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(toX(tA), padT); ctx.lineTo(toX(tA), padT + ph);
+        ctx.moveTo(toX(tB), padT); ctx.lineTo(toX(tB), padT + ph);
+        ctx.stroke(); ctx.setLineDash([]);
+
+        if (area !== null) {
+          const bw = 166, bh = 38;
+          const bx = Math.min(padL + pw - bw - 6, Math.max(padL + 6, toX((tA + tB) / 2) - bw / 2));
+          const by = padT + 8;
+          ctx.fillStyle = 'rgba(15, 36, 62, 0.94)';
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText(`Integral [${tA.toFixed(2)}s – ${tB.toFixed(2)}s]`, bx + bw / 2, by + 5);
+          ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px monospace';
+          ctx.fillText(`Area = ${area.toFixed(4)} N·m·s`, bx + bw / 2, by + 19);
+        }
+      }
+
+      // Axes & Title
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+
+      ctx.fillStyle = '#0f243e';
+      ctx.font = w < 420 ? 'bold 10.5px Inter, sans-serif' : 'bold 11.5px Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(w < 420 ? 'Torque vs. Time (Drag to Integrate)' : 'Torque vs. Time — Click & Drag to Measure Area (∫τ dt)', padL + pw / 2, 7);
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Time (s)', padL + pw / 2, h - 4);
+      ctx.save(); ctx.translate(13, padT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('Torque τ (N·m)', 0, 0); ctx.restore();
+
+      // Torque curve
+      if (imState.history.length > 1) {
+        ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        imState.history.forEach((pt, i) => {
+          const x = toX(pt.t), y = toY(pt.tau);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Click "Fire Pulse", then drag across the curve to measure Area (ΔL)', padL + pw / 2, padT + ph / 2);
+      }
+      ctx.restore();
+    }
+
+    /* ============================================================
+       10. INITIALIZE 3 STUDIOS, QUESTIONS, PERSISTENCE & RESET
+       ============================================================ */
+    const studio1 = new GraphingStudio(document.getElementById('graphingHost1'), 'g1', 'Lab 1: Falling Mass & Rotary Pulley', saveAllState);
+    const studio2 = new GraphingStudio(document.getElementById('graphingHost2'), 'g2', 'Lab 2: Rolling Down an Incline', saveAllState);
+    const studio3 = new GraphingStudio(document.getElementById('graphingHost3'), 'g3', 'Lab 3: Rotational Impulse', saveAllState);
+    const studios = { tab1: studio1, tab2: studio2, tab3: studio3 };
+
+    renderLabQuestions('tab1', 'questionsHost1');
+    renderLabQuestions('tab2', 'questionsHost2');
+    renderLabQuestions('tab3', 'questionsHost3');
+
+    renderBottomBar('tab1', 'bottomBarHost1', 1);
+    renderBottomBar('tab2', 'bottomBarHost2', 2);
+    renderBottomBar('tab3', 'bottomBarHost3', 3);
+
+    function activateTab(tabId, skipSave) {
+      activeTabId = tabId;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      const panel = document.getElementById(activeTabId);
+      if (panel) panel.classList.add('active');
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+        const isAct = b.dataset.tab === activeTabId;
+        b.className = isAct
+          ? 'nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow'
+          : 'nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800';
+      });
+      if (!skipSave) saveAllState();
+      setTimeout(() => {
+        studios[activeTabId].resizeAll();
+        if (activeTabId === 'tab1') drawRotaryPulley();
+        if (activeTabId === 'tab2') drawRollingIncline();
+        if (activeTabId === 'tab3') { drawImpulseSim(); drawImpulseGraph(); }
+      }, 20);
+    }
+
+    function saveAllState() {
+      if (suppressSave) return;
+      if (!storageAvailable) { setSaveStatus('blocked'); return; }
+      const answers = {};
+      ['tab1', 'tab2', 'tab3'].forEach((tk) => {
+        LAB_QUESTIONS[tk].forEach((q) => {
+          const el = document.getElementById(`ans_${q.id}`);
+          if (el) answers[q.id] = el.value;
+        });
+      });
+      const studentName = (document.getElementById('studentName_tab1') || {}).value || '';
+      const savedAt = Date.now();
+      const payload = {
+        savedAt, activeTabId, studentName,
+        rp: {
+          objectId: rpState.objectId, hangingMassKg: rpState.hangingMassKg, dropHeightM: rpState.dropHeightM,
+          speedMult: rpState.speedMult, rulerX: rpState.rulerX, rulerBottomY: rpState.rulerBottomY,
+          rulerInit: rpState.rulerInit, rulerTouched: rpState.rulerTouched
+        },
+        ri: {
+          camV: 2,
+          objectId: riState.objectId, heightM: riState.heightM, viewMode: riState.viewMode, speedMult: riState.speedMult,
+          rulerWorldX: riState.rulerWorldX, rulerWorldBotY: riState.rulerWorldBotY,
+          rulerInit: riState.rulerInit, rulerTouched: riState.rulerTouched
+        },
+        im: { objectId: imState.objectId, thrustPct: imState.thrustPct, durSec: imState.durSec },
+        studios: { tab1: studio1.serialize(), tab2: studio2.serialize(), tab3: studio3.serialize() },
+        answers
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        setSaveStatus('saved', savedAt, true);
+      } catch (e) { storageAvailable = false; setSaveStatus('blocked'); }
+    }
+
+    function loadAllState() {
+      if (!storageAvailable) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.studentName) document.querySelectorAll('.student-name-sync').forEach((inp) => { inp.value = data.studentName; });
+        if (data.rp) {
+          rpState.objectId = data.rp.objectId || OBJECTS[0].id;
+          if (Number.isFinite(Number(data.rp.hangingMassKg))) rpState.hangingMassKg = Number(data.rp.hangingMassKg);
+          if (Number.isFinite(Number(data.rp.dropHeightM))) rpState.dropHeightM = Number(data.rp.dropHeightM);
+          if (Number.isFinite(Number(data.rp.speedMult))) rpState.speedMult = Number(data.rp.speedMult);
+          if (data.rp.rulerInit) {
+            rpState.rulerX = Number(data.rp.rulerX) || 24;
+            rpState.rulerBottomY = Number(data.rp.rulerBottomY) || 360;
+            rpState.rulerInit = true; rpState.rulerTouched = !!data.rp.rulerTouched;
+          }
+        }
+        if (data.ri) {
+          riState.objectId = data.ri.objectId || OBJECTS[0].id;
+          if (Number.isFinite(Number(data.ri.heightM))) riState.heightM = Number(data.ri.heightM);
+          if (data.ri.camV === 2 && ['auto', 'zoom', 'full'].includes(data.ri.viewMode)) {
+            riState.viewMode = data.ri.viewMode;
+          } else {
+            riState.viewMode = 'auto';
+          }
+          riState.camT = riGetTargetCamT();
+          if (Number.isFinite(Number(data.ri.speedMult))) riState.speedMult = Number(data.ri.speedMult);
+          if (data.ri.camV === 2 && data.ri.rulerInit && Number.isFinite(Number(data.ri.rulerWorldX))) {
+            riState.rulerWorldX = Number(data.ri.rulerWorldX);
+            riState.rulerWorldBotY = Number(data.ri.rulerWorldBotY);
+            riState.rulerInit = true; riState.rulerTouched = !!data.ri.rulerTouched;
+          }
+        }
+        if (data.im) {
+          imState.objectId = data.im.objectId || OBJECTS[0].id;
+          if (Number.isFinite(Number(data.im.thrustPct))) imState.thrustPct = Number(data.im.thrustPct);
+          if (Number.isFinite(Number(data.im.durSec))) imState.durSec = Number(data.im.durSec);
+        }
+        if (data.studios) {
+          studio1.hydrate(data.studios.tab1);
+          studio2.hydrate(data.studios.tab2);
+          studio3.hydrate(data.studios.tab3);
+        }
+        if (data.answers) {
+          Object.keys(data.answers).forEach((qid) => {
+            const el = document.getElementById(`ans_${qid}`);
+            if (el) el.value = data.answers[qid];
+          });
+        }
+        if (data.activeTabId && ['tab1', 'tab2', 'tab3'].includes(data.activeTabId)) activateTab(data.activeTabId, true);
+        setSaveStatus('restored', data.savedAt || null, false);
+      } catch (e) {}
+    }
+
+    window.addEventListener('pagehide', saveAllState);
+
+    function resetAllLabData() {
+      suppressSave = true;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+      rpState.objectId = OBJECTS[0].id; rpState.hangingMassKg = 0.35; rpState.dropHeightM = 0.48;
+      rpState.speedMult = 1; rpState.swRunning = false; rpState.swTime = 0; rpState.lastTimes = [];
+      rpState.rulerInit = false; rpState.rulerTouched = false;
+      rpReset(); rpUpdateStopwatchUI();
+
+      riState.objectId = OBJECTS[0].id; riState.heightM = 0.38; riState.viewMode = 'auto'; riState.camT = 0;
+      riState.speedMult = 1; riState.swRunning = false; riState.swTime = 0; riState.lastTimes = [];
+      riState.rulerInit = false; riState.rulerTouched = false;
+      riReset(); riUpdateStopwatchUI();
+
+      imState.objectId = OBJECTS[0].id; imState.thrustPct = 55; imState.durSec = 1.00;
+      imReset();
+
+      studio1.reset(); studio2.reset(); studio3.reset();
+      document.querySelectorAll('.student-name-sync').forEach((inp) => { inp.value = ''; });
+      ['tab1', 'tab2', 'tab3'].forEach((tk) => {
+        LAB_QUESTIONS[tk].forEach((q) => { const el = document.getElementById(`ans_${q.id}`); if (el) el.value = ''; });
+      });
+
+      activateTab('tab1', true);
+      suppressSave = false;
+      setSaveStatus(storageAvailable ? 'saved' : 'blocked', null, false);
+      showToast('All lab data has been reset!');
+    }
+
+    const resetAllBtn = document.getElementById('resetAllDataBtn');
+    let resetArmed = false, resetTimer = null;
+    function disarmResetBtn() {
+      resetArmed = false;
+      resetAllBtn.textContent = 'Reset Lab Data';
+      resetAllBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-100 font-bold text-xs sm:text-sm border border-slate-600 transition';
+    }
+    resetAllBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetAllBtn.textContent = 'Click Again to Confirm Reset';
+        resetAllBtn.className = 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm border border-rose-400 transition';
+        resetTimer = setTimeout(disarmResetBtn, 4000);
+        return;
+      }
+      clearTimeout(resetTimer); disarmResetBtn(); resetAllLabData();
+    });
+
+    document.getElementById('headerExportPdfBtn').addEventListener('click', () => {
+      exportLabPDF(activeTabId, { tab1: 1, tab2: 2, tab3: 3 }[activeTabId] || 1);
+    });
+    document.querySelectorAll('.nav-tab-btn').forEach((btn) => btn.addEventListener('click', () => activateTab(btn.dataset.tab, false)));
+
+    window.addEventListener('resize', () => {
+      studios[activeTabId].resizeAll();
+      if (activeTabId === 'tab1') drawRotaryPulley();
+      if (activeTabId === 'tab2') drawRollingIncline();
+      if (activeTabId === 'tab3') { drawImpulseSim(); drawImpulseGraph(); }
+    });
+
+    /* ============================================================
+       11. MULTI-PAGE PDF EXPORT (jsPDF + jsPDF-AutoTable)
+       ============================================================ */
+    function pdfSafe(str) {
+      return String(str || '')
+        .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014\u2212]/g, '-')
+        .replace(/\u00B2/g, '^2').replace(/\u221A/g, 'sqrt').replace(/\u00B7/g, '*')
+        .replace(/\u03C4/g, 'tau').replace(/\u03B1/g, 'alpha').replace(/\u03C9/g, 'omega')
+        .replace(/\u0394/g, 'Delta ').replace(/\u222B/g, 'Integral ').replace(/\u00BD/g, '1/2')
+        .replace(/\u2264/g, '<=').replace(/\u2192/g, '->').replace(/[^\x20-\x7E\n]/g, '');
+    }
+
+    function exportLabPDF(tabKey, labNum) {
+      if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+      const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
+      const margin = 44, maxW = pageW - margin * 2;
+      let y = margin;
+      const ensureSpace = (need) => { if (y + need > pageH - margin) { doc.addPage(); y = margin; } };
+
+      const studentName = ((document.getElementById('studentName_tab1') || {}).value || '').trim();
+      const today = new Date().toISOString().slice(0, 10);
+      const labTitles = {
+        tab1: 'Lab 1: Falling Mass & Rotary Pulley (Torque vs. Alpha)',
+        tab2: 'Lab 2: Rolling Down an Incline (Energy Conservation)',
+        tab3: 'Lab 3: Rotational Impulse (Area Under Torque-Time)'
+      };
+
+      doc.setFillColor(15, 36, 62); doc.rect(margin, y, maxW, 46, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13.5);
+      doc.text('Determining Rotational Inertia (I)', margin + 12, y + 19);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+      doc.text(pdfSafe(`${labTitles[tabKey]}  |  Student: ${studentName || '—'}  |  Date: ${today}`), margin + 12, y + 36, { maxWidth: maxW - 24 });
+      y += 60;
+
+      try {
+        const simC = tabKey === 'tab1' ? rpCanvas : (tabKey === 'tab2' ? riCanvas : imGraphCanvas);
+        ensureSpace(190); doc.addImage(simC.toDataURL('image/png'), 'PNG', margin, y, maxW, 180); y += 192;
+      } catch (e) {}
+
+      const st = studios[tabKey];
+      ensureSpace(44);
+      doc.setTextColor(15, 36, 62); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.text('Mathematical Model', margin, y); y += 15;
+      doc.setFont('courier', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+      const eqLines = doc.splitTextToSize(pdfSafe(st.el('eqPreview').textContent), maxW);
+      doc.text(eqLines, margin, y); y += eqLines.length * 14;
+      const note = st.el('fivePctNote').textContent.trim();
+      if (note) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(71, 85, 105); doc.text(pdfSafe(note), margin, y, { maxWidth: maxW }); y += 16; }
+
+      const pts0 = st.getValidPoints(st.ds), l0 = st.getAxisLabels(0);
+      if (pts0.length > 0 && typeof doc.autoTable === 'function') {
+        ensureSpace(70);
+        doc.autoTable({
+          startY: y, margin: { left: margin, right: margin },
+          head: [['#', pdfSafe(l0.xLabel), pdfSafe(l0.yLabel)]],
+          body: pts0.map((pt, i) => [i + 1, fmtNum(pt.x, 4), fmtNum(pt.y, 4)]),
+          styles: { fontSize: 8.5, cellPadding: 4 }, headStyles: { fillColor: [15, 36, 62] }
+        });
+        y = doc.lastAutoTable.finalY + 14;
+      }
+
+      ['rawCanvas', 'mod1Canvas', 'mod2Canvas'].forEach((cid, idx) => {
+        if (idx === 1 && st.el('mod1Section').classList.contains('hidden')) return;
+        if (idx === 2 && st.el('mod2Section').classList.contains('hidden')) return;
+        try { ensureSpace(175); doc.addImage(st.el(cid).toDataURL('image/png'), 'PNG', margin, y, 320, 165); y += 178; } catch (e) {}
+      });
+
+      ensureSpace(30);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(15, 36, 62);
+      doc.text('Conceptual & Analytical Lab Questions', margin, y); y += 16;
+      LAB_QUESTIONS[tabKey].forEach((q) => {
+        const ans = (document.getElementById(`ans_${q.id}`) || {}).value || '(No response entered)';
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(15, 23, 42);
+        const qL = doc.splitTextToSize(pdfSafe(`${q.title}: ${q.prompt}`), maxW);
+        ensureSpace(qL.length * 13 + 22); doc.text(qL, margin, y); y += qL.length * 13 + 2;
+        doc.setFont('helvetica', 'normal'); doc.setTextColor(51, 65, 85);
+        const aL = doc.splitTextToSize(pdfSafe(ans), maxW - 12);
+        ensureSpace(aL.length * 13 + 8); doc.text(aL, margin + 12, y); y += aL.length * 13 + 10;
+      });
+
+      const safeName = (studentName || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      doc.save(`${safeName}_Lab${labNum}_RotationalInertia.pdf`);
+      showToast('PDF report downloaded!');
+    }
+
+    /* ============================================================
+       12. MAIN ANIMATION LOOP (CLAMPED DT) & INITIALIZATION
+       ============================================================ */
+    let lastTs = null;
+    function animate(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+
+      if (activeTabId === 'tab1') { stepRotaryPulley(dt); drawRotaryPulley(); }
+      else if (activeTabId === 'tab2') { stepRollingIncline(dt); drawRollingIncline(); }
+      else if (activeTabId === 'tab3') { stepImpulse(dt); drawImpulseSim(); drawImpulseGraph(); }
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      testStorage();
+      loadAllState();
+      rpReset();
+      rpUpdateStopwatchUI();
+      riReset();
+      riUpdateStopwatchUI();
+      imReset();
+      studios[activeTabId].resizeAll();
+      requestAnimationFrame(animate);
+    };
+  })();
+  </script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>

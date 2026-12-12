@@ -70,6 +70,8 @@ TOPICS = [
    ('determining-coefficients-of-friction', 'Coefficients of Friction', 'Turntable, force sensor pull and tilting ramp labs.'),
    ('determining-acceleration-due-to-gravity', 'Acceleration Due to Gravity', 'Freefall and pendulum labs.'),
    ('determining-the-spring-constant', 'Determining the Spring Constant', 'Hanging spring, spring gun, launcher and oscillating spring labs.'),
+   ('determining-rotational-inertia', 'Determining Rotational Inertia', 'Falling mass and pulley, rolling down an incline, and rotational impulse labs.'),
+   ('determining-fluid-density-atmospheric-pressure', 'Determining Fluid Density and Atmospheric Pressure', 'Pressure probe, buoyancy and force sensor, and horizontal Venturi pipe labs.'),
  ]),
 ]
 
