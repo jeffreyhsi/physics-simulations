@@ -110,6 +110,11 @@ header{ padding-top:28px; }
 .chip[data-used]{ background:var(--hl); border-bottom:2px solid var(--hl-line); }
 .chip[data-open]{ outline:2px solid var(--focus); outline-offset:1px; }
 .chip .tag{ font-size:.7em; font-weight:700; color:var(--warn); margin-left:3px; white-space:nowrap; }
+.chip[data-ask]{ background:var(--unk-soft); border-bottom:2px solid var(--unk); }
+.chip .tag.unk{ color:var(--unk); }
+.gcols{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:4px 18px; align-items:start; }
+.gcu .gc-t{ color:var(--unk); }
+@media (max-width:560px){ .gcols{ grid-template-columns:1fr; } }
 .static .chip{ border-bottom-color:transparent; }
 .static .chip[data-used]{ border-bottom-color:var(--hl-line); }
 
@@ -1037,7 +1042,7 @@ PROBS.forEach((p, i) => {
   if (p.tab === 'B'){
     p.chart = chartFor(p);
     p.unkVars = p.chart.filter(v => p.givens[v] == null);
-    p.steps = ['bar', 'eq', 'giv', 'unk', 'solve'];
+    p.steps = ['bar', 'eq', 'giv', 'solve'];
     // two heights: the student may put h = 0 at the lower one instead. That view has its own equation, givens, values and T-chart.
     if (p.alt){
       const a = Object.create(p);
@@ -1048,7 +1053,7 @@ PROBS.forEach((p, i) => {
   } else {
     p.chart = null;
     p.unkVars = p.targets.slice();
-    p.steps = ['giv', 'unk', 'solve'];
+    p.steps = ['giv', 'solve'];
   }
   p.keys = [...p.steps.filter(k => k !== 'solve'), ...p.targets.map(t => 'T:' + t)];
 });
@@ -1058,7 +1063,7 @@ const tabMax = tb => PROBS.filter(p => p.tab === tb).reduce((s, p) => s + p.keys
 
 /* ---------- saved state ---------- */
 const blankDraw = () => ({ cols:{ KE:false, PEg:false, PEs:false, Q:false }, v:{ KEi:0, PEi:0, PSi:0, KEf:0, PEf:0, PSf:0, Q:0 } });
-const blank = () => ({ ref:null, draw:blankDraw(), dmsg:null, dhint:0, dhl:null, eq:{ i:[], f:[] }, emsg:null, ehint:0, giv:[], gmarks:null, gmsg:null, ghint:0, gextra:null, unk:[], umsg:null, uhint:0, lines:[], open:null, state:null, tries:0, note:null, seq:0, st:{} });
+const blank = () => ({ ref:null, draw:blankDraw(), dmsg:null, dhint:0, dhl:null, eq:{ i:[], f:[] }, emsg:null, ehint:0, giv:[], gmarks:null, gmsg:null, ghint:0, gextra:null, unk:[], uk:[], umsg:null, uhint:0, lines:[], open:null, state:null, tries:0, note:null, seq:0, st:{} });
 let ST = (() => {
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.P)) return j; } catch (e){}
   return { tab:'A', curA:0, curB:PROBS.findIndex(p => p.tab === 'B'), P:[] };
@@ -1239,8 +1244,8 @@ function renderPicker(){
   }).join('');
 }
 function chipHTML(c, P, live){
-  const used = P.giv.filter(e => e.chip === c.id);
-  return `<span class="chip" data-chip="${c.id}"${live ? ' role="button" tabindex="0"' : ''}${used.length ? ' data-used' : ''}>${esc(c.text)}${used.length ? `<span class="tag">${used.map(e => S(e.v)).join(', ')}</span>` : ''}</span>`;
+  const used = P.giv.filter(e => e.chip === c.id), uk = (P.uk || []).find(e => e.chip === c.id);
+  return `<span class="chip" data-chip="${c.id}"${live ? ' role="button" tabindex="0"' : ''}${used.length ? ' data-used' : ''}${uk ? ' data-ask' : ''}>${esc(c.text)}${used.length ? `<span class="tag">${used.map(e => S(e.v)).join(', ')}</span>` : ''}${uk ? `<span class="tag unk">${S(uk.v)} ?</span>` : ''}</span>`;
 }
 const segHTML = (segs, P, live) => segs.map(s => s.c ? chipHTML(s.c, P, live) : esc(s.s)).join('');
 function renderProblem(){
@@ -1261,23 +1266,31 @@ function givRow(p, P, e, mode){
   return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${uH(e.v, esc(sx(num(e.raw))))}</span>${mode === 'board' ? `<span class="src">${c ? '“' + esc(c.text) + '”' : 'not written as a number'}</span>` : ''}</span>${mode === 'board' && gOpen ? `<button type="button" class="rm" data-rm="${e.id}" aria-label="Remove ${esc(fullName(e.v))}">✕</button>` : ''}${mk && mode === 'board' ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`;
 }
 function unkRow(p, P, v){
-  const K = knownMap(P, p), asked = p.qi[v] != null && stepDone(P, p, 'unk'), solved = K[v], L = P.lines.find(x => x.u === v);
+  const kus = stepDone(P, p, 'giv') ? [] : (P.uk || []).filter(u => u.v === v), ku = kus.find(u => P.umarks && P.umarks[u.chip] === 'bad') || kus[0];
+  if (ku) return ukEntryRow(p, P, ku);       // marked from the question words, before the check
+  const K = knownMap(P, p), asked = p.qi[v] != null && stepDone(P, p, 'giv'), solved = K[v], L = P.lines.find(x => x.u === v);
   return `<li class="${asked ? 'ask' : ''}" data-mark="${solved ? 'new' : 'unk'}"><span class="eq">${S(v)} = ${solved ? uH(v, esc(K[v].disp)) : '?'}</span>${asked ? `<span class="askt">question ${qlab(p, v).replace('.', '')}</span>` : ''}${solved ? `<span class="mk">${L && L.state === 'shown' ? 'shown' : '✓'}</span>` : ''}</li>`;
 }
+function ukEntryRow(p, P, e){
+  const c = p.chips[e.chip], mk = (P.umarks && P.umarks[e.chip]) || '', gOpen = stepState(P, p, 'giv') === 'open';
+  return `<li class="ask" data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ?</span><span class="src">${c ? '“' + esc(c.text) + '”' : ''}</span></span>${gOpen ? `<button type="button" class="rm" data-rmu="${e.chip}" aria-label="Remove ${esc(fullName(e.v))}">✕</button>` : ''}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`;
+}
+// tab A unknowns list: one row per marked question until the givens step is checked, then every unknown
+const ukListHTML = (p, P) => stepDone(P, p, 'giv') ? unkListA(p, P).map(v => unkRow(p, P, v)).join('') : (P.uk || []).map(e => ukEntryRow(p, P, e)).join('');
 function unkListA(p, P){
-  const uDone = stepDone(P, p, 'unk'), list = uDone ? ALLV.A.filter(v => P.unk.includes(v) || p.targets.includes(v)) : P.unk;
+  const ukv = (P.uk || []).map(e => e.v), uDone = stepDone(P, p, 'giv'), list = uDone ? ALLV.A.filter(v => ukv.includes(v) || p.targets.includes(v)) : ukv;
   const extra = P.lines.map(L => L.u).filter(v => !list.includes(v));
   return [...list, ...extra];
 }
 function rowB(p, P, v, mode){
-  const e = P.giv.find(g => g.v === v), uDone = stepDone(P, p, 'unk');
+  const e = P.giv.find(g => g.v === v), uDone = stepDone(P, p, 'giv');
   if (mode === 'pick'){
     if (p.givens[v] != null) return `<li class="trow" data-mark="giv"><span class="eq">${S(v)} = ${uH(v, fmtN(p.givens[v]))}</span><span class="src">given</span></li>`;
     const on = uDone || P.unk.includes(v);
     return `<li class="trow"><button type="button" class="tbtn2" data-unk="${v}" aria-pressed="${on}" ${uDone ? 'disabled' : ''}><span class="eq">${S(v)} = ${on ? '?' : '<span class="muted">…</span>'}</span><span class="src">${fullName(v)}</span></button></li>`;
   }
   if (e) return givRow(p, P, e, mode);
-  if (uDone ? p.unkVars.includes(v) : P.unk.includes(v)) return unkRow(p, P, v);
+  if (uDone ? p.unkVars.includes(v) : (P.uk || []).some(u => u.v === v)) return unkRow(p, P, v);
   return `<li class="blankrow"><span class="eq">${S(v)} =</span></li>`;
 }
 function tchartB(p, P, mode){
@@ -1293,13 +1306,13 @@ function tchartB(p, P, mode){
     ${extras.length ? `<div class="tc-x"><span class="tc-lh">Not in your equation</span><ul class="blist row">${extras.map(e => givRow(p, P, e, mode)).join('')}</ul></div>` : ''}`;
 }
 function miniA(p, P){
-  const giv = P.giv.map(e => givRow(p, P, e, 'mini')).join(''), unk = unkListA(p, P).map(v => unkRow(p, P, v)).join('');
+  const giv = P.giv.map(e => givRow(p, P, e, 'mini')).join(''), unk = ukListHTML(p, P);
   return `<div class="mini2"><div><h4 class="gh">Givens</h4><ul class="blist">${giv || '<li class="empty">none yet</li>'}</ul></div><div><h4 class="uh">Unknowns</h4><ul class="blist">${unk || '<li class="empty">none yet</li>'}</ul></div></div>`;
 }
 /* givens step work area: the tappable problem and the givens chart sit together, right above Check my givens */
 function givWorkHTML(p, P){
   const chart = p.tab === 'A'
-    ? `<h4 class="gc-t">Givens</h4><ul class="blist">${P.giv.map(e => givRow(p, P, e, 'board')).join('') || '<li class="empty">Tap words in the problem to add givens.</li>'}</ul>`
+    ? `<div class="gcols"><div><h4 class="gc-t">Givens</h4><ul class="blist">${P.giv.map(e => givRow(p, P, e, 'board')).join('') || '<li class="empty">Tap words in the problem to add givens.</li>'}</ul></div><div class="gcu"><h4 class="gc-t">Unknowns</h4><ul class="blist">${ukListHTML(p, P) || '<li class="empty">Tap the question words to mark what you need to find.</li>'}</ul></div></div>`
     : `<h4 class="gc-t">T-chart</h4><div class="tchart">${tchartB(p, P, 'board')}</div>`;
   return `<div class="gwork"><p class="chip-tip">Tap the words that tell you something.</p>
     <div class="gprob"><p class="prob-text live">${segHTML(p.segs, P, true)}</p><ol class="qlist live">${p.qsegs.map((q, j) => `<li><span class="ql">${p.qs.length > 1 ? ROM[j] : 'Find:'}</span>${segHTML(q, P, true)}</li>`).join('')}</ol></div>
@@ -1314,7 +1327,7 @@ function renderBoard(){
   if (p.tab === 'A'){
     $('board').className = 'card board three';
     $('board').innerHTML = `<div class="col g"><h3>Givens</h3><ul class="blist">${P.giv.map(e => givRow(p, P, e, 'board')).join('') || '<li class="empty">Tap words in the problem to add givens.</li>'}</ul>${hid}</div>
-      <div class="col u"><h3>Unknowns</h3><ul class="blist">${unkListA(p, P).map(v => unkRow(p, P, v)).join('') || '<li class="empty">Unknowns show up here.</li>'}</ul></div>
+      <div class="col u"><h3>Unknowns</h3><ul class="blist">${ukListHTML(p, P) || '<li class="empty">Unknowns show up here.</li>'}</ul></div>
       <div class="col f"><h3>Formulas</h3><ul class="blist">${fl}</ul></div>`;
   } else {
     $('board').className = 'card board two';
@@ -1381,24 +1394,13 @@ function renderSteps(){
   /* givens */
   const tg = stt(P, 'giv');
   const gh = P.ghint ? `<div class="hintbox">${givHints(p).slice(0, P.ghint).map(h => `<p>${h}</p>`).join('')}</div>` : '';
-  card.giv = stepCard(N.giv, 'giv', p.tab === 'B' ? 'List the givens on your T-chart' : 'List the givens', s.giv,
-    `${tg.done ? ptsTag(tg) : ''}${Object.keys(p.givens).map(v => `${S(v)} = ${uH(v, fmtN(p.givens[v]))}`).join(', ')}${tg.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}${tg.done === 'correct' && P.gextra ? `<p class="xnote">${P.gextra}</p>` : ''}`,
-    `<p class="instr">Tap words in the problem that tell you a quantity. Pick the variable, type the number, and add it${p.tab === 'B' ? ' to your T-chart' : ''}. Some givens are hidden in words instead of numbers.${p.tab === 'B' ? ' Your T-chart only has rows for quantities in your equation.' : ''}</p>
+  const usum = `Unknowns: ${(p.tab === 'B' ? p.unkVars : unkListA(p, P)).map(v => p.targets.includes(v) ? `<b>${S(v)}</b>` : S(v)).join(', ')} (the question asks for ${p.targets.map(v => `<b>${S(v)}</b>`).join(', ')}).`;
+  card.giv = stepCard(N.giv, 'giv', p.tab === 'B' ? 'List the givens and unknowns on your T-chart' : 'List the givens and unknowns', s.giv,
+    `${tg.done ? ptsTag(tg) : ''}Givens: ${Object.keys(p.givens).map(v => `${S(v)} = ${uH(v, fmtN(p.givens[v]))}`).join(', ')}. ${usum}${tg.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}${tg.done === 'correct' && P.gextra ? `<p class="xnote">${P.gextra}</p>` : ''}`,
+    `<p class="instr">Tap words in the problem that tell you a quantity. Pick the variable, type the number, and add it${p.tab === 'B' ? ' to your T-chart' : ''}. Some givens are hidden in words instead of numbers.${p.tab === 'B' ? ' Your T-chart only has rows for quantities in your equation.' : ''} Then tap the question words to mark what you need to find${p.tab === 'B' ? ': it gets a “?” on your T-chart' : ''}.</p>
      ${s.giv === 'open' ? givWorkHTML(p, P) : ''}
-     <div class="actions"><button type="button" class="btn primary" data-act="givCheck">Check my givens</button><button type="button" class="btn" data-act="givHint">Hint</button>${tg.checks >= 3 ? '<button type="button" class="btn quiet" data-act="givShow">Show me the answer (0 points)</button>' : ''}<span class="muted worth">Worth ${worth(tg)}</span></div>
+     <div class="actions"><button type="button" class="btn primary" data-act="givCheck">Check my givens and unknowns</button><button type="button" class="btn" data-act="givHint">Hint</button>${tg.checks >= 3 ? '<button type="button" class="btn quiet" data-act="givShow">Show me the answer (0 points)</button>' : ''}<span class="muted worth">Worth ${worth(tg)}</span></div>
      ${fbHTML(P.gmsg)}${gh}`);
-  /* unknowns */
-  const tu = stt(P, 'unk');
-  const usum = p.tab === 'B' ? `Unknowns: ${p.unkVars.map(v => p.targets.includes(v) ? `<b>${S(v)}</b>` : S(v)).join(', ')}.`
-    : `Unknowns: ${unkListA(p, P).map(v => p.targets.includes(v) ? `<b>${S(v)}</b>` : S(v)).join(', ')}.`;
-  card.unk = stepCard(N.unk, 'unk', 'Mark the unknowns', s.unk,
-    `${tu.done ? ptsTag(tu) : ''}${usum} The question asks for ${p.targets.map(v => `<b>${S(v)}</b>`).join(', ')}.${tu.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}`,
-    p.tab === 'B'
-      ? `<p class="instr">Tap every row of your T-chart that you <b>still don’t know</b>. It gets a “?”.</p><div class="tchart pickchart">${tchartB(p, P, 'pick')}</div>`
-      + unkActions(p, P, tu)
-      : `<p class="instr">Tap what the question asks you to find. If you’ll need to find something else on the way, you can mark that too.</p>
-         ${GROUPS.A.map(g => `<p class="ugl">${g.name}</p><div class="ugrid">${g.vars.filter(v => p.givens[v] == null).map(v => `<button type="button" class="ubtn" data-unk="${v}" aria-pressed="${P.unk.includes(v)}"><span class="s">${S(v)}</span><span class="n">${VN[v].name}</span></button>`).join('')}</div>`).join('')}`
-      + unkActions(p, P, tu));
   /* formulas */
   const sDone = s.solve === 'done';
   const sum5 = p.targets.map(v => { const t = stt(P, 'T:' + v), L = P.lines.find(x => x.u === v); return `${t.done ? ptsTag(t) : ''}${qlab(p, v) ? qlab(p, v) + ' ' : ''}${S(v)} = ${L ? uH(v, esc(sx(num(L.ans)))) : '?'}${t.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}`; }).join('<br>');
@@ -1569,7 +1571,19 @@ const genExtra = v => `${S(v)} isn’t given in this problem. If you need it, yo
 function givHints(p){
   const g = Object.keys(p.givens), hid = p.hid.length, nums = g.length - hid;
   return [`This problem has <b>${g.length}</b> givens. ${nums} ${nums === 1 ? 'is' : 'are'} written in the words${hid ? `, and ${hid} ${hid === 1 ? 'is' : 'are'} hidden` : ''}.`,
-    `The givens are ${g.map(S).join(', ')}.`];
+    `The givens are ${g.map(S).join(', ')}. The question asks for ${p.targets.map(v => `${S(v)} (${fullName(v)})`).join(', ')}: tap the question words to mark ${p.targets.length > 1 ? 'them' : 'it'}.`];
+}
+// the unknowns marked from the question words: every asked-for quantity, each from words that ask for it
+function checkUk(p, P){
+  const uk = P.uk || [], items = [];
+  P.umarks = {};
+  uk.forEach(e => { const c = p.chips[e.chip], ok = c && c.ask === e.v;
+    P.umarks[e.chip] = ok ? 'ok' : 'bad';
+    if (!ok) items.push(c ? `“${esc(c.text)}” doesn’t ask for ${S(e.v)} (${fullName(e.v)}). Read the question again: what does it ask you to find?` : `Remove ${S(e.v)} from your unknowns.`); });
+  const miss = p.targets.filter(v => !uk.some(e => e.v === v && P.umarks[e.chip] === 'ok'));
+  const bad = uk.filter(e => P.umarks[e.chip] === 'bad').length;
+  if (miss.length > bad) items.push(!uk.length ? `Mark the unknown${p.targets.length > 1 ? 's' : ''} too: tap the question words that ask what to find.` : `A question still needs its unknown marked. Tap the words that ask what to find.`);
+  return items;
 }
 // true extra givens: right, so they're never marked wrong. One short line says why they aren't needed.
 function extrasNote(p, list){
@@ -1583,7 +1597,7 @@ function extrasNote(p, list){
 function checkGivens(){
   const [p, P] = cur(), t = stt(P, 'giv');
   if (t.done) return;
-  if (!P.giv.length){ P.gmsg = { tone:'info', items:['You haven’t listed any givens yet. Tap words in the problem first.'] }; return render(); }
+  if (!P.giv.length && !(P.uk || []).length){ P.gmsg = { tone:'info', items:['You haven’t listed any givens yet. Tap words in the problem first.'] }; return render(); }
   const marks = {}, items = [], infos = [], seen = {};
   for (const e of P.giv){
     const c = p.chips[e.chip] || null, x = num(e.raw), want = p.givens[e.v], nm = S(e.v);
@@ -1615,12 +1629,13 @@ function checkGivens(){
     if (msg) items.push(msg);
   }
   Object.keys(p.givens).filter(v => !P.giv.some(e => e.v === v)).forEach(v => items.push(p.miss[v] || GEN_MISS[v] || GEN_MISS._(v)));
+  items.push(...checkUk(p, P));
   t.checks++;
   P.gmarks = marks;
   const need = Object.keys(p.givens).length;
   if (!items.length){
     t.done = 'correct'; t.half = !!t.redone; t.at = t.checks; P.gmsg = null; P.ghint = 0; P.gextra = extrasNote(p, infos) || null; FOLD[`${curIdx()}:giv`] = false;
-    flash(`All ${need} givens are right. ${plus(t)}.`);
+    flash(`All ${need} givens and your unknown${p.targets.length > 1 ? 's are' : ' is'} right. ${plus(t)}. Now find ${p.targets.map(S).join(', ')}.`);
   } else {
     const ok = P.giv.filter(e => marks[e.id] === 'ok' && p.givens[e.v] != null).length;
     const xs = infos.length ? `${infos.map(e => `${S(e.v)} = ${uH(e.v, esc(sx(num(e.raw))))}`).join(', ')} ${infos.length === 1 ? 'is' : 'are'} right too (extra givens never cost points).` : '';
@@ -1631,6 +1646,7 @@ function checkGivens(){
 function showGivens(){
   const [p, P] = cur(), t = stt(P, 'giv');
   P.giv = Object.keys(p.givens).map(v => { const c = Object.values(p.chips).find(c => c.sup.includes(v)); return { id:'g' + (++P.seq), chip:c ? c.id : 'hid', v, raw:fmtN(p.givens[v]) }; });
+  P.uk = p.targets.map(v => ({ chip:(Object.values(p.chips).find(c => c.ask === v) || {}).id, v })); P.umarks = null;
   t.done = 'shown'; P.gmarks = null; P.gmsg = null; P.ghint = 0; P.gextra = null;
   flash('Here are the givens. This step earns 0 points.', 'info');
   save(); render();
@@ -1827,15 +1843,19 @@ function showSolve(){
 
 /* ---------- the popover: what do these words tell you? ---------- */
 let POP = null;
+const POPADD = $('popAdd').textContent;
 function openPop(chipId, anchor){
   const [p, P] = cur();
   if (stepState(P, p, 'giv') !== 'open') return;
   closePop();
   POP = { chip:chipId, v:null, anchor };
-  const c = p.chips[chipId];
-  $('popQ').innerHTML = c ? `“<q>${esc(c.text)}</q>” tells you…` : 'Which variable is it?';
+  const c = p.chips[chipId], had = c && c.ask && (P.uk || []).find(e => e.chip === chipId);
+  POP.ask = !!(c && c.ask);
+  $('popQ').innerHTML = POP.ask ? `What does “<q>${esc(c.text)}</q>” ask you to find?` : c ? `“<q>${esc(c.text)}</q>” tells you…` : 'Which variable is it?';
   $('popVars').innerHTML = GROUPS[p.tab].map(g => `<div class="vgrp"><span class="vgl">${g.name}</span><div class="vgrid">${g.vars.map(v => `<button type="button" class="vbtn" data-v="${v}" aria-pressed="false"><span class="s">${S(v)}</span><span class="n">${VN[v].name}</span></button>`).join('')}</div></div>`).join('');
-  $('popIn').hidden = true; $('popNote').hidden = true; $('popAdd').disabled = true; $('popMsg').textContent = ''; $('popNum').value = '';
+  $('popIn').hidden = true; $('popNote').hidden = true; $('popAdd').disabled = !had; $('popMsg').textContent = ''; $('popNum').value = '';
+  $('popAdd').textContent = POP.ask ? 'Mark as an unknown' : POPADD;
+  if (had){ POP.v = had.v; $('popVars').querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === had.v))); }
   $('pop').hidden = false;
   if (anchor && anchor.setAttribute) anchor.setAttribute('data-open', '');
   placePop();
@@ -1856,6 +1876,7 @@ function closePop(){
 function popPick(v){
   POP.v = v;
   $('popVars').querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  if (POP.ask){ $('popAdd').disabled = false; $('popMsg').textContent = ''; $('popAdd').focus({ preventScroll:true }); return; }
   $('popIn').hidden = false; $('popNote').hidden = false;
   $('popLbl').innerHTML = `${S(v)} =`; $('popUnit').innerHTML = VN[v].uh; $('popAdd').disabled = false; $('popMsg').textContent = '';
   $('popNum').setAttribute('aria-label', `${fullName(v)} in ${VN[v].u}`);
@@ -1867,6 +1888,10 @@ function popPick(v){
 function popAdd(){
   const [, P] = cur();
   if (!POP || !POP.v) return;
+  if (POP.ask){
+    P.uk = (P.uk || []).filter(e => e.chip !== POP.chip); P.uk.push({ chip:POP.chip, v:POP.v });
+    P.umarks = null; P.gmsg = null; POP.anchor = null; closePop(); save(); render(); return;
+  }
   const x = num($('popNum').value);
   if (x === null){ $('popMsg').textContent = 'Type the number first.'; return; }
   if (!isFinite(x)){ $('popMsg').textContent = 'Type just a number, like 12.34 or 0.38.'; return; }
@@ -1914,6 +1939,8 @@ $('steps').addEventListener('click', e => {
   if (tm){ const [sd, term] = tm.dataset.term.split(':'), all = sd === 'i' ? ['KEi', 'PEi', 'PSi'] : ['KEf', 'PEf', 'PSf', 'Q']; P.eq[sd] = P.eq[sd].includes(term) ? P.eq[sd].filter(x => x !== term) : all.filter(x => x === term || P.eq[sd].includes(x)); P.emsg = null; save(); return renderSteps(); }
   const pl = t.closest('[data-pal]');
   if (pl && stepState(P, p, 'bar') === 'open'){ const ty = pl.dataset.pal; P.draw.cols[ty] = !P.draw.cols[ty]; if (!P.draw.cols[ty]) ['i', 'f'].forEach(sd => { if (DTYPE[ty][sd]) P.draw.v[DTYPE[ty][sd]] = 0; }); P.dmsg = null; P.dhl = null; save(); return renderSteps(); }
+  const ru = t.closest('[data-rmu]');
+  if (ru){ P.uk = (P.uk || []).filter(e => e.chip !== ru.dataset.rmu); P.umarks = null; P.gmsg = null; save(); return render(); }
   const u = t.closest('[data-unk]');
   if (u && !u.disabled){ const v = u.dataset.unk; P.unk = P.unk.includes(v) ? P.unk.filter(x => x !== v) : Object.keys(VN).filter(x => x === v || P.unk.includes(x)); P.umsg = null; save(); renderSteps(); renderBoard(); return; }
   const sb = t.closest('[data-mom]');
@@ -2012,7 +2039,7 @@ function answersText(){
       out.push(`  Equation: ${stepDone(P, p, 'eq') ? eqTxt(p.eq) : '(not done)'}${stt(P, 'eq').done === 'shown' ? ' (shown)' : ''}`);
     }
     out.push(`  Givens: ${P.giv.length ? P.giv.map(e => uT(e.v, `${VN[e.v].t} = ${sx(num(e.raw))}`)).join('; ') : '(none yet)'}${stt(P, 'giv').done === 'shown' ? ' (shown)' : ''}`);
-    out.push(`  Unknowns: ${stepDone(P, p, 'unk') ? (p.tab === 'B' ? p.unkVars : unkListA(p, P)).map(v => VN[v].t).join(', ') : '(not done)'}`);
+    out.push(`  Unknowns: ${stepDone(P, p, 'giv') ? (p.tab === 'B' ? p.unkVars : unkListA(p, P)).map(v => VN[v].t).join(', ') : (P.uk || []).length ? P.uk.map(e => VN[e.v].t).join(', ') + ' (not checked)' : '(not done)'}`);
     P.lines.forEach((L, j) => out.push(`  Line ${j + 1}${momTxt(L, p)}: ${fTxt(L.f, p)}  ->  ${subText(L, p)}  ->  ${uT(L.u, `${VN[L.u].t} = ${sx(num(L.ans))}`)}${L.state === 'shown' ? ' (shown)' : ''}`));
     out.push('');
   });
@@ -2062,10 +2089,10 @@ async function buildPdfSpec(){
       if (p.zero && stepDone(P, p, 'bar')) B.push({ t:'p', text:`Height measured from ${p.zero} (h = 0 there).`, after:4 });
       B.push({ t:'p', text:`${n++}. Conservation equation: ${stepDone(P, p, 'eq') ? eqTxt(p.eq) : eqTxt(P.eq) + ' (not checked)'}  -  ${stepRes(P.st.eq)}  [${stepPts(P.st.eq)}]`, bold:true, after:6 });
     }
-    B.push({ t:'keep', h:90 }, { t:'p', text:`${n++}. Givens  -  ${stepRes(P.st.giv)}  [${stepPts(P.st.giv)}]`, bold:true, after:3 });
+    B.push({ t:'keep', h:90 }, { t:'p', text:`${n++}. Givens and unknowns  -  ${stepRes(P.st.giv)}  [${stepPts(P.st.giv)}]`, bold:true, after:3 });
     if (P.giv.length) B.push({ t:'table', head:['Given', 'Value', 'From the words'], cols:[0.2, 0.25, 0.55], rows:P.giv.map(e => [VN[e.v].t, uT(e.v, sx(num(e.raw))), p.chips[e.chip] ? `"${p.chips[e.chip].text}"` : 'not written as a number']) });
     else B.push({ t:'p', text:'(none yet)', color:'ink2' });
-    B.push({ t:'p', text:`${n++}. Unknowns: ${stepDone(P, p, 'unk') ? (p.tab === 'B' ? p.unkVars : unkListA(p, P)).map(v => VN[v].t + (p.targets.includes(v) ? ' (asked for)' : '')).join(', ') : P.unk.length ? P.unk.map(v => VN[v].t).join(', ') + ' (not checked)' : '(not done)'}  -  ${stepRes(P.st.unk)}  [${stepPts(P.st.unk)}]`, bold:true, after:6 });
+    B.push({ t:'p', text:`Unknowns: ${stepDone(P, p, 'giv') ? (p.tab === 'B' ? p.unkVars : unkListA(p, P)).map(v => VN[v].t + (p.targets.includes(v) ? ' (asked for)' : '')).join(', ') : (P.uk || []).length ? P.uk.map(e => VN[e.v].t).join(', ') + ' (not checked)' : '(not done)'}`, after:6 });
     B.push({ t:'keep', h:90 }, { t:'p', text:`${n}. Formulas and answers`, bold:true, after:3 });
     if (P.lines.length) B.push({ t:'table', head:['Line', 'Formula', 'Numbers in it', 'Answer'], cols:[0.1, 0.3, 0.36, 0.24], rows:P.lines.map((L, j) => [String(j + 1) + (L.state === 'shown' ? ' (shown)' : ''), fTxt(L.f, p) + momTxt(L, p), subText(L, p), uT(L.u, `${VN[L.u].t} = ${sx(num(L.ans))}`)]) });
     else B.push({ t:'p', text:'(no formulas yet)', color:'ink2' });
@@ -2429,7 +2456,7 @@ function missedList(){ const out = []; PROBS.forEach((p, i) => p.keys.forEach(k 
 function wipe(P, k, i){
   if (k === 'bar'){ P.draw = blankDraw(); P.dmsg = null; P.dhint = 0; P.dhl = null; if (!PROBS[i].keys.some(q => q !== 'bar' && P.st[q] && P.st[q].done)) P.ref = null; }
   else if (k === 'eq'){ P.eq = { i:[], f:[] }; P.emsg = null; P.ehint = 0; }
-  else if (k === 'giv'){ P.giv = []; P.gmarks = null; P.gmsg = null; P.ghint = 0; P.gextra = null; }
+  else if (k === 'giv'){ P.giv = []; P.gmarks = null; P.gmsg = null; P.ghint = 0; P.gextra = null; P.uk = []; P.umarks = null; }
   else if (k === 'unk'){ P.unk = []; P.umsg = null; P.uhint = 0; }
   else { const v = k.slice(2); P.lines = P.lines.filter(L => L.forT !== v && L.u !== v); P.open = null; P.tries = 0; }
   P.note = null;
