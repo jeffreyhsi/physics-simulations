@@ -816,7 +816,7 @@ const SETS = [
       why:'Thermal energy moves only from a warmer object to a cooler one. When the samples reach the same temperature (thermal equilibrium), there is no net flow, even though both still have thermal energy.' },
   ] },
 
-{ id:'quench', title:'The Welding Shop', tags:['Heat flow', 'Specific heat', 'Temperature change'],
+{ id:'quench', title:'The Welding Shop', tags:['Heat flow', 'Specific heat', 'Final temperature'],
   story:[
     'Oil quenching cools hot metal parts quickly without cracking them. A welder lowers a [0.20-kilogram|g=m:0.20] steel bracket at [250°C|g=Ti:250] into a tank that holds [5.0 kilograms|g=m:5.0] of oil at [23°C|g=Ti:23].',
     'Steel has a specific heat capacity of [410 J/kg•°C|g=c:410], and the oil has a specific heat capacity of [1900 J/kg•°C|g=c:1900]. A few minutes later, the welder lifts the bracket out of the oil. A thermometer shows that the bracket has cooled to [30.°C|g=Tf:30].' ],
@@ -832,9 +832,9 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the thermal energy lost by the steel bracket|ask=Q] while it was in the oil. Then calculate it.',
       giv:{ m:0.20, c:410, dT:220 }, tt:{ Ti:250, Tf:30 }, unk:'Q', f:['q'], ans:18040,
       skip:[['m', 5.0, '5.0 kg is the mass of the oil. This question is about the steel bracket.'], ['c', 1900, '1900 J/kg•°C is the oil’s specific heat capacity. This question is about the steel.'], ['Ti', 23, '23°C is where the oil started. The bracket started at 250°C.']] },
-    { k:'calc', q:'Assume that all of the thermal energy lost by the bracket went into the oil. Substitute numerical values into a mathematical representation that can be used to determine [the temperature change of the oil|ask=dT]. Use [the thermal energy you found|g=Q:18040,prev] (your answer to question 2b). Then calculate it.',
-      giv:{ Q:18040, m:5.0, c:1900 }, unk:'dT', f:['q'], ans:18040/9500, alias:{ Q:['Eo', 'W'] },
-      skip:[['m', 0.20, '0.20 kg is the mass of the bracket. This question is about the oil.'], ['c', 410, '410 J/kg•°C is the steel’s specific heat capacity. This question is about the oil.'], ['Ti', 250, 'The bracket’s temperatures don’t belong here. Use the thermal energy and the oil’s mass and specific heat.'], ['Tf', 30, 'The bracket’s temperatures don’t belong here. Use the thermal energy and the oil’s mass and specific heat.']] },
+    { k:'calc', q:'Assume that all of the thermal energy lost by the bracket went into the oil. Substitute numerical values into a mathematical representation that can be used to determine [the final temperature of the oil|ask=Tf]. Use [the thermal energy you found|g=Q:18040,prev] (your answer to question 2b). Then calculate it.',
+      giv:{ Q:18040, m:5.0, c:1900, Ti:23 }, unk:'Tf', via:'dT', f:['q'], ans:23 + 18040/9500, alias:{ Q:['Eo', 'W'] },
+      skip:[['m', 0.20, '0.20 kg is the mass of the bracket. This question is about the oil.'], ['c', 410, '410 J/kg•°C is the steel’s specific heat capacity. This question is about the oil.'], ['Ti', 250, '250°C is where the bracket started. This question is about the oil, which started at 23°C.'], ['Tf', 30, '30.°C is the bracket’s final temperature. The question asks for the oil’s final temperature, so that’s the unknown.']] },
     { k:'claim', fmt:'who', q:'Three students compare how much the temperatures of the steel and the oil changed. Who is right?',
       says:[['Ben', 'The oil gained the energy the steel lost, but its mass and specific heat are much larger, so its temperature rose only about 2°C.'],
         ['Aaliyah', 'The oil gained exactly as much energy as the steel lost, so the oil’s temperature must have risen by the same 220°C.'],
@@ -846,7 +846,7 @@ const SETS = [
 { id:'road', title:'A Deer on the Road', tags:['Energy transformation', 'Kinetic energy', 'Energy bar graphs'],
   story:[
     'A family’s car has a mass of [1200 kilograms|g=m:1200]. Earlier, the car’s engine burned gasoline to get the car up to speed. Now the car is traveling at [25 meters per second|g=v:25] on a level road when the driver sees a deer and brakes to a stop.',
-    'The brakes squeeze pads against four iron brake discs. Together, the discs have a mass of [32 kilograms|g=m:32]. Iron has a specific heat capacity of [450 J/kg•°C|g=c:450].' ],
+    'The brakes squeeze pads against four iron brake discs. Just before the driver brakes, the discs are at [30.°C|g=Ti:30]. Right after the car stops, they are at [55°C|g=Tf:55]. Iron has a specific heat capacity of [450 J/kg•°C|g=c:450].' ],
   fig:{ id:'road', title:'Diagram 1: The car and one of its brake discs' },
   parts:[
     { k:'flow', q:'The flowchart below represents energy transformations during this trip. Identify the main type of energy at each stage.',
@@ -859,11 +859,10 @@ const SETS = [
         { title:'After the Car Stops', ok:{ KE:0, PE:0, Eo:4 },
           tips:{ KE:'The car has stopped, so it has no kinetic energy.', PE:'The road is level, so PE is still 0.', Eo:'The total energy E<sub>T</sub> stays the same. With KE and PE both 0, all of it must now be E<sub>other</sub>.' } }] },
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the kinetic energy of the car|ask=KE] just before the driver brakes. Then calculate it.',
-      giv:{ m:1200, v:25 }, unk:'KE', f:['ke'], ans:375000,
-      skip:[['m', 32, '32 kg is the mass of the brake discs. The kinetic energy belongs to the whole car.']] },
-    { k:'calc', q:'Assume that all of that energy ends up in the four brake discs. Substitute numerical values into a mathematical representation that can be used to determine [the temperature change of the discs|ask=dT]. Use [the energy you found|g=Q:375000,prev] (your answer to question 3b). Then calculate it.',
-      giv:{ Q:375000, m:32, c:450 }, unk:'dT', f:['q'], ans:375000/(32*450), alias:{ Q:['KE', 'Eo', 'W'] },
-      skip:[['m', 1200, '1200 kg is the mass of the whole car. Only the brake discs warm up here.'], ['v', 25, 'The speed was used for the kinetic energy. Here, use that energy with the discs’ mass and specific heat.']] },
+      giv:{ m:1200, v:25 }, unk:'KE', f:['ke'], ans:375000 },
+    { k:'calc', q:'Assume that all of that energy ends up in the four brake discs. Substitute numerical values into a mathematical representation that can be used to determine [the total mass of the four brake discs|ask=m]. Use [the energy you found|g=Q:375000,prev] (your answer to question 3b). Then calculate it.',
+      giv:{ Q:375000, c:450, dT:25 }, tt:{ Ti:30, Tf:55 }, unk:'m', f:['q'], ans:375000/(450*25), alias:{ Q:['KE', 'Eo', 'W'] },
+      skip:[['m', 1200, '1200 kg is the mass of the whole car. The question asks for the mass of the brake discs, so that’s the unknown.'], ['v', 25, 'The speed was used for the kinetic energy. Here, use that energy with the discs’ specific heat and temperatures.']] },
     { k:'mc', q:'Later, the car rolls down a long, steep hill at a constant speed while the driver uses the brakes. Which statement describes the energy of the car–road–Earth system during the trip down?',
       opts:['Gravitational potential energy decreases, kinetic energy stays the same, and thermal energy increases.',
         'Gravitational potential energy decreases, and kinetic energy increases by the same amount.',
@@ -878,7 +877,7 @@ const SETS = [
         'Kinetic energy depends on speed squared. Twice the speed gives four times the energy, so the discs warm about four times as much.',
         'The discs have the same mass and specific heat at any speed, so their temperature change would stay exactly the same.',
         'A faster car takes a longer distance to stop, which spreads the same energy out, so the discs would warm up less.'], ok:1,
-      why:'KE = ½mv². Doubling v makes KE four times as large, so the discs would gain four times the thermal energy and warm about four times as much (about 104°C instead of 26°C).' },
+      why:'KE = ½mv². Doubling v makes KE four times as large, so the discs would gain four times the thermal energy and warm about four times as much (about 100°C instead of 25°C).' },
   ] },
 
 { id:'sled', title:'Sledding at Hilltop Park', tags:['Conservation of energy', 'Energy bar graphs', 'Friction'],
@@ -980,10 +979,11 @@ const SETS = [
       why:'A steam power plant has to cool its steam back into water, and that thermal energy leaves the plant. Energy is conserved, but not all of it can become electrical energy, so the efficiency is always less than 100%.' },
   ] },
 
-{ id:'bike', title:'Pedal Power at the Science Fair', tags:['Electrical energy', 'Specific heat', 'Efficiency'],
+{ id:'bike', title:'Pedal Power at the Science Fair', tags:['Electrical energy', 'Efficiency', 'Final temperature'],
   story:[
     'At the science fair, a student pedals a bicycle that is mounted on a stand. The back wheel turns a small generator. Wires carry the electrical energy from the generator to a metal heating coil sealed inside an insulated cup that holds [0.50 kilogram|g=m:0.50] of water at [20.0°C|g=Ti:20].',
-    'While she pedals, a meter shows that the generator delivers a potential difference of [12 volts|g=V:12] and a current of [2.5 amperes|g=I:2.5]. She pedals steadily for [600. seconds|g=t:600]. By then, the water is at [27.0°C|g=Tf:27]. The specific heat capacity of water is [4200 J/kg•°C|g=c:4200].' ],
+    'While she pedals, a meter shows that the generator delivers a potential difference of [12 volts|g=V:12] and a current of [2.5 amperes|g=I:2.5]. She pedals steadily for [600. seconds|g=t:600]. The specific heat capacity of water is [4200 J/kg•°C|g=c:4200].',
+    'Earlier tests showed that this setup is [80.% efficient|g=eff:80] at heating the water: that percent of the electrical energy delivered to the coil ends up in the water.' ],
   fig:{ id:'bike', title:'Diagram 1: The pedal-powered water heater' },
   parts:[
     { k:'flow', q:'The flowchart below represents energy transformations in this setup. Identify the main type of energy at each stage.',
@@ -993,11 +993,13 @@ const SETS = [
         { lab:'The water in the cup', ok:['therm'], why:'The water warms up, so it gains thermal energy.' }] },
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the electrical energy delivered to the heating coil|ask=W]. Then calculate it.',
       giv:{ V:12, I:2.5, t:600 }, unk:'W', f:['wvit'], ans:18000 },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the thermal energy gained by the water|ask=Q]. Then calculate it.',
-      giv:{ m:0.50, c:4200, dT:7 }, tt:{ Ti:20, Tf:27 }, unk:'Q', f:['q'], ans:14700 },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the efficiency of heating the water|ask=eff]. Use [the electrical energy delivered|g=in:18000,prev] (your answer to question 2b) and [the thermal energy the water gained|g=out:14700,prev] (your answer to question 3b). Then calculate it.',
-      giv:{ out:14700, in:18000 }, unk:'eff', f:['eff'], ans:14700/18000*100 },
-    { k:'mc', q:'The student wants to warm the same water by 7.0°C in less time. Which change would do this?',
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the thermal energy the water gains|ask=out] in the 600. seconds. Use [the electrical energy delivered|g=in:18000,prev] (your answer to question 2b). Then calculate it.',
+      giv:{ eff:80, in:18000 }, unk:'out', f:['eff'], ans:14400, alias:{ out:['Q'] },
+      skip:[['m', 0.50, 'The mass of the water comes in the next question. Here, use the efficiency and the electrical energy.'], ['c', 4200, 'The specific heat capacity comes in the next question. Here, use the efficiency and the electrical energy.']] },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the final temperature of the water|ask=Tf]. Use [the thermal energy the water gains|g=Q:14400,prev] (your answer to question 3b). Then calculate it.',
+      giv:{ Q:14400, m:0.50, c:4200, Ti:20 }, unk:'Tf', via:'dT', f:['q'], ans:20 + 14400/2100, alias:{ Q:['out', 'Eo', 'W'] },
+      skip:[['eff', 80, 'The efficiency was used in question 3. Here, use the thermal energy the water gains.'], ['V', 12, 'The potential difference was used for the electrical energy. Here, use the thermal energy the water gains.'], ['I', 2.5, 'The current was used for the electrical energy. Here, use the thermal energy the water gains.'], ['t', 600, 'The time was used for the electrical energy. Here, use the thermal energy the water gains.']] },
+    { k:'mc', q:'The student wants to warm the same water to the same final temperature in less time. Which change would do this?',
       opts:['Pedal harder, so that the generator delivers more electrical power.', 'Pedal at the same rate, but keep pedaling for a longer time.',
         'Add more water to the cup before she starts pedaling.', 'Use a cup that lets thermal energy escape more easily.'], ok:0,
       why:['More power delivers the same energy in less time (W = Pt and P = VI).', 'Pedaling longer at the same power takes more time, not less.',
@@ -1007,7 +1009,7 @@ const SETS = [
         ['Riley', 'Some thermal energy from the coil went into the cup, the lid and the air instead of into the water.'],
         ['Sam', 'The water’s specific heat capacity got smaller as it warmed, so it could store less of the energy.']], ok:1,
       whys:['Energy isn’t destroyed. Wires can warm up a little, but that energy still exists as thermal energy.', '', 'The specific heat capacity of water stays about 4200 J/kg•°C over this small temperature range.'],
-      why:'Energy is conserved. The 18,000 J of electrical energy all became thermal energy, but only 14,700 J of it ended up in the water. The rest warmed the cup, the lid and the surrounding air.' },
+      why:'Energy is conserved. The 18,000 J of electrical energy all became thermal energy, but only 80% of it, 14,400 J, ended up in the water. The rest warmed the cup, the lid and the surrounding air.' },
   ] },
 
 { id:'wheel', title:'The Waterwheel Test', tags:['Electrical energy', 'Gravitational potential energy', 'Efficiency'],
@@ -1402,6 +1404,7 @@ function segsOf(html, s){
   return out;
 }
 // efficiency takes any kind of energy as its input and output
+const SL = q => q.via || q.unk;     // the formula box that holds the ? (ΔT when the question asks for a final temperature)
 const effAlias = (alias, f) => { alias = Object.assign({}, alias || {}); if (f.includes('eff')) ['in', 'out'].forEach(w => { alias[w] = [...new Set([...(alias[w] || []), ...EVARS])]; }); return alias; };
 SETS.forEach((s, si) => {
   s.num = si + 1; s.chips = {}; s.notes = s.notes || {};
@@ -1429,9 +1432,10 @@ SETS.forEach((s, si) => {
       p.alias = effAlias(p.alias, p.f);
       p.vals = Object.assign({}, p.giv);
       p.vals[p.unk] = p.ans;
+      if (p.via) p.vals[p.via] = Math.abs(p.ans - p.giv.Ti);
       // routes: the main one, any alternate route from the data, and the same route with g = 9.8 m/s² instead of 10
-      const mkRoute = r => { const f = r.f || p.f, q = Object.assign({}, p, { giv:r.giv, f, alias:effAlias(r.alias || p.alias, f), unk:r.unk || p.unk, tt:r.tt || p.tt });
-        q.ans = r.ans != null ? r.ans : p.ans; q.vals = Object.assign({}, q.giv); q.vals[q.unk] = q.ans; return q; };
+      const mkRoute = r => { const f = r.f || p.f, q = Object.assign({}, p, { giv:r.giv, f, alias:effAlias(r.alias || p.alias, f), unk:r.unk || p.unk, tt:r.tt || p.tt, via:r.via || p.via });
+        q.ans = r.ans != null ? r.ans : p.ans; q.vals = Object.assign({}, q.giv); q.vals[q.unk] = q.ans; if (q.via) q.vals[q.via] = Math.abs(q.ans - q.giv.Ti); return q; };
       const alts = (p.alt || []).slice();
       if (p.giv.g != null){ const g98 = Object.assign({}, p.giv, { g:9.8 }); alts.push({ giv:g98, f:p.f, unk:p.unk, alias:p.alias, ans:F[p.f[0]].solve[p.unk](g98) }); }
       p.routes = [mkRoute({ giv:p.giv, f:p.f, alias:p.alias, unk:p.unk, ans:p.ans }), ...alts.map(mkRoute)];
@@ -1744,7 +1748,7 @@ DONE.g = (s, P, p) => `<p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'stati
 /* ---- calculation: pick a formula and substitute ---- */
 function slotHTML(p, P, v, locked){
   const C = P.c[p.i];
-  if (v === p.unk) return `<span class="bx"><span class="bl">${ST_(v)}</span><span class="bunk">?</span></span>`;
+  if (v === SL(p)) return `<span class="bx"><span class="bl">${ST_(v)}</span><span class="bunk">?</span></span>`;
   const val = C.sub[v] == null ? '' : C.sub[v], bad = C.smarks && C.smarks[v] === 'bad';
   return `<span class="bx"><span class="bl">${ST_(v)}</span><input class="bin" type="text" inputmode="decimal" data-slot="${v}" data-ci="${p.i}" value="${esc(val)}" placeholder="${ST_(v)}" aria-label="${esc(VN[v].name)}"${bad ? ' data-bad="1"' : ''}${locked ? ' disabled' : ''}></span>`;
 }
@@ -1756,9 +1760,9 @@ function sheetHTML(p, P, k){
 }
 function knownChips(p){ return `<div class="known">${givList(p).map(([v, x]) => `<span>${S(v)} = ${withU(v, x)}</span>`).join('')}<span class="unk">${S(p.unk)} = ?</span></div>`; }
 const routeFor = (p, C) => { const r0 = p.routes[C.rt || 0] || p.routes[0]; return !C.f || r0.f.includes(C.f) ? r0 : p.routes.find(r => r.f.includes(C.f)) || r0; };
-function subHints(p){ const f = p.f[0], others = F[f].vars.filter(v => v !== p.unk);
+function subHints(p){ const f = p.f[0], others = F[f].vars.filter(v => v !== SL(p));
   const box = v => v === 'dT' && p.tt ? `Δ<i>T</i> = the change from ${withU('Ti', p.tt.Ti)} to ${withU('Tf', p.tt.Tf)} (work it out in your head)` : `${S(v)} = ${withU(v, p.vals[v])}`;
-  return [`Look for a formula that has ${S(p.unk)} in it, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(box).join(', ')}.`]; }
+  return [`Look for a formula that has ${S(SL(p))} in it${p.via ? ` (the formula finds ${S(p.via)}, and ${S(p.via)} leads to ${S(p.unk)})` : ''}, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(box).join(', ')}.`]; }
 BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(routeFor(p, C))}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
@@ -1767,21 +1771,24 @@ BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
   ${hintBox(subHints(routeFor(p, C)), C.shint)}${fbHTML(C.smsg)}${actions(k, t, 'Check my substitution')}`; };
 // the same substitution as plain text (for the answers list and the PDF): fractions become ÷
 function tplTxt(tpl, slot){ return tpl.map(t => typeof t === 'string' ? t : t.fr ? `${tplTxt(t.fr[0], slot)} ÷ ${tplTxt(t.fr[1], slot)}` : Array.isArray(t) && VN[t[0]] ? slot(t[0]) : t[0]).join(''); }
-const subLineTxt = (p0, P) => { const C = P.c[p0.i], p = routeFor(p0, C), f = (C.f && p.f.includes(C.f)) ? C.f : p.f[0]; return tplTxt(F[f].tpl, v => v === p.unk ? ST_(v) : `(${withUT(v, p.vals[v])})`); };
-const subLine = (p0, P) => { const C = P.c[p0.i], p = routeFor(p0, C), f = (C.f && p.f.includes(C.f)) ? C.f : p.f[0]; return tplHTML(F[f].tpl, v => v === p.unk ? `<b class="u">${S(v)}</b>` : `(${withU(v, p.vals[v])})`); };
+const subLineTxt = (p0, P) => { const C = P.c[p0.i], p = routeFor(p0, C), f = (C.f && p.f.includes(C.f)) ? C.f : p.f[0]; return tplTxt(F[f].tpl, v => v === SL(p) ? ST_(v) : `(${withUT(v, p.vals[v])})`); };
+const subLine = (p0, P) => { const C = P.c[p0.i], p = routeFor(p0, C), f = (C.f && p.f.includes(C.f)) ? C.f : p.f[0]; return tplHTML(F[f].tpl, v => v === SL(p) ? `<b class="u">${S(v)}</b>` : `(${withU(v, p.vals[v])})`); };
 SUM.s = (s, P, p) => subLine(p, P);
 DONE.s = (s, P, p) => `<div class="tpl">${subLine(p, P)}</div>`;
 
 /* ---- calculation: the answer ---- */
-const reNums = (p, f) => F[f].re[p.unk].replace(/\{(\w+)\}/g, (m, v) => v === p.unk ? S(v) : withU(v, p.vals[v]));
-const reSyms = (p, f) => F[f].re[p.unk].replace(/\{(\w+)\}/g, (m, v) => S(v));
-function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(p.unk)} by itself: ${reSyms(p, f)}.`, `Now use your numbers: ${reNums(p, f)}. Use the EE (or ×10<sup>x</sup>) key for powers of ten.`]; }
+const reNums = (p, f) => F[f].re[SL(p)].replace(/\{(\w+)\}/g, (m, v) => v === SL(p) ? S(v) : withU(v, p.vals[v])) + viaTail(p, true);
+const reSyms = (p, f) => F[f].re[SL(p)].replace(/\{(\w+)\}/g, (m, v) => S(v)) + viaTail(p, false);
+// a final temperature: the formula gives ΔT, then T_f is the starting temperature plus (warming) or minus (cooling) the change
+const viaTail = (p, nums) => !p.via ? '' : `. Then ${S('Tf')} = ${S('Ti')} ${p.ans >= p.giv.Ti ? '+' : '−'} ${S('dT')}${nums ? ` = ${withU('Ti', p.giv.Ti)} ${p.ans >= p.giv.Ti ? '+' : '−'} Δ<i>T</i>` : ''}`;
+function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(SL(p))} by itself: ${reSyms(p, f)}.`, `Now use your numbers: ${reNums(p, f)}. Use the EE (or ×10<sup>x</sup>) key for powers of ten.`]; }
 // one step: pick the formula, put the givens in its boxes, and calculate the unknown (Hsi: one step instead of two)
 BODY.a = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q)}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
+  ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
   <p class="muted small">Three significant figures is plenty. For powers of ten, you can type 1.23e-4 or 1.23 × 10^-4.</p></div>` : ''}
   ${hintBox([...subHints(q), ...ansHints(q)], C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
@@ -2024,12 +2031,12 @@ function showGiv(p){
 const boxOK = (v, x, y) => v === 'dT' ? sameVal(Math.abs(x), Math.abs(y)) : sameVal(x, y);
 function subCheck(rt, C, f){
   const vars = F[f].vars, items = [], marks = {};
-  vars.filter(v => v !== rt.unk).forEach(v => {
+  vars.filter(v => v !== SL(rt)).forEach(v => {
     const raw = C.sub[v], x = parseNum(raw);
     if (raw == null || String(raw).trim() === ''){ marks[v] = 'bad'; items.push(`Fill in the ${S(v)} box.`); }
     else if (!isFinite(x)){ marks[v] = 'bad'; items.push(`I can’t read the number in the ${S(v)} box. Type it like 3.7e3 or 3.7 × 10^3.`); }
     else if (!boxOK(v, x, rt.vals[v])){ marks[v] = 'bad';
-      const swap = vars.find(w => w !== v && w !== rt.unk && sameVal(x, rt.vals[w]));
+      const swap = vars.find(w => w !== v && w !== SL(rt) && sameVal(x, rt.vals[w]));
       const tmp = v === 'dT' && rt.tt && (sameT(x, rt.tt.Ti) || sameT(x, rt.tt.Tf));
       items.push(swap ? `The ${S(v)} box has the ${VN[swap].name} in it. Swap them.` : tmp ? `The Δ<i>T</i> box needs the <b>change</b> in temperature, ${S('Tf')} − ${S('Ti')}, not one temperature reading.` : `The number in the ${S(v)} box doesn’t match your givens. ${S(v)} = ${withU(v, rt.vals[v])}.`); }
     else marks[v] = 'ok';
@@ -2042,9 +2049,9 @@ function subEval(p, C){
   let items = [], marks = {};
   if (!cands.length){
     const all = p.routes.flatMap(r => [...Object.keys(r.giv), ...Object.keys(r.giv).flatMap(w => r.alias[w] || [])]);
-    const have = [...all, p.unk];
+    const have = [...all, p.unk, SL(p)];
     const need = vars.filter(v => !have.some(h => famOK(h, v)));
-    if (!vars.some(v => famOK(v, p.unk) || (p.alias[p.unk] || []).includes(v))) items.push(`${fHTML(f)} doesn’t have ${S(p.unk)} in it, so it can’t find the ${VN[p.unk].name}.`);
+    if (!vars.some(v => famOK(v, SL(p)) || (p.alias[p.unk] || []).includes(v))) items.push(`${fHTML(f)} doesn’t have ${S(SL(p))} in it, so it can’t find the ${VN[p.unk].name}.`);
     else if (need.length) items.push(`To use ${fHTML(f)}, you’d need ${need.map(S).join(' and ')}, and the story doesn’t give ${need.length === 1 ? 'it' : 'them'}.`);
     else items.push(`${fHTML(f)} isn’t the formula for this question. Try another.`);
   } else {
@@ -2058,10 +2065,13 @@ function subEval(p, C){
   }
   return { items, marks };
 }
-function showSub(p){ const [s, P] = cur(), C = P.c[p.i], r = p.routes[C.rt || 0] || p.routes[0]; C.f = r.f[0]; F[C.f].vars.forEach(v => { if (v !== r.unk) C.sub[v] = sciT(r.vals[v]); }); C.smsg = null; C.smarks = null; stt(P, 's' + p.i).done = 'shown'; save(); render(); }
+function showSub(p){ const [s, P] = cur(), C = P.c[p.i], r = p.routes[C.rt || 0] || p.routes[0]; C.f = r.f[0]; F[C.f].vars.forEach(v => { if (v !== SL(r)) C.sub[v] = sciT(r.vals[v]); }); C.smsg = null; C.smarks = null; stt(P, 's' + p.i).done = 'shown'; save(); render(); }
 // common algebra and calculator slips, by formula
 function slipMsg(q, x){
   const o = q.vals, f = q.f[0], u = q.unk, a = q.ans, n = y => isFinite(y) && near(Math.abs(x), Math.abs(y));
+  if (q.via === 'dT'){ const d = o.dT, Ti = q.giv.Ti, up = a >= Ti;
+    if (near(x, d)) return `That is the change in temperature, Δ<i>T</i>. The question asks for the final temperature: start at ${S('Ti')} = ${withU('Ti', Ti)} and ${up ? 'add' : 'subtract'} the change.`;
+    if (near(x, up ? Ti - d : Ti + d)) return `Check the direction. The ${up ? 'temperature rises' : 'temperature drops'}, so the final temperature is ${up ? 'higher' : 'lower'} than ${withU('Ti', Ti)}.`; }
   if (f === 'q' && q.tt){ const sub = T => F.q.solve[u](Object.assign({}, o, { dT:T }));
     if (n(sub(q.tt.Tf)) || n(sub(q.tt.Ti))) return 'It looks like you used one temperature reading instead of the change in temperature. Use Δ<i>T</i> = <i>T</i><sub>f</sub> − <i>T</i><sub>i</sub>.'; }
   if (f === 'q' && u === 'dT' && (n(o.Q*o.m*o.c) || n(o.Q*o.m/o.c) || n(o.Q*o.c/o.m) || n(o.Q/o.m*o.c) || n(o.Q/o.c*o.m))) return 'Divide by <b>both</b> the mass and the specific heat: Δ<i>T</i> = <i>Q</i> ÷ (<i>m</i> × <i>c</i>). On a calculator, use parentheses around (<i>m</i> × <i>c</i>).';
@@ -2098,7 +2108,7 @@ function checkAns(p){
   if (ok) C.ahint = 0;
   save(); render();
 }
-function showAns(p){ const [s, P] = cur(), C = P.c[p.i], r = p.routes[C.rt || 0] || p.routes[0]; C.f = r.f[0]; F[C.f].vars.forEach(v => { if (v !== r.unk) C.sub[v] = sciT(r.vals[v]); }); C.smarks = null; C.ans = sciT(r.ans); C.amsg = null; stt(P, 'a' + p.i).done = 'shown'; save(); render(); }
+function showAns(p){ const [s, P] = cur(), C = P.c[p.i], r = p.routes[C.rt || 0] || p.routes[0]; C.f = r.f[0]; F[C.f].vars.forEach(v => { if (v !== SL(r)) C.sub[v] = sciT(r.vals[v]); }); C.smarks = null; C.ans = sciT(r.ans); C.amsg = null; stt(P, 'a' + p.i).done = 'shown'; save(); render(); }
 
 /* ---------- events ---------- */
 function go(i){ if (i < 0 || i >= SETS.length) return; ST.cur = i; save(); closePopIf(); render(); window.scrollTo({ top:$('setCard').offsetTop - 10, behavior:'smooth' }); }
