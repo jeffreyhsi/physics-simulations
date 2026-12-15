@@ -26,9 +26,9 @@ TOPICS = [
  ]),
  ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
    ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
-   ('kinematics-problem-solving', 'Kinematics Problem Solving', 'Pull givens out of the words, list the unknowns, then solve with the reference-table formulas.'),
+   ('kinematics-problem-solving', 'Regents Kinematics Problem Solving', 'Pull givens out of the words, list the unknowns, then solve with the reference-table formulas.'),
    ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
-   ('projectile-problem-solving', 'Projectile Problem Solving', 'Fill an x | y T-chart from the words, then solve horizontal and angled launches with the reference-table formulas.'),
+   ('projectile-problem-solving', 'Regents Projectile Problem Solving', 'Fill an x | y T-chart from the words, then solve horizontal and angled launches with the reference-table formulas.'),
    ('ballistic-cart', 'Ballistic Cart', 'Predict where a ball launched from a moving cart will land.'),
    ('feed-the-monkey', 'Feed the Monkey', 'Aim a banana launcher at a hungry monkey.'),
  ]),
@@ -53,7 +53,7 @@ TOPICS = [
  ]),
  ('energy', 'Energy', 'Where the energy starts, where it goes, and what does the work.', [
    ('energy-bar-graph-challenge', 'Energy Bar Graph Challenge', 'Choose the system and build the energy bar graphs.'),
-   ('energy-problem-solving', 'Energy Problem Solving', 'Energy formulas and conservation of energy problems, from givens to the answer.'),
+   ('energy-problem-solving', 'Regents Energy Problem Solving', 'Energy formulas and conservation of energy problems, from givens to the answer.'),
  ]),
  ('rotation', 'Rotation', 'Torque, angular momentum and rotational energy.', [
    ('rotational-motion-challenge', 'Rotational Motion Challenge', 'Torque diagrams, angular momentum and rotational energy.'),
