@@ -277,6 +277,13 @@ sup{ font-size:.72em; line-height:0; }
 .wline{ border:1.5px solid var(--line); border-radius:12px; padding:10px 12px 12px; background:var(--panel); display:grid; gap:10px; min-width:0; }
 .wline[data-state="open"]{ border-color:var(--accent); }
 .wline[data-state="ok"]{ background:var(--ok-soft); border-color:var(--accent); }
+.algbox{ border-left:4px solid var(--hl-line); background:var(--panel); border-radius:0 8px 8px 0; padding:8px 12px 10px; max-width:78ch; }
+.alg-h{ margin:0 0 6px; font-weight:700; }
+.alg{ margin:0; padding-left:1.6em; display:grid; gap:7px; }
+.alg li{ padding-left:2px; }
+.alg li::marker{ font-weight:700; color:var(--ink-2); }
+.alg .aeq{ display:block; font-size:1.06em; overflow-x:auto; }
+.alg .awhy{ display:block; color:var(--ink-2); font-size:.92em; }
 .wline[data-state="shown"]{ background:var(--panel-2); border-style:dashed; }
 .wl-h{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 .wl-h b{ font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-2); }
@@ -1025,6 +1032,7 @@ function lineHTML(L, n, live, chart){
   return `<div class="wline" data-state="${live ? 'open' : L.state}" data-line="${L.id}">
     <div class="wl-h"><b>Line ${n}</b><span class="ftx">${f.h}</span>${live ? '<button type="button" class="btn quiet" data-act="clearLine" style="min-height:32px;padding:2px 12px">✕ Clear</button>' : `<span class="tagr">${L.state === 'shown' ? 'Shown' : '✓ ' + S(L.u) + ' = ' + esc(sx(num(L.ans))) + ' ' + VN[L.u].uh}</span>`}</div>
     <div class="tpl">${f.tpl.map(t => tokHTML(t, L, live)).join('')}</div>
+    ${!live && L.state === 'shown' ? algHTML(cur()[0], L) : ''}
     ${live ? `<div class="solvefor" data-sf="${emptiesOf(L).join(',')}">${solveForHTML(L)}</div>
       ${chart || ''}
       <div class="actions"><button type="button" class="btn primary" data-act="lineCheck">Check</button><button type="button" class="btn" data-act="lineHint">Hint</button><span class="muted worth">Each answer the question asks for is worth ${worth(stt(cur()[1], 'T:' + (cur()[0].targets.find(v => !stt(cur()[1], 'T:' + v).done) || '')))}.</span></div>
@@ -1153,41 +1161,180 @@ function slips(f, u, V){
     case 'vbar_dt:vbar': add(d*t, 'Divide: <i class="vb">v</i> = <i>d</i> ÷ <i>t</i>.'); add(t/d, 'Put <i>d</i> on top: <i class="vb">v</i> = <i>d</i> ÷ <i>t</i>.'); break;
     case 'vbar_dt:d': add(vbar/t, 'Multiply both sides by <i>t</i>: <i>d</i> = <i class="vb">v</i> × <i>t</i>.'); add(t/vbar, 'Multiply: <i>d</i> = <i class="vb">v</i> × <i>t</i>.'); break;
     case 'vbar_dt:t': add(d*vbar, 'Divide: <i>t</i> = <i>d</i> ÷ <i class="vb">v</i>.'); add(vbar/d, 'Put <i>d</i> on top: <i>t</i> = <i>d</i> ÷ <i class="vb">v</i>.'); break;
-    case 'vbar_avg:vbar': add(vf + vi, 'Add them, then divide by 2.'); add((vf - vi)/2, 'It’s a plus sign: (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2.'); break;
-    case 'vbar_avg:vf': add(vbar - vi, 'Multiply <i class="vb">v</i> by 2 first.'); add(2*vbar + vi, 'Subtract <i>v</i><sub>i</sub>: <i>v</i><sub>f</sub> = 2<i class="vb">v</i> − <i>v</i><sub>i</sub>.'); break;
-    case 'vbar_avg:vi': add(vbar - vf, 'Multiply <i class="vb">v</i> by 2 first.'); add(2*vbar + vf, 'Subtract <i>v</i><sub>f</sub>: <i>v</i><sub>i</sub> = 2<i class="vb">v</i> − <i>v</i><sub>f</sub>.'); break;
+    case 'vbar_avg:vbar': add(vf + vi, 'Add them, then divide by 2.'); add((vf - vi)/2, 'It’s a plus sign: (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2.');
+      add(vf + vi/2, 'Your calculator divided only <i>v</i><sub>i</sub> by 2. Put the sum in parentheses: (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2.'); break;
+    case 'vbar_avg:vf': add(vbar - vi, 'Multiply <i class="vb">v</i> by 2 first.'); add(2*vbar + vi, 'Subtract <i>v</i><sub>i</sub>: <i>v</i><sub>f</sub> = 2<i class="vb">v</i> − <i>v</i><sub>i</sub>.');
+      add(2*(vbar - vi), 'Only <i class="vb">v</i> gets multiplied by 2. Multiply first, then subtract: 2 × <i class="vb">v</i> − <i>v</i><sub>i</sub>.'); add((vbar - vi)/2, 'To undo “÷ 2”, multiply <i class="vb">v</i> by 2 (don’t divide).'); break;
+    case 'vbar_avg:vi': add(vbar - vf, 'Multiply <i class="vb">v</i> by 2 first.'); add(2*vbar + vf, 'Subtract <i>v</i><sub>f</sub>: <i>v</i><sub>i</sub> = 2<i class="vb">v</i> − <i>v</i><sub>f</sub>.');
+      add(2*(vbar - vf), 'Only <i class="vb">v</i> gets multiplied by 2. Multiply first, then subtract: 2 × <i class="vb">v</i> − <i>v</i><sub>f</sub>.'); add((vbar - vf)/2, 'To undo “÷ 2”, multiply <i class="vb">v</i> by 2 (don’t divide).'); break;
     case 'a_dv:a': case 'vf_at:a':
       add((vi - vf)/t, 'It’s <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> (final minus initial). The order sets the sign.');
       add(vf - vi, 'That’s Δ<i>v</i>. Divide by <i>t</i> to get <i>a</i>.'); add((vf + vi)/t, 'Subtract: Δ<i>v</i> = <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>.');
-      add((vf - vi)*t, 'Divide by <i>t</i>, don’t multiply.'); add(vf/t, 'Subtract <i>v</i><sub>i</sub> from <i>v</i><sub>f</sub> before you divide.'); break;
+      add((vf - vi)*t, 'Divide by <i>t</i>, don’t multiply.'); add(vf/t, 'Subtract <i>v</i><sub>i</sub> from <i>v</i><sub>f</sub> before you divide.');
+      add(vf - vi/t, 'Your calculator divided only <i>v</i><sub>i</sub> by <i>t</i>. Put parentheses around the top: (<i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>) ÷ <i>t</i>.'); add(t/(vf - vi), 'Put <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> on top and <i>t</i> on the bottom.'); break;
     case 'a_dv:t': case 'vf_at:t':
       add((vf - vi)*a, 'Divide by <i>a</i>: <i>t</i> = (<i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>) ÷ <i>a</i>.'); add(a/(vf - vi), 'Put <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> on top.');
-      add(vf/a, 'Subtract <i>v</i><sub>i</sub> from <i>v</i><sub>f</sub> first.'); add((vf + vi)/a, 'Subtract: <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>.'); break;
+      add(vf/a, 'Subtract <i>v</i><sub>i</sub> from <i>v</i><sub>f</sub> first.'); add((vf + vi)/a, 'Subtract: <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>.');
+      add(vf - vi/a, 'Your calculator divided only <i>v</i><sub>i</sub> by <i>a</i>. Put parentheses around the top: (<i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>) ÷ <i>a</i>.'); add((vi - vf)/a, 'It’s <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> (final minus initial). The order sets the sign.'); break;
     case 'a_dv:vf': case 'vf_at:vf':
       add(a*t, 'Don’t forget to add <i>v</i><sub>i</sub>.'); add(vi + a, 'Multiply <i>a</i> by <i>t</i> before adding.'); add((vi + a)*t, 'Multiply <i>a</i> × <i>t</i> first, then add <i>v</i><sub>i</sub>.'); add(vi - a*t, 'It’s <i>v</i><sub>i</sub> <b>plus</b> <i>at</i>. Keep the sign of <i>a</i>.'); break;
-    case 'a_dv:vi': case 'vf_at:vi': add(vf + a*t, 'Subtract: <i>v</i><sub>i</sub> = <i>v</i><sub>f</sub> − <i>a</i> × <i>t</i>.'); add(vf - a, 'Multiply <i>a</i> by <i>t</i> first.'); break;
+    case 'a_dv:vi': case 'vf_at:vi': add(vf + a*t, 'Subtract: <i>v</i><sub>i</sub> = <i>v</i><sub>f</sub> − <i>a</i> × <i>t</i>.'); add(vf - a, 'Multiply <i>a</i> by <i>t</i> first.');
+      add((vf - a)*t, 'Multiply <i>a</i> × <i>t</i> first, then subtract it from <i>v</i><sub>f</sub>.'); add(a*t - vf, 'It’s <i>v</i><sub>f</sub> − <i>a</i> × <i>t</i>, in that order.'); break;
     case 'd_quad:d':
       add(vi*t + a*t*t, 'Don’t forget the ½.'); add(vi*t + 0.5*a*t, 'Square <i>t</i> (<i>t</i> × <i>t</i>).'); add(vi*t + (0.5*a*t)**2, 'Only <i>t</i> is squared.');
       add(vi*t + 0.5*(a*t)**2, 'Only <i>t</i> is squared, not <i>a</i> × <i>t</i>.'); add(0.5*a*t*t, 'Don’t forget the <i>v</i><sub>i</sub><i>t</i> part.'); add(vi + 0.5*a*t*t, 'Multiply <i>v</i><sub>i</sub> by <i>t</i>.'); add(vi*t + a*t, 'Square <i>t</i> and take half.'); break;
-    case 'd_quad:a': add((d - vi*t)/(t*t), 'Multiply by 2 to undo the ½.'); add(2*(d - vi*t)/t, 'Divide by <i>t</i><sup>2</sup> (<i>t</i> × <i>t</i>), not <i>t</i>.'); add(2*d/(t*t), 'Subtract <i>v</i><sub>i</sub><i>t</i> from <i>d</i> first.'); add(d/(t*t), 'Multiply by 2 to undo the ½.'); break;
-    case 'd_quad:t': add(2*d/a, 'That’s <i>t</i><sup>2</sup>. Take the square root.'); add(Math.sqrt(d/a), 'Multiply <i>d</i> by 2 first: <i>t</i> = √(2<i>d</i> ÷ <i>a</i>).'); break;
-    case 'd_quad:vi': add(d - 0.5*a*t*t, 'Divide by <i>t</i> at the end.'); break;
-    case 'vf2:vf': add(vi*vi + 2*a*d, 'That’s <i>v</i><sub>f</sub><sup>2</sup>. Take the square root.'); add(Math.sqrt(Math.abs(vi*vi + a*d)), 'Don’t forget the 2 in 2<i>ad</i>.'); add(vi + 2*a*d, 'Square <i>v</i><sub>i</sub>, then take the square root at the end.'); add(Math.sqrt(Math.abs(vi + 2*a*d)), 'Square <i>v</i><sub>i</sub> before adding.'); break;
-    case 'vf2:vi': add(vf*vf - 2*a*d, 'That’s <i>v</i><sub>i</sub><sup>2</sup>. Take the square root.'); add(Math.sqrt(Math.abs(vf*vf + 2*a*d)), 'Subtract 2<i>ad</i> from <i>v</i><sub>f</sub><sup>2</sup>.'); break;
+    case 'd_quad:a': add((d - vi*t)/(t*t), 'Multiply by 2 to undo the ½.'); add(2*(d - vi*t)/t, 'Divide by <i>t</i><sup>2</sup> (<i>t</i> × <i>t</i>), not <i>t</i>.'); add(2*d/(t*t), 'Subtract <i>v</i><sub>i</sub><i>t</i> from <i>d</i> first.'); add(d/(t*t), 'Multiply by 2 to undo the ½.');
+      add((d - vi*t)/(2*t*t), 'To undo the ½, multiply by 2. Don’t divide by 2.'); add(2*d - vi/t, 'Your calculator divided only part of the top. Put parentheses around the whole top: 2 × (<i>d</i> − <i>v</i><sub>i</sub> × <i>t</i>) ÷ <i>t</i><sup>2</sup>.');
+      add(2*(d - vi*t), 'Your calculator divided by <i>t</i> and then multiplied by <i>t</i> again. Use the x² key, or put (<i>t</i><sup>2</sup>) in parentheses.'); add(2*(d - vi*t)/(t*t*t*t), 'Square <i>t</i> once: <i>t</i><sup>2</sup> = <i>t</i> × <i>t</i>.'); break;
+    case 'd_quad:t': add(2*d/a, 'That’s <i>t</i><sup>2</sup>. Take the square root.'); add(Math.sqrt(d/a), 'Multiply <i>d</i> by 2 first: <i>t</i> = √(2<i>d</i> ÷ <i>a</i>).');
+      add(Math.sqrt(2*d)/a, 'Put the whole fraction under the square root: √(2 × <i>d</i> ÷ <i>a</i>). Close the parentheses after <i>a</i>.'); add(Math.sqrt(d/(2*a)), 'To undo the ½, multiply by 2: <i>t</i><sup>2</sup> = 2 × <i>d</i> ÷ <i>a</i>.');
+      add(Math.sqrt(2*d*a), 'Divide by <i>a</i>, don’t multiply: <i>t</i><sup>2</sup> = 2 × <i>d</i> ÷ <i>a</i>.'); add(d/a, 'Multiply <i>d</i> by 2, then take the square root.'); break;
+    case 'd_quad:vi': add(d - 0.5*a*t*t, 'Divide by <i>t</i> at the end.'); add(d - 0.5*a*t, 'Your calculator divided only part of the top. Put parentheses around it: (<i>d</i> − ½ × <i>a</i> × <i>t</i><sup>2</sup>) ÷ <i>t</i>.');
+      add((d + 0.5*a*t*t)/t, 'Subtract ½ × <i>a</i> × <i>t</i><sup>2</sup> from <i>d</i>. Keep the sign of <i>a</i>.'); add((d - 0.5*a*t)/t, 'Square <i>t</i> in the ½ × <i>a</i> × <i>t</i><sup>2</sup> part.'); break;
+    case 'vf2:vf': add(vi*vi + 2*a*d, 'That’s <i>v</i><sub>f</sub><sup>2</sup>. Take the square root.'); add(Math.sqrt(Math.abs(vi*vi + a*d)), 'Don’t forget the 2 in 2<i>ad</i>.'); add(vi + 2*a*d, 'Square <i>v</i><sub>i</sub>, then take the square root at the end.'); add(Math.sqrt(Math.abs(vi + 2*a*d)), 'Square <i>v</i><sub>i</sub> before adding.');
+      add(Math.abs(vi) + 2*a*d, 'Your calculator took the square root of <i>v</i><sub>i</sub><sup>2</sup> only. Put the whole thing under the square root: √(<i>v</i><sub>i</sub><sup>2</sup> + 2<i>ad</i>).');
+      if (2*a*d > 0) add(Math.abs(vi) + Math.sqrt(2*a*d), 'You can’t take the square root of each part separately. Add <i>v</i><sub>i</sub><sup>2</sup> + 2<i>ad</i> first, then take one square root.'); break;
+    case 'vf2:vi': add(vf*vf - 2*a*d, 'That’s <i>v</i><sub>i</sub><sup>2</sup>. Take the square root.'); add(Math.sqrt(Math.abs(vf*vf + 2*a*d)), 'Subtract 2<i>ad</i> from <i>v</i><sub>f</sub><sup>2</sup>.');
+      add(Math.abs(vf) - 2*a*d, 'Your calculator took the square root of <i>v</i><sub>f</sub><sup>2</sup> only. Put the whole thing under the square root: √(<i>v</i><sub>f</sub><sup>2</sup> − 2<i>ad</i>).'); break;
     case 'vf2:d':
       add((vf*vf - vi*vi)/a, 'Divide by 2<i>a</i>, not just <i>a</i>.'); add((vf*vf - vi*vi)*2*a, 'Divide by 2<i>a</i>.'); add((vf*vf - vi*vi)/2*a, 'Divide by the whole 2<i>a</i>: put (2 × <i>a</i>) in parentheses.');
-      add((vf - vi)**2/(2*a), 'Square each velocity on its own: <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>.'); add((vf - vi)/(2*a), 'Square the velocities.'); break;
+      add((vf - vi)**2/(2*a), 'Square each velocity on its own: <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>.'); add((vf - vi)/(2*a), 'Square the velocities.');
+      add(vf*vf - vi*vi/(2*a), 'Your calculator divided only <i>v</i><sub>i</sub><sup>2</sup>. Put parentheses around the top: (<i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>) ÷ (2 × <i>a</i>).'); add((vi*vi - vf*vf)/(2*a), 'It’s <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup> (final minus initial). The order sets the sign.'); break;
     case 'vf2:a':
       add((vf*vf - vi*vi)/d, 'Divide by 2<i>d</i>, not just <i>d</i>.'); add((vf*vf - vi*vi)/2*d, 'Divide by the whole 2<i>d</i>: put (2 × <i>d</i>) in parentheses.');
-      add((vf - vi)**2/(2*d), 'Square each velocity on its own: <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>.'); add((vf - vi)/(2*d), 'Square the velocities.'); break;
+      add((vf - vi)**2/(2*d), 'Square each velocity on its own: <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>.'); add((vf - vi)/(2*d), 'Square the velocities.');
+      add(vf*vf - vi*vi/(2*d), 'Your calculator divided only <i>v</i><sub>i</sub><sup>2</sup>. Put parentheses around the top: (<i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>) ÷ (2 × <i>d</i>).'); add((vi*vi - vf*vf)/(2*d), 'It’s <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup> (final minus initial). The order sets the sign.'); break;
   }
   return out;
 }
+/* ---------- each formula solved for each unknown, as a number ----------
+   Q(v) is v squared. A calculator slip can swap it, e.g. −20² typed without parentheses gives −400. */
+const SOLVE = {
+  'vbar_dt:vbar':V => V.d/V.t, 'vbar_dt:d':V => V.vbar*V.t, 'vbar_dt:t':V => V.d/V.vbar,
+  'vbar_avg:vbar':V => (V.vf + V.vi)/2, 'vbar_avg:vf':V => 2*V.vbar - V.vi, 'vbar_avg:vi':V => 2*V.vbar - V.vf,
+  'a_dv:a':V => (V.vf - V.vi)/V.t, 'a_dv:t':V => (V.vf - V.vi)/V.a, 'a_dv:vf':V => V.vi + V.a*V.t, 'a_dv:vi':V => V.vf - V.a*V.t,
+  'd_quad:d':(V, Q) => V.vi*V.t + 0.5*V.a*Q('t'), 'd_quad:a':(V, Q) => 2*(V.d - V.vi*V.t)/Q('t'), 'd_quad:vi':(V, Q) => (V.d - 0.5*V.a*Q('t'))/V.t, 'd_quad:t':V => Math.sqrt(2*V.d/V.a),
+  'vf2:vf':(V, Q) => Math.sqrt(Q('vi') + 2*V.a*V.d), 'vf2:vi':(V, Q) => Math.sqrt(Q('vf') - 2*V.a*V.d), 'vf2:a':(V, Q) => (Q('vf') - Q('vi'))/(2*V.d), 'vf2:d':(V, Q) => (Q('vf') - Q('vi'))/(2*V.a),
+};
+['a', 't', 'vf', 'vi'].forEach(u => { SOLVE['vf_at:' + u] = SOLVE['a_dv:' + u]; });
+const SQUARED = { d_quad:['t'], vf2:['vf', 'vi'] };
+function solveWith(f, u, V, Q){
+  const fn = SOLVE[f + ':' + u]; if (!fn) return NaN;
+  let x = fn(V, Q || (v => V[v]*V[v]));
+  if ((f === 'vf2' && (u === 'vf' || u === 'vi')) && V[u] < 0) x = -x;   // the square root gives the size; the chart has the sign
+  return x;
+}
+
+/* ---------- a wrong answer: which algebra or calculator slip would give it? ---------- */
+function diagnose(p, L, u, ax){
+  const V = p.V, f = L.f, K = knownMap(cur()[1], p), right = V[u];
+  const hit = slips(f, u, V).find(([x]) => isFinite(x) && !close(x, right) && close(ax, x));
+  if (hit) return hit[1];
+  // a negative number typed without the (−) key or without parentheses
+  for (const w of F[f].vars){
+    if (w === u || !(V[w] < 0)) continue;
+    const x = solveWith(f, u, Object.assign({}, V, { [w]:-V[w] }));
+    if (isFinite(x) && !close(x, right) && close(ax, x)){
+      const sub = RE[f][u] && RE[f][u].includes('− {' + w + '}') ? ` Subtracting a negative number is the same as adding: 6 − (−4) = 10.` : '';
+      return `Your boxes are right, but your calculator used ${S(w)} as ${fmtN(-V[w])} instead of ${esc(K[w] ? K[w].disp : fmtN(V[w]))}. Type a negative number with the (−) key and put it in parentheses, like (${esc(K[w] ? K[w].disp : fmtN(V[w]))}).${sub}`;
+    }
+  }
+  // squaring a negative number without parentheses: −20² = −400
+  for (const w of SQUARED[f] || []){
+    if (w === u || !(V[w] < 0)) continue;
+    const x = solveWith(f, u, V, v => v === w ? -V[w]*V[w] : V[v]*V[v]);
+    if (isFinite(x) && !close(x, right) && close(ax, x)){
+      const d = esc(K[w] ? K[w].disp : fmtN(V[w]));
+      return `When you square a negative number, put it in parentheses. (${d})<sup>2</sup> = ${fmtN(V[w]*V[w])}, but ${d}<sup>2</sup> without parentheses gives −${fmtN(V[w]*V[w])} on a calculator.`;
+    }
+  }
+  const mx = avgMix(p, u, ax); if (mx) return mx;
+  if (right !== 0 && close(ax, -right)) return signSlip(p, u);
+  if (ax < 0 && (u === 't' || u === 'd')) return signSlip(p, u);
+  if (Math.abs(right) < 1e-9) return null;
+  // the size of the answer is off in a telling way
+  if (Math.abs(Math.abs(right) - 1) > 0.05){
+    if (close(ax, 1/right)) return 'Your answer is upside down (1 ÷ the right answer). Check which number goes on top when you divide.';
+    if (close(ax, right*right)) return 'It looks like you squared your answer at the end. Look again at the formula solved for ' + S(u) + ': is there a square root, or no square at all?';
+    if (right > 0 && close(ax, Math.sqrt(right))) return 'It looks like you took a square root you didn’t need. Only take a square root when the unknown itself is squared.';
+  }
+  if (close(ax, 2*right)) return 'Your answer is twice the right answer. Check the ½ or the 2 in the formula.';
+  if (close(ax, right/2)) return 'Your answer is half the right answer. Check the ½ or the 2 in the formula.';
+  for (const k of [1, 2, 3]) if (close(ax, right*Math.pow(10, k)) || close(ax, right/Math.pow(10, k))) return 'The digits are right, but the decimal point is in the wrong place. Check how you typed the decimals on your calculator.';
+  if (Math.abs(ax - right) <= 0.06*Math.abs(right)) return 'You’re close. Did you round a number before the last step? Keep every digit on your calculator until the end, then round to the nearest hundredth.';
+  return null;
+}
+
+/* ---------- the algebra, step by step, for a line whose answer is shown ---------- */
+// rearranging: [equation, why]; {v} becomes the symbol
+const ALG = {
+  'vbar_dt:d':[['{vbar} × {t} = {d}', 'Multiply both sides by {t}.'], ['{d} = {vbar} × {t}', 'Flip the two sides so {d} is on the left.']],
+  'vbar_dt:t':[['{vbar} × {t} = {d}', 'Multiply both sides by {t}.'], ['{t} = {d} ÷ {vbar}', 'Divide both sides by {vbar}.']],
+  'vbar_avg:vf':[['2 × {vbar} = {vf} + {vi}', 'Multiply both sides by 2.'], ['{vf} = 2 × {vbar} − {vi}', 'Subtract {vi} from both sides.']],
+  'vbar_avg:vi':[['2 × {vbar} = {vf} + {vi}', 'Multiply both sides by 2.'], ['{vi} = 2 × {vbar} − {vf}', 'Subtract {vf} from both sides.']],
+  'a_dv:vf':[['{a} × {t} = {vf} − {vi}', 'Multiply both sides by {t}.'], ['{vf} = {vi} + {a} × {t}', 'Add {vi} to both sides.']],
+  'a_dv:vi':[['{a} × {t} = {vf} − {vi}', 'Multiply both sides by {t}.'], ['{vi} + {a} × {t} = {vf}', 'Add {vi} to both sides.'], ['{vi} = {vf} − {a} × {t}', 'Subtract {a} × {t} from both sides.']],
+  'a_dv:t':[['{a} × {t} = {vf} − {vi}', 'Multiply both sides by {t}.'], ['{t} = ({vf} − {vi}) ÷ {a}', 'Divide both sides by {a}.']],
+  'vf_at:vi':[['{vi} = {vf} − {a} × {t}', 'Subtract {a} × {t} from both sides.']],
+  'vf_at:a':[['{vf} − {vi} = {a} × {t}', 'Subtract {vi} from both sides.'], ['{a} = ({vf} − {vi}) ÷ {t}', 'Divide both sides by {t}.']],
+  'vf_at:t':[['{vf} − {vi} = {a} × {t}', 'Subtract {vi} from both sides.'], ['{t} = ({vf} − {vi}) ÷ {a}', 'Divide both sides by {a}.']],
+  'd_quad:a':[['{d} − {vi} × {t} = ½ × {a} × {t}²', 'Subtract {vi} × {t} from both sides.'], ['2 × ({d} − {vi} × {t}) = {a} × {t}²', 'Multiply both sides by 2 to undo the ½.'], ['{a} = 2 × ({d} − {vi} × {t}) ÷ {t}²', 'Divide both sides by {t}².']],
+  'd_quad:vi':[['{d} − ½ × {a} × {t}² = {vi} × {t}', 'Subtract ½ × {a} × {t}² from both sides.'], ['{vi} = ({d} − ½ × {a} × {t}²) ÷ {t}', 'Divide both sides by {t}.']],
+  'd_quad:t':[['{d} = ½ × {a} × {t}²', '{vi} = 0 here, so the {vi} × {t} part is 0.'], ['2 × {d} = {a} × {t}²', 'Multiply both sides by 2 to undo the ½.'], ['{t}² = 2 × {d} ÷ {a}', 'Divide both sides by {a}.'], ['{t} = √(2 × {d} ÷ {a})', 'Take the square root of both sides.']],
+  'vf2:vf':[['{vf} = √({vi}² + 2 × {a} × {d})', 'Take the square root of both sides.']],
+  'vf2:vi':[['{vi}² = {vf}² − 2 × {a} × {d}', 'Subtract 2 × {a} × {d} from both sides.'], ['{vi} = √({vf}² − 2 × {a} × {d})', 'Take the square root of both sides.']],
+  'vf2:a':[['{vf}² − {vi}² = 2 × {a} × {d}', 'Subtract {vi}² from both sides.'], ['{a} = ({vf}² − {vi}²) ÷ (2 × {d})', 'Divide both sides by 2 × {d}.']],
+  'vf2:d':[['{vf}² − {vi}² = 2 × {a} × {d}', 'Subtract {vi}² from both sides.'], ['{d} = ({vf}² − {vi}²) ÷ (2 × {a})', 'Divide both sides by 2 × {a}.']],
+};
+// the arithmetic: n.v is the number in the line (in parentheses when negative), N(x) an in-between result
+const NUMS = {
+  'vbar_dt:vbar':(n) => [[`${n.d} ÷ ${n.t}`, 'Divide.']],
+  'vbar_dt:d':(n) => [[`${n.vbar} × ${n.t}`, 'Multiply.']],
+  'vbar_dt:t':(n) => [[`${n.d} ÷ ${n.vbar}`, 'Divide.']],
+  'vbar_avg:vbar':(n, V, N) => [[`(${n.vf} + ${n.vi}) ÷ 2`, 'Add inside the parentheses first.'], [`${N(V.vf + V.vi)} ÷ 2`, 'Then divide by 2.']],
+  'vbar_avg:vf':(n, V, N) => [[`2 × ${n.vbar} − ${n.vi}`, 'Multiply first.'], [`${N(2*V.vbar)} − ${n.vi}`, 'Then subtract.']],
+  'vbar_avg:vi':(n, V, N) => [[`2 × ${n.vbar} − ${n.vf}`, 'Multiply first.'], [`${N(2*V.vbar)} − ${n.vf}`, 'Then subtract.']],
+  'a_dv:a':(n, V, N) => [[`(${n.vf} − ${n.vi}) ÷ ${n.t}`, 'Subtract inside the parentheses first.'], [`${N(V.vf - V.vi)} ÷ ${n.t}`, 'Then divide.']],
+  'a_dv:t':(n, V, N) => [[`(${n.vf} − ${n.vi}) ÷ ${n.a}`, 'Subtract inside the parentheses first.'], [`${N(V.vf - V.vi)} ÷ ${n.a}`, 'Then divide.']],
+  'a_dv:vf':(n, V, N) => [[`${n.vi} + ${n.a} × ${n.t}`, 'Multiply first.'], [`${n.vi} + ${N(V.a*V.t)}`, 'Then add.']],
+  'a_dv:vi':(n, V, N) => [[`${n.vf} − ${n.a} × ${n.t}`, 'Multiply first.'], [`${n.vf} − ${N(V.a*V.t)}`, 'Then subtract. Subtracting a negative number is the same as adding.']],
+  'd_quad:d':(n, V, N) => [[`${n.vi} × ${n.t} + ½ × ${n.a} × ${n.t}²`, 'Square first.'], [`${n.vi} × ${n.t} + ½ × ${n.a} × ${N(V.t*V.t)}`, 'Then multiply each part.'], [`${N(V.vi*V.t)} + ${N(0.5*V.a*V.t*V.t)}`, 'Then add.']],
+  'd_quad:a':(n, V, N) => [[`2 × (${n.d} − ${n.vi} × ${n.t}) ÷ ${n.t}²`, 'Multiply inside the parentheses, and square.'], [`2 × (${n.d} − ${N(V.vi*V.t)}) ÷ ${N(V.t*V.t)}`, 'Subtract inside the parentheses.'], [`2 × ${N(V.d - V.vi*V.t)} ÷ ${N(V.t*V.t)}`, 'Multiply by 2, then divide.']],
+  'd_quad:vi':(n, V, N) => [[`(${n.d} − ½ × ${n.a} × ${n.t}²) ÷ ${n.t}`, 'Work out ½ × a × t² first.'], [`(${n.d} − ${N(0.5*V.a*V.t*V.t)}) ÷ ${n.t}`, 'Subtract inside the parentheses.'], [`${N(V.d - 0.5*V.a*V.t*V.t)} ÷ ${n.t}`, 'Then divide.']],
+  'd_quad:t':(n, V, N) => [[`√(2 × ${n.d} ÷ ${n.a})`, 'Work out what is under the square root first.'], [`√${N(2*V.d/V.a)}`, 'Then take the square root.']],
+  'vf2:vf':(n, V, N) => [[`√(${n.vi}² + 2 × ${n.a} × ${n.d})`, 'Square, and multiply, inside the square root.'], [`√(${N(V.vi*V.vi)} + ${N(2*V.a*V.d)})`, 'Add inside the square root.'], [`√${N(V.vi*V.vi + 2*V.a*V.d)}`, 'Then take the square root.']],
+  'vf2:vi':(n, V, N) => [[`√(${n.vf}² − 2 × ${n.a} × ${n.d})`, 'Square, and multiply, inside the square root.'], [`√(${N(V.vf*V.vf)} − ${N(2*V.a*V.d)})`, 'Subtract inside the square root.'], [`√${N(V.vf*V.vf - 2*V.a*V.d)}`, 'Then take the square root.']],
+  'vf2:a':(n, V, N) => [[`(${n.vf}² − ${n.vi}²) ÷ (2 × ${n.d})`, 'Square each velocity, and multiply 2 × d.'], [`(${N(V.vf*V.vf)} − ${N(V.vi*V.vi)}) ÷ ${N(2*V.d)}`, 'Subtract inside the parentheses.'], [`${N(V.vf*V.vf - V.vi*V.vi)} ÷ ${N(2*V.d)}`, 'Then divide.']],
+  'vf2:d':(n, V, N) => [[`(${n.vf}² − ${n.vi}²) ÷ (2 × ${n.a})`, 'Square each velocity, and multiply 2 × a.'], [`(${N(V.vf*V.vf)} − ${N(V.vi*V.vi)}) ÷ ${N(2*V.a)}`, 'Subtract inside the parentheses.'], [`${N(V.vf*V.vf - V.vi*V.vi)} ÷ ${N(2*V.a)}`, 'Then divide.']],
+};
+['a', 't', 'vf', 'vi'].forEach(u => { NUMS['vf_at:' + u] = NUMS['a_dv:' + u]; });
+// every step for line L: [{eq, why}] in html
+function algSteps(p, L){
+  const f = L.f, u = L.u, V = p.V, key = f + ':' + u;
+  const sym = str => str.replace(/\{(\w+)\}(²?)/g, (m, v, sq) => S(v) + (sq ? '<sup>2</sup>' : '')).replace(/²/g, '<sup>2</sup>');
+  const out = [{ eq:F[f].h, why:'Start with the formula from the reference table.' }];
+  const re = ALG[key] || [];
+  if (!re.length) out.push({ eq:'', why:`This formula already has ${S(u)} by itself on the left, so no rearranging is needed.` });
+  re.forEach(([eq, why]) => out.push({ eq:sym(eq), why:sym(why) }));
+  const n = {}; F[f].vars.forEach(v => { if (v === u) return; const s = String(L.vals[v] != null ? L.vals[v] : fmtN(V[v])).trim().replace(/^-/, '−'); n[v] = s.startsWith('−') ? `(${esc(s)})` : esc(s); });
+  const N = x => { const s = fmtN(x); return s.startsWith('−') ? `(${s})` : s; };
+  const ar = (NUMS[key] || (() => []))(n, V, N);
+  ar.forEach(([eq, why], j) => out.push({ eq:(j ? '' : S(u) + ' ') + '= ' + eq.replace(/²/g, '<sup>2</sup>'), why:j ? why : 'Put in the numbers. Keep negative numbers in parentheses. ' + why }));
+  const root = f === 'vf2' && (u === 'vf' || u === 'vi');
+  if (root && V[u] < 0) out.push({ eq:'= ' + fmtN(Math.abs(V[u])), why:`The square root gives the size. ${S(u)} points in the − direction here, so it is negative.` });
+  out.push({ eq:`<b>${S(u)} = ${fmtN(V[u])} ${VN[u].uh}</b>`, why:'Round to the nearest hundredth.' });
+  return out;
+}
+const algHTML = (p, L) => `<div class="algbox"><p class="alg-h">How to solve it, step by step</p><ol class="alg">${algSteps(p, L).map(s => `<li>${s.eq ? `<span class="aeq">${s.eq}</span>` : ''}<span class="awhy">${s.why}</span></li>`).join('')}</ol></div>`;
+const algPlain = s => plain(String(s).replace(/<i class="vb">v<\/i>/g, 'v-bar'));
+const algText = (p, L) => algSteps(p, L).map((s, j) => `${j + 1}. ${j === 0 ? F[L.f].txt + '   ' : s.eq ? algPlain(s.eq) + '   ' : ''}(${algPlain(s.why)})`);
+
 function signSlip(p, u){
   if (u === 't') return 'A time can’t be negative. Check the order of subtraction and the sign of <i>a</i>.';
-  if (u === 'd') return 'Check the sign. It moves in your + direction, so <i>d</i> is positive.';
+  const pos = p.V[u] > 0, dir = pos ? 'your + direction' : 'the − direction', sg = pos ? 'positive' : 'negative';
+  if (u === 'd') return `Check the sign. It moves in ${dir}, so <i>d</i> is ${sg}.`;
   if (u === 'a') return 'Check the sign of <i>a</i>. ' + (p.signWhy.a || (p.V.a < 0 ? 'It slows down while moving in the + direction, so <i>a</i> is negative.' : 'It speeds up in the + direction, so <i>a</i> is positive.'));
-  return `Check the sign. It moves in your + direction, so ${S(u)} is positive.`;
+  return `Check the sign. It moves in ${dir}, so ${S(u)} is ${sg}.`;
 }
 function lineHints(L){
   const [p, P] = cur(), em = emptiesOf(L);
@@ -1249,12 +1396,8 @@ function checkLine(){
   if (!isFinite(ax)){ L.bad.ans = 1; return say('bad', 'Type your answer as a number.'); }
   if (!close(ax, V[u])){
     L.bad.ans = 1;
-    const hit = slips(L.f, u, V).find(([x]) => isFinite(x) && !close(x, V[u]) && close(ax, x));
-    let m = hit ? hit[1] : null;
-    if (!m) { const mx = avgMix(p, u, ax); if (mx) m = mx; }
-    if (!m && V[u] !== 0 && close(ax, -V[u])) m = signSlip(p, u);
-    if (!m && ax < 0 && (u === 't' || u === 'd')) m = signSlip(p, u);
-    return say('bad', [`Not quite. ${m || 'Check your arithmetic.'}`, L.hint ? 'Compare with the hint below.' : 'Tap <b>Hint</b> to see the formula solved for ' + S(u) + '.'], true);
+    const m = diagnose(p, L, u, ax);
+    return say('bad', [`Not quite. ${m || 'Check your arithmetic: do what’s inside parentheses and square roots first, then multiply and divide, then add and subtract last.'}`, L.hint ? 'Compare with the hint below.' : 'Tap <b>Hint</b> to see the formula solved for ' + S(u) + '.'], true);
   }
   // right
   const line = { id:L.id, f:L.f, vals:Object.assign({}, L.vals), ans:L.ans.trim(), u, state:'ok' };
@@ -1463,7 +1606,8 @@ function answersText(){
     out.push(`  + direction: ${P.dir ? dirLab(p, P.dir) + (P.dir === p.dir ? '' : ` (right answer: ${dirLab(p, p.dir)})`) : '(not done)'}`);
     out.push(`  Givens: ${P.giv.length ? P.giv.map(e => `${VN[e.v].t} = ${sx(num(e.raw))} ${VN[e.v].u}`).join('; ') : '(none yet)'}${stt(P, 'giv').done === 'shown' ? ' (shown)' : ''}`);
     out.push(`  Unknowns: ${stepDone(P, p, 'unk') ? VARS.filter(v => p.givens[v] == null).map(v => VN[v].t).join(', ') : '(not done)'}`);
-    P.lines.forEach((L, j) => out.push(`  Line ${j + 1}: ${F[L.f].txt}  ->  ${subText(L)}  ->  ${VN[L.u].t} = ${sx(num(L.ans))} ${VN[L.u].u}${L.state === 'shown' ? ' (shown)' : ''}`));
+    P.lines.forEach((L, j) => { out.push(`  Line ${j + 1}: ${F[L.f].txt}  ->  ${subText(L)}  ->  ${VN[L.u].t} = ${sx(num(L.ans))} ${VN[L.u].u}${L.state === 'shown' ? ' (shown)' : ''}`);
+      if (L.state === 'shown') algText(p, L).forEach(x => out.push('     ' + x)); });
     out.push('');
   });
   return out.join('\n');
@@ -1510,6 +1654,9 @@ async function buildPdfSpec(){
     B.push({ t:'keep', h:90 }, { t:'p', text:'4. Formulas and answers', bold:true, after:3 });
     if (P.lines.length) B.push({ t:'table', head:['Line', 'Formula', 'Numbers in it', 'Answer'], cols:[0.1, 0.27, 0.38, 0.25], rows:P.lines.map((L, j) => [String(j + 1) + (L.state === 'shown' ? ' (shown)' : ''), F[L.f].txt, subText(L), `${VN[L.u].t} = ${sx(num(L.ans))} ${VN[L.u].u}`]) });
     else B.push({ t:'p', text:'(no formulas yet)', color:'ink2' });
+    P.lines.forEach((L, j) => { if (L.state !== 'shown') return; const st = algText(p, L);
+      B.push({ t:'keep', h:20 + 13*st.length }, { t:'p', text:`Line ${j + 1} (shown), step by step:`, bold:true, after:1 });
+      st.forEach((x, k) => B.push({ t:'p', text:x, after:k === st.length - 1 ? 6 : 1 })); });
     p.targets.forEach((v, j) => B.push({ t:'p', text:`${p.qs.length > 1 ? ROM[j] + ' ' : ''}${VN[v].t}: ${stepRes(P.st['T:' + v])}  [${stepPts(P.st['T:' + v])}]`, after:2 }));
     B.push({ t:'p', text:`Points on this problem: ${fmtP(probPts(i))} of ${p.keys.length}`, bold:true, color:'accent', after:4 });
   }
@@ -1609,7 +1756,7 @@ const PDFX = (() => {
   }
   // characters Helvetica in a PDF can't show, swapped for plain text
   const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
-    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '√':'sqrt', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
     '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
     '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
     'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
@@ -1890,7 +2037,7 @@ HSI_REDO.wire({
 
 render();
 SAVEBADGE.init();
-window.__kps = { PROBS, F, get ST(){ return ST; }, render, go, num, close, fmtN, solveAll, findPath, knownMap, checkGivens, checkUnknowns, checkLine, checkDir, showSolve, showGivens, showUnknowns,
+window.__kps = { PROBS, F, get ST(){ return ST; }, diagnose, slips, solveWith, SQUARED, algSteps, algText, render, go, num, close, fmtN, solveAll, findPath, knownMap, checkGivens, checkUnknowns, checkLine, checkDir, showSolve, showGivens, showUnknowns,
   pickFormula, openPop, popPick, popAdd, buildPdfSpec, answersText, totalPts, MAX, missedList, setDir:d => { DIRPICK = d; } };
 }
 </script>
