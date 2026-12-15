@@ -58,8 +58,9 @@ TOPICS = [
  ('rotation', 'Rotation', 'Torque, angular momentum and rotational energy.', [
    ('rotational-motion-challenge', 'Rotational Motion Challenge', 'Torque diagrams, angular momentum and rotational energy.'),
  ]),
- ('oscillation', 'Oscillations', 'Springs and simple harmonic motion.', [
+ ('oscillation', 'Oscillations and Waves', 'Springs, simple harmonic motion and waves.', [
    ('spring-oscillators', 'Spring Oscillators', 'Horizontal and vertical springs with graphs and energy.'),
+   ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Fifteen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
  ]),
  ('fluids', 'Fluids and Pressure', 'Buoyancy, pressure and flow.', [
    ('fluid-mechanics-challenge', 'Fluid Mechanics Challenge', 'Buoyancy free-body diagrams and Bernoulli energy bar graphs.'),
