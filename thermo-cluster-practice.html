@@ -1717,14 +1717,17 @@ function givRows(s, P, p, marks){
   return C.giv.map(e => { const c = s.chips[e.chip], mk = marks ? marks[e.id] || '' : '';
     return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span><button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
 }
+// the givens as a student lists them: the starting and final temperatures, never a worked-out ΔT
+const givList = p => Object.keys(p.giv).flatMap(v => v === 'dT' && p.tt ? [['Ti', p.tt.Ti], ['Tf', p.tt.Tf]] : [[v, p.giv[v]]]);
+const givTxt = p => givList(p).map(([v, x]) => `${S(v)} = ${withU(v, x)}`).join(', ');
 function givHints(p){
   const vs = Object.keys(p.giv), s = cur()[0];
   const inStory = w => (w === 'dT' && p.tt) || Object.values(s.chips).some(c => c.g && !c.g.ref && (c.g.v === w || (p.alias[w] || []).includes(c.g.v)) && sameVal(c.g.x, p.giv[w]));
   const fromRef = vs.filter(w => !inStory(w)).length;
   const fromPrev = vs.filter(w => (p.qsegs || []).some(g => g.c && g.c.prev && g.c.g && (g.c.g.v === w || (p.alias[w] || []).includes(g.c.g.v)))).length;
-  const dt = p.tt && vs.includes('dT');
-  return [`This question needs <b>${vs.length}</b> given${vs.length === 1 ? '' : 's'}${fromRef ? `, and ${fromRef === 1 ? 'one of them comes' : fromRef + ' of them come'} from the reference table (use “+ A value from the reference table”)` : ''}${fromPrev ? `, and ${fromPrev === 1 ? 'one of them is an answer' : 'two of them are answers'} you already found (tap the words about ${fromPrev === 1 ? 'it' : 'them'} in the question)` : ''}.${dt ? ' For the change in temperature, list the starting and final temperatures, or type the change itself.' : ''} Then tap the question words to mark the unknown.`,
-    `The givens are ${vs.map(v => v === 'dT' && p.tt ? `${S('Ti')} = ${withU('Ti', p.tt.Ti)} and ${S('Tf')} = ${withU('Tf', p.tt.Tf)} (so Δ<i>T</i> = ${withU('dT', p.giv.dT)})` : `${S(v)} = ${withU(v, p.giv[v])}`).join(', ')}. The unknown is ${S(p.unk)}, the ${VN[p.unk].name}.`];
+  const nG = givList(p).length;
+  return [`This question needs <b>${nG}</b> given${nG === 1 ? '' : 's'}${fromRef ? `, and ${fromRef === 1 ? 'one of them comes' : fromRef + ' of them come'} from the reference table (use “+ A value from the reference table”)` : ''}${fromPrev ? `, and ${fromPrev === 1 ? 'one of them is an answer' : 'two of them are answers'} you already found (tap the words about ${fromPrev === 1 ? 'it' : 'them'} in the question)` : ''}. Then tap the question words to mark the unknown.`,
+    `The givens are ${givTxt(p)}. The unknown is ${S(p.unk)}, the ${VN[p.unk].name}.`];
 }
 BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
   return `<p class="instr">Tap numbers in the story to list the givens, and tap the question words to mark the unknown. Some words point to a value on the reference table.</p>
@@ -1735,7 +1738,7 @@ BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
   <button type="button" class="addhid" data-act="refadd" data-ci="${p.i}">+ A value from the reference table</button></div>
   <div><h4 class="uh">Unknown</h4><ul class="blist">${C.unk ? `<li data-mark="${C.gmarks ? C.gmarks._u || '' : ''}"><span class="gtx"><span class="eq">${S(C.unk)} = ?</span><span class="src">${VN[C.unk].name}</span></span></li>` : '<li class="empty">Tap the question words to mark it.</li>'}</ul></div></div></div>
   ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${hintBox(givHints(p), C.ghint)}${fbHTML(C.gmsg)}${actions(k, t, 'Check my givens')}`; };
-SUM.g = (s, P, p) => { const C = P.c[p.i]; return `Givens: ${Object.keys(p.giv).map(v => `${S(v)} = ${withU(v, p.giv[v])}`).join(', ')}. Unknown: ${S(p.unk)}.`; };
+SUM.g = (s, P, p) => `Givens: ${givTxt(p)}. Unknown: ${S(p.unk)}.`;
 DONE.g = (s, P, p) => `<p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'static')}</p><ul class="blist row">${givRows(s, P, p, null).replace(/<button[^>]*data-rm[^>]*>✕<\/button>/g, '')}</ul>`;
 
 /* ---- calculation: pick a formula and substitute ---- */
@@ -1751,10 +1754,11 @@ function sheetHTML(p, P, k){
   return `<div class="ref"><p class="ref-h">From the 2025 Reference Tables</p>${FBOX.map(B => `<p class="ref-b">${B.title}</p><div class="fwrap">${B.rows.map(r => r.length === 1 ? btn(r[0]) : `<div class="frow">${r.map((f, j) => (j ? '<span class="feq">=</span>' : '') + btn(f, true)).join('')}</div>`).join('')}</div>`).join('')}
     <p class="fnote small">Rows like <i>P</i> = <i>W</i>/<i>t</i> = <i>Fd</i>/<i>t</i> = <i>Fv̄</i> are one line on the reference table. Pick the part you need.</p></div>`;
 }
-function knownChips(p){ return `<div class="known">${Object.keys(p.giv).map(v => `<span>${S(v)} = ${withU(v, p.giv[v])}${v === 'dT' && p.tt ? ` <span class="muted">(${sci(p.tt.Tf)}°C − ${sci(p.tt.Ti)}°C)</span>` : ''}</span>`).join('')}<span class="unk">${S(p.unk)} = ?</span></div>`; }
+function knownChips(p){ return `<div class="known">${givList(p).map(([v, x]) => `<span>${S(v)} = ${withU(v, x)}</span>`).join('')}<span class="unk">${S(p.unk)} = ?</span></div>`; }
 const routeFor = (p, C) => { const r0 = p.routes[C.rt || 0] || p.routes[0]; return !C.f || r0.f.includes(C.f) ? r0 : p.routes.find(r => r.f.includes(C.f)) || r0; };
 function subHints(p){ const f = p.f[0], others = F[f].vars.filter(v => v !== p.unk);
-  return [`Look for a formula that has ${S(p.unk)} in it, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(v => `${S(v)} = ${withU(v, p.vals[v])}`).join(', ')}.`]; }
+  const box = v => v === 'dT' && p.tt ? `Δ<i>T</i> = the change from ${withU('Ti', p.tt.Ti)} to ${withU('Tf', p.tt.Tf)} (work it out in your head)` : `${S(v)} = ${withU(v, p.vals[v])}`;
+  return [`Look for a formula that has ${S(p.unk)} in it, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(box).join(', ')}.`]; }
 BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(routeFor(p, C))}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
@@ -1986,10 +1990,10 @@ function evalGiv(p, s, C){
   });
   if (tt && !got.dT && (tHave.Ti || tHave.Tf)){
     got.dT = 1;
-    if (!(tHave.Ti && tHave.Tf)) items.push(`You listed ${tHave.Ti ? 'the starting temperature' : 'the final temperature'}. To find the change in temperature, you also need ${tHave.Ti ? 'the final temperature, ' + S('Tf') : 'the starting temperature, ' + S('Ti')}. (Or list the change, Δ<i>T</i>, itself.)`);
+    if (!(tHave.Ti && tHave.Tf)) items.push(`You listed ${tHave.Ti ? 'the starting temperature' : 'the final temperature'}. To find the change in temperature, you also need ${tHave.Ti ? 'the final temperature, ' + S('Tf') : 'the starting temperature, ' + S('Ti')}.`);
   }
   Object.keys(p.giv).forEach(w => { if (got[w]) return;
-    if (w === 'dT' && tt) items.push(`Something is missing: the change in temperature. List the starting and final temperatures (${S('Ti')} and ${S('Tf')}), or the change Δ<i>T</i> itself.`);
+    if (w === 'dT' && tt) items.push(`Something is missing: the temperatures. List the starting temperature (${S('Ti')}) and the final temperature (${S('Tf')}).`);
     else if (w === 'g') items.push('Something is missing: <i>g</i>, the acceleration due to gravity. It is on the reference table: use “+ A value from the reference table.”');
     else if (w === 'in' || w === 'out') items.push(`Something is missing: the energy ${w === 'in' ? 'put in (the input)' : 'that comes out as useful energy (the output)'}.`);
     else items.push(p.miss && p.miss[w] ? p.miss[w] : `Something is missing: the ${VN[w].name}. Look for a number that tells you ${S(w)}.`); });
