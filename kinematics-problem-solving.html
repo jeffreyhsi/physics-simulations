@@ -779,6 +779,13 @@ function stepState(P, p, n){
   return 'open';
 }
 const cur = () => [PROBS[ST.cur], ST.P[ST.cur]];
+// think-first choices show in a different (but fixed) order in each problem, so the right one isn't always first
+function thinkOrder(q, j){
+  const n = q.opts.length, a = [...Array(n).keys()];
+  let s = (ST.cur*2 + j*37 + n*7) % 233280 + 1;
+  for (let i = n - 1; i > 0; i--){ s = (s*9301 + 49297) % 233280; const r = Math.floor(s/233280*(i + 1)); [a[i], a[r]] = [a[r], a[i]]; }
+  return a;
+}
 
 /* ---------- pictures ---------- */
 function arrow(x1, y1, x2, y2){
@@ -944,7 +951,7 @@ function renderSteps(){
         const ok = a && a.ok, val = a && a.val != null ? a.val : '';
         return `<div class="tq">${q.fig ? mapFig(MAPS[q.fig]) : ''}<p class="q">${q.q}</p><div class="tnum"><input class="tin" data-tin="${j}" value="${esc(val)}" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="type a number"${ok ? ' disabled' : ''}><span class="tunit">${q.unit}</span><button type="button" class="btn" data-tchk="${j}"${ok ? ' disabled' : ''}>Check</button></div>${a && a.msg ? `<p class="why ${ok ? 'ok' : 'no'}">${a.msg}</p>` : ''}</div>`;
       }
-      return `<div class="tq"><p class="q">${q.q}</p><div class="topts">${q.opts.map((o, k) => `<button type="button" class="tbtn" data-think="${j}:${k}" ${a && a.pick === k ? `data-mark="${k === q.right ? 'right' : 'wrong'}"` : ''}>${o}</button>`).join('')}</div>${a ? `<p class="why ${a.pick === q.right ? 'ok' : 'no'}">${a.pick === q.right ? q.why : q.nope}</p>` : ''}</div>`;
+      return `<div class="tq"><p class="q">${q.q}</p><div class="topts">${thinkOrder(q, j).map(k => [q.opts[k], k]).map(([o, k]) => `<button type="button" class="tbtn" data-think="${j}:${k}" ${a && a.pick === k ? `data-mark="${k === q.right ? 'right' : 'wrong'}"` : ''}>${o}</button>`).join('')}</div>${a ? `<p class="why ${a.pick === q.right ? 'ok' : 'no'}">${a.pick === q.right ? q.why : q.nope}</p>` : ''}</div>`;
     }).join('')}</div>` : '';
   const gh = P.ghint ? `<div class="hintbox">${givHints(p).slice(0, P.ghint).map(h => `<p>${h}</p>`).join('')}</div>` : '';
   out.push(stepCard(1, 'List the givens', s1,
