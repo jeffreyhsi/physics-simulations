@@ -1909,11 +1909,12 @@ function phList(s, P, marks){
   return used.map(id => { const c = s.chips[id], mk = marks ? marks[id] || '' : '';
     return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${PHS[P.ph[id]]}</span><span class="src">“${plain(c.text)}”</span></span><button type="button" class="rm" data-rmph="${id}" aria-label="Remove">✕</button>${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
 }
-function phHints(s){ const n = s.phChips.length, kinds = [...new Set(s.phChips.map(c => c.ph))];
-  return [`This story has <b>${n}</b> clue${n === 1 ? '' : 's'} that point${n === 1 ? 's' : ''} to a wave phenomenon. A clue tells what the wave <i>does</i>: bounce back, bend, spread out, cancel, and so on.`,
+const phKinds = s => [...new Set(s.phChips.map(c => c.ph))];
+function phHints(s){ const kinds = phKinds(s), n = kinds.length;
+  return [`This story describes <b>${n}</b> different wave phenomen${n === 1 ? 'on' : 'a'}. A clue tells what the wave <i>does</i>: bounce back, bend, spread out, cancel, and so on. Naming each one once is enough.`,
     `Look for ${kinds.map(k => '<b>' + PHS[k].toLowerCase() + '</b>').join(', ').replace(/, ([^,]*)$/, ' and $1')}.`]; }
 const BODY = {}, DONE = {}, SUM = {};
-BODY.ph = (s, P, p, k, t) => `<p class="instr">Read the story below. Tap the words that tell you a <b>wave phenomenon</b> is happening, and name it. Some words are only there to describe the situation.</p>
+BODY.ph = (s, P, p, k, t) => `<p class="instr">Read the story below. Tap the words that tell you a <b>wave phenomenon</b> is happening, and name it. Find every kind of phenomenon in the story; if one happens twice, naming it once is enough. Some words are only there to describe the situation.</p>
   <div class="gwork live"><p class="chip-tip">Tap the words that describe what the waves do.</p><div class="story">${storyHTML(s, P, 'ph')}</div>
   <h4 class="gc-t">Phenomena you found</h4><ul class="blist">${phList(s, P, P.phmarks)}</ul></div>
   ${hintBox(phHints(s), P.phhint)}${fbHTML(P.phmsg)}${actions(k, t, 'Check my phenomena')}`;
@@ -2134,8 +2135,10 @@ function checkPh(){
     else if (c.g || c.ask || numFromText(c.text)) items.push(`“${plain(c.text)}” is a measurement, not a clue to a wave phenomenon.`);
     else if (c.note && s.notes[c.note]) items.push(`“${plain(c.text)}”: ${s.notes[c.note]}`);
     else items.push(`“${plain(c.text)}” doesn’t describe a wave phenomenon.`); });
-  const missing = s.phChips.filter(c => !P.ph[c.id]).length;
-  if (missing) items.push(`${missing === 1 ? 'One phrase you haven’t tapped yet describes' : missing + ' phrases you haven’t tapped yet describe'} what the waves do. Keep reading.`);
+  // each kind of phenomenon needs to be named once; a second clue for the same kind is optional
+  const found = new Set(used.filter(id => s.chips[id].ph && s.chips[id].ph === P.ph[id]).map(id => P.ph[id]));
+  const missing = phKinds(s).filter(k => !found.has(k)).length;
+  if (missing) items.push(`${missing === 1 ? 'One more phenomenon happens' : missing + ' more phenomena happen'} in this story. Find the words that describe ${missing === 1 ? 'it' : 'them'} and keep reading.`);
   P.phmarks = marks;
   finish(t, !items.length);
   P.phmsg = items.length ? { tone:'bad', head:'Not yet.', items } : null;
