@@ -54,6 +54,7 @@ TOPICS = [
  ('energy', 'Energy', 'Where the energy starts, where it goes, and what does the work.', [
    ('energy-bar-graph-challenge', 'Energy Bar Graph Challenge', 'Choose the system and build the energy bar graphs.'),
    ('energy-problem-solving', 'Regents Energy Problem Solving', 'Energy formulas and conservation of energy problems, from givens to the answer.'),
+   ('thermo-cluster-practice', 'Regents Thermodynamics Cluster Practice', 'Eight Regents-style energy stories: energy flowcharts, bar graphs, specific heat, efficiency and electrical energy.'),
  ]),
  ('rotation', 'Rotation', 'Torque, angular momentum and rotational energy.', [
    ('rotational-motion-challenge', 'Rotational Motion Challenge', 'Torque diagrams, angular momentum and rotational energy.'),
