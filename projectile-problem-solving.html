@@ -491,7 +491,7 @@ textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical;
     <input type="text" id="popNum" autocomplete="off" spellcheck="false" enterkeyhint="done">
     <span id="popUnit"></span>
   </div>
-  <p class="pop-note" id="popNote" hidden>Give it a sign that matches your + direction on that axis. Round to the nearest hundredth.</p>
+  <p class="pop-note" id="popNote" hidden>The number from the words is already typed in. Check it, and give it a sign that matches your + direction on that axis. Round to the nearest hundredth.</p>
   <p class="pop-msg" id="popMsg" role="status"></p>
   <div class="actions">
     <button type="button" class="btn primary" id="popAdd" disabled>Add to T-chart</button>
@@ -1656,7 +1656,10 @@ function popPick(v){
   $('popIn').hidden = false; $('popNote').hidden = false;
   $('popLbl').innerHTML = `${S(v)} =`; $('popUnit').innerHTML = VN[v].uh; $('popAdd').disabled = false; $('popMsg').textContent = '';
   $('popNum').setAttribute('aria-label', `${fullName(v)} in ${VN[v].u}`);
-  $('popNum').focus();
+  // the number written in the words is typed in for the student (the sign is still theirs to choose)
+  const wc = POP.chip && cur()[0].chips[POP.chip], wm = wc && wc.text.match(/\d[\d,]*\.?\d*/);
+  if (wm && !$('popNum').value) $('popNum').value = wm[0].replace(/,/g, '').replace(/\.$/, '');
+  $('popNum').focus(); $('popNum').select();
 }
 function popAdd(){
   const [p, P] = cur();
