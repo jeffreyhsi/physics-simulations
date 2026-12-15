@@ -1876,7 +1876,7 @@ BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(p)}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
   ${sheetHTML(p, P, k)}
-  ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(p, P, v, false))}</div><p class="muted small">Type numbers like 45000, 4.5e4 or 4.5 × 10^4.</p></div>` : ''}
+  ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(p, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p></div>` : ''}
   ${hintBox(subHints(p), C.shint)}${fbHTML(C.smsg)}${actions(k, t, 'Check my substitution')}`; };
 const subLine = (p, P) => { const f = (P.c[p.i].f && p.f.includes(P.c[p.i].f)) ? P.c[p.i].f : p.f[0]; return tplHTML(F[f].tpl, v => v === p.unk ? `<b class="u">${S(v)}</b>` : `(${withU(v, p.vals[v])})`); };
 SUM.s = (s, P, p) => subLine(p, P);
@@ -1889,7 +1889,7 @@ function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(p.unk)} by
 BODY.a = (s, P, p, k, t) => { const C = P.c[p.i];
   return `<div class="tpl">${subLine(p, P)}</div>
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
-  <p class="muted small">Three significant figures is plenty. You can type 7.36e-3 or 7.36 × 10^-3.</p>
+  <p class="muted small">Three significant figures is plenty. For powers of ten, you can type 1.23e-4 or 1.23 × 10^-4.</p>
   ${hintBox(ansHints(p), C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my answer')}`; };
 SUM.a = (s, P, p) => `${S(p.unk)} = <b>${withU(p.unk, p.ans)}</b>${p.after ? ' ' + p.after : ''}`;
 DONE.a = (s, P, p) => `<div class="tpl">${subLine(p, P)}</div><p class="eqline">${S(p.unk)} = ${withU(p.unk, p.ans)}</p>`;
@@ -1957,7 +1957,7 @@ function popAdd(){
     if (POP.ask){ C.unk = POP.pick; }
     else {
       const raw = $('popNum').value.trim(), x = parseNum(raw);
-      if (!isFinite(x)){ $('popMsg').textContent = 'Type a number, like 45000, 4.5e4 or 4.5 × 10^4.'; return; }
+      if (!isFinite(x)){ $('popMsg').textContent = 'Type a number, like 3700, 3.7e3 or 3.7 × 10^3.'; return; }
       C.giv.push({ id:'e' + (++P.seq), v:POP.pick, raw, chip:POP.chip });
     }
     C.gmarks = null; C.gmsg = null; C.gx = null;
@@ -2082,7 +2082,7 @@ function checkSub(p){
     vars.filter(v => v !== p.unk).forEach(v => {
       const raw = C.sub[v], x = parseNum(raw);
       if (raw == null || String(raw).trim() === ''){ marks[v] = 'bad'; items.push(`Fill in the ${S(v)} box.`); }
-      else if (!isFinite(x)){ marks[v] = 'bad'; items.push(`I can’t read the number in the ${S(v)} box. Type it like 4.5e4 or 4.5 × 10^4.`); }
+      else if (!isFinite(x)){ marks[v] = 'bad'; items.push(`I can’t read the number in the ${S(v)} box. Type it like 3.7e3 or 3.7 × 10^3.`); }
       else if (!sameVal(x, p.vals[v])){ marks[v] = 'bad';
         const swap = vars.find(w => w !== v && w !== p.unk && sameVal(x, p.vals[w]));
         items.push(swap ? `The ${S(v)} box has the ${VN[swap].name} in it. Swap them.` : `The number in the ${S(v)} box doesn’t match your givens. ${S(v)} = ${withU(v, p.vals[v])}.`); }
@@ -2099,7 +2099,7 @@ function showSub(p){ const [s, P] = cur(), C = P.c[p.i]; C.f = p.f[0]; F[C.f].va
 function checkAns(p){
   const [s, P] = cur(), k = 'a' + p.i, t = stt(P, k), C = P.c[p.i], x = parseNum(C.ans);
   if (!String(C.ans).trim()){ C.amsg = { tone:'info', items:['Type your answer first.'] }; return render(); }
-  if (!isFinite(x)){ C.amsg = { tone:'info', items:['I can’t read that number. Type it like 7.36e-3 or 7.36 × 10^-3.'] }; return render(); }
+  if (!isFinite(x)){ C.amsg = { tone:'info', items:['I can’t read that number. Type it like 1.23e-4 or 1.23 × 10^-4.'] }; return render(); }
   const deg = VN[p.unk].u === '°', ok = deg ? near(x, p.ans, 0.6) : near(x, p.ans);
   const items = [];
   if (!ok){

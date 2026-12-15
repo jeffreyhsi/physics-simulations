@@ -493,6 +493,7 @@ textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical;
 .scn .wh{ fill:var(--wheel); } .scn .cap{ fill:var(--ink-2); font:600 11px 'Atkinson Hyperlegible', Arial, sans-serif; }
 .scn .heat{ fill:none; stroke:var(--th-s); stroke-width:1.8; stroke-linecap:round; } .scn .ladder{ fill:none; stroke:var(--wheel); stroke-width:3; stroke-linecap:round; }
 .scn .dirt{ fill:var(--rock); opacity:.45; } .scn .baseb{ fill:#FFFFFF; stroke:var(--ink); stroke-width:1.2; }
+.bunk{ display:inline-grid; place-items:center; width:76px; height:42px; border:1.5px solid var(--unk); border-radius:9px; background:var(--unk-soft); color:var(--unk); font-weight:700; font-size:1.15rem; cursor:not-allowed; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 </head>
@@ -1434,7 +1435,7 @@ function solveBody(p, P, done){
       <div class="sg-chart">${chartHTML}</div>
       <div class="sg-main">
         <div class="ref" role="group" aria-label="Formula sheet"><div class="refgrid">${energy}${side}</div></div>
-        <p class="instr">${p.tab === 'B' ? `Pick the moment (initial or final), then a formula where you know everything <b>except one</b> quantity. Your conservation equation links the two moments.${p.fric ? ' <i>W</i> = <i>Fd</i> links the thermal energy <i>Q</i> to the friction force.' : ''}` : 'Pick a formula where you know everything <b>except one</b> quantity.'} Type the numbers you know into the boxes and leave the box you’re solving for empty. It may take more than one formula.</p>
+        <p class="instr">${p.tab === 'B' ? `Pick the moment (initial or final), then a formula where you know everything <b>except one</b> quantity. Your conservation equation links the two moments.${p.fric ? ' <i>W</i> = <i>Fd</i> links the thermal energy <i>Q</i> to the friction force.' : ''}` : 'Pick a formula where you know everything <b>except one</b> quantity.'} Type the numbers you know into the boxes. The quantity you don’t know yet is marked <b>?</b>. It may take more than one formula.</p>
         <div class="lines">${lines}${P.open ? lineHTML(P.open, P.lines.length + 1, true, chartHTML.replace('mini side', 'mini inline')) : ''}</div>
         ${P.tries >= 3 && tnext ? `<div class="actions"><button type="button" class="btn quiet" data-act="solveShow">Show me how to find ${S(tnext)} (0 points)</button></div>` : ''}
       </div>
@@ -1444,11 +1445,14 @@ function fbtnCons(p, P){
   const on = !!(P.open && P.open.f === 'cons');
   return `<button type="button" class="fbtn" data-f="cons" aria-pressed="${on}"><span>${consInfo(p).h}</span></button>`;
 }
-function emptiesOf(L){ return LI(L).vars.filter(v => { const r = String(L.vals[v] || '').trim(); return !r || r === '?'; }); }
+// quantities in this formula you don't know yet (not a checked given, not an answer from an earlier line): their boxes show "?" and can't be typed in
+function lockedOf(L){ const [p, P] = cur(), K = knownMap(P, p); return LI(L).vars.filter(v => !K[v]); }
+function emptiesOf(L){ const lk = lockedOf(L); return LI(L).vars.filter(v => { if (lk.includes(v)) return true; const r = String(L.vals[v] || '').trim(); return !r || r === '?'; }); }
 function tokHTML(tok, L, live){
   if (typeof tok === 'string') return `<span class="tk">${tok}</span>`;
   if (tok.fr) return `<span class="fr"><span>${tok.fr[0].map(t => tokHTML(t, L, live)).join('')}</span><span>${tok.fr[1].map(t => tokHTML(t, L, live)).join('')}</span></span>`;
   const v = tok.b, isU = !live && v === L.u, val = isU ? L.ans : (L.vals[v] || '');
+  if (live && lockedOf(L).includes(v)) return `<span class="bx"><span class="bunk" role="img" aria-label="${esc(fullName(v))}: the unknown">?</span><span class="bl">${S(v)}</span></span>`;
   const em = live ? emptiesOf(L) : [];
   return `<span class="bx"><input class="bin" data-v="${v}" value="${esc(val)}" placeholder=" " aria-label="${esc(fullName(v))}" autocomplete="off" spellcheck="false" enterkeyhint="done"${live ? '' : ' disabled'}${L.bad && L.bad[v] ? ' data-bad="1"' : ''}${isU || (em.length === 1 && em[0] === v) ? ' data-u="1"' : ''}><span class="bl">${S(v)}</span></span>`;
 }
@@ -1458,8 +1462,9 @@ function solveForHTML(L){
     const u = em[0];
     return `<span class="lead">Solving for <b>${S(u)}</b>:</span> <span>${S(u)} =</span> <input class="ans" value="${esc(L.ans || '')}" aria-label="Your answer for ${esc(fullName(u))}" autocomplete="off" spellcheck="false" enterkeyhint="done"${L.bad && L.bad.ans ? ' data-bad="1"' : ''}> <span>${VN[u].uh}</span> <span class="muted">Round to the nearest hundredth.</span>`;
   }
-  if (!em.length) return '<span class="lead">Leave the box for the quantity you’re solving for empty.</span>';
-  return '<span class="lead">Fill in the numbers you know. Leave <b>one</b> box empty: the one you’re solving for.</span>';
+  if (!em.length) return '<span class="lead">You already know every quantity in this formula. Pick a formula that has the quantity you still need.</span>';
+  const lk = lockedOf(L);
+  return lk.length > 1 ? `<span class="lead">You don’t know ${lk.map(S).join(' or ')} yet, so this formula has more than one unknown. Find one of them first with another formula, or pick a different formula.</span>` : '<span class="lead">Fill in every box except the <b>?</b> box.</span>';
 }
 // when a formula's letters stand for something else in this problem, say so above its boxes
 function bindNote(L, p){
@@ -1720,7 +1725,7 @@ function slips(I, u, o, p){
 }
 function lineHints(L){
   const [p, P] = cur(), I = LI(L), em = emptiesOf(L);
-  if (em.length !== 1) return ['Fill in the numbers you know and leave one box empty first. Then Hint can show you the formula solved for that box.'];
+  if (em.length !== 1) return ['Fill in every box except the ? box first. Then Hint can show you the formula solved for the unknown.'];
   const u = em[0], uS = I.inv[u], K = knownMap(P, p), vals = {};
   I.vars.forEach(v => { vals[v] = K[v] ? K[v].disp : (v === u ? '?' : fmtN(p.V[v])); });
   const missing = I.vars.filter(v => v !== u && !K[v]);
@@ -1735,6 +1740,7 @@ function checkLine(){
   const tt = tgt ? stt(P, 'T:' + tgt) : null;
   const say = (tone, items, count) => { L.msg = { tone, items:[].concat(items) }; if (count){ P.tries++; if (tt) tt.checks++; } save(); render(); focusBad(); };
   L.bad = {};
+  const LK = lockedOf(L); LK.forEach(v => { delete L.vals[v]; });
   const vals = {}, em = [];
   for (const v of I.vars){
     const x = num(L.vals[v]);
@@ -1742,8 +1748,8 @@ function checkLine(){
     if (!isFinite(x)){ L.bad[v] = 1; return say('bad', `Type just a number in the ${S(v)} box.`); }
     vals[v] = x;
   }
-  if (!em.length) return say('info', 'Leave the box for the quantity you’re solving for empty. Then type your answer on the “Solving for” line.');
-  if (em.length > 1) return say('info', `${em.map(S).join(' and ')} are empty. You can only solve when <b>one</b> quantity is unknown. Fill in what you know. If you don’t know them yet, try a different formula.`);
+  if (!em.length) return say('info', 'You already know every quantity in this formula. Pick a formula that has the quantity you still need to find.');
+  if (em.length > 1) return say('info', LK.length > 1 ? `You don’t know ${LK.map(S).join(' or ')} yet, so this formula has more than one unknown. Find one of them first with another formula, or pick a different formula.` : `Fill in the ${em.filter(v => !LK.includes(v)).map(S).join(', ').replace(/, ([^,]*)$/, ' and $1')} box${em.filter(v => !LK.includes(v)).length === 1 ? '' : 'es'}. Every box except the ? box needs a number.`);
   const u = em[0];
   if (K[u]) return say('info', `You already know ${S(u)} = ${uH(u, esc(K[u].disp))}. Leave empty the quantity you still need to find.`);
   const msgs = [];
@@ -1860,7 +1866,7 @@ function popAdd(){
   if (!POP || !POP.v) return;
   const x = num($('popNum').value);
   if (x === null){ $('popMsg').textContent = 'Type the number first.'; return; }
-  if (!isFinite(x)){ $('popMsg').textContent = 'Type just a number, like 65 or 0.10.'; return; }
+  if (!isFinite(x)){ $('popMsg').textContent = 'Type just a number, like 12.34 or 0.38.'; return; }
   if (P.giv.some(e => e.v === POP.v)){ $('popMsg').innerHTML = `You already have ${S(POP.v)}. Remove that one first (✕) to change it.`; return; }
   P.giv.push({ id:'g' + (++P.seq), chip:POP.chip, v:POP.v, raw:$('popNum').value.trim() });
   P.gmarks = null; P.gmsg = null;
