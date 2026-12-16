@@ -834,7 +834,6 @@ window.HSI_REDO = (() => {
 // resistances (or currents, or potential differences) that add can be listed in any order
 const SYM3 = { R1:['R2', 'R3'], R2:['R1', 'R3'], R3:['R1', 'R2'] };
 const SET_ = (a, b) => ({ [a]:[b], [b]:[a] });
-const PM = (what, q) => `Something is missing: ${what} (your answer to question ${q}). Tap the words about it in the question.`;
 const GMISS = 'Something is missing: the acceleration due to gravity, <i>g</i>. Use “+ A value from the reference table.”';
 const SETS = [
 /* 1 */
@@ -875,8 +874,8 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the power of the toaster|ask=P]. Then calculate it.',
       giv:{ V:120, I:7.5 }, unk:'P', f:['pvi'], ans:900,
       skip:[['t', 150, 'The time isn’t needed for the power. Use the potential difference and the current.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the electrical energy the toaster uses|ask=W] while it toasts the bagel. Use [the power you found|g=P:900,prev] (your answer to question 1b). Then calculate it.',
-      giv:{ P:900, t:150 }, unk:'W', f:['wpt'], ans:135000, miss:{ P:PM('the power', '1b') },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the electrical energy the toaster uses|ask=W] while it toasts the bagel. Then calculate it.',
+      giv:{ P:900, t:150 }, unk:'W', f:['wpt'], ans:135000,
       alt:[{ giv:{ V:120, I:7.5, t:150 }, f:['wvit'], unk:'W', ans:135000 }] },
     { k:'mc', q:'The bagel gains 2.7 × 10<sup>4</sup> J of thermal energy while it toasts. What is the efficiency of the toaster?',
       opts:['2.7%', '20.%', '27%', '80.%'], ok:1,
@@ -910,10 +909,10 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the equivalent resistance of the circuit|ask=Req]. Then calculate it.',
       giv:{ R1:4, R2:8, R3:12 }, unk:'Req', f:['rs3'], ans:24, alias:SYM3,
       skip:[['V', 12, 'The potential difference isn’t needed for the equivalent resistance. Use the three resistances.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the current in the circuit|ask=I]. Use [the equivalent resistance|g=Req:24,prev] (your answer to question 2b). Then calculate it.',
-      giv:{ V:12, R:24 }, unk:'I', f:['vir'], ans:0.5, alias:{ R:['Req'] }, miss:{ R:PM('the equivalent resistance', '2b') },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the current in the circuit|ask=I]. Then calculate it.',
+      giv:{ V:12, R:24 }, unk:'I', f:['vir'], ans:0.5, alias:{ R:['Req'] },
       skip:[['R1', 4, 'That is one lamp. The battery’s 12.0 V is across all three lamps, so use the equivalent resistance.'], ['R2', 8, 'That is one lamp. The battery’s 12.0 V is across all three lamps, so use the equivalent resistance.'], ['R3', 12, 'That is one lamp. The battery’s 12.0 V is across all three lamps, so use the equivalent resistance.']] },
-    { k:'mc', q:'Use your answer to question 3. What is the potential difference across lamp 3?',
+    { k:'mc', q:'What is the potential difference across lamp 3?',
       opts:['2.0 V', '4.0 V', '6.0 V', '12.0 V'], ok:2,
       why:['2.0 V is across lamp 1: 0.50 A × 4.0 Ω.', '4.0 V is across lamp 2: 0.50 A × 8.0 Ω.', 'V = IR = 0.50 A × 12.0 Ω = 6.0 V. The three lamps share the battery’s 12.0 V: 2.0 + 4.0 + 6.0.', '12.0 V is the whole battery. In series, the lamps share it.'] },
     { k:'claim', fmt:'who', q:'The filament in lamp 2 breaks. Three students predict what happens. Who is right?',
@@ -942,7 +941,6 @@ const SETS = [
       why:['In parallel, the potential difference doesn’t divide up by resistance. Each branch is connected straight across the 120-V source.', 'Both branches connect directly across the source, so each has 120 V: V = V₁ = V₂.', 'The coffee maker has 16 times less resistance, so it has 16 times more <b>current</b>, not more potential difference.'] },
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the power of the lamp|ask=P]. Then calculate it.',
       giv:{ V:120, R:240 }, unk:'P', f:['pv2r'], ans:60, alias:{ R:['R2'] },
-      alt:[{ giv:{ V:120, I:0.5 }, f:['pvi'], unk:'P', ans:60 }],
       skip:[['R1', 15, 'That is the coffee maker. This question is about the lamp.']] },
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the equivalent resistance of the circuit|ask=Req]. Then calculate it.',
       giv:{ R1:15, R2:240 }, unk:'Req', f:['rp2'], ans:1/(1/15 + 1/240), alias:SET_('R1', 'R2'),
@@ -965,8 +963,8 @@ const SETS = [
   parts:[
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the resistance of resistor X|ask=R]. Then calculate it.',
       giv:{ V:6, I:0.3 }, unk:'R', f:['vir'], ans:20 },
-    { k:'calc', q:'Kenji sets the current in resistor X to [0.25 ampere|g=I:0.25]. Use [the resistance you found|g=R:20,prev] (your answer to question 1b). Substitute numerical values into a mathematical representation that can be used to determine [the potential difference across resistor X|ask=V]. Then calculate it.',
-      giv:{ I:0.25, R:20 }, unk:'V', f:['vir'], ans:5, miss:{ R:PM('the resistance of X', '1b') },
+    { k:'calc', q:'Kenji sets the current in resistor X to [0.25 ampere|g=I:0.25]. Substitute numerical values into a mathematical representation that can be used to determine [the potential difference across resistor X|ask=V]. Then calculate it.',
+      giv:{ I:0.25, R:20 }, unk:'V', f:['vir'], ans:5,
       skip:[['V', 6, 'That was the earlier trial. The question asks for the potential difference at the new current, so V is the unknown.'], ['I', 0.3, 'That was the earlier trial. Use the new current, 0.25 A.']] },
     { k:'claim', who:'Kenji', claim:'Lamp Y does not obey Ohm’s law, even though its current increases whenever the potential difference increases.', sup:true,
       just:['Lamp Y does obey Ohm’s law, because its current goes up every time its potential difference goes up.',
@@ -997,8 +995,8 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the electrical energy the incandescent bulb uses|ask=W] in [1.0 hour (3600 seconds)|g=t:3600]. Then calculate it.',
       giv:{ P:60, t:3600 }, unk:'W', f:['wpt'], ans:216000,
       skip:[['P', 8, 'That is the LED bulb. This question is about the incandescent bulb.'], ['V', 120, 'The potential difference isn’t needed. Use the power and the time.']] },
-    { k:'calc', q:'How long could the LED bulb run on [the energy the incandescent bulb uses in one hour|g=W:216000,prev] (your answer to question 2b)? Substitute numerical values into a mathematical representation that can be used to determine [the time|ask=t]. Then calculate it.',
-      giv:{ W:216000, P:8 }, unk:'t', f:['wpt'], ans:27000, miss:{ W:PM('the energy the incandescent bulb uses', '2b') },
+    { k:'calc', q:'How long could the LED bulb run on the energy the incandescent bulb uses in one hour? Substitute numerical values into a mathematical representation that can be used to determine [the time|ask=t]. Then calculate it.',
+      giv:{ W:216000, P:8 }, unk:'t', f:['wpt'], ans:27000,
       skip:[['P', 60, 'That is the incandescent bulb. The energy now runs the LED bulb.'], ['t', 3600, 'That was the time for the incandescent bulb. The time for the LED bulb is the unknown.']] },
     { k:'mc', q:'What is the efficiency of the incandescent bulb?',
       opts:['6.0%', '10.%', '75%', '90.%'], ok:1,
@@ -1029,9 +1027,9 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the gravitational potential energy the block gains|ask=PE]. Then calculate it.',
       giv:{ m:0.6, g:10, h:2 }, unk:'PE', f:['peg'], ans:12, miss:{ g:GMISS },
       skip:[['V', 6, 'The potential difference isn’t needed here. Use the mass, g and the height.'], ['t', 8, 'The time isn’t needed for the potential energy. Use the mass, g and the height.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the efficiency of the crane|ask=eff]. Use [the energy the block gains|g=PE:12,prev] and [the electrical energy the motor uses|g=W:24,prev] (your answers to questions 2b and 3b). Then calculate it.',
-      giv:{ out:12, in:24 }, unk:'eff', f:['eff'], ans:50,
-      alt:[{ giv:{ out:11.76, in:24 }, f:['eff'], unk:'eff', ans:49 }] },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the efficiency of the crane|ask=eff]. Then calculate it.',
+      giv:{ out:12, in:24 }, unk:'eff', f:['eff'], ans:0.5,
+      alt:[{ giv:{ out:11.76, in:24 }, f:['eff'], unk:'eff', ans:0.49 }] },
     { k:'claim', fmt:'who', q:'Only about half of the electrical energy became gravitational potential energy of the block. Three students explain where the rest went. Who is right?',
       says:[['Ava', 'The motor used it up, so that energy no longer exists anywhere.'],
         ['Ben', 'It is stored in the motor as extra charge, ready for the next lift.'],
@@ -1056,8 +1054,8 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the current in the hair dryer|ask=I2]. Then calculate it.',
       giv:{ P:1500, V:120 }, unk:'I', f:['pvi'], ans:12.5,
       skip:[['I1', 1, 'That is the lights’ current. The question asks for the hair dryer’s current.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the total current through the circuit breaker|ask=I]. Use [the hair dryer’s current|g=I2:12.5,prev] (your answer to question 2b). Then calculate it.',
-      giv:{ I1:1, I2:12.5 }, unk:'I', f:['ip2'], ans:13.5, alias:SET_('I1', 'I2'), miss:{ I2:PM('the hair dryer’s current', '2b') },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the total current through the circuit breaker|ask=I]. Then calculate it.',
+      giv:{ I1:1, I2:12.5 }, unk:'I', f:['ip2'], ans:13.5, alias:SET_('I1', 'I2'),
       skip:[['P', 1500, 'The power isn’t needed for the total current. Add the currents in the branches.'], ['V', 120, 'The potential difference isn’t needed here. Add the currents in the branches.']] },
     { k:'mc', q:'Compared to the current through the circuit breaker, the current through the hair dryer is',
       opts:['less', 'the same', 'greater'], ok:0,
@@ -1089,8 +1087,8 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the potential difference across R₂|ask=V2]. Then calculate it.',
       giv:{ V:9, V1:3 }, unk:'V2', f:['vs2'], ans:6,
       skip:[['R1', 10, 'The resistance isn’t needed here. In series, the potential differences add up to the battery’s.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the resistance of R₂|ask=R2]. Use [the potential difference across R₂|g=V2:6,prev] and [the current|g=I:0.3,prev] (your answers to questions 2b and 3b). Then calculate it.',
-      giv:{ V:6, I:0.3 }, unk:'R', f:['vir'], ans:20, alias:{ V:['V2'] }, miss:{ V:PM('the potential difference across R₂', '3b'), I:PM('the current', '2b') },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the resistance of R₂|ask=R2]. Then calculate it.',
+      giv:{ V:6, I:0.3 }, unk:'R', f:['vir'], ans:20, alias:{ V:['V2'] },
       skip:[['V', 9, 'That is the whole battery. Use the potential difference across R₂ alone.'], ['V1', 3, 'That is across R₁. Use the potential difference across R₂.'], ['R1', 10, 'That is R₁. The question asks for R₂.']] },
     { k:'mc', q:'Ruby replaces R₂ with a wire that has almost no resistance. What does the voltmeter across R₁ read now?',
       opts:['0 V', '3.0 V', '6.0 V', '9.0 V'], ok:3,
@@ -1117,8 +1115,8 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the power the radio uses|ask=P] while it plays. Then calculate it.',
       giv:{ V:4, I:0.05 }, unk:'P', f:['pvi'], ans:0.2,
       skip:[['W', 60, 'The stored energy isn’t needed for the power. Use the potential difference and the current.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [how long the radio can play|ask=t] on the energy from one minute of cranking. Use [the power you found|g=P:0.2,prev] (your answer to question 2b). Then calculate it.',
-      giv:{ W:60, P:0.2 }, unk:'t', f:['wpt'], ans:300, miss:{ P:PM('the power', '2b') },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [how long the radio can play|ask=t] on the energy from one minute of cranking. Then calculate it.',
+      giv:{ W:60, P:0.2 }, unk:'t', f:['wpt'], ans:300,
       alt:[{ giv:{ W:60, V:4, I:0.05 }, f:['wvit'], unk:'t', ans:300 }] },
     { k:'mc', q:'During that minute, Aisha’s arm does 150 J of work on the crank. What is the efficiency of charging the battery?',
       opts:['0.40%', '2.5%', '40.%', '60.%'], ok:2,
@@ -1380,7 +1378,7 @@ const VN = {
   P:{ h:'<i>P</i>', name:'power', s:'power', u:'W' },
   in:{ h:'input', name:'energy input', s:'energy in', u:'J' },
   out:{ h:'output', name:'useful energy output', s:'energy out', u:'J' },
-  eff:{ h:'% efficiency', name:'percent efficiency', s:'efficiency', u:'%' },
+  eff:{ h:'efficiency', name:'efficiency (as a decimal)', s:'efficiency', u:'' },
   m:{ h:'<i>m</i>', name:'mass', s:'mass', u:'kg' },
   v:{ h:'<i>v</i>', name:'speed', s:'speed', u:'m/s' },
   vb:{ h:'<i>v̄</i>', name:'average speed', s:'avg. speed', u:'m/s' },
@@ -1462,8 +1460,8 @@ const F = {
     solve:{ P:o => o.F*o.vb, F:o => o.P/o.vb, vb:o => o.P/o.F }, re:{ P:'{P} = {F} × {vb}', F:'{F} = {P} ÷ {vb}', vb:'{vb} = {P} ÷ {F}' } },
   q:{ txt:'Q = mcΔT', vars:['Q', 'm', 'c', 'dT'], tpl:[['Q'], ' = ', ['m'], ['c'], ['dT']],
     solve:{ Q:o => o.m*o.c*o.dT, m:o => o.Q/(o.c*o.dT), c:o => o.Q/(o.m*o.dT), dT:o => o.Q/(o.m*o.c) }, re:{ Q:'{Q} = {m} × {c} × {dT}', m:'{m} = {Q} ÷ ({c} × {dT})', c:'{c} = {Q} ÷ ({m} × {dT})', dT:'{dT} = {Q} ÷ ({m} × {c})' } },
-  eff:{ txt:'% efficiency = output/input × 100', vars:['eff', 'out', 'in'], tpl:[['eff'], ' = ', { fr:[[['out']], [['in']]] }, ' × 100'],
-    solve:{ eff:o => o.out/o.in*100, out:o => o.eff*o.in/100, in:o => o.out*100/o.eff }, re:{ eff:'{eff} = {out} ÷ {in} × 100', out:'{out} = {eff} × {in} ÷ 100', in:'{in} = {out} × 100 ÷ {eff}' } },
+  eff:{ txt:'efficiency = output/input', vars:['eff', 'out', 'in'], tpl:[['eff'], ' = ', { fr:[[['out']], [['in']]] }],
+    solve:{ eff:o => o.out/o.in, out:o => o.eff*o.in, in:o => o.out/o.eff }, re:{ eff:'{eff} = {out} ÷ {in}', out:'{out} = {eff} × {in}', in:'{in} = {out} ÷ {eff}' } },
   wqv:{ txt:'W = qV', vars:['W', 'q', 'V'], tpl:[['W'], ' = ', ['q'], ['V']],
     solve:{ W:o => o.q*o.V, q:o => o.W/o.V, V:o => o.W/o.q }, re:{ W:'{W} = {q} × {V}', q:'{q} = {W} ÷ {V}', V:'{V} = {W} ÷ {q}' } },
   pvi:{ txt:'P = VI', vars:['P', 'V', 'I'], tpl:[['P'], ' = ', ['V'], ['I']],
@@ -1643,22 +1641,56 @@ const spotName = (id, sp) => { const p = figOf(id).spots.find(q => q.id === sp),
 /* ---------- rendering ---------- */
 const FOLD = {};
 const PANEL = { em:false, ref:false };
+/* ---------- what the student already found carries into the next calculation ----------
+   When a calculation's givens step opens, every earlier answer (and every given already listed in an earlier
+   calculation) that this calculation needs goes straight into its givens list. Nothing is tapped twice, and the
+   question never has to say "use your answer to question 3b". Earlier answers can't be removed from the list. */
+function knownPool(s, P, upto){
+  const ans = [], giv = [];
+  for (const q of s.parts){
+    if (q === upto) break;
+    if (q.k === 'calc'){
+      const C0 = P.c[q.i], a = P.st['a' + q.i];
+      if (a && a.done){
+        const r0 = q.routes[C0.rt || 0] || q.routes[0], typed = parseNum(C0.ans), from = s.qn['a' + q.i];
+        ans.unshift({ v:q.unk, raw:isFinite(typed) && sameVal(typed, r0.ans) ? String(C0.ans).trim() : sciT(r0.ans, 3), ans:true, from });
+        if (r0 !== q.routes[0]) ans.splice(1, 0, { v:q.unk, raw:sciT(q.routes[0].ans, 3), ans:true, from, fb:true });
+      }
+      (C0.giv || []).forEach(e => { if (!e.ans && !(C0.gmarks && C0.gmarks[e.id] === 'bad')) giv.push(Object.assign({}, e)); });
+    } else if (q.k === 'mc' && q.gives){
+      const t = P.st['m' + q.i];
+      if (t && t.done) q.gives.forEach(([v, x]) => ans.unshift({ v, raw:sciT(x, 3), ans:true, from:s.qn['m' + q.i] }));
+    }
+  }
+  return [...ans, ...giv];
+}
+// the earlier values this calculation needs, for the route (way of solving) that uses the most of them; earlier answers count most
+function carryInto(s, P, p){
+  const pool = knownPool(s, P, p);
+  if (!pool.length) return [];
+  let best = [], score = -1;
+  p.routes.forEach(rt => {
+    const used = new Set(), out = [];
+    const take = ok => { const k = pool.findIndex((e, n) => !used.has(n) && ok(e)); if (k >= 0){ used.add(k); out.push(pool[k]); } };
+    Object.keys(rt.giv).forEach(w => {
+      if (w === 'dT' && rt.tt){ ['Ti', 'Tf'].forEach(v => take(e => e.v === v && sameT(parseNum(e.raw), rt.tt[v]))); return; }
+      take(e => supplies(rt, e, w, parseNum(e.raw)));
+    });
+    const sc = out.reduce((t, e) => t + (e.fb ? 5 : e.ans ? 10 : 1), 0);   // the student's own answers first
+    if (sc > score){ score = sc; best = out; }
+  });
+  return best.map(e => { const o = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); delete o.fb; return o; });
+}
 function seedCarry(){
   SETS.forEach((s, si) => { const P = ST.P[si];
-    s.calcs.forEach((p, j) => {
-      if (!j) return;
-      const C = P.c[p.i], p0 = s.calcs[j - 1], C0 = P.c[p0.i], a0 = P.st['a' + p0.i];
-      if (C.seeded || !a0 || !a0.done) return;
+    s.calcs.forEach(p => {
+      const C = P.c[p.i];
+      if (C.seeded || keyState(s, P, 'g' + p.i) !== 'open') return;
       C.seeded = true;
-      const g0 = P.st['g' + p.i];
-      if (C.giv.length || (g0 && g0.done)) return;
-      const useful = e => { const x = parseNum(e.raw); return p.routes.some(q => Object.keys(q.giv).some(w => supplies(q, e, w, x))); };
-      const out = [];
-      C0.giv.forEach(e => { if (C0.gmarks && C0.gmarks[e.id] === 'bad') return; const c = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); if (useful(c)) out.push(c); });
-      const pc = (p.qsegs || []).map(g => g.c).find(c => c && c.prev && c.g);
-      const ae = { id:'e' + (++P.seq), v:pc ? pc.g.v : p0.unk, raw:sciT(p0.ans, 4), chip:pc ? pc.id : null, carry:true, ans:true };
-      if (useful(ae)) out.push(ae);
-      C.giv = out; C.gmarks = null; save();
+      const dup = e => C.giv.some(x => x.v === e.v && sameVal(parseNum(x.raw), parseNum(e.raw)));
+      const out = carryInto(s, P, p).filter(e => !dup(e));
+      if (out.length){ C.giv = [...out, ...C.giv]; C.gmarks = null; }
+      save();
     });
   });
 }
@@ -1713,7 +1745,7 @@ function rowTxt(r){ // P = W/t = Fd/t = Fv̄ is one line on the table: show the 
 }
 function refSheetHTML(){
   return `<div class="refsheet">${FBOX.map(B => `<div><h4>${B.title}</h4><ul class="flist">${B.rows.map(r => `<li>${rowTxt(r)}</li>`).join('')}</ul></div>`).join('')}
-    <div><h4>Constants</h4><ul class="flist small"><li>Electrostatic constant: <i>k</i> = 9.0 × 10<sup>9</sup> N•m<sup>2</sup>/C<sup>2</sup></li><li>1 elementary charge: <i>e</i> = 1.60 × 10<sup>−19</sup> C (the charge of a proton; an electron has −<i>e</i>)</li><li>1 electronvolt (eV) = 1.60 × 10<sup>−19</sup> J</li><li>Acceleration due to gravity near Earth’s surface: <i>g</i> = 9.8 m/s<sup>2</sup> (this practice also accepts 10 m/s<sup>2</sup>)</li><li>Resistivity (<i>R</i> = ρ<i>L</i>/<i>A</i>) is not on the 2025 reference table. Longer or thinner wires, and hotter metal filaments, have more resistance.</li></ul></div></div>`;
+    <div><h4>Constants</h4><ul class="flist small"><li>Efficiency: type it as a decimal (80.% is 0.80). The reference table writes % efficiency = output/input × 100.</li><li>Electrostatic constant: <i>k</i> = 9.0 × 10<sup>9</sup> N•m<sup>2</sup>/C<sup>2</sup></li><li>1 elementary charge: <i>e</i> = 1.60 × 10<sup>−19</sup> C (the charge of a proton; an electron has −<i>e</i>)</li><li>1 electronvolt (eV) = 1.60 × 10<sup>−19</sup> J</li><li>Acceleration due to gravity near Earth’s surface: <i>g</i> = 9.8 m/s<sup>2</sup> (this practice also accepts 10 m/s<sup>2</sup>)</li><li>Resistivity (<i>R</i> = ρ<i>L</i>/<i>A</i>) is not on the 2025 reference table. Longer or thinner wires, and hotter metal filaments, have more resistance.</li></ul></div></div>`;
 }
 
 /* step cards */
@@ -1886,7 +1918,7 @@ function givRows(s, P, p, marks){
   const C = P.c[p.i];
   if (!C.giv.length) return '<li class="empty">Tap numbers in the story to add givens.</li>';
   return C.giv.map(e => { const c = s.chips[e.chip], mk = marks ? marks[e.id] || '' : '';
-    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span><button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
+    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${e.ans ? 'your answer to ' + (e.from ? 'question ' + e.from : 'an earlier question') : c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span>${e.ans ? '' : `<button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>`}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
 }
 // the givens as a student lists them: the starting and final temperatures, never a worked-out ΔT
 const givList = p => Object.keys(p.giv).flatMap(v => v === 'dT' && p.tt ? [['Ti', p.tt.Ti], ['Tf', p.tt.Tf]] : [[v, p.giv[v]]]);
@@ -1894,10 +1926,11 @@ const givTxt = p => givList(p).map(([v, x]) => `${S(v)} = ${withU(v, x)}`).join(
 function givHints(p){
   const vs = Object.keys(p.giv), s = cur()[0];
   const inStory = w => (w === 'dT' && p.tt) || Object.values(s.chips).some(c => c.g && !c.g.ref && (famOK(c.g.v, w) || (p.alias[w] || []).includes(c.g.v)) && sameVal(c.g.x, p.giv[w]));
-  const fromRef = vs.filter(w => !inStory(w)).length;
-  const fromPrev = vs.filter(w => (p.qsegs || []).some(g => g.c && g.c.prev && g.c.g && (famOK(g.c.g.v, w) || (p.alias[w] || []).includes(g.c.g.v)) && sameVal(g.c.g.x, p.giv[w]))).length;
+  const Cg = cur()[1].c[p.i], carried = w => (Cg.giv || []).some(e => e.carry && !(w === 'dT' && p.tt) && supplies(p, e, w, parseNum(e.raw))) || (w === 'dT' && p.tt && ['Ti', 'Tf'].every(v => (Cg.giv || []).some(e => e.carry && e.v === v)));
+  const fromRef = vs.filter(w => !inStory(w) && !carried(w)).length;
+  const fromPrev = vs.filter(carried).length;
   const nG = givList(p).length;
-  return [`This question needs <b>${nG}</b> given${nG === 1 ? '' : 's'}${fromRef ? `, and ${fromRef === 1 ? 'one of them comes' : fromRef + ' of them come'} from the reference table (use “+ A value from the reference table”)` : ''}${fromPrev ? `, and ${fromPrev === 1 ? 'one of them is an answer' : 'two of them are answers'} you already found (tap the words about ${fromPrev === 1 ? 'it' : 'them'} in the question)` : ''}. Then tap the question words to mark the unknown.`,
+  return [`This question needs <b>${nG}</b> given${nG === 1 ? '' : 's'}${fromRef ? `, and ${fromRef === 1 ? 'one of them comes' : fromRef + ' of them come'} from the reference table (use “+ A value from the reference table”)` : ''}${fromPrev ? `, and ${fromPrev === 1 ? 'one of them is' : fromPrev + ' of them are'} already in your list from earlier questions` : ''}. Then tap the question words to mark the unknown.`,
     `The givens are ${givTxt(p)}. The unknown is ${S(p.unk)}, the ${VN[p.unk].name}.`];
 }
 BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
@@ -1923,7 +1956,7 @@ function sheetHTML(p, P, k){
   const C = P.c[p.i];
   const btn = (f, part) => `<button type="button" class="fbtn${part ? ' part' : ''}" data-f="${f}" data-ci="${p.i}" aria-pressed="${C.f === f}" aria-label="${esc(fTxt(f))}"><span class="fx">${fHTML(f)}</span></button>`;
   return `<div class="ref"><p class="ref-h">From the 2025 Reference Tables</p>${FBOX.map(B => `<p class="ref-b">${B.title}</p><div class="fwrap">${B.rows.map(r => r.info ? `<p class="finfo">${r.info} <span class="muted small">(no calculation needed)</span></p>` : r.length === 1 ? btn(r[0]) : `<div class="frow">${r.map((f, j) => (j ? '<span class="feq">=</span>' : '') + btn(f, true)).join('')}</div>`).join('')}</div>`).join('')}
-    <p class="fnote small">Rows like <i>P</i> = <i>VI</i> = <i>I</i>²<i>R</i> = <i>V</i>²/<i>R</i> are one line on the reference table. Pick the part you need. The series and parallel sums are written out for two and for three parts.</p></div>`;
+    <p class="fnote small">Rows like <i>P</i> = <i>VI</i> = <i>I</i>²<i>R</i> = <i>V</i>²/<i>R</i> are one line on the reference table. Pick the part you need. The series and parallel sums are written out for two and for three parts. Efficiency is typed as a decimal (80.% is 0.80), so it is written here as output/input; the reference table’s % efficiency = output/input × 100 gives the same value as a percent.</p></div>`;
 }
 function knownChips(p){ return `<div class="known">${givList(p).map(([v, x]) => `<span>${S(v)} = ${withU(v, x)}</span>`).join('')}<span class="unk">${S(p.unk)} = ?</span></div>`; }
 const routeFor = (p, C) => { const r0 = p.routes[C.rt || 0] || p.routes[0]; return !C.f || r0.f.includes(C.f) ? r0 : p.routes.find(r => r.f.includes(C.f)) || r0; };
@@ -2011,7 +2044,8 @@ function popPickVar(v){
   if (POP.mode === 'giv' && !POP.ask){
     const c = cur()[0].chips[POP.chip];
     $('popIn').hidden = false; $('popLbl').innerHTML = `${S(v)} =`; $('popUnit').textContent = VN[v].u === '°' ? 'degrees' : VN[v].u;
-    if (!$('popNum').value) $('popNum').value = c.written ? c.written.str : '';
+    if (!$('popNum').value) $('popNum').value = c.written && v !== 'eff' ? c.written.str : '';
+    if (v === 'eff'){ $('popNote').hidden = false; $('popNote').textContent = 'Type the efficiency as a decimal.'; }
     $('popNum').focus(); $('popNum').select();
   }
 }
@@ -2147,11 +2181,12 @@ function evalGiv(p, s, C){
       if (sameT(x, tt[e.v])){ msg = tHave[e.v] ? `You have ${nm} twice. Remove one.` : null; tHave[e.v] = 1; marks[e.id] = msg ? 'bad' : 'ok'; if (msg) items.push(msg); return; }
       if (sameT(x, tt[other])){ msg = `${esc(e.raw)}°C is the ${other === 'Ti' ? 'starting' : 'final'} temperature, ${S(other)}, not ${nm}.`; marks[e.id] = 'bad'; items.push(msg); return; }
     }
-    const w = Object.keys(p.giv).find(w => supplies(p, e, w, x));
+    const w = Object.keys(p.giv).find(w => !got[w] && supplies(p, e, w, x)) || Object.keys(p.giv).find(w => supplies(p, e, w, x));
     // numbers that belong to another part of this set (skip:[[variable, value, message]])
     const sk = !w && c && c.g && (p.skip || []).find(([v0, x0]) => c.g.v === v0 && sameVal(c.g.x, x0));
     if (w && got[w]) msg = `You have ${S(w)} twice. Remove one.`;
     else if (w) got[w] = 1;
+    else if (e.v === 'eff' && p.giv.eff != null && sameVal(x/100, p.giv.eff)){ msg = `Efficiency is stated as a percent, but write it as a decimal: ${esc(e.raw)}% is ${x/100 >= 0.1 ? (x/100).toFixed(2) : +(x/100).toPrecision(3)}.`; got.eff = 1; }
     else if (sk) msg = sk[2];
     else if (c && !c.g && c.note && s.notes[c.note]) msg = s.notes[c.note];
     else if (e.v === p.unk) msg = `${nm} is what the question asks for. It’s the unknown, not a given.`;
@@ -2186,12 +2221,15 @@ function evalGiv(p, s, C){
 function showGiv(p){
   const [s, P] = cur(), C = P.c[p.i], chips = Object.values(s.chips);
   const find = (v, x) => chips.find(c => c.g && (famOK(c.g.v, v) || (p.alias[v] || []).includes(c.g.v)) && sameVal(c.g.x, x));
-  const out = [];
+  const kept = C.giv.filter(e => e.carry && !(C.gmarks && C.gmarks[e.id] === 'bad'));
+  const covered = w => w === 'dT' && p.tt ? ['Ti', 'Tf'].every(v => kept.some(e => e.v === v)) : kept.some(e => supplies(p, e, w, parseNum(e.raw)));
+  const out = [...kept];
   Object.keys(p.giv).forEach(w => {
+    if (covered(w)) return;
     if (w === 'dT' && p.tt){ ['Ti', 'Tf'].forEach(v => { const c = chips.find(c => c.g && c.g.v === v && sameT(c.g.x, p.tt[v])); out.push({ id:'e' + (++P.seq), v, raw:c && c.written ? c.written.str : String(p.tt[v]), chip:c ? c.id : null }); }); return; }
     if (w === 'g'){ out.push({ id:'e' + (++P.seq), v:'g', raw:String(p.giv.g), chip:null, ref:p.giv.g === 10 ? 'g10' : 'g98' }); return; }
     const c = find(w, p.giv[w]);
-    out.push({ id:'e' + (++P.seq), v:c && !famOK(c.g.v, w) ? c.g.v : w, raw:c && c.written ? c.written.str : sciT(p.giv[w]), chip:c ? c.id : null, ref:c && c.g.ref ? c.g.ref : undefined });
+    out.push({ id:'e' + (++P.seq), v:c && !famOK(c.g.v, w) ? c.g.v : w, raw:c && c.written && w !== 'eff' ? c.written.str : sciT(p.giv[w]), chip:c ? c.id : null, ref:c && c.g.ref ? c.g.ref : undefined });
   });
   C.giv = out; C.rt = 0;
   C.unk = p.unk; C.gmarks = null; C.gmsg = null; C.gx = null; stt(P, 'g' + p.i).done = 'shown';
@@ -2215,6 +2253,7 @@ function subCheck(rt, C, f){
     else if (!isFinite(x)){ marks[v] = 'bad'; items.push(`I can’t read the number in the ${S(v)} box. Type it like 3.7e3 or 3.7 × 10^3.`); }
     else if (!boxOK(v, x, rt.vals[v])){ marks[v] = 'bad';
       const swap = vars.find(w => w !== v && w !== SL(rt) && sameVal(x, rt.vals[w]));
+      if (v === 'eff' && sameVal(x/100, rt.vals.eff)){ items.push(`Type the efficiency as a decimal: ${esc(String(raw))}% is ${x/100 >= 0.1 ? (x/100).toFixed(2) : +(x/100).toPrecision(3)}.`); return; }
       const tmp = v === 'dT' && rt.tt && (sameT(x, rt.tt.Ti) || sameT(x, rt.tt.Tf));
       items.push(swap ? `The ${S(v)} box has the ${VN[swap].name} in it. Swap them.` : tmp ? `The Δ<i>T</i> box needs the <b>change</b> in temperature, ${S('Tf')} − ${S('Ti')}, not one temperature reading.` : `The number in the ${S(v)} box doesn’t match your givens. ${S(v)} = ${withU(v, rt.vals[v])}.`); }
     else marks[v] = 'ok';
@@ -2256,7 +2295,12 @@ function slipMsg(q, x){
   if (f === 'q' && u === 'c' && (n(o.Q*o.m*o.dT) || n(o.Q/o.m*o.dT) || n(o.Q/o.dT*o.m))) return 'Divide by <b>both</b> the mass and the temperature change: <i>c</i> = <i>Q</i> ÷ (<i>m</i> × Δ<i>T</i>). Put (<i>m</i> × Δ<i>T</i>) in parentheses.';
   if (f === 'ke' && u === 'KE'){ if (n(o.m*sq(o.v))) return 'Did you forget the ½? <i>KE</i> = ½<i>mv</i>².'; if (n(0.5*o.m*o.v) || n(o.m*o.v)) return 'Square the speed: <i>KE</i> = ½<i>m</i>(<i>v</i>)².'; if (n(sq(0.5*o.m*o.v))) return 'Square only the speed, not the whole product: <i>KE</i> = ½ × <i>m</i> × (<i>v</i>²).'; }
   if (f === 'ke' && u === 'v' && n(sq(a))) return 'Take the square root at the end: <i>v</i> = √(2<i>KE</i> ÷ <i>m</i>).';
-  if (f === 'eff'){ if (n(a/100)) return 'That is the efficiency as a decimal. Multiply by 100 to make it a percent.'; if (n(o.in/o.out*100) || n(o.in/o.out)) return 'Output goes on top: efficiency = output ÷ input × 100. The useful energy that comes out is always the smaller one.'; }
+  if (f === 'eff'){
+    if (u === 'eff' && n(a*100)) return 'Write the efficiency as a decimal, not a percent. Don’t multiply by 100: efficiency = output ÷ input.';
+    if (u === 'eff' && (n(o.in/o.out*100) || n(o.in/o.out))) return 'Output goes on top: efficiency = output ÷ input. The useful energy that comes out is always the smaller one.';
+    if (u === 'out' && n(a*100)) return 'Use the efficiency as a decimal (80.% is 0.80): output = efficiency × input.';
+    if (u === 'out' && (n(o.in/o.eff) || n(o.in/o.eff/100))) return 'Rearrange first: output = efficiency × input. Multiply, don’t divide.';
+    if (u === 'in' && n(a/100)) return 'Use the efficiency as a decimal (80.% is 0.80): input = output ÷ efficiency.'; }
   if (f === 'wv2tr' && u === 'W'){ if (n(o.V*o.t/o.R)) return 'Square the potential difference: <i>W</i> = <i>V</i>²<i>t</i> ÷ <i>R</i>.'; if (n(sq(o.V)*o.t*o.R) || n(sq(o.V)/(o.t*o.R))) return '<i>W</i> = <i>V</i>² × <i>t</i> ÷ <i>R</i>. Multiply by the time and divide by the resistance.'; }
   if (f === 'et' && u === 'Eo' && (n(o.ET + o.KE) || n(o.ET + o.KE + o.PEx))) return 'Rearrange first: <i>E</i><sub>other</sub> = <i>E</i><sub>T</sub> − <i>PE</i> − <i>KE</i>. Subtract the kinetic energy.';
   if (f === 'coul'){
@@ -2825,7 +2869,7 @@ function wipe(P, k, s){
   else if (ty === 'm') P.m[p.i] = {};
   else if (ty === 'cl') P.cl[p.i] = {};
   else { const C = P.c[p.i];
-    if (ty === 'g'){ C.giv = []; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
+    if (ty === 'g'){ C.giv = []; C.seeded = false; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
     else if (ty === 's'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; }
     else if (ty === 'a'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; C.ans = ''; C.amsg = null; C.ahint = 0; }
     if (ty === 'g') C.rt = 0; }

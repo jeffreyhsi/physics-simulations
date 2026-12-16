@@ -799,7 +799,6 @@ window.HSI_REDO = (() => {
    question asks for), prev (an answer from an earlier part), note=key (a note to show).
    Part kinds: flow (energy types), bar (energy bar graphs), chk (check boxes), diag (tap the diagram), mc, claim, calc.
    Every value comes from the 2025 Reference Tables: k = 9.0 × 10⁹ N•m²/C², e = 1.60 × 10⁻¹⁹ C, 1 eV = 1.60 × 10⁻¹⁹ J. */
-const QMISS = 'Something is missing: the charge on each sphere after they touch (your answer to question 1). Tap the words about it in the question, once for each sphere.';
 const KMISS = 'Something is missing: the electrostatic constant, <i>k</i>. It is on the reference table. Use “+ A value from the reference table.”';
 const SETS = [
 /* 1 */
@@ -809,7 +808,7 @@ const SETS = [
     'He slides the stands together until the spheres touch, then pulls them apart. He sets the stands so the centers of the spheres are [0.30 meter apart|g=r:0.3], as shown in Diagram 1.' ],
   fig:{ id:'spheres', title:'Diagram 1: Jamal’s spheres' },
   parts:[
-    { k:'mc', q:'After the spheres touch and are pulled apart, what is the charge on sphere A?',
+    { k:'mc', q:'After the spheres touch and are pulled apart, what is the charge on sphere A?', gives:[['q1', 2e-6], ['q2', 2e-6]],
       opts:['−3.0 × 10<sup>−6</sup> C', '+2.0 × 10<sup>−6</sup> C', '+4.0 × 10<sup>−6</sup> C', '+7.0 × 10<sup>−6</sup> C'], ok:1,
       why:['That was sphere B’s starting charge. Charge is shared between the spheres, not swapped.',
         'Charge is conserved: the total is +7.0 − 3.0 = +4.0 × 10⁻⁶ C. Identical spheres share it equally, so each has +2.0 × 10⁻⁶ C.',
@@ -821,8 +820,8 @@ const SETS = [
       why:['Charge is conserved: +7.0 − 3.0 = +4.0 × 10⁻⁶ C before and after.', 'B had extra electrons. Some moved to A until both had the same charge.',
         'Protons are held in the nuclei of the metal atoms. In a solid, only electrons move.', 'Identical spheres share the charge equally: +2.0 × 10⁻⁶ C each.',
         'B ends with +2.0 × 10⁻⁶ C, not zero.', 'Both spheres are now positive, so they repel.'] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the electrostatic force|ask=Fe] between the spheres after they are pulled apart. Use [the charge on sphere A|g=q1:2e-6,prev] and [the charge on sphere B|g=q2:2e-6,prev] (your answer to question 1). Then calculate it.',
-      giv:{ kc:9e9, q1:2e-6, q2:2e-6, r:0.3 }, unk:'Fe', f:['coul'], ans:9e9*2e-6*2e-6/0.09, miss:{ kc:KMISS, q1:QMISS, q2:QMISS },
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the electrostatic force|ask=Fe] between the spheres after they are pulled apart. Then calculate it.',
+      giv:{ kc:9e9, q1:2e-6, q2:2e-6, r:0.3 }, unk:'Fe', f:['coul'], ans:9e9*2e-6*2e-6/0.09, miss:{ kc:KMISS },
       skip:[['q', 7e-6, 'That was sphere A’s charge before the spheres touched. Use the charge after they are pulled apart (question 1).'], ['q', -3e-6, 'That was sphere B’s charge before the spheres touched. Use the charge after they are pulled apart (question 1).']] },
     { k:'claim', fmt:'tf', claim:'If Jamal moves the spheres until their centers are twice as far apart, the electrostatic force between them becomes one-fourth as strong.', sup:true,
       just:['The force depends on the distance, so twice the distance gives half the force, and then the charge spreads out to make it half again.',
@@ -830,8 +829,8 @@ const SETS = [
         'The spheres keep the same charges, so the electrostatic force between them stays the same no matter how far apart they are.',
         'The force depends on 1/<i>r</i>. Doubling <i>r</i> halves the force, and the charge on each sphere is also cut in half.'], ok:1,
       why:'Coulomb’s law has <i>r</i><sup>2</sup> on the bottom. When the distance doubles, <i>r</i><sup>2</sup> becomes 4 times larger, so the force becomes ¼ as strong. The charges don’t change when the spheres move.' },
-    { k:'calc', q:'Jamal wants the electrostatic force between the spheres to be only [0.10 newton|g=Fe:0.1]. Each sphere keeps [the charge you found in question 1|g=q:2e-6,prev]. Substitute numerical values into a mathematical representation that can be used to determine [the distance between the centers of the spheres|ask=r] that he needs. Then calculate it.',
-      giv:{ kc:9e9, q1:2e-6, q2:2e-6, Fe:0.1 }, unk:'r', f:['coul'], ans:0.6, miss:{ kc:KMISS, q1:QMISS, q2:QMISS },
+    { k:'calc', q:'Jamal wants the electrostatic force between the spheres to be only [0.10 newton|g=Fe:0.1]. Substitute numerical values into a mathematical representation that can be used to determine [the distance between the centers of the spheres|ask=r] that he needs. Then calculate it.',
+      giv:{ kc:9e9, q1:2e-6, q2:2e-6, Fe:0.1 }, unk:'r', f:['coul'], ans:0.6, miss:{ kc:KMISS },
       skip:[['r', 0.3, '0.30 m is where the spheres are now. The question asks for the new distance, so that’s the unknown.'], ['q', 7e-6, 'That was sphere A’s charge before the spheres touched. Use the charge each sphere has now (question 1).'], ['q', -3e-6, 'That was sphere B’s charge before the spheres touched. Use the charge each sphere has now (question 1).']] },
   ] },
 /* 2 */
@@ -849,7 +848,7 @@ const SETS = [
       why:'Rubbing moves electrons from one material to another. Maya gained electrons from the carpet, and the carpet was left with the same amount of positive charge. No charge was created.' },
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the charge|ask=q] that the spark carries. Then calculate it.',
       giv:{ W:2.4e-4, V:6000 }, unk:'q', f:['wqv'], ans:2.4e-4/6000 },
-    { k:'mc', q:'Use your answer to question 2. How many extra electrons did Maya carry to the doorknob?',
+    { k:'mc', q:'How many extra electrons did Maya carry to the doorknob?',
       opts:['6.4 × 10<sup>−27</sup>', '1.6 × 10<sup>−19</sup>', '4.0 × 10<sup>−8</sup>', '2.5 × 10<sup>11</sup>'], ok:3,
       why:['That multiplies the charge by the elementary charge. Divide instead: number = q ÷ e.', 'That is the charge of one electron, not the number of electrons.',
         'That is the total charge in coulombs, not the number of electrons.', 'Each electron carries 1.60 × 10⁻¹⁹ C, so 4.0 × 10⁻⁸ C ÷ 1.60 × 10⁻¹⁹ C = 2.5 × 10¹¹ electrons.'] },
@@ -944,11 +943,11 @@ const SETS = [
       giv:{ m:4.8e-15, g:10 }, unk:'Fg', f:['fgmg'], ans:4.8e-14,
       miss:{ g:'Something is missing: the acceleration due to gravity, <i>g</i>. Use “+ A value from the reference table.”' },
       skip:[['E', 1e5, 'The field strength isn’t needed for the weight. Use the mass and <i>g</i>.']] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the charge on the drop|ask=q]. Use [the weight of the drop|g=Fe:4.8e-14,prev] (your answer to question 3b), because the electrostatic force balances it. Then calculate it.',
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the charge on the drop|ask=q]. Then calculate it.',
       giv:{ Fe:4.8e-14, E:1e5 }, unk:'q', f:['fqe'], ans:4.8e-19, alias:{ Fe:['Fg', 'Fnet'] },
       alt:[{ giv:{ Fe:4.704e-14, E:1e5 }, f:['fqe'], unk:'q', alias:{ Fe:['Fg', 'Fnet'] }, ans:4.704e-19 }],
       skip:[['m', 4.8e-15, 'The mass was used for the weight. Here, use the electrostatic force and the field strength.']] },
-    { k:'mc', q:'Use your answer to question 4. The drop carries about how many extra electrons?',
+    { k:'mc', q:'The drop carries about how many extra electrons?',
       opts:['2', '3', '4', '6'], ok:1,
       why:['Divide the charge by e: 4.8 × 10⁻¹⁹ C ÷ 1.60 × 10⁻¹⁹ C is closer to 3.', 'Each electron carries 1.60 × 10⁻¹⁹ C, and 4.8 × 10⁻¹⁹ C ÷ 1.60 × 10⁻¹⁹ C = 3. Charge always comes in whole numbers of e.',
         'Divide the charge by e: 4.8 × 10⁻¹⁹ C ÷ 1.60 × 10⁻¹⁹ C is closer to 3.', 'That would be 9.6 × 10⁻¹⁹ C, twice the charge you found.'] },
@@ -975,11 +974,11 @@ const SETS = [
       giv:{ q:1.6e-19, V:2500 }, unk:'W', f:['wqv'], ans:1.6e-19*2500, alias:{ W:['KE'] },
       miss:{ q:'Something is missing: the charge of an electron. The word “electron” points to the reference table (1 elementary charge).' },
       skip:[['m', 9.11e-31, 'The mass isn’t needed for the energy the field gives the electron. Use its charge and the potential difference.']] },
-    { k:'mc', q:'Use your answer to question 2. What is the kinetic energy of each electron in electronvolts?',
+    { k:'mc', q:'What is the kinetic energy of each electron in electronvolts?',
       opts:['6.4 × 10<sup>−35</sup> eV', '4.0 × 10<sup>−16</sup> eV', '2.5 × 10<sup>3</sup> eV', '2.5 × 10<sup>6</sup> eV'], ok:2,
       why:['That multiplies by 1.60 × 10⁻¹⁹ again. Divide by it to change joules to electronvolts.', 'That is the energy in joules. Change it to electronvolts.',
         '4.0 × 10⁻¹⁶ J ÷ 1.60 × 10⁻¹⁹ J/eV = 2.5 × 10³ eV. An electron that crosses 2500 V gains 2500 eV.', 'Check the division: 4.0 × 10⁻¹⁶ ÷ 1.60 × 10⁻¹⁹ = 2.5 × 10³.'] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the speed of each electron|ask=v] when it reaches the hole. Use [the kinetic energy you found|g=KE:4e-16,prev] (your answer to question 2b). Then calculate it.',
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the speed of each electron|ask=v] when it reaches the hole. Then calculate it.',
       giv:{ KE:4e-16, m:9.11e-31 }, unk:'v', f:['ke'], ans:Math.sqrt(2*4e-16/9.11e-31), alias:{ KE:['W'] },
       skip:[['V', 2500, 'The potential difference was used for the energy. Here, use the kinetic energy and the mass.']] },
     { k:'claim', fmt:'tf', claim:'A proton accelerated across the same 2.5 × 10<sup>3</sup> V would gain more kinetic energy than an electron, because a proton has much more mass.', sup:false,
@@ -1009,7 +1008,7 @@ const SETS = [
       why:['That multiplies by 1.60 × 10⁻¹⁹. Divide by it to change joules to electronvolts.', 'That is the energy in joules. Change it to electronvolts.',
         'The power of ten is flipped. 1.6 × 10⁻¹¹ ÷ 1.60 × 10⁻¹⁹ = 1.0 × 10⁸.', '1.6 × 10⁻¹¹ J ÷ 1.60 × 10⁻¹⁹ J/eV = 1.0 × 10⁸ eV (100 MeV), the same number as the volts you found.'] },
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the percent efficiency of the accelerator|ask=eff]. Then calculate it.',
-      giv:{ out:0.32, in:4e5 }, unk:'eff', f:['eff'], ans:0.32/4e5*100,
+      giv:{ out:0.32, in:4e5 }, unk:'eff', f:['eff'], ans:0.32/4e5,
       skip:[['W', 1.6e-11, 'That is the energy of one proton. For the efficiency, use the energy delivered and the energy taken in each second.']] },
     { k:'claim', who:'A hospital engineer', claim:'The accelerator’s efficiency is very low, but energy is still conserved. Almost all of the energy that doesn’t reach the tumor ends up as thermal energy in the machine and its cooling water.', sup:true,
       just:['The efficiency is so low that most of the electrical energy must disappear, so energy is not conserved in an accelerator this large.',
@@ -1039,7 +1038,7 @@ const SETS = [
       opts:['Negative, because opposite charges attract', 'Positive, because like charges repel', 'Neutral, because neutral objects push on charges', 'Negative, because negatives repel all charges'], ok:1,
       why:['A negative C would pull B to the right, toward C, adding to A’s push instead of canceling it.', 'B is positive. A positive C repels B, pushing it to the left toward A.',
         'A neutral sphere has no net charge, so it can’t push on B or cancel A’s push.', 'Negative charges repel other negative charges, but they attract positive ones like B.'] },
-    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the charge sphere C needs|ask=q1] so the forces on sphere B cancel. Use [the force you found|g=Fe:0.3,prev] (your answer to question 2b). Then calculate it.',
+    { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the magnitude of the charge sphere C needs|ask=q1] so the forces on sphere B cancel. Then calculate it.',
       giv:{ kc:9e9, Fe:0.3, q2:1e-6, r:0.2 }, unk:'q1', f:['coul'], ans:0.3*0.04/(9e9*1e-6), alias:{ q1:['q2'], q2:['q1'] }, miss:{ kc:KMISS, q2:'Something is missing: the charge on sphere B, the sphere that C pushes on.' },
       skip:[['r', 0.3, '0.30 m is the distance from A to B. Use the distance between B and C.'], ['q', 3e-6, 'That is sphere A’s charge. The question asks for sphere C’s charge, and C pushes on B.']] },
     { k:'claim', fmt:'who', q:'Lena slides sphere A to the left until it is 0.60 m from sphere B. Three students predict the new size of A’s force on B. Who is right?',
@@ -1099,7 +1098,7 @@ const SETS = [
     { k:'calc', q:'Substitute numerical values into a mathematical representation that can be used to determine [the time it takes to fully charge the battery|ask=t]. Then calculate it.',
       giv:{ q:1.08e4, I:2 }, unk:'t', f:['iqt'], ans:5400,
       skip:[['V', 3.7, 'The potential difference isn’t needed for the time. Use the charge and the current.']] },
-    { k:'mc', q:'While charging the battery, the charger takes 4.8 × 10<sup>4</sup> J of electrical energy from the wall outlet. Use your answer to question 2. What is the efficiency of charging?',
+    { k:'mc', q:'While charging the battery, the charger takes 4.8 × 10<sup>4</sup> J of electrical energy from the wall outlet. What is the efficiency of charging?',
       opts:['17%', '20%', '83%', '120%'], ok:2,
       why:['17% is the part of the energy that does not end up in the battery.', '20% compares the lost energy with the stored energy. Efficiency compares the useful output with the input.',
         'Efficiency = output ÷ input × 100 = 4.0 × 10⁴ J ÷ 4.8 × 10⁴ J × 100 ≈ 83%.', 'Input goes on the bottom. An efficiency over 100% would mean energy was created.'] },
@@ -1356,7 +1355,7 @@ const VN = {
   P:{ h:'<i>P</i>', name:'power', s:'power', u:'W' },
   in:{ h:'input', name:'energy input', s:'energy in', u:'J' },
   out:{ h:'output', name:'useful energy output', s:'energy out', u:'J' },
-  eff:{ h:'% efficiency', name:'percent efficiency', s:'efficiency', u:'%' },
+  eff:{ h:'efficiency', name:'efficiency (as a decimal)', s:'efficiency', u:'' },
   m:{ h:'<i>m</i>', name:'mass', s:'mass', u:'kg' },
   v:{ h:'<i>v</i>', name:'speed', s:'speed', u:'m/s' },
   vb:{ h:'<i>v̄</i>', name:'average speed', s:'avg. speed', u:'m/s' },
@@ -1428,8 +1427,8 @@ const F = {
     solve:{ P:o => o.F*o.vb, F:o => o.P/o.vb, vb:o => o.P/o.F }, re:{ P:'{P} = {F} × {vb}', F:'{F} = {P} ÷ {vb}', vb:'{vb} = {P} ÷ {F}' } },
   q:{ txt:'Q = mcΔT', vars:['Q', 'm', 'c', 'dT'], tpl:[['Q'], ' = ', ['m'], ['c'], ['dT']],
     solve:{ Q:o => o.m*o.c*o.dT, m:o => o.Q/(o.c*o.dT), c:o => o.Q/(o.m*o.dT), dT:o => o.Q/(o.m*o.c) }, re:{ Q:'{Q} = {m} × {c} × {dT}', m:'{m} = {Q} ÷ ({c} × {dT})', c:'{c} = {Q} ÷ ({m} × {dT})', dT:'{dT} = {Q} ÷ ({m} × {c})' } },
-  eff:{ txt:'% efficiency = output/input × 100', vars:['eff', 'out', 'in'], tpl:[['eff'], ' = ', { fr:[[['out']], [['in']]] }, ' × 100'],
-    solve:{ eff:o => o.out/o.in*100, out:o => o.eff*o.in/100, in:o => o.out*100/o.eff }, re:{ eff:'{eff} = {out} ÷ {in} × 100', out:'{out} = {eff} × {in} ÷ 100', in:'{in} = {out} × 100 ÷ {eff}' } },
+  eff:{ txt:'efficiency = output/input', vars:['eff', 'out', 'in'], tpl:[['eff'], ' = ', { fr:[[['out']], [['in']]] }],
+    solve:{ eff:o => o.out/o.in, out:o => o.eff*o.in, in:o => o.out/o.eff }, re:{ eff:'{eff} = {out} ÷ {in}', out:'{out} = {eff} × {in}', in:'{in} = {out} ÷ {eff}' } },
   wqv:{ txt:'W = qV', vars:['W', 'q', 'V'], tpl:[['W'], ' = ', ['q'], ['V']],
     solve:{ W:o => o.q*o.V, q:o => o.W/o.V, V:o => o.W/o.q }, re:{ W:'{W} = {q} × {V}', q:'{q} = {W} ÷ {V}', V:'{V} = {W} ÷ {q}' } },
   pvi:{ txt:'P = VI', vars:['P', 'V', 'I'], tpl:[['P'], ' = ', ['V'], ['I']],
@@ -1591,22 +1590,56 @@ const spotName = (id, sp) => { const p = figOf(id).spots.find(q => q.id === sp),
 /* ---------- rendering ---------- */
 const FOLD = {};
 const PANEL = { em:false, ref:false };
+/* ---------- what the student already found carries into the next calculation ----------
+   When a calculation's givens step opens, every earlier answer (and every given already listed in an earlier
+   calculation) that this calculation needs goes straight into its givens list. Nothing is tapped twice, and the
+   question never has to say "use your answer to question 3b". Earlier answers can't be removed from the list. */
+function knownPool(s, P, upto){
+  const ans = [], giv = [];
+  for (const q of s.parts){
+    if (q === upto) break;
+    if (q.k === 'calc'){
+      const C0 = P.c[q.i], a = P.st['a' + q.i];
+      if (a && a.done){
+        const r0 = q.routes[C0.rt || 0] || q.routes[0], typed = parseNum(C0.ans), from = s.qn['a' + q.i];
+        ans.unshift({ v:q.unk, raw:isFinite(typed) && sameVal(typed, r0.ans) ? String(C0.ans).trim() : sciT(r0.ans, 3), ans:true, from });
+        if (r0 !== q.routes[0]) ans.splice(1, 0, { v:q.unk, raw:sciT(q.routes[0].ans, 3), ans:true, from, fb:true });
+      }
+      (C0.giv || []).forEach(e => { if (!e.ans && !(C0.gmarks && C0.gmarks[e.id] === 'bad')) giv.push(Object.assign({}, e)); });
+    } else if (q.k === 'mc' && q.gives){
+      const t = P.st['m' + q.i];
+      if (t && t.done) q.gives.forEach(([v, x]) => ans.unshift({ v, raw:sciT(x, 3), ans:true, from:s.qn['m' + q.i] }));
+    }
+  }
+  return [...ans, ...giv];
+}
+// the earlier values this calculation needs, for the route (way of solving) that uses the most of them; earlier answers count most
+function carryInto(s, P, p){
+  const pool = knownPool(s, P, p);
+  if (!pool.length) return [];
+  let best = [], score = -1;
+  p.routes.forEach(rt => {
+    const used = new Set(), out = [];
+    const take = ok => { const k = pool.findIndex((e, n) => !used.has(n) && ok(e)); if (k >= 0){ used.add(k); out.push(pool[k]); } };
+    Object.keys(rt.giv).forEach(w => {
+      if (w === 'dT' && rt.tt){ ['Ti', 'Tf'].forEach(v => take(e => e.v === v && sameT(parseNum(e.raw), rt.tt[v]))); return; }
+      take(e => supplies(rt, e, w, parseNum(e.raw)));
+    });
+    const sc = out.reduce((t, e) => t + (e.fb ? 5 : e.ans ? 10 : 1), 0);   // the student's own answers first
+    if (sc > score){ score = sc; best = out; }
+  });
+  return best.map(e => { const o = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); delete o.fb; return o; });
+}
 function seedCarry(){
   SETS.forEach((s, si) => { const P = ST.P[si];
-    s.calcs.forEach((p, j) => {
-      if (!j) return;
-      const C = P.c[p.i], p0 = s.calcs[j - 1], C0 = P.c[p0.i], a0 = P.st['a' + p0.i];
-      if (C.seeded || !a0 || !a0.done) return;
+    s.calcs.forEach(p => {
+      const C = P.c[p.i];
+      if (C.seeded || keyState(s, P, 'g' + p.i) !== 'open') return;
       C.seeded = true;
-      const g0 = P.st['g' + p.i];
-      if (C.giv.length || (g0 && g0.done)) return;
-      const useful = e => { const x = parseNum(e.raw); return p.routes.some(q => Object.keys(q.giv).some(w => supplies(q, e, w, x))); };
-      const out = [];
-      C0.giv.forEach(e => { if (C0.gmarks && C0.gmarks[e.id] === 'bad') return; const c = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); if (useful(c)) out.push(c); });
-      const pc = (p.qsegs || []).map(g => g.c).find(c => c && c.prev && c.g);
-      const ae = { id:'e' + (++P.seq), v:pc ? pc.g.v : p0.unk, raw:sciT(p0.ans, 4), chip:pc ? pc.id : null, carry:true, ans:true };
-      if (useful(ae)) out.push(ae);
-      C.giv = out; C.gmarks = null; save();
+      const dup = e => C.giv.some(x => x.v === e.v && sameVal(parseNum(x.raw), parseNum(e.raw)));
+      const out = carryInto(s, P, p).filter(e => !dup(e));
+      if (out.length){ C.giv = [...out, ...C.giv]; C.gmarks = null; }
+      save();
     });
   });
 }
@@ -1660,7 +1693,7 @@ function rowTxt(r){ // P = W/t = Fd/t = Fv̄ is one line on the table: show the 
 }
 function refSheetHTML(){
   return `<div class="refsheet">${FBOX.map(B => `<div><h4>${B.title}</h4><ul class="flist">${B.rows.map(r => `<li>${rowTxt(r)}</li>`).join('')}</ul></div>`).join('')}
-    <div><h4>Constants</h4><ul class="flist small"><li>Electrostatic constant: <i>k</i> = 9.0 × 10<sup>9</sup> N•m<sup>2</sup>/C<sup>2</sup></li><li>1 elementary charge: <i>e</i> = 1.60 × 10<sup>−19</sup> C (the charge of a proton; an electron has −<i>e</i>)</li><li>1 electronvolt (eV) = 1.60 × 10<sup>−19</sup> J</li><li>Acceleration due to gravity near Earth’s surface: <i>g</i> = 9.8 m/s<sup>2</sup> (this practice also accepts 10 m/s<sup>2</sup>)</li><li>Masses of electrons and protons are not on the reference table. Each story gives the ones you need.</li></ul></div></div>`;
+    <div><h4>Constants</h4><ul class="flist small"><li>Efficiency: type it as a decimal (80.% is 0.80). The reference table writes % efficiency = output/input × 100.</li><li>Electrostatic constant: <i>k</i> = 9.0 × 10<sup>9</sup> N•m<sup>2</sup>/C<sup>2</sup></li><li>1 elementary charge: <i>e</i> = 1.60 × 10<sup>−19</sup> C (the charge of a proton; an electron has −<i>e</i>)</li><li>1 electronvolt (eV) = 1.60 × 10<sup>−19</sup> J</li><li>Acceleration due to gravity near Earth’s surface: <i>g</i> = 9.8 m/s<sup>2</sup> (this practice also accepts 10 m/s<sup>2</sup>)</li><li>Masses of electrons and protons are not on the reference table. Each story gives the ones you need.</li></ul></div></div>`;
 }
 
 /* step cards */
@@ -1833,7 +1866,7 @@ function givRows(s, P, p, marks){
   const C = P.c[p.i];
   if (!C.giv.length) return '<li class="empty">Tap numbers in the story to add givens.</li>';
   return C.giv.map(e => { const c = s.chips[e.chip], mk = marks ? marks[e.id] || '' : '';
-    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span><button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
+    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${e.ans ? 'your answer to ' + (e.from ? 'question ' + e.from : 'an earlier question') : c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span>${e.ans ? '' : `<button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>`}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
 }
 // the givens as a student lists them: the starting and final temperatures, never a worked-out ΔT
 const givList = p => Object.keys(p.giv).flatMap(v => v === 'dT' && p.tt ? [['Ti', p.tt.Ti], ['Tf', p.tt.Tf]] : [[v, p.giv[v]]]);
@@ -1841,10 +1874,11 @@ const givTxt = p => givList(p).map(([v, x]) => `${S(v)} = ${withU(v, x)}`).join(
 function givHints(p){
   const vs = Object.keys(p.giv), s = cur()[0];
   const inStory = w => (w === 'dT' && p.tt) || Object.values(s.chips).some(c => c.g && !c.g.ref && (famOK(c.g.v, w) || (p.alias[w] || []).includes(c.g.v)) && sameVal(c.g.x, p.giv[w]));
-  const fromRef = vs.filter(w => !inStory(w)).length;
-  const fromPrev = vs.filter(w => (p.qsegs || []).some(g => g.c && g.c.prev && g.c.g && (famOK(g.c.g.v, w) || (p.alias[w] || []).includes(g.c.g.v)) && sameVal(g.c.g.x, p.giv[w]))).length;
+  const Cg = cur()[1].c[p.i], carried = w => (Cg.giv || []).some(e => e.carry && !(w === 'dT' && p.tt) && supplies(p, e, w, parseNum(e.raw))) || (w === 'dT' && p.tt && ['Ti', 'Tf'].every(v => (Cg.giv || []).some(e => e.carry && e.v === v)));
+  const fromRef = vs.filter(w => !inStory(w) && !carried(w)).length;
+  const fromPrev = vs.filter(carried).length;
   const nG = givList(p).length;
-  return [`This question needs <b>${nG}</b> given${nG === 1 ? '' : 's'}${fromRef ? `, and ${fromRef === 1 ? 'one of them comes' : fromRef + ' of them come'} from the reference table (use “+ A value from the reference table”)` : ''}${fromPrev ? `, and ${fromPrev === 1 ? 'one of them is an answer' : 'two of them are answers'} you already found (tap the words about ${fromPrev === 1 ? 'it' : 'them'} in the question)` : ''}. Then tap the question words to mark the unknown.`,
+  return [`This question needs <b>${nG}</b> given${nG === 1 ? '' : 's'}${fromRef ? `, and ${fromRef === 1 ? 'one of them comes' : fromRef + ' of them come'} from the reference table (use “+ A value from the reference table”)` : ''}${fromPrev ? `, and ${fromPrev === 1 ? 'one of them is' : fromPrev + ' of them are'} already in your list from earlier questions` : ''}. Then tap the question words to mark the unknown.`,
     `The givens are ${givTxt(p)}. The unknown is ${S(p.unk)}, the ${VN[p.unk].name}.`];
 }
 BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
@@ -1870,7 +1904,7 @@ function sheetHTML(p, P, k){
   const C = P.c[p.i];
   const btn = (f, part) => `<button type="button" class="fbtn${part ? ' part' : ''}" data-f="${f}" data-ci="${p.i}" aria-pressed="${C.f === f}" aria-label="${esc(fTxt(f))}"><span class="fx">${fHTML(f)}</span></button>`;
   return `<div class="ref"><p class="ref-h">From the 2025 Reference Tables</p>${FBOX.map(B => `<p class="ref-b">${B.title}</p><div class="fwrap">${B.rows.map(r => r.length === 1 ? btn(r[0]) : `<div class="frow">${r.map((f, j) => (j ? '<span class="feq">=</span>' : '') + btn(f, true)).join('')}</div>`).join('')}</div>`).join('')}
-    <p class="fnote small">Rows like <i>P</i> = <i>W</i>/<i>t</i> = <i>Fd</i>/<i>t</i> = <i>Fv̄</i> are one line on the reference table. Pick the part you need.</p></div>`;
+    <p class="fnote small">Rows like <i>P</i> = <i>W</i>/<i>t</i> = <i>Fd</i>/<i>t</i> = <i>Fv̄</i> are one line on the reference table. Pick the part you need. Efficiency is typed as a decimal (80.% is 0.80), so it is written here as output/input; the reference table’s % efficiency = output/input × 100 gives the same value as a percent.</p></div>`;
 }
 function knownChips(p){ return `<div class="known">${givList(p).map(([v, x]) => `<span>${S(v)} = ${withU(v, x)}</span>`).join('')}<span class="unk">${S(p.unk)} = ?</span></div>`; }
 const routeFor = (p, C) => { const r0 = p.routes[C.rt || 0] || p.routes[0]; return !C.f || r0.f.includes(C.f) ? r0 : p.routes.find(r => r.f.includes(C.f)) || r0; };
@@ -1958,7 +1992,8 @@ function popPickVar(v){
   if (POP.mode === 'giv' && !POP.ask){
     const c = cur()[0].chips[POP.chip];
     $('popIn').hidden = false; $('popLbl').innerHTML = `${S(v)} =`; $('popUnit').textContent = VN[v].u === '°' ? 'degrees' : VN[v].u;
-    if (!$('popNum').value) $('popNum').value = c.written ? c.written.str : '';
+    if (!$('popNum').value) $('popNum').value = c.written && v !== 'eff' ? c.written.str : '';
+    if (v === 'eff'){ $('popNote').hidden = false; $('popNote').textContent = 'Type the efficiency as a decimal.'; }
     $('popNum').focus(); $('popNum').select();
   }
 }
@@ -2094,11 +2129,12 @@ function evalGiv(p, s, C){
       if (sameT(x, tt[e.v])){ msg = tHave[e.v] ? `You have ${nm} twice. Remove one.` : null; tHave[e.v] = 1; marks[e.id] = msg ? 'bad' : 'ok'; if (msg) items.push(msg); return; }
       if (sameT(x, tt[other])){ msg = `${esc(e.raw)}°C is the ${other === 'Ti' ? 'starting' : 'final'} temperature, ${S(other)}, not ${nm}.`; marks[e.id] = 'bad'; items.push(msg); return; }
     }
-    const w = Object.keys(p.giv).find(w => supplies(p, e, w, x));
+    const w = Object.keys(p.giv).find(w => !got[w] && supplies(p, e, w, x)) || Object.keys(p.giv).find(w => supplies(p, e, w, x));
     // numbers that belong to another part of this set (skip:[[variable, value, message]])
     const sk = !w && c && c.g && (p.skip || []).find(([v0, x0]) => c.g.v === v0 && sameVal(c.g.x, x0));
     if (w && got[w]) msg = `You have ${S(w)} twice. Remove one.`;
     else if (w) got[w] = 1;
+    else if (e.v === 'eff' && p.giv.eff != null && sameVal(x/100, p.giv.eff)){ msg = `Efficiency is stated as a percent, but write it as a decimal: ${esc(e.raw)}% is ${x/100 >= 0.1 ? (x/100).toFixed(2) : +(x/100).toPrecision(3)}.`; got.eff = 1; }
     else if (sk) msg = sk[2];
     else if (c && !c.g && c.note && s.notes[c.note]) msg = s.notes[c.note];
     else if (e.v === p.unk) msg = `${nm} is what the question asks for. It’s the unknown, not a given.`;
@@ -2133,12 +2169,15 @@ function evalGiv(p, s, C){
 function showGiv(p){
   const [s, P] = cur(), C = P.c[p.i], chips = Object.values(s.chips);
   const find = (v, x) => chips.find(c => c.g && (famOK(c.g.v, v) || (p.alias[v] || []).includes(c.g.v)) && sameVal(c.g.x, x));
-  const out = [];
+  const kept = C.giv.filter(e => e.carry && !(C.gmarks && C.gmarks[e.id] === 'bad'));
+  const covered = w => w === 'dT' && p.tt ? ['Ti', 'Tf'].every(v => kept.some(e => e.v === v)) : kept.some(e => supplies(p, e, w, parseNum(e.raw)));
+  const out = [...kept];
   Object.keys(p.giv).forEach(w => {
+    if (covered(w)) return;
     if (w === 'dT' && p.tt){ ['Ti', 'Tf'].forEach(v => { const c = chips.find(c => c.g && c.g.v === v && sameT(c.g.x, p.tt[v])); out.push({ id:'e' + (++P.seq), v, raw:c && c.written ? c.written.str : String(p.tt[v]), chip:c ? c.id : null }); }); return; }
     if (w === 'g'){ out.push({ id:'e' + (++P.seq), v:'g', raw:String(p.giv.g), chip:null, ref:p.giv.g === 10 ? 'g10' : 'g98' }); return; }
     const c = find(w, p.giv[w]);
-    out.push({ id:'e' + (++P.seq), v:c && !famOK(c.g.v, w) ? c.g.v : w, raw:c && c.written ? c.written.str : sciT(p.giv[w]), chip:c ? c.id : null, ref:c && c.g.ref ? c.g.ref : undefined });
+    out.push({ id:'e' + (++P.seq), v:c && !famOK(c.g.v, w) ? c.g.v : w, raw:c && c.written && w !== 'eff' ? c.written.str : sciT(p.giv[w]), chip:c ? c.id : null, ref:c && c.g.ref ? c.g.ref : undefined });
   });
   C.giv = out; C.rt = 0;
   C.unk = p.unk; C.gmarks = null; C.gmsg = null; C.gx = null; stt(P, 'g' + p.i).done = 'shown';
@@ -2156,6 +2195,7 @@ function subCheck(rt, C, f){
     else if (!isFinite(x)){ marks[v] = 'bad'; items.push(`I can’t read the number in the ${S(v)} box. Type it like 3.7e3 or 3.7 × 10^3.`); }
     else if (!boxOK(v, x, rt.vals[v])){ marks[v] = 'bad';
       const swap = vars.find(w => w !== v && w !== SL(rt) && sameVal(x, rt.vals[w]));
+      if (v === 'eff' && sameVal(x/100, rt.vals.eff)){ items.push(`Type the efficiency as a decimal: ${esc(String(raw))}% is ${x/100 >= 0.1 ? (x/100).toFixed(2) : +(x/100).toPrecision(3)}.`); return; }
       const tmp = v === 'dT' && rt.tt && (sameT(x, rt.tt.Ti) || sameT(x, rt.tt.Tf));
       items.push(swap ? `The ${S(v)} box has the ${VN[swap].name} in it. Swap them.` : tmp ? `The Δ<i>T</i> box needs the <b>change</b> in temperature, ${S('Tf')} − ${S('Ti')}, not one temperature reading.` : `The number in the ${S(v)} box doesn’t match your givens. ${S(v)} = ${withU(v, rt.vals[v])}.`); }
     else marks[v] = 'ok';
@@ -2197,7 +2237,12 @@ function slipMsg(q, x){
   if (f === 'q' && u === 'c' && (n(o.Q*o.m*o.dT) || n(o.Q/o.m*o.dT) || n(o.Q/o.dT*o.m))) return 'Divide by <b>both</b> the mass and the temperature change: <i>c</i> = <i>Q</i> ÷ (<i>m</i> × Δ<i>T</i>). Put (<i>m</i> × Δ<i>T</i>) in parentheses.';
   if (f === 'ke' && u === 'KE'){ if (n(o.m*sq(o.v))) return 'Did you forget the ½? <i>KE</i> = ½<i>mv</i>².'; if (n(0.5*o.m*o.v) || n(o.m*o.v)) return 'Square the speed: <i>KE</i> = ½<i>m</i>(<i>v</i>)².'; if (n(sq(0.5*o.m*o.v))) return 'Square only the speed, not the whole product: <i>KE</i> = ½ × <i>m</i> × (<i>v</i>²).'; }
   if (f === 'ke' && u === 'v' && n(sq(a))) return 'Take the square root at the end: <i>v</i> = √(2<i>KE</i> ÷ <i>m</i>).';
-  if (f === 'eff'){ if (n(a/100)) return 'That is the efficiency as a decimal. Multiply by 100 to make it a percent.'; if (n(o.in/o.out*100) || n(o.in/o.out)) return 'Output goes on top: efficiency = output ÷ input × 100. The useful energy that comes out is always the smaller one.'; }
+  if (f === 'eff'){
+    if (u === 'eff' && n(a*100)) return 'Write the efficiency as a decimal, not a percent. Don’t multiply by 100: efficiency = output ÷ input.';
+    if (u === 'eff' && (n(o.in/o.out*100) || n(o.in/o.out))) return 'Output goes on top: efficiency = output ÷ input. The useful energy that comes out is always the smaller one.';
+    if (u === 'out' && n(a*100)) return 'Use the efficiency as a decimal (80.% is 0.80): output = efficiency × input.';
+    if (u === 'out' && (n(o.in/o.eff) || n(o.in/o.eff/100))) return 'Rearrange first: output = efficiency × input. Multiply, don’t divide.';
+    if (u === 'in' && n(a/100)) return 'Use the efficiency as a decimal (80.% is 0.80): input = output ÷ efficiency.'; }
   if (f === 'wv2tr' && u === 'W'){ if (n(o.V*o.t/o.R)) return 'Square the potential difference: <i>W</i> = <i>V</i>²<i>t</i> ÷ <i>R</i>.'; if (n(sq(o.V)*o.t*o.R) || n(sq(o.V)/(o.t*o.R))) return '<i>W</i> = <i>V</i>² × <i>t</i> ÷ <i>R</i>. Multiply by the time and divide by the resistance.'; }
   if (f === 'et' && u === 'Eo' && (n(o.ET + o.KE) || n(o.ET + o.KE + o.PEx))) return 'Rearrange first: <i>E</i><sub>other</sub> = <i>E</i><sub>T</sub> − <i>PE</i> − <i>KE</i>. Subtract the kinetic energy.';
   if (f === 'coul'){
@@ -2757,7 +2802,7 @@ function wipe(P, k, s){
   else if (ty === 'm') P.m[p.i] = {};
   else if (ty === 'cl') P.cl[p.i] = {};
   else { const C = P.c[p.i];
-    if (ty === 'g'){ C.giv = []; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
+    if (ty === 'g'){ C.giv = []; C.seeded = false; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
     else if (ty === 's'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; }
     else if (ty === 'a'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; C.ans = ''; C.amsg = null; C.ahint = 0; }
     if (ty === 'g') C.rt = 0; }
