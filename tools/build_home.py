@@ -66,6 +66,7 @@ TOPICS = [
  ]),
  ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
    ('electrostatics-cluster-practice', 'Regents Electrostatics Cluster Practice', 'Ten Regents-style stories: Coulomb’s law, electric fields, W = qV, electronvolts and conservation of energy.'),
+   ('current-electricity-cluster-practice', 'Regents Current Electricity Cluster Practice', 'Ten Regents-style circuit stories: Ohm’s law, power and energy, series and parallel circuits, meters and conservation of energy.'),
  ]),
  ('fluids', 'Fluids and Pressure', 'Buoyancy, pressure and flow.', [
    ('fluid-mechanics-challenge', 'Fluid Mechanics Challenge', 'Buoyancy free-body diagrams and Bernoulli energy bar graphs.'),
