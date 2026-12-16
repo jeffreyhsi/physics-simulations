@@ -45,7 +45,7 @@ TOPICS = [
    ('hammer-throw-lab', 'Hammer Throw Lab', 'Investigate the circular motion of a hammer throw.'),
    ('gravity-of-orbits', 'Gravity of Orbits', 'Explore gravitational force and orbits.'),
    ('newtons-cannon', "Newton's Cannon", 'Fire faster and faster until the shot goes into orbit.'),
-   ('circular-motion-gravity-cluster-practice', 'Regents Circular Motion and Gravity Cluster Practice', 'Ten Regents-style stories: velocity and acceleration in a circle, centripetal force and friction on curves, weight on other worlds and universal gravitation, with tap-the-diagram and misconception questions.'),
+   ('circular-motion-gravity-cluster-practice', 'Regents Circular Motion and Gravity Cluster Practice', 'Ten Regents-style stories: velocity and acceleration in a circle, centripetal force and friction on curves, weight on other worlds and universal gravitation, with force diagrams, tap-the-diagram and misconception questions.'),
  ]),
  ('momentum', 'Momentum and Collisions', 'Impulse, momentum bar graphs, collisions and explosions.', [
    ('collision-carts', 'Collision Carts', 'Two-cart collisions and explosions with momentum bar graphs.'),
