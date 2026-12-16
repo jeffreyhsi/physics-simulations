@@ -1355,7 +1355,9 @@ const FIGS = {
   moon(){
     const ex = 118, ey = 150, mx = 352, my = 150;
     let b = sky(440, 300);
-    b += `<path class="orbit" d="M${mx} ${my - 110} A234 234 0 0 1 ${mx} ${my + 110}"/>`;
+    // the orbit is a circle centered on Earth that passes through the Moon
+    const R = mx - ex, ang = Math.asin(110/R), ox = r1(ex + R*Math.cos(ang));
+    b += `<path class="orbit" d="M${ox} ${ey - 110} A${R} ${R} 0 0 1 ${ox} ${ey + 110}"/>`;
     b += `<circle class="earth" cx="${ex}" cy="${ey}" r="46"/>` + txt(ex, ey + 5, 'Earth', 'tlw', 'middle');
     b += `<circle class="moonb" cx="${mx}" cy="${my}" r="16"/>` + txt(mx + 4, my + 36, 'Moon', 'tls', 'middle');
     b += arr1(ex + 50, ey, ex + 106, ey) + let_(ex + 80, ey + 26, 'A');
@@ -1590,7 +1592,10 @@ function segsOf(html, s){
 }
 // efficiency takes any kind of energy as its input and output
 const SL = q => q.via || q.unk;     // the formula box that holds the ? (ΔT when the question asks for a final temperature)
-const effAlias = (alias, f) => { alias = Object.assign({}, alias || {}); if (f.includes('eff')) ['in', 'out'].forEach(w => { alias[w] = [...new Set([...(alias[w] || []), ...EVARS])]; }); return alias; };
+const effAlias = (alias, f) => { alias = Object.assign({}, alias || {}); if (f.includes('eff')) ['in', 'out'].forEach(w => { alias[w] = [...new Set([...(alias[w] || []), ...EVARS])]; });
+  // the two masses in Fg = Gm₁m₂/r² can be labeled either way
+  if (f.includes('grav')){ alias.m1 = [...new Set([...(alias.m1 || []), 'm2'])]; alias.m2 = [...new Set([...(alias.m2 || []), 'm1'])]; }
+  return alias; };
 SETS.forEach((s, si) => {
   s.num = si + 1; s.chips = {}; s.notes = s.notes || {};
   s.paras = s.story.map(p => segsOf(p, s));
