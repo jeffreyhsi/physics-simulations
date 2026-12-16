@@ -1849,9 +1849,9 @@ DONE.br = (s, P, p) => `${qText(p)}<div class="bwrap">${barSVG(p, P, { vals:p.gr
 function ckBody(p, P, k, locked){ const sel = new Set(P.ck.sel || []);
   return `${qText(p)}<div class="ckopts">${p.opts.map((o, j) => `<button type="button" class="ckbtn" data-ck="${j}" data-k="${k}" aria-pressed="${sel.has(j)}"${locked ? ` disabled data-mark="${p.ok.includes(j) ? (sel.has(j) ? 'right' : 'miss') : sel.has(j) ? 'wrong' : ''}"` : ''}><span class="cbox">${sel.has(j) ? '✓' : ''}</span><span>${o}</span></button>`).join('')}</div>`; }
 BODY.ck = (s, P, p, k, t) => `${ckBody(p, P, k, false)}${fbHTML(P.ck.msg)}${actions(k, t, 'Check my answer', { hint:false, show:false, once:true })}`;
-SUM.ck = (s, P, p) => `The three quantities: ${p.ok.map(j => '<b>' + p.opts[j].toLowerCase() + '</b>').join(', ')}.`;
+SUM.ck = (s, P, p) => `The true statements: ${p.ok.map(j => '<b>' + p.opts[j].replace(/\.$/, '') + '</b>').join('; ')}.`;
 DONE.ck = (s, P, p, k, t) => { const sel = new Set(P.ck.sel || []), right = t && t.done === 'correct';
-  return `${ckBody(p, P, k, true)}<div class="fb" data-tone="${right ? 'ok' : 'bad'}"><p><b>${right ? 'Right.' : t && t.done === 'shown' ? 'Answer shown.' : 'Not quite.'}</b> Q = mcΔT needs the mass, the specific heat capacity and the temperature change.</p><ul>${p.opts.map((o, j) => (sel.has(j) || p.ok.includes(j)) ? `<li>${o}: ${p.why[j]}</li>` : '').join('')}</ul></div>`; };
+  return `${ckBody(p, P, k, true)}<div class="fb" data-tone="${right ? 'ok' : 'bad'}"><p><b>${right ? 'Right.' : t && t.done === 'shown' ? 'Answer shown.' : 'Not quite.'}</b>${p.after ? ' ' + p.after : ''}</p><ul>${p.opts.map((o, j) => (sel.has(j) || p.ok.includes(j)) ? `<li>${o}: ${p.why[j]}</li>` : '').join('')}</ul></div>`; };
 
 /* ---- diagram ---- */
 function dgMarks(p, P, final){
