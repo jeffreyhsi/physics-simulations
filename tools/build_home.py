@@ -16,6 +16,7 @@ ICONS = {
   'rotation': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17.5 2v4.5H13"/><circle cx="12" cy="12" r="1.4"/></svg>',
   'projectile': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20C6 6 14 4 21.5 20" stroke-dasharray="1 2.6"/><circle cx="12" cy="7.2" r="2"/><path d="M2 21h20"/></svg>',
   'oscillation': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l1.4-4 2.4 8 2.4-8 2.4 8 2.4-8 1.4 4H22"/></svg>',
+  'electricity': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
   'fluids': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0M2 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 4.3-2 7 0"/></svg>',
   'lab': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.5 19a1.6 1.6 0 0 0 1.4 2.4h12.2a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>',
 }
@@ -62,6 +63,9 @@ TOPICS = [
  ('oscillation', 'Oscillations and Waves', 'Springs, simple harmonic motion and waves.', [
    ('spring-oscillators', 'Spring Oscillators', 'Horizontal and vertical springs with graphs and energy.'),
    ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
+ ]),
+ ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
+   ('electrostatics-cluster-practice', 'Regents Electrostatics Cluster Practice', 'Ten Regents-style stories: Coulomb’s law, electric fields, W = qV, electronvolts and conservation of energy.'),
  ]),
  ('fluids', 'Fluids and Pressure', 'Buoyancy, pressure and flow.', [
    ('fluid-mechanics-challenge', 'Fluid Mechanics Challenge', 'Buoyancy free-body diagrams and Bernoulli energy bar graphs.'),
