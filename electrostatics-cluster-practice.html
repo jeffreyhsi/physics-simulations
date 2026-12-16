@@ -1592,6 +1592,8 @@ const PANEL = { em:false, ref:false };
    When a calculation's givens step opens, every earlier answer (and every given already listed in an earlier
    calculation) that this calculation needs goes straight into its givens list. Nothing is tapped twice, and the
    question never has to say "use your answer to question 3b". Earlier answers can't be removed from the list. */
+// the words a calculation asks for ("the speed of the stopper"), to label its answer when it carries forward
+const askOf = q => { const m = String(q.q).match(/\[([^\]|]+)\|ask=/); return m ? plain(m[1]) : ''; };
 function knownPool(s, P, upto){
   const ans = [], giv = [];
   for (const q of s.parts){
@@ -1600,8 +1602,8 @@ function knownPool(s, P, upto){
       const C0 = P.c[q.i], a = P.st['a' + q.i];
       if (a && a.done){
         const r0 = q.routes[C0.rt || 0] || q.routes[0], typed = parseNum(C0.ans), from = s.qn['a' + q.i];
-        ans.unshift({ v:q.unk, raw:isFinite(typed) && sameVal(typed, r0.ans) ? String(C0.ans).trim() : sciT(r0.ans, 3), ans:true, from });
-        if (r0 !== q.routes[0]) ans.splice(1, 0, { v:q.unk, raw:sciT(q.routes[0].ans, 3), ans:true, from, fb:true });
+        ans.unshift({ v:q.unk, raw:isFinite(typed) && sameVal(typed, r0.ans) ? String(C0.ans).trim() : sciT(r0.ans, 3), ans:true, from, what:askOf(q) });
+        if (r0 !== q.routes[0]) ans.splice(1, 0, { v:q.unk, raw:sciT(q.routes[0].ans, 3), ans:true, from, what:askOf(q), fb:true });
       }
       (C0.giv || []).forEach(e => { if (!e.ans && !(C0.gmarks && C0.gmarks[e.id] === 'bad')) giv.push(Object.assign({}, e)); });
     } else if (q.k === 'mc' && q.gives){
@@ -1628,6 +1630,19 @@ function carryInto(s, P, p){
   });
   return best.map(e => { const o = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); delete o.fb; return o; });
 }
+// everything already known in this set: the student's own earlier answers and every given they listed before (Hsi: carry ALL
+// of them, so students sort out which ones each question needs and the formula isn't given away). A stand-in answer (the
+// g = 10 version of an answer the student found with 9.8) comes along only when the student's own answer fits no way of solving.
+function carryAll(s, P, p){
+  const pool = knownPool(s, P, p), out = [];
+  const uses = e => p.routes.some(rt => Object.keys(rt.giv).some(w => supplies(rt, e, w, parseNum(e.raw))));
+  pool.forEach(e => {
+    if (e.fb){ const own = pool.find(o => o.ans && !o.fb && o.from === e.from); if (!own || uses(own) || !uses(e)) return; }
+    if (out.some(o => famOK(o.v, e.v) && sameVal(parseNum(o.raw), parseNum(e.raw)))) return;
+    out.push(e);
+  });
+  return out.map(e => { const o = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); delete o.fb; return o; });
+}
 function seedCarry(){
   SETS.forEach((s, si) => { const P = ST.P[si];
     s.calcs.forEach(p => {
@@ -1635,7 +1650,7 @@ function seedCarry(){
       if (C.seeded || keyState(s, P, 'g' + p.i) !== 'open') return;
       C.seeded = true;
       const dup = e => C.giv.some(x => x.v === e.v && sameVal(parseNum(x.raw), parseNum(e.raw)));
-      const out = carryInto(s, P, p).filter(e => !dup(e));
+      const out = carryAll(s, P, p).filter(e => !dup(e));
       if (out.length){ C.giv = [...out, ...C.giv]; C.gmarks = null; }
       save();
     });
@@ -1863,7 +1878,7 @@ function givRows(s, P, p, marks){
   const C = P.c[p.i];
   if (!C.giv.length) return '<li class="empty">Tap numbers in the story to add givens.</li>';
   return C.giv.map(e => { const c = s.chips[e.chip], mk = marks ? marks[e.id] || '' : '';
-    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${e.ans ? 'your answer to ' + (e.from ? 'question ' + e.from : 'an earlier question') : c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span>${e.ans ? '' : `<button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>`}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
+    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span><span class="src">${e.ans ? 'your answer to ' + (e.from ? 'question ' + e.from : 'an earlier question') + (e.what ? ': ' + e.what : '') : c ? '“' + plain(c.text) + '”' : e.ref ? 'reference table' : ''}</span></span>${e.ans ? '' : `<button type="button" class="rm" data-rm="${e.id}" data-ci="${p.i}" aria-label="Remove ${esc(VN[e.v].name)}">✕</button>`}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('');
 }
 // the givens as a student lists them: the starting and final temperatures, never a worked-out ΔT
 const givList = p => Object.keys(p.giv).flatMap(v => v === 'dT' && p.tt ? [['Ti', p.tt.Ti], ['Tf', p.tt.Tf]] : [[v, p.giv[v]]]);
@@ -1903,13 +1918,15 @@ function sheetHTML(p, P, k){
   return `<div class="ref"><p class="ref-h">From the 2025 Reference Tables</p>${FBOX.map(B => `<p class="ref-b">${B.title}</p><div class="fwrap">${B.rows.map(r => r.length === 1 ? btn(r[0]) : `<div class="frow">${r.map((f, j) => (j ? '<span class="feq">=</span>' : '') + btn(f, true)).join('')}</div>`).join('')}</div>`).join('')}
     <p class="fnote small">Rows like <i>P</i> = <i>W</i>/<i>t</i> = <i>Fd</i>/<i>t</i> = <i>Fv̄</i> are one line on the reference table. Pick the part you need. Efficiency is typed as a decimal (80.% is 0.80), so it is written here as output/input; the reference table’s % efficiency = output/input × 100 gives the same value as a percent.</p></div>`;
 }
-function knownChips(p){ return `<div class="known">${givList(p).map(([v, x]) => `<span>${S(v)} = ${withU(v, x)}</span>`).join('')}<span class="unk">${S(p.unk)} = ?</span></div>`; }
+// the student's own Givens/Unknowns chart (everything listed or carried, minus anything marked wrong): it doesn't give the formula away
+function knownChips(p, C){ const list = ((C && C.giv) || []).filter(e => !(C.gmarks && C.gmarks[e.id] === 'bad'));
+  return `<div class="known">${list.map(e => `<span>${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span>`).join('')}<span class="unk">${S((C && C.unk) || p.unk)} = ?</span></div>`; }
 const routeFor = (p, C) => { const r0 = p.routes[C.rt || 0] || p.routes[0]; return !C.f || r0.f.includes(C.f) ? r0 : p.routes.find(r => r.f.includes(C.f)) || r0; };
 function subHints(p){ const f = p.f[0], others = F[f].vars.filter(v => v !== SL(p));
   const box = v => v === 'dT' && p.tt ? `Δ<i>T</i> = the change from ${withU('Ti', p.tt.Ti)} to ${withU('Tf', p.tt.Tf)} (work it out in your head)` : `${S(v)} = ${withU(v, p.vals[v])}`;
   return [`Look for a formula that has ${S(SL(p))} in it${p.via ? ` (the formula finds ${S(p.via)}, and ${S(p.via)} leads to ${S(p.unk)})` : ''}, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(box).join(', ')}.`]; }
 BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
-  return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(routeFor(p, C))}
+  return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(routeFor(p, C), C)}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
   ${sheetHTML(p, P, k)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(routeFor(p, C), P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p></div>` : ''}
@@ -1929,7 +1946,7 @@ const viaTail = (p, nums) => !p.via ? '' : `. Then ${S('Tf')} = ${S('Ti')} ${p.a
 function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(SL(p))} by itself: ${reSyms(p, f)}.`, `Now use your numbers: ${reNums(p, f)}. Use the EE (or ×10<sup>x</sup>) key for powers of ten.`]; }
 // one step: pick the formula, put the givens in its boxes, and calculate the unknown (Hsi: one step instead of two)
 BODY.a = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
-  return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q)}
+  return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q, C)}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
@@ -2120,6 +2137,13 @@ function evalGiv(p, s, C){
   C.giv.forEach(e => {
     const c = e.chip ? s.chips[e.chip] : null, x = parseNum(e.raw), nm = S(e.v);
     let msg = null;
+    // carried from earlier questions: counts if this question needs it, and otherwise just sits in the chart (never wrong)
+    if (e.carry){
+      if (tt && (e.v === 'Ti' || e.v === 'Tf') && sameT(x, tt[e.v]) && !tHave[e.v]){ tHave[e.v] = 1; marks[e.id] = 'ok'; return; }
+      const wc = Object.keys(p.giv).find(w => !got[w] && supplies(p, e, w, x));
+      if (wc){ got[wc] = 1; marks[e.id] = 'ok'; }
+      return;
+    }
     // the starting and final temperatures can stand in for ΔT
     if (tt && (e.v === 'Ti' || e.v === 'Tf')){
       const other = e.v === 'Ti' ? 'Tf' : 'Ti';
@@ -2129,8 +2153,12 @@ function evalGiv(p, s, C){
     const w = Object.keys(p.giv).find(w => !got[w] && supplies(p, e, w, x)) || Object.keys(p.giv).find(w => supplies(p, e, w, x));
     // numbers that belong to another part of this set (skip:[[variable, value, message]])
     const sk = !w && c && c.g && (p.skip || []).find(([v0, x0]) => c.g.v === v0 && sameVal(c.g.x, x0));
+    // a true value from the story that this question just doesn't need costs nothing (Hsi: don't penalize correct extra givens)
+    const fits = v => famOK(v, e.v) || (p.alias[v] || []).includes(e.v);
+    const extraOK = !w && c && c.g && !c.ask && (famOK(c.g.v, e.v) || (c.g.alt || []).includes(e.v)) && sameVal(x, c.g.x) && !Object.keys(p.giv).some(fits) && !fits(p.unk);
     if (w && got[w]) msg = `You have ${S(w)} twice. Remove one.`;
     else if (w) got[w] = 1;
+    else if (extraOK) extras.push(e);
     else if (e.v === 'eff' && p.giv.eff != null && sameVal(x/100, p.giv.eff)){ msg = `Efficiency is stated as a percent, but write it as a decimal: ${esc(e.raw)}% is ${x/100 >= 0.1 ? (x/100).toFixed(2) : +(x/100).toPrecision(3)}.`; got.eff = 1; }
     else if (sk) msg = sk[2];
     else if (c && !c.g && c.note && s.notes[c.note]) msg = s.notes[c.note];
