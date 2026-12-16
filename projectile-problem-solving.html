@@ -131,6 +131,7 @@ sup{ font-size:.72em; line-height:0; }
 .col.f h3{ color:var(--accent); } .tc-title{ color:var(--warn); }
 .tchart{ display:grid; gap:10px; min-width:0; }
 .tc-l{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding-bottom:8px; border-bottom:1.5px dashed var(--line); }
+.tc-l.tc-f{ padding:8px 0 0; border-bottom:0; border-top:1.5px dashed var(--line); margin-top:8px; }
 .tc-lh{ font-weight:700; color:var(--ink-2); font-size:.9rem; text-transform:uppercase; letter-spacing:.06em; }
 .blist.row{ display:flex; flex-wrap:wrap; gap:6px; }
 .blist.row li{ min-width:150px; }
@@ -552,6 +553,7 @@ window.HSI_REDO = (() => {
    kind 'a' = launched at an angle, landing at the same height (x BTB, y BT, so t_x = 2 t_y).
      comp 'c': the launch speed and angle are given, so the student breaks v_i into components.
      comp 'p': the components come from the motion, and the Pythagorean theorem combines them into v_i.
+   Problems 1 and 2 also ask for the total final velocity just before landing (target vf): the x and y parts combine with the Pythagorean theorem.
    g = 10 m/s². Problems 1–4 come from Unit 5 WS 1 / WS 3 (2-D motion); 5 and 6 from the angled examples. */
 const G = 10;
 
@@ -596,22 +598,26 @@ const PROBS = [
   { title:'Marble off a table', kind:'h', scene:'table', obj:'marble', dir:{ x:'r', y:'down' }, base:{ vix:10, h:1.5 },
     alt:'A marble rolls off the right edge of a table and falls to the floor.',
     text:'[A marble] [rolls horizontally|viy] [at 10 m/s|vix] [off the edge of a table] [that is 1.5 m high|dy].',
-    qs:['[How long does the marble take|?ty] [to hit the floor|!impact]?', '[How far from the table does it land|?dx]?', '[How fast is it moving downward|?vfy] [just before it hits the floor|!impact]?'],
-    givens:['vix', 'ax', 'viy', 'ay', 'dy'], hid:['ax', 'ay'], targets:['ty', 'dx', 'vfy'],
+    qs:['[How long does the marble take|?ty] [to hit the floor|!impact]?', '[How far from the table does it land|?dx]?', '[How fast is it moving downward|?vfy] [just before it hits the floor|!impact]?', '[What is the marble’s total final velocity|?vf] [just before it hits the floor|!impact]?'],
+    givens:['vix', 'ax', 'viy', 'ay', 'dy'], hid:['ax', 'ay'], targets:['ty', 'dx', 'vfy', 'vf'],
     notes:{ impact:IMPACT },
-    think:thinkH('marble') },
+    think:[...thinkH('marble'), { q:'Look at the last dot, just before the marble lands. Which way is it moving?', opts:['Down and to the right, at a slant', 'Straight down', 'Straight to the right'], right:0,
+        why:'It still has its sideways velocity (the blue arrow never shrinks), and now it is also moving down fast (the long red arrow). Together they point at a slant. The total velocity is the slanted side of a right triangle, so <i>v</i><sub>f</sub><sup>2</sup> = <i>v</i><sub>ix</sub><sup>2</sup> + <i>v</i><sub>fy</sub><sup>2</sup>.',
+        nope:'The last dot has a blue arrow and a red arrow. Does either one disappear just before it lands?' }] },
 
   { title:'Flour sack from a plane', kind:'h', scene:'plane', obj:'sack', dir:{ x:'r', y:'down' }, base:{ vix:60, h:300 },
     alt:'An airplane flying to the right drops a sack of flour, which falls to the ground.',
     text:'[An airplane] [flying horizontally at 60 m/s|vix] [at a height of 300 m|dy] [drops a sack of flour|viy].',
-    qs:['[How long does the sack take|?ty] [to reach the ground|!impact]?', '[How far does it travel horizontally|?dx] [before it hits the ground|!impact]?'],
-    givens:['vix', 'ax', 'viy', 'ay', 'dy'], hid:['ax', 'ay'], targets:['ty', 'dx'],
+    qs:['[How long does the sack take|?ty] [to reach the ground|!impact]?', '[How far does it travel horizontally|?dx] [before it hits the ground|!impact]?', '[What is the sack’s total final velocity|?vf] [just before it hits the ground|!impact]?'],
+    givens:['vix', 'ax', 'viy', 'ay', 'dy'], hid:['ax', 'ay'], targets:['ty', 'dx', 'vf'],
     notes:{ impact:IMPACT },
     wrong:{ vix:'The sack was riding in the plane, so the instant it’s let go it is still moving sideways at the plane’s speed.' },
     think:thinkH('sack', [
       { q:'When the sack is let go, how fast is it moving sideways?', opts:['0 m/s. It was just dropped.', '60 m/s, the same as the plane'], right:1,
         why:'The sack was moving along with the plane, so it leaves at the plane’s speed: <i>v</i><sub>ix</sub> = 60 m/s. “Drops” only means <i>v</i><sub>iy</sub> = 0.',
-        nope:'Before it’s let go, the sack is moving with the plane. Does letting go stop it sideways? Look at the blue arrow on the first dot.' } ]) },
+        nope:'Before it’s let go, the sack is moving with the plane. Does letting go stop it sideways? Look at the blue arrow on the first dot.' } ]).concat([{ q:'Look at the last dot, just before the sack lands. Which way is it moving?', opts:['Down and to the right, at a slant', 'Straight down', 'Straight to the right'], right:0,
+        why:'It still has its sideways velocity (the blue arrow never shrinks), and now it is also moving down fast (the long red arrow). Together they point at a slant. The total velocity is the slanted side of a right triangle, so <i>v</i><sub>f</sub><sup>2</sup> = <i>v</i><sub>ix</sub><sup>2</sup> + <i>v</i><sub>fy</sub><sup>2</sup>.',
+        nope:'The last dot has a blue arrow and a red arrow. Does either one disappear just before it lands?' }]) },
 
   { title:'Rock off a quarry wall', kind:'h', scene:'wall', obj:'rock', dir:{ x:'l', y:'down' }, base:{ vix:3, h:11.25 },
     alt:'A boy on top of a quarry wall throws a rock to the left. It falls into the water below.',
@@ -698,8 +704,9 @@ const qlab = (p, v) => p.qs.length > 1 && p.qi[v] != null ? ROM[p.qi[v]] : '';  
 
 /* ---------- the variables: a Launch row, then an x | y T-chart ---------- */
 const VARS = ['v', 'th', 'vix', 'ax', 'dx', 'tx', 'viy', 'vfy', 'ay', 'dy', 'ty'];
-const AXV = { L:['v', 'th'], x:['vix', 'ax', 'dx', 'tx'], y:['viy', 'vfy', 'ay', 'dy', 'ty'] };
-const AXN = { L:'Launch', x:'x-axis', y:'y-axis' };
+const AXV = { L:['v', 'th'], x:['vix', 'ax', 'dx', 'tx'], y:['viy', 'vfy', 'ay', 'dy', 'ty'], F:['vf'] };
+const AXN = { L:'Launch', x:'x-axis', y:'y-axis', F:'Landing' };
+const ROWAX = a => a === 'L' || a === 'F';     // the Launch and Landing rows sit outside the x | y columns
 const MS = { u:'m/s', uh:'m/s' }, MS2 = { u:'m/s²', uh:'m/s<sup>2</sup>' }, M = { u:'m', uh:'m' }, SEC = { u:'s', uh:'s' };
 const VN = {
   v:   { h:'<i>v</i><sub>i</sub>', t:'vi', name:'launch speed', ax:'L', ...MS },
@@ -713,11 +720,12 @@ const VN = {
   ay:  { h:'<i>a</i><sub>y</sub>', t:'ay', name:'acceleration', ax:'y', ...MS2 },
   dy:  { h:'<i>d</i><sub>y</sub>', t:'dy', name:'displacement', ax:'y', ...M },
   ty:  { h:'<i>t</i><sub>y</sub>', t:'ty', name:'time', ax:'y', ...SEC },
+  vf:  { h:'<i>v</i><sub>f</sub>', t:'vf', name:'total final velocity', ax:'F', ...MS },
 };
 const S = v => VN[v].h;
 const uH = (v, s) => s + (VN[v].tight ? VN[v].uh : ' ' + VN[v].uh);       // "18 m/s", "65°"
 const uT = (v, s) => s + (VN[v].tight ? VN[v].u : ' ' + VN[v].u);
-const fullName = v => `${VN[v].name}${VN[v].ax === 'L' ? '' : ' on the ' + AXN[VN[v].ax]}`;
+const fullName = v => `${VN[v].name}${ROWAX(VN[v].ax) ? '' : ' on the ' + AXN[VN[v].ax]}`;
 const plain = s => String(s).replace(/<sup>2<\/sup>/g, '²').replace(/<sub>(\w+)<\/sub>/g, '$1').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
 
 /* ---------- numbers ---------- */
@@ -759,7 +767,7 @@ const F = {
   vf2:      { grp:'k', slots:['vf', 'vi', 'a', 'd'], h:'<i>v</i><sub>f</sub><sup>2</sup> = <i>v</i><sub>i</sub><sup>2</sup> + 2<i>ad</i>', txt:'vf^2 = vi^2 + 2ad',
               tpl:['(', B('vf'), ')<sup>2</sup> = (', B('vi'), ')<sup>2</sup> + 2(', B('a'), ')(', B('d'), ')'], on:{ y:{ vf:'vfy', vi:'viy', a:'ay', d:'dy' } }, no:{ x:NOX } },
   pyth:     { grp:'v', slots:['A', 'Ax', 'Ay'], h:'<i>A</i><sup>2</sup> = <i>A</i><sub>x</sub><sup>2</sup> + <i>A</i><sub>y</sub><sup>2</sup>', txt:'A^2 = Ax^2 + Ay^2',
-              tpl:['(', B('A'), ')<sup>2</sup> = (', B('Ax'), ')<sup>2</sup> + (', B('Ay'), ')<sup>2</sup>'], on:{ L:{ A:'v', Ax:'vix', Ay:'viy' } } },
+              tpl:['(', B('A'), ')<sup>2</sup> = (', B('Ax'), ')<sup>2</sup> + (', B('Ay'), ')<sup>2</sup>'], on:{ L:{ A:'v', Ax:'vix', Ay:'viy' }, F:{ A:'vf', Ax:'vix', Ay:'vfy' } } },
   comp_x:   { grp:'v', slots:['th', 'Ax', 'A'], h:`cos <i>θ</i> = ${fr('<i>A</i><sub>x</sub>', '<i>A</i>')}`, txt:'cos(theta) = Ax/A',
               tpl:['cos(', B('th'), ') = ', FR([B('Ax')], [B('A')])], on:{ L:{ th:'th', Ax:'vix', A:'v' } } },
   comp_y:   { grp:'v', slots:['th', 'Ay', 'A'], h:`sin <i>θ</i> = ${fr('<i>A</i><sub>y</sub>', '<i>A</i>')}`, txt:'sin(theta) = Ay/A',
@@ -815,7 +823,7 @@ function solveAll(p){
   const b = p.base, V = { ax:0 };
   if (p.kind === 'h'){
     Object.assign(V, { vix:b.vix, viy:0, ay:G, dy:b.h, v:b.vix, th:0 });
-    V.ty = Math.sqrt(2*b.h/G); V.tx = V.ty; V.dx = V.vix*V.tx; V.vfy = G*V.ty;
+    V.ty = Math.sqrt(2*b.h/G); V.tx = V.ty; V.dx = V.vix*V.tx; V.vfy = G*V.ty; V.vf = Math.hypot(V.vix, V.vfy);
   } else {
     if (b.v != null){ V.v = b.v; V.th = b.th; V.vix = b.v*cosD(b.th); V.viy = b.v*sinD(b.th); }
     else { V.vix = b.vix; V.viy = b.viy; V.v = Math.hypot(b.vix, b.viy); V.th = Math.atan2(b.viy, b.vix)/RAD; }
@@ -840,7 +848,8 @@ PROBS.forEach((p, i) => {
   });
   p.segs = seg(p.text); p.qsegs = p.qs.map(seg);
   p.notes = p.notes || {}; p.extra = p.extra || {}; p.miss = p.miss || {}; p.wrong = p.wrong || {};
-  p.chart = p.kind === 'h' ? [...AXV.x, ...AXV.y] : VARS.slice();
+  p.chart = p.kind === 'h' ? [...AXV.x, ...AXV.y, ...(p.targets.includes('vf') ? AXV.F : [])] : VARS.slice();
+  p.land = p.chart.includes('vf');     // a horizontal launch that asks for the total velocity just before it lands
   p.mapAns = MAPANS[p.kind];
   // angled launches with v_i and θ given get their own step: break v_i into components (they then go on the T-chart)
   p.compVars = p.comp === 'c' ? ['vix', 'viy'] : [];
@@ -1095,7 +1104,8 @@ function colHead(p, P, a){
 }
 function tchartHTML(p, P, mode){
   const L = p.kind === 'a' ? `<div class="tc-l"><span class="tc-lh">Launch</span><ul class="blist row">${AXV.L.map(v => rowHTML(p, P, v, mode)).join('')}</ul></div>` : '';
-  return `${L}<div class="tc-grid"><div class="tc-col"><h4 class="tch">${colHead(p, P, 'x')}</h4><ul class="blist">${AXV.x.map(v => rowHTML(p, P, v, mode)).join('')}</ul></div><div class="tc-col"><h4 class="tch">${colHead(p, P, 'y')}</h4><ul class="blist">${AXV.y.map(v => rowHTML(p, P, v, mode)).join('')}</ul></div></div>`;
+  const Fr = p.land ? `<div class="tc-l tc-f"><span class="tc-lh">Landing</span><ul class="blist row">${AXV.F.map(v => rowHTML(p, P, v, mode)).join('')}</ul></div>` : '';
+  return `${L}<div class="tc-grid"><div class="tc-col"><h4 class="tch">${colHead(p, P, 'x')}</h4><ul class="blist">${AXV.x.map(v => rowHTML(p, P, v, mode)).join('')}</ul></div><div class="tc-col"><h4 class="tch">${colHead(p, P, 'y')}</h4><ul class="blist">${AXV.y.map(v => rowHTML(p, P, v, mode)).join('')}</ul></div></div>${Fr}`;
 }
 /* step 3 work area: the tappable problem and the T-chart sit together, right above Check my givens */
 function givWorkHTML(p, P){
@@ -1107,7 +1117,7 @@ function renderBoard(){
   const [p, P] = cur(), gOpen = stepState(P, p, 'giv') === 'open';
   $('board').hidden = !stepDone(P, p, 'giv');    /* the T-chart first appears inside step 3, then moves up here once the givens are done */
   $('tchart').innerHTML = tchartHTML(p, P, 'board');
-  $('fList').innerHTML = P.lines.length ? P.lines.map(L => `<li class="${L.state === 'shown' ? 'shown' : ''}"><span class="fx">${F[L.f].h}${L.ax !== 'L' ? ` <span class="axtag">${L.ax}</span>` : ''}</span><span class="fres">→ ${S(L.u)} = ${uH(L.u, esc(sx(num(L.ans))))}</span></li>`).join('')
+  $('fList').innerHTML = P.lines.length ? P.lines.map(L => `<li class="${L.state === 'shown' ? 'shown' : ''}"><span class="fx">${F[L.f].h}${!ROWAX(L.ax) ? ` <span class="axtag">${L.ax}</span>` : L.ax === 'F' ? ' <span class="axtag">landing</span>' : ''}</span><span class="fres">→ ${S(L.u)} = ${uH(L.u, esc(sx(num(L.ans))))}</span></li>`).join('')
     : '<li class="empty">Formulas you use show up here.</li>';
 }
 function stepCard(n, key, title, state, sumHTML, bodyHTML, stateTxt){
@@ -1186,7 +1196,7 @@ function fbtnHTML(P, f){
   return `<button type="button" class="fbtn" data-f="${f}" aria-pressed="${on}"><span>${F[f].ref || F[f].h}</span>${F[f].note ? `<span class="fnote">${F[f].note}</span>` : ''}</button>`;
 }
 function vecBoxHTML(P){
-  return `<div class="vecbox" role="group" aria-label="Vectors"><p class="vec-h">Vectors</p><div class="vec-f">${REF.v.map(r => r.map(f => fbtnHTML(P, f)).join('')).join('')}</div>${VEC_TRI}<p class="vec-note">In a launch, <i>A</i> is the launch velocity <i>v</i><sub>i</sub>, <i>A</i><sub>x</sub> is <i>v</i><sub>ix</sub> and <i>A</i><sub>y</sub> is <i>v</i><sub>iy</sub>.</p></div>`;
+  return `<div class="vecbox" role="group" aria-label="Vectors"><p class="vec-h">Vectors</p><div class="vec-f">${REF.v.map(r => r.map(f => fbtnHTML(P, f)).join('')).join('')}</div>${VEC_TRI}<p class="vec-note">${cur()[0].land ? 'Just before it lands, <i>A</i> is the total final velocity <i>v</i><sub>f</sub>, <i>A</i><sub>x</sub> is <i>v</i><sub>ix</sub> and <i>A</i><sub>y</sub> is <i>v</i><sub>fy</sub>. ' : ''}In a launch, <i>A</i> is the launch velocity <i>v</i><sub>i</sub>, <i>A</i><sub>x</sub> is <i>v</i><sub>ix</sub> and <i>A</i><sub>y</sub> is <i>v</i><sub>iy</sub>.</p></div>`;
 }
 // the launch velocity drawn as a right triangle with this problem's numbers, like the sketch beside the T-chart
 function compTri(p, K){
@@ -1320,7 +1330,7 @@ function givHints(p){
   ];
   return [
     `This problem has <b>${g.length}</b> givens. ${nums} ${nums === 1 ? 'is' : 'are'} written in the words${hid ? `, and ${hid} ${hid === 1 ? 'is' : 'are'} hidden (things every projectile has)` : ''}.`,
-    ['L', 'x', 'y'].filter(a => by(a).length).map(a => `${AXN[a]}: ${by(a).map(S).join(', ')}`).join(' · ') + '. Use your + directions for the signs. ' + ukHint(p),
+    ['L', 'x', 'y', 'F'].filter(a => by(a).length).map(a => `${AXN[a]}: ${by(a).map(S).join(', ')}`).join(' · ') + '. Use your + directions for the signs. ' + ukHint(p),
   ];
 }
 const ukHint = p => `The question asks for ${p.targets.map(v => `${S(v)} (${fullName(v)})`).join(', ')}: tap the question words to mark ${p.targets.length > 1 ? 'them' : 'it'}.`;
@@ -1430,7 +1440,8 @@ function pickFormula(f){
     ax = P.axis;
     if (!F[f].on[ax]){ P.note = { tone:'info', items:[F[f].no[ax]] }; save(); return render(); }
   }
-  if (g === 'v' && p.kind === 'h'){ P.note = { tone:'info', items:[`This ${p.obj} is launched horizontally, so all of its starting speed is already on the x-axis (<i>v</i><sub>ix</sub>) and <i>v</i><sub>iy</sub> = 0. There’s nothing to break into components.`] }; save(); return render(); }
+  if (g === 'v' && p.kind === 'h' && f === 'pyth' && p.land) ax = 'F';     // the landing velocity: v_f² = v_ix² + v_fy²
+  else if (g === 'v' && p.kind === 'h'){ P.note = { tone:'info', items:[`This ${p.obj} is launched horizontally, so all of its starting speed is already on the x-axis (<i>v</i><sub>ix</sub>) and <i>v</i><sub>iy</sub> = 0. There’s nothing to break into components.${p.land ? ' To find the total velocity just before it lands, combine its x and y parts with <i>A</i><sup>2</sup> = <i>A</i><sub>x</sub><sup>2</sup> + <i>A</i><sub>y</sub><sup>2</sup>.' : ''}`] }; save(); return render(); }
   if (P.open && P.open.f === f && P.open.ax === ax) return;
   P.open = { id:'L' + (++P.seq), f, ax, vals:{}, ans:'', bad:{}, msg:null, hint:0 };
   if (P.note && P.note.tone === 'info') P.note = null;
@@ -1478,7 +1489,9 @@ function slips(f, u, Vs){
     case 'tan:th': add(Math.atan(Vs.Ay/Vs.Ax), 'That angle is in radians. Switch your calculator to degrees (DEG).'); add(Math.atan(Vs.Ax/Vs.Ay)/RAD, 'Put <i>A</i><sub>y</sub> on top: tan <i>θ</i> = <i>A</i><sub>y</sub> ÷ <i>A</i><sub>x</sub>.'); break;
     case 'tan:Ay': add(Vs.Ax/Math.tan(Vs.th*RAD), 'Multiply: <i>A</i><sub>y</sub> = <i>A</i><sub>x</sub> × tan <i>θ</i>.'); add(Vs.Ax*Math.tan(Vs.th), RADMSG); break;
     case 'tan:Ax': add(Vs.Ay*Math.tan(Vs.th*RAD), 'Divide: <i>A</i><sub>x</sub> = <i>A</i><sub>y</sub> ÷ tan <i>θ</i>.'); add(Vs.Ay/Math.tan(Vs.th), RADMSG); break;
-    case 'pyth:A': add(Vs.Ax + Vs.Ay, 'Square each part, add them, then take the square root.'); add(Vs.Ax*Vs.Ax + Vs.Ay*Vs.Ay, 'That’s <i>v</i><sub>i</sub><sup>2</sup>. Take the square root.'); break;
+    case 'pyth:A': add(Vs.Ax + Vs.Ay, 'Square each part, add them, then take the square root.'); add(Vs.Ax*Vs.Ax + Vs.Ay*Vs.Ay, `That’s ${S(Vs.$.A)}<sup>2</sup>. Take the square root.`);
+      if (Vs.$.A === 'vf'){ add(Vs.Ay, 'That’s only the vertical part, <i>v</i><sub>fy</sub>. It is still moving sideways at <i>v</i><sub>ix</sub> too, so combine both parts.'); add(Vs.Ax, 'That’s only the horizontal part, <i>v</i><sub>ix</sub>. Combine it with <i>v</i><sub>fy</sub>.'); add(Math.sqrt(Math.abs(Vs.Ay*Vs.Ay - Vs.Ax*Vs.Ax)), 'Add the squares, don’t subtract: <i>v</i><sub>f</sub><sup>2</sup> = <i>v</i><sub>ix</sub><sup>2</sup> + <i>v</i><sub>fy</sub><sup>2</sup>.'); }
+      break;
     case 'pyth:Ax': add(Math.sqrt(Vs.A*Vs.A + Vs.Ay*Vs.Ay), 'Subtract: <i>v</i><sub>ix</sub><sup>2</sup> = <i>v</i><sub>i</sub><sup>2</sup> − <i>v</i><sub>iy</sub><sup>2</sup>.'); add(Vs.A*Vs.A - Vs.Ay*Vs.Ay, 'That’s <i>v</i><sub>ix</sub><sup>2</sup>. Take the square root.'); add(Vs.A - Vs.Ay, 'Square them first: √(<i>v</i><sub>i</sub><sup>2</sup> − <i>v</i><sub>iy</sub><sup>2</sup>).'); break;
     case 'pyth:Ay': add(Math.sqrt(Vs.A*Vs.A + Vs.Ax*Vs.Ax), 'Subtract: <i>v</i><sub>iy</sub><sup>2</sup> = <i>v</i><sub>i</sub><sup>2</sup> − <i>v</i><sub>ix</sub><sup>2</sup>.'); add(Vs.A*Vs.A - Vs.Ax*Vs.Ax, 'That’s <i>v</i><sub>iy</sub><sup>2</sup>. Take the square root.'); add(Vs.A - Vs.Ax, 'Square them first: √(<i>v</i><sub>i</sub><sup>2</sup> − <i>v</i><sub>ix</sub><sup>2</sup>).'); break;
     case 'tdbl:tx': add(Vs.ty/2, 'The x-axis runs the whole flight (BTB) and the y-axis only the trip up (BT). The whole flight takes twice as long: multiply by 2.'); add(Vs.ty, 'This formula doubles <i>t</i><sub>y</sub>.'); break;
@@ -1532,7 +1545,7 @@ function checkLine(){
     else {
       const w = VARS.find(w => w !== v && K[w] && close(x, V[w]) && !close(V[v], V[w]));
       let m = w ? `You put ${esc(sx(x))} in the ${S(v)} box, but ${esc(sx(x))} is ${S(w)}. Your T-chart says ${S(v)} = ${uH(v, esc(K[v].disp))}.` : `The ${S(v)} box should match your T-chart: ${S(v)} = ${uH(v, esc(K[v].disp))}.`;
-      if (w && VN[w].ax !== VN[v].ax && VN[w].ax !== 'L' && VN[v].ax !== 'L') m += ` Keep each axis’s numbers in its own column.`;
+      if (w && VN[w].ax !== VN[v].ax && !ROWAX(VN[w].ax) && !ROWAX(VN[v].ax)) m += ` Keep each axis’s numbers in its own column.`;
       if (p.kind === 'a' && v === 'tx' && close(x, V.ty)) m = `${esc(sx(x))} s is only the trip up (BT). <i>t</i><sub>x</sub> is the whole flight (BTB)${K.tx ? `: ${uH('tx', esc(K.tx.disp))}` : ''}.`;
       if (p.kind === 'a' && v === 'ty' && close(x, V.tx)) m = `${esc(sx(x))} s is the whole flight (BTB). <i>t</i><sub>y</sub> is only the trip up to the top (BT)${K.ty ? `: ${uH('ty', esc(K.ty.disp))}` : ''}.`;
       msgs.push(m);
@@ -1544,7 +1557,7 @@ function checkLine(){
   if (!isFinite(ax)){ L.bad.ans = 1; return say('bad', 'Type your answer as a number.'); }
   if (!close(ax, V[u])){
     L.bad.ans = 1;
-    const Vs = {}; Object.keys(I.map).forEach(s => { Vs[s] = V[I.map[s]]; });
+    const Vs = { $:I.map }; Object.keys(I.map).forEach(s => { Vs[s] = V[I.map[s]]; });
     const hit = slips(L.f, uS, Vs).find(([x]) => isFinite(x) && !close(x, V[u]) && close(ax, x));
     let m = hit ? hit[1] : null;
     if (!m && V[u] !== 0 && close(ax, -V[u])) m = signSlip(p, u);
@@ -1578,10 +1591,11 @@ function focusBad(){
   if (el) el.focus({ preventScroll:true });
 }
 // "Show me": one chain of formulas to the next asked-for unknown, using only what the student already knows
-const ORDER = [['comp_x', 'L'], ['comp_y', 'L'], ['pyth', 'L'], ['tan', 'L'], ['tsame', 'L'], ['tdbl', 'L'], ['a_dv', 'y'], ['vf2', 'y'], ['d_quad', 'y'], ['vbar_dt', 'x'], ['d_quad', 'x']];
+const ORDER = [['comp_x', 'L'], ['comp_y', 'L'], ['pyth', 'L'], ['pyth', 'F'], ['tan', 'L'], ['tsame', 'L'], ['tdbl', 'L'], ['a_dv', 'y'], ['vf2', 'y'], ['d_quad', 'y'], ['vbar_dt', 'x'], ['d_quad', 'x']];
 function allowed(p, f, ax, u){
   if (f === 'tsame' && p.kind !== 'h') return false;
   if (f === 'tdbl' && p.kind === 'h') return false;
+  if (ax === 'F') return p.land && f === 'pyth';
   if (F[f].grp === 'v' && p.kind === 'h') return false;
   const I = inst(f, ax);
   if (f === 'd_quad' && I.inv[u] === 't' && Math.abs(p.V[I.map.vi]) > 1e-9) return false;
@@ -1648,7 +1662,7 @@ function openPop(chipId, anchor){
   const c = p.chips[chipId], had = c && c.ask && (P.uk || []).find(e => e.chip === chipId);
   POP.ask = !!(c && c.ask);
   $('popQ').innerHTML = POP.ask ? `What does “<q>${esc(c.text)}</q>” ask you to find?` : c ? `“<q>${esc(c.text)}</q>” tells you…` : 'Which variable is it?';
-  $('popVars').innerHTML = (p.kind === 'a' ? ['L', 'x', 'y'] : ['x', 'y']).map(a => `<div class="vgrp"><span class="vgl">${AXN[a]}</span><div class="vgrid">${AXV[a].map(v => `<button type="button" class="vbtn" data-v="${v}" aria-pressed="false"><span class="s">${S(v)}</span><span class="n">${VN[v].name}</span></button>`).join('')}</div></div>`).join('');
+  $('popVars').innerHTML = (p.kind === 'a' ? ['L', 'x', 'y'] : p.land ? ['x', 'y', 'F'] : ['x', 'y']).map(a => `<div class="vgrp"><span class="vgl">${AXN[a]}</span><div class="vgrid">${AXV[a].map(v => `<button type="button" class="vbtn" data-v="${v}" aria-pressed="false"><span class="s">${S(v)}</span><span class="n">${VN[v].name}</span></button>`).join('')}</div></div>`).join('');
   $('popIn').hidden = true; $('popNote').hidden = true; $('popAdd').disabled = !had; $('popMsg').textContent = ''; $('popNum').value = '';
   $('popAdd').textContent = POP.ask ? 'Mark as an unknown' : POPADD;
   if (had){ POP.v = had.v; $('popVars').querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === had.v))); }
@@ -1804,7 +1818,7 @@ const subText = L => {
     : (t.b === L.u ? VN[t.b].t : sx(num(L.vals[t.b])));
   return I.tpl.map(tk).join('').replace(/\s+/g, ' ').trim();
 };
-const axTxt = L => L.ax === 'L' ? '' : ` (${L.ax}-axis)`;
+const axTxt = L => L.ax === 'L' ? '' : L.ax === 'F' ? ' (landing)' : ` (${L.ax}-axis)`;
 function answersText(){
   const name = $('nameIn').value.trim(), out = [TITLE, `Name: ${name || '(no name)'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ''];
   PROBS.forEach((p, i) => {
