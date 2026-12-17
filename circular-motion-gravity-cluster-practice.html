@@ -1014,9 +1014,9 @@ const SETS = [
     { k:'fbd', sid:30, obj:'the stopper', scene:'stopper', ctr:'right', ctrTxt:'to the right of the stopper, straight below Maya’s hand',
       q:'The picture shows the stopper from the side, at the left edge of its circle. The string slants up to Maya’s hand, which is right above the center of the circle. Draw the forces on the stopper. Ignore air resistance.',
       F:{ g:['down', 3, 'Earth pulls the stopper straight down.'], t:['upright', 5, 'The string pulls along its own length, toward Maya’s hand: up and to the right.', 'What is attached to the stopper?'] },
-      sz:[['g', 3, 'The tension is fixed at 5, and its upward part is 3. The stopper doesn’t move up or down, so gravity must cancel that upward part.']],
+      sz:[['g', 3, 'The sketch uses fixed numbers: the tension is 5, and its upward part is 3. The stopper doesn’t move up or down, so gravity must cancel that upward part.']],
       no:{ n:'Nothing presses on the stopper from a surface. Only the string touches it.', f:'Nothing rubs against the stopper.', a:'Maya pulls on the stopper only through the string, and that pull is tension. Nothing pushes the stopper outward.', d:'The stopper has no wings, so there is no lift force.' },
-      why:'The tension is fixed at 5. Its upward part (3) cancels gravity. Its sideways part (4) is left over, so it is the net force on the stopper.',
+      why:'The sketch is not to scale: its tension is 5, its upward part (3) cancels gravity, and its sideways part (4) is left over. That leftover sideways part is the net force on the stopper, so use the sideways force from the story (2.5 N), not the sketch’s 4.',
       cenWhy:'The horizontal part of the tension points to the right, toward the center of the circle: +. Its vertical part points up and gravity points down, neither toward nor away from the center, so they get no mark.' },
     { k:'diag', asks:[
       { q:'Tap the point where the stopper is when its velocity points toward the top of the page.', ok:['D'],
@@ -1100,7 +1100,7 @@ const SETS = [
         no:{ A:'Nothing pushes the car up and away from the center. At the top, gravity pulls it down, toward the center.', C:'Arrow C points along the track, the way the car is moving. That is its velocity, not the net force.', D:'Arrow D points along the track. The net force on a car moving in a circle points toward the center.' },
         hint:'In a circle, the net force points toward the center. Where is the center from the top of the loop?' },
       { q:'Tap the point on the loop where the track pushes on the car with the greatest force.', ok:['pY'],
-        no:{ pW:'At the top, the car is slowest and the track pushes on it with no force at all.', pX:'On the side, the track pushes sideways. At the bottom, it has to hold up the car’s weight and also push it toward the center.', pZ:'On the side, the track pushes sideways. At the bottom, it has to hold up the car’s weight and also push it toward the center.' },
+        no:{ pW:'At the top, the car is slowest and the track pushes on it with no force at all.', pX:'At point X, the track pushes sideways, toward the center. Gravity is not part of that push, and the car is slower here than at the bottom, so the push is smaller than at Y.', pZ:'At point Z, the track also pushes sideways, toward the center. The car is slower here than at the bottom, so the push is smaller than at Y. Only at the bottom does the track push up against the car’s weight as well.' },
         hint:'At the bottom, the track pushes up, toward the center. It must cancel the car’s weight and also give it a net force upward.' } ] },
     { k:'calc', q:'Determine [the minimum speed|ask=v] the car needs at the top of the loop.',
       giv:{ ac:10, r:12 }, unk:'v', f:['acv'], ans:10.954, alias:{ ac:['g'] },
@@ -1130,9 +1130,9 @@ const SETS = [
     { k:'fbd', sid:30, obj:'the ball', scene:'hammer', ctr:'right', ctrTxt:'to the right of the ball',
       q:'The picture shows the ball from the side, at the left edge of its circle, just before she lets go. The wire slants up to the athlete’s hands, and the center of the circle is to the right of the ball. Draw the forces on the ball. Ignore air resistance.',
       F:{ g:['down', 3, 'Earth pulls the ball straight down.'], t:['upright', 5, 'The wire pulls along its own length, toward the athlete’s hands: up and to the right.', 'What is attached to the ball?'] },
-      sz:[['g', 3, 'The tension is fixed at 5, and its upward part is 3. The ball doesn’t move up or down, so gravity must cancel that upward part.']],
+      sz:[['g', 3, 'The sketch uses fixed numbers: the tension is 5, and its upward part is 3. The ball doesn’t move up or down, so gravity must cancel that upward part.']],
       no:{ n:'Nothing presses on the ball from a surface. Only the wire touches it.', f:'Nothing rubs against the ball.', a:'The athlete pulls on the ball only through the wire, and that pull is tension. Nothing pushes the ball outward.', d:'The ball has no wings, so there is no lift force.' },
-      why:'The tension is fixed at 5. Its upward part (3) cancels gravity. Its sideways part (4) is left over, so it is the net force on the ball.',
+      why:'The sketch is not to scale: its tension is 5, its upward part (3) cancels gravity, and its sideways part (4) is left over. That leftover sideways part is the net force on the ball, so use the sideways force from the story (1440 N), not the sketch’s 4.',
       cenWhy:'The horizontal part of the tension points to the right, toward the center of the circle: +. Its vertical part points up and gravity points down, neither toward nor away from the center, so they get no mark.' },
     { k:'diag', asks:[
       { q:'Tap the path the ball follows (seen from above) right after she lets go at point R.', ok:['p1'],
@@ -2169,6 +2169,10 @@ const reSyms = (p, f) => F[f].re[SL(p)].replace(/\{(\w+)\}/g, (m, v) => S(v)) + 
 const viaTail = (p, nums) => !p.via ? '' : `. Then ${S('Tf')} = ${S('Ti')} ${p.ans >= p.giv.Ti ? '+' : '−'} ${S('dT')}${nums ? ` = ${withU('Ti', p.giv.Ti)} ${p.ans >= p.giv.Ti ? '+' : '−'} Δ<i>T</i>` : ''}`;
 function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(SL(p))} by itself: ${reSyms(p, f)}.`, `Now use your numbers: ${reNums(p, f)}. Use the EE (or ×10<sup>x</sup>) key for powers of ten.`]; }
 // one step: pick the formula, put the givens in its boxes, and calculate the unknown (Hsi: one step instead of two)
+// the hints in the order a student needs them: when the unknown isn't alone on one side of the formula, the rearranging hint comes right after the formula hint
+const hintSeq = q => { const f = q.f[0], [s1, s2] = subHints(q), [a1, a2] = ansHints(q), first = F[f].tpl[0];
+  const alone = Array.isArray(first) && first.length === 1 && first[0] === SL(q);
+  return alone ? [s1, s2, a1, a2] : [s1, a1, s2, a2]; };
 const answerBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q, C)}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
@@ -2177,7 +2181,7 @@ const answerBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
   <p class="muted small">Three significant figures is plenty. For powers of ten, you can type 1.23e-4 or 1.23 × 10^-4.</p></div>` : ''}
-  ${hintBox([...subHints(q), ...ansHints(q)], C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
+  ${hintBox(hintSeq(q), C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
 // Option 1: the givens, the formula and the answer are one step with one check (set 1's later calculations)
 const mergedBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   return `<div class="gwork live"><p class="chip-tip">Tap the words that give you numbers.</p><div class="story">${storyHTML(s, P, 'giv', p.i)}</div>${tableHTML(s, P, 'giv', p.i)}
@@ -2192,7 +2196,7 @@ const mergedBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
   <p class="muted small">Three significant figures is plenty. For powers of ten, you can type 1.23e-4 or 1.23 × 10^-4.</p></div>` : ''}
-  ${hintBox([...givHints(p), ...subHints(q), ...ansHints(q)], C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
+  ${hintBox([...givHints(p), ...hintSeq(q)], C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
 BODY.a = (s, P, p, k, t) => p.merge ? mergedBody(s, P, p, k, t) : answerBody(s, P, p, k, t);
 const ansOf = (p, P) => routeFor(p, P.c[p.i]).ans;
 SUM.a = (s, P, p) => `${subLine(p, P)} → ${S(p.unk)} = <b>${withU(p.unk, ansOf(p, P))}</b>${p.after ? ' ' + p.after : ''}`;
