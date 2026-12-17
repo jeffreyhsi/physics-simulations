@@ -1571,7 +1571,12 @@ SETS.forEach((s, si) => {
     else if (p.k === 'mc'){ p.keys = ['m' + p.i]; }
     else if (p.k === 'claim'){ p.keys = ['cl' + p.i]; }
     else if (p.k === 'calc'){
-      p.keys = ['g' + p.i, 'a' + p.i]; p.qsegs = segsOf(p.q, s);
+      // Hsi: each set's first calculation keeps its givens step; the rest are one step (givens, formula and answer together)
+      const firstCalc = s.parts.find(q => q.k === 'calc') === p;
+      if (p.merge == null) p.merge = !firstCalc;
+      // when every given is a story number (not a reference value), the givens are listed for the student (option 2)
+      if (p.autoG == null) p.autoG = firstCalc && Object.keys(p.giv).every(w => w !== 'dT' && Object.values(s.chips).some(c => c.g && !c.g.ref && c.g.v === w && Math.abs(c.g.x - p.giv[w]) < 1e-9 * Math.max(1, Math.abs(p.giv[w]))));
+      p.keys = p.merge ? ['a' + p.i] : ['g' + p.i, 'a' + p.i]; p.qsegs = segsOf(p.q, s);
       p.alias = effAlias(p.alias, p.f);
       p.vals = Object.assign({}, p.giv);
       p.vals[p.unk] = p.ans;
@@ -1584,7 +1589,7 @@ SETS.forEach((s, si) => {
       p.routes = [mkRoute({ giv:p.giv, f:p.f, alias:p.alias, unk:p.unk, ans:p.ans }), ...alts.map(mkRoute)];
     }
     s.keys.push(...p.keys);
-    p.keys.forEach((k, j) => { s.qn[k] = p.k === 'calc' ? q + 'abc'[j] : String(q); });
+    p.keys.forEach((k, j) => { s.qn[k] = p.merge ? String(q) : p.k === 'calc' ? q + 'abc'[j] : String(q); });
   });
   s.calcs = s.parts.filter(p => p.k === 'calc');
 });
@@ -1694,15 +1699,26 @@ function carryAll(s, P, p){
   });
   return out.map(e => { const o = Object.assign({}, e, { id:'e' + (++P.seq), carry:true }); delete o.fb; return o; });
 }
+// Option 2: when every given a calculation needs is a number in the story, the givens are listed for the student
+// (each one shows where it came from), so only the unknown is left to mark
+function autoGivens(s, P, p){
+  const C = P.c[p.i], chips = Object.values(s.chips);
+  Object.keys(p.giv).forEach(w => {
+    if (w === 'dT' || (C.giv || []).some(e => e.v === w)) return;
+    const c = chips.find(c => c.g && !c.g.ref && (famOK(c.g.v, w) || (p.alias[w] || []).includes(c.g.v)) && sameVal(c.g.x, p.giv[w]));
+    if (c) C.giv.push({ id:'e' + (++P.seq), v:w, raw:c.written ? c.written.str : sciT(p.giv[w]), chip:c.id });
+  });
+}
 function seedCarry(){
   SETS.forEach((s, si) => { const P = ST.P[si];
     s.calcs.forEach(p => {
       const C = P.c[p.i];
-      if (C.seeded || keyState(s, P, 'g' + p.i) !== 'open') return;
+      if (C.seeded || keyState(s, P, (p.merge ? 'a' : 'g') + p.i) !== 'open') return;
       C.seeded = true;
       const dup = e => C.giv.some(x => x.v === e.v && sameVal(parseNum(x.raw), parseNum(e.raw)));
       const out = carryAll(s, P, p).filter(e => !dup(e));
       if (out.length){ C.giv = [...out, ...C.giv]; C.gmarks = null; }
+      if (p.autoG) autoGivens(s, P, p);
       save();
     });
   });
@@ -1997,7 +2013,7 @@ const reSyms = (p, f) => F[f].re[SL(p)].replace(/\{(\w+)\}/g, (m, v) => S(v)) + 
 const viaTail = (p, nums) => !p.via ? '' : `. Then ${S('Tf')} = ${S('Ti')} ${p.ans >= p.giv.Ti ? '+' : '−'} ${S('dT')}${nums ? ` = ${withU('Ti', p.giv.Ti)} ${p.ans >= p.giv.Ti ? '+' : '−'} Δ<i>T</i>` : ''}`;
 function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(SL(p))} by itself: ${reSyms(p, f)}.`, `Now use your numbers: ${reNums(p, f)}. Use the EE (or ×10<sup>x</sup>) key for powers of ten.`]; }
 // one step: pick the formula, put the givens in its boxes, and calculate the unknown (Hsi: one step instead of two)
-BODY.a = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
+const answerBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q, C)}
   <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
@@ -2006,9 +2022,25 @@ BODY.a = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
   <p class="muted small">Three significant figures is plenty. For powers of ten, you can type 1.23e-4 or 1.23 × 10^-4.</p></div>` : ''}
   ${hintBox([...subHints(q), ...ansHints(q)], C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
+// Option 1: the givens, the formula and the answer are one step with one check (set 1's later calculations)
+const mergedBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
+  return `<div class="gwork live"><p class="chip-tip">Tap the words that give you numbers.</p><div class="story">${storyHTML(s, P, 'giv', p.i)}</div>${tableHTML(s.table)}
+  <p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'giv')}</p>
+  <div class="mini2"><div><h4 class="gh">Givens</h4><ul class="blist">${givRows(s, P, p, C.gmarks)}</ul>
+  <button type="button" class="addhid" data-act="refadd" data-ci="${p.i}">+ A value from the reference table</button></div>
+  <div><h4 class="uh">Unknown</h4><ul class="blist">${C.unk ? `<li data-mark="${C.gmarks ? C.gmarks._u || '' : ''}"><span class="gtx"><span class="eq">${S(C.unk)} = ?</span><span class="src">${VN[C.unk].name}</span></span></li>` : '<li class="empty">Tap the question words to mark it.</li>'}</ul></div></div></div>
+  ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${fbHTML(C.gmsg)}
+  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
+  ${sheetHTML(p, P, k)}
+  ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
+  ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
+  <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
+  <p class="muted small">Three significant figures is plenty. For powers of ten, you can type 1.23e-4 or 1.23 × 10^-4.</p></div>` : ''}
+  ${hintBox([...givHints(p), ...subHints(q), ...ansHints(q)], C.ahint)}${fbHTML(C.amsg)}${actions(k, t, 'Check my work')}`; };
+BODY.a = (s, P, p, k, t) => p.merge ? mergedBody(s, P, p, k, t) : answerBody(s, P, p, k, t);
 const ansOf = (p, P) => routeFor(p, P.c[p.i]).ans;
 SUM.a = (s, P, p) => `${subLine(p, P)} → ${S(p.unk)} = <b>${withU(p.unk, ansOf(p, P))}</b>${p.after ? ' ' + p.after : ''}`;
-DONE.a = (s, P, p) => `<div class="tpl">${subLine(p, P)}</div><p class="eqline">${S(p.unk)} = ${withU(p.unk, ansOf(p, P))}</p>`;
+DONE.a = (s, P, p) => `${p.merge ? `<ul class="blist row">${givRows(s, P, p, null).replace(/<button[^>]*data-rm[^>]*>✕<\/button>/g, '')}</ul>` : ''}<div class="tpl">${subLine(p, P)}</div><p class="eqline">${S(p.unk)} = ${withU(p.unk, ansOf(p, P))}</p>`;
 
 /* ---------- popover: what do these words tell you? ---------- */
 let POP = null;
@@ -2079,6 +2111,8 @@ function popAdd(){
       C.giv.push({ id:'e' + (++P.seq), v:POP.pick, raw, chip:POP.chip });
     }
     C.gmarks = null; C.gmsg = null; C.gx = null;
+    const auto = POP.ask && s.parts.find(q => q.k === 'calc' && q.i === POP.ci && q.autoG);
+    if (auto){ save(); closePop(); return checkGiv(auto); }   // the givens were already listed, so marking the unknown finishes the step
   } else if (POP.mode === 'ref'){
     const R = REFV[POP.pick], C = P.c[POP.ci];
     if (!R) return;
@@ -2257,7 +2291,7 @@ function showGiv(p){
     out.push({ id:'e' + (++P.seq), v:c && !famOK(c.g.v, w) ? c.g.v : w, raw:c && c.written && w !== 'eff' ? c.written.str : sciT(p.giv[w]), chip:c ? c.id : null, ref:c && c.g.ref ? c.g.ref : undefined });
   });
   C.giv = out; C.rt = 0;
-  C.unk = p.unk; C.gmarks = null; C.gmsg = null; C.gx = null; stt(P, 'g' + p.i).done = 'shown';
+  C.unk = p.unk; C.gmarks = null; C.gmsg = null; C.gx = null; if (!p.merge) stt(P, 'g' + p.i).done = 'shown';
   save(); render();
 }
 // how a substitution box compares with a route's value (temperature changes can be typed as negative numbers)
@@ -2346,6 +2380,19 @@ function slipMsg(q, x){
   if (f === 'peg' && u === 'PE' && n(o.m*o.h)) return 'Don’t forget <i>g</i>: Δ<i>PE</i><sub>g</sub> = <i>m</i> × <i>g</i> × Δ<i>h</i>.';
   return null;
 }
+function checkMerged(p){
+  const [s, P] = cur(), t = stt(P, 'a' + p.i), C = P.c[p.i];
+  if (!C.giv.length && !C.unk){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens, and tap the question to mark the unknown.'] }; return render(); }
+  let best = null;
+  p.routes.forEach(q => { const r = evalGiv(q, s, C); r.q = q; if (!best || r.items.length < best.items.length) best = r; });
+  const { marks, items, extras } = best;
+  C.rt = Math.max(0, p.routes.indexOf(best.q));
+  C.gmarks = marks;
+  C.gx = !items.length && extras.length ? `${extras.map(e => `${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}`).join(', ')} ${extras.length === 1 ? 'is' : 'are'} right too. This question doesn’t need ${extras.length === 1 ? 'it' : 'them'}, but listing ${extras.length === 1 ? 'it' : 'them'} costs nothing.` : null;
+  if (items.length){ finish(t, false); C.gmsg = { tone:'bad', head:'Not yet.', items:items.slice(0, 3) }; C.amsg = null; save(); return render(); }
+  C.gmsg = null; save();
+  checkAns(p);
+}
 function checkAns(p){
   const [s, P] = cur(), k = 'a' + p.i, t = stt(P, k), C = P.c[p.i], x = parseNum(C.ans);
   if (!C.f){ C.amsg = { tone:'info', items:['Pick a formula from the reference table first.'] }; return render(); }
@@ -2379,15 +2426,15 @@ function act(name, k, el){
   const [s, P] = cur(), p = k ? partOf(s, k) : null, ty = k ? kType(k) : '';
   if (name === 'check'){
     if (ty === 'fl') checkFlow(); else if (ty === 'br') checkBar(); else if (ty === 'ck') checkCk(p); else if (ty === 'dg') checkDg(); else if (ty === 'm') checkMc(p); else if (ty === 'cl') checkClaim(p);
-    else if (ty === 'g') checkGiv(p); else if (ty === 'a') checkAns(p);
+    else if (ty === 'g') checkGiv(p); else if (ty === 'a') (p.merge ? checkMerged(p) : checkAns(p));
     const t = P.st[k]; if (t && t.done) setTimeout(() => { const nk = activeKey(s, P); const el2 = nk && document.querySelector(`.step[data-k="${nk}"]`); if (el2) el2.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 30);
   } else if (name === 'hint'){
     const t = stt(P, k); t.hints++;
     if (ty === 'fl') P.flhint = Math.min(2, P.flhint + 1); else if (ty === 'br') P.brhint = Math.min(2, P.brhint + 1); else if (ty === 'dg') P.dghint = Math.min(2, P.dghint + 1);
-    else { const C = P.c[p.i]; if (ty === 'g') C.ghint = Math.min(2, C.ghint + 1); else if (ty === 's') C.shint = Math.min(2, C.shint + 1); else if (ty === 'a') C.ahint = Math.min(4, C.ahint + 1); }
+    else { const C = P.c[p.i]; if (ty === 'g') C.ghint = Math.min(2, C.ghint + 1); else if (ty === 's') C.shint = Math.min(2, C.shint + 1); else if (ty === 'a') C.ahint = Math.min(p.merge ? 6 : 4, C.ahint + 1); }
     save(); render();
   } else if (name === 'show'){
-    if (ty === 'fl') showFlow(); else if (ty === 'br') showBar(); else if (ty === 'dg') showDg(); else if (ty === 'g') showGiv(p); else if (ty === 'a') showAns(p);
+    if (ty === 'fl') showFlow(); else if (ty === 'br') showBar(); else if (ty === 'dg') showDg(); else if (ty === 'g') showGiv(p); else if (ty === 'a'){ if (p.merge) showGiv(p); showAns(p); }
   } else if (name === 'brclear'){ P.br = {}; P.brmarks = null; P.brmsg = null; save(); render(); }
   else if (name === 'dgclear'){ P.dg = {}; P.dgi = 0; P.dgmarks = null; P.dgmsg = null; save(); render(); }
   else if (name === 'refadd'){ openPop('ref', el, { ci:+el.dataset.ci }); }
@@ -2405,7 +2452,7 @@ document.addEventListener('click', e => {
   }
   const chip = t.closest('.live [data-chip]');
   if (chip){ const [s, P] = cur(), ak = activeKey(s, P);
-    if (ak && ak[0] === 'g') openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci });
+    if (ak && (ak[0] === 'g' || (ak[0] === 'a' && (partOf(s, ak) || {}).merge))) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci });
     return; }
   if (POP && !t.closest('#pop')) closePop();
   const bh = t.closest('.bg.live [data-bar]');
@@ -2476,7 +2523,7 @@ function partLines(s, P, p){
     L.push(`${p.qn}. ${p.fmt === 'tf' ? 'True or false' : `Claim (${plain(p.who)})`}: "${plain(p.claim)}"  [${stepRes(t)}, ${stepPts(t)}]`);
     L.push(`   You checked: ${pickTxt(p, C.s)}. Justification: ${C.j == null ? '-' : plain(p.just[C.j])}`);
     if (t && t.done) L.push(`   Answer: ${verdictTxt(p)}. ${plain(p.why)}`); }
-  else if (p.k === 'calc'){ const C = P.c[p.i], tg = P.st['g' + p.i], ta = P.st['a' + p.i];
+  else if (p.k === 'calc'){ const C = P.c[p.i], ta = P.st['a' + p.i], tg = p.merge ? ta : P.st['g' + p.i];
     L.push(`${p.qn}. ${plain(qClean(p.q))}`);
     L.push(`   ${p.qn}a. Givens: ${C.giv.length ? C.giv.map(e => `${ST_(e.v)} = ${isFinite(parseNum(e.raw)) ? sciT(parseNum(e.raw)) : e.raw}${uSp(e.v)}`).join(', ') : '-'}; unknown: ${C.unk ? ST_(C.unk) : '-'}  [${stepRes(tg)}, ${stepPts(tg)}]`);
     L.push(`   ${p.qn}b. Substitution: ${ta && ta.done ? subLineTxt(p, P) : C.f ? fTxt(C.f) + ' (not checked)' : '-'}`);
@@ -2897,7 +2944,8 @@ function wipe(P, k, s){
     if (ty === 'g'){ C.giv = []; C.seeded = false; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
     else if (ty === 's'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; }
     else if (ty === 'a'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; C.ans = ''; C.amsg = null; C.ahint = 0; }
-    if (ty === 'g') C.rt = 0; }
+    if (ty === 'a' && p.merge){ C.giv = []; C.seeded = false; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }   // merged step: its givens start over too
+    if (ty === 'g' || (ty === 'a' && p.merge)) C.rt = 0; }
 }
 HSI_REDO.wire({
   bags:[], noun:'step', points:totalPts, max:() => MAX,
