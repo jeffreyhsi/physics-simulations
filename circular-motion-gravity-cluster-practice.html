@@ -1734,7 +1734,12 @@ SETS.forEach((s, si) => {
     else if (p.k === 'mc'){ p.keys = ['m' + p.i]; }
     else if (p.k === 'claim'){ p.keys = ['cl' + p.i]; }
     else if (p.k === 'calc'){
-      p.keys = p.merge ? ['a' + p.i] : ['g' + p.i, 'a' + p.i]; p.qsegs = segsOf(p.q, s);   // merge: one step (givens and formula together)
+      // Hsi: each set's first calculation keeps its givens step; the rest are one step (givens, formula and answer together)
+      const firstCalc = s.parts.find(q => q.k === 'calc') === p;
+      if (p.merge == null) p.merge = !firstCalc;
+      // when every given is a story number (not a reference value), the givens are listed for the student (option 2)
+      if (p.autoG == null) p.autoG = firstCalc && Object.keys(p.giv).every(w => w !== 'dT' && Object.values(s.chips).some(c => c.g && !c.g.ref && c.g.v === w && Math.abs(c.g.x - p.giv[w]) < 1e-9 * Math.max(1, Math.abs(p.giv[w]))));
+      p.keys = p.merge ? ['a' + p.i] : ['g' + p.i, 'a' + p.i]; p.qsegs = segsOf(p.q, s);
       p.alias = effAlias(p.alias, p.f);
       p.vals = Object.assign({}, p.giv);
       p.vals[p.unk] = p.ans;
