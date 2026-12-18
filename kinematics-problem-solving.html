@@ -574,7 +574,7 @@ const PROBS = [
         nope:'Think about how fast gravity speeds things up near Earth. Gravity never turns off, even on the way up.',
         signMsg:'You have the size right. Gravity pulls down, and up is +, so the sign is negative.' } ] },
 
-  { title:'Water bottle off a cliff', pic:'cliff', kind:'v', dir:'down', ff:true, alt:'A climber at the edge of a cliff holds a water bottle over the edge.',
+  { title:'Water bottle off a cliff', thinkRepeat:true, pic:'cliff', kind:'v', dir:'down', ff:true, alt:'A climber at the edge of a cliff holds a water bottle over the edge.',
     dirQ:'Which way is positive for the bottle?', dirWhy:'A dropped bottle starts at rest, but the first way it moves is down. So down is +.',
     text:'[A climber] [drops|vi,a] [a water bottle] [from the edge of a cliff]. [It hits the ground below|!impact] [2.5 s later|t].',
     qs:['[How tall is the cliff|?d]?', '[How fast is the bottle moving|?vf] [just before it hits the ground|!impact]?'],
@@ -607,11 +607,13 @@ const PROBS = [
     think:[
       { q:'The stone is <b>thrown</b> down at 5.0 m/s. What is <i>v</i><sub>i</sub>?', opts:['0 m/s, because it starts in the hand', '5.0 m/s', '10 m/s'], right:1,
         why:'Thrown means it leaves the hand already moving: <i>v</i><sub>i</sub> = 5.0 m/s. Only a <b>dropped</b> object starts at 0.', nope:'The motion starts when the stone leaves the hand. How fast is it going then?' },
+      { q:'What is pulling on the stone after it leaves the hand?', opts:['Gravity', 'The student’s throw', 'The air', 'Nothing. It’s already moving.'], right:0,
+        why:'Once the stone leaves the hand, gravity is the only big pull on it.', nope:'The throw gave the stone its starting speed, but it’s over once the stone leaves the hand. What pulls every falling object toward the Earth?' },
       { type:'num', q:'Gravity gives every falling object the same acceleration. Type the stone’s acceleration. Down is + here.', ans:10, unit:'m/s²',
         why:'Gravity gives <i>a</i> = 10 m/s² downward. Down is +, so <i>a</i> = +10 m/s².',
         nope:'Think about how fast gravity speeds things up near Earth. Every second a falling object gains the same amount of speed.',
         signMsg:'You have the size right. Gravity pulls down, and down is +, so the sign is positive.' } ] },
-  { title:'Toss and catch', pic:'toss', kind:'v', dir:'up', ff:true, alt:'A student tosses a ball straight up from her hand.',
+  { title:'Toss and catch', thinkRepeat:true, pic:'toss', kind:'v', dir:'up', ff:true, alt:'A student tosses a ball straight up from her hand.',
     dirQ:'Which way is positive for the ball?', dirWhy:'The ball first moves up, so up is +. Gravity pulls down, the opposite way, so <i>a</i> will be negative.',
     text:'[A student] [tosses a ball straight up|a,vf]. [She catches it] [at the same height|!same] [3.0 s after she throws it|t].',
     qs:['[How fast did she throw the ball|?vi]?', '[How high above her hand does the ball rise|?d]?'],
@@ -959,7 +961,7 @@ function renderSteps(){
 
   /* 2 · givens */
   const tg = stt(P, 'giv');
-  const think = p.think ? `<div class="think"><h4>Think first</h4>${p.think.map((q, j) => {
+  const think = p.thinkRepeat && !P.thinkOpen ? `<div class="think"><button type="button" class="btn quiet" data-act="thinkShow">Show me the thinking</button></div>` : p.think ? `<div class="think"><h4>Think first</h4>${p.think.map((q, j) => {
       const a = P.think[j];
       if (q.type === 'num'){
         const ok = a && a.ok, val = a && a.val != null ? a.val : '';
@@ -1570,6 +1572,7 @@ $('steps').addEventListener('click', e => {
   if (act === 'dirCheck') checkDir();
   else if (act === 'givCheck') checkGivens();
   else if (act === 'givHint'){ P.ghint = Math.min(2, P.ghint + 1); stt(P, 'giv').hints++; save(); renderSteps(); }
+  else if (act === 'thinkShow'){ P.thinkOpen = true; save(); renderSteps(); }
   else if (act === 'givShow') showGivens();
   else if (act === 'unkCheck') checkUnknowns();
   else if (act === 'unkHint'){ P.uhint = 1; stt(P, 'unk').hints++; save(); renderSteps(); }
