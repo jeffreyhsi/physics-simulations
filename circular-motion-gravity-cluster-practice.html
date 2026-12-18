@@ -981,13 +981,13 @@ const SETS = [
       no:{ a:'Nothing pushes the kart outward or along the curve here. The only sideways push comes from the track, and that is friction.', t:'No rope or cable pulls the kart.', d:'A kart has no wings, so there is no lift force.' },
       why:'Gravity and the normal force cancel. Friction from the track is left over, so it is the net force on the kart.',
       cenWhy:'Friction points to the left, toward the center of the curve: +. Gravity and the normal force point straight down and straight up, neither toward nor away from the center, so they get no mark.' },
-    { k:'diag', asks:[
-      { q:'Tap the arrow that represents the friction force of the track on the tires.', ok:['B'],
-        no:{ A:'Arrow A points down. That is the kart’s weight, the pull of gravity.', C:'Arrow C points up. That is the normal force, the track pushing up on the tires.', D:'Nothing pushes the kart away from the center. Friction on the tires points toward the center of the curve.' },
-        hint:'To turn the kart, the track has to push the tires sideways, toward the center of the curve.' },
-      { q:'Tap the arrow that represents the normal force on the kart.', ok:['C'],
-        no:{ A:'Arrow A points down. That is the kart’s weight.', B:'Arrow B points toward the center of the curve. That is the friction force.', D:'Arrow D points away from the center. No force on the kart points that way.' },
-        hint:'A normal force is the push of a surface. It points straight out of the surface.' } ] },
+    { k:'diag', fig:'kartTop', title:'Diagram 2: The kart seen from above, at point R', asks:[
+      { q:'Tap the path that shows the direction of the kart’s velocity at R, the instant it passes R.', ok:['p1'],
+        no:{ p2:'Nothing pushes the kart outward. Velocity points along the path the kart is moving on, not along the radius.', p3:'That is the direction of the acceleration, toward the center. Velocity is tangent to the circle, not along the radius.', p4:'A curved path is not the velocity at one instant. At R the velocity points along a straight line that just touches the circle.' },
+        hint:'Velocity is tangent to the circle at R: a straight line that just touches the circle there.' },
+      { q:'Suppose the kart drives onto a patch of ice at R, and the friction disappears. Tap the path the kart follows right after that.', ok:['p1'],
+        no:{ p2:'Nothing pushes the kart outward. It keeps moving the way it was already moving.', p3:'Nothing pulls the kart toward the center once the friction is gone.', p4:'The curve needed friction to keep turning. Without it, nothing turns the kart, so it keeps going straight.' },
+        hint:'With no friction, nothing changes the kart’s motion. It keeps moving in a straight line along the way it was going.' } ] },
     { k:'calc', q:'Determine [the magnitude of the kart’s centripetal acceleration|ask=ac].',
       giv:{ v:8, r:16 }, unk:'ac', f:['acv'], ans:4,
       skip:[['m', 200, 'The mass isn’t needed for the acceleration. Use the speed and the radius.']] },
@@ -1447,6 +1447,19 @@ const FIGS = {
     b += txt(12, 22, 'Top view', 'tls') + txt(408, 22, 'clockwise', 'tls', 'end');
     const sp = [spL('p1', paths.p1, 'Path 1 (straight to the left, along the circle’s edge at R)', rx - 150, ry - 14), spL('p2', paths.p2, 'Path 2 (straight out from the center)', rx + 16, ry + 60),
       spL('p3', paths.p3, 'Path 3 (curving)', rx - 120, ry - 64), spL('p4', paths.p4, 'Path 4 (straight to the right)', rx + 150, ry - 14)];
+    return { vb:[420, 330], base:b, spots:sp };
+  },
+  /* 2b. the go-kart from above on a curve, counterclockwise; the kart is at R; path choices for its velocity and its path on ice */
+  kartTop(){
+    const cx = 190, cy = 150, Rr = 110, rx = 267.8, ry = 72.2;
+    let b = sky(420, 330);
+    b += `<circle class="path2" cx="${cx}" cy="${cy}" r="${Rr}"/><circle class="ring2" cx="${cx}" cy="${cy}" r="24"/>` + txt(cx, cy + 4, 'center', 'tls', 'middle');
+    const paths = { p1:`M${rx} ${ry} L214.8 19.2`, p2:`M${rx} ${ry} L320.8 19.2`, p3:`M${rx} ${ry} L214.8 125.2`, p4:`M${rx} ${ry} A110 110 0 0 0 112.2 72.2` };
+    Object.values(paths).forEach(d => { b += `<path class="dpath" d="${d}"/>`; });
+    b += `<circle class="ball" cx="${rx}" cy="${ry}" r="9"/>` + txt(rx + 12, ry + 16, 'R', 'tlh');
+    b += let_(200, 12, '1') + let_(330, 12, '2') + let_(222, 142, '3') + let_(90, 66, '4');
+    b += txt(12, 22, 'Top view', 'tls') + txt(408, 22, 'counterclockwise', 'tls', 'end');
+    const sp = [spL('p1', paths.p1, 'Path 1 (straight, tangent to the circle at R)', 226, 40), spL('p2', paths.p2, 'Path 2 (straight out from the center)', 300, 40), spL('p3', paths.p3, 'Path 3 (straight toward the center)', 226, 118), spL('p4', paths.p4, 'Path 4 (curving around the circle)', 110, 110)];
     return { vb:[420, 330], base:b, spots:sp };
   },
   /* 7. Graph 1: weight versus mass on three worlds */
