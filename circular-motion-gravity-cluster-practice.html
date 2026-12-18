@@ -1716,7 +1716,7 @@ SETS.forEach((s, si) => {
   if (s.table) s.tsegs = s.table.rows.map(r => r.map(c => segsOf(c, s)));
   s.keys = []; s.qn = {};
   const fcIdx = s.parts.findIndex(p => p.k === 'calc');
-  if (fcIdx >= 0) s.parts.splice(fcIdx, 0, { k:'uk' });   // one unknowns step per story, before its first calculation
+  if (fcIdx >= 0) s.parts[fcIdx].ukAll = true;   // the first givens step also marks the unknowns of every question in the story
   let q = 0, nmc = 0;
   s.parts.forEach(p => {   // move the right answer of each multiple-choice question to its spot; the other choices keep their order
     if (p.k !== 'mc') return;
@@ -1727,7 +1727,6 @@ SETS.forEach((s, si) => {
   });
   let oi = 0;
   s.parts.forEach(p => {
-    if (p.k === 'uk'){ p.i = 'u'; p.qn = q + 1; p.keys = ['uk']; s.keys.push('uk'); s.qn.uk = String(q + 1); return; }
     q++; p.i = p.sid != null ? p.sid : oi++; p.qn = q;
     if (p.k === 'flow'){ p.keys = ['fl']; }
     else if (p.k === 'fbd'){ p.keys = ['fd', 'fc']; }
@@ -2142,16 +2141,16 @@ function givHints(p){
     `The givens are ${givTxt(p)}. The unknown is ${S(p.unk)}, the ${VN[p.unk].name}.`];
 }
 BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
-  return `<p class="instr">Tap numbers in the story to list the givens. The unknown was marked in the unknowns step. Some words point to a value on the reference table.</p>
+  return `${p.ukAll ? '<p class="instr">Tap numbers in the story to list the givens. Then tap the words that ask for each question’s unknown. The unknowns of every question are marked here, before any formula.</p>' : '<p class="instr">Tap numbers in the story to list the givens. The unknown was marked in the first step. Some words point to a value on the reference table.</p>'}
   <div class="gwork live"><p class="chip-tip">Tap the words that give you numbers.</p><div class="story">${storyHTML(s, P, 'giv', p.i)}</div>
   ${tableHTML(s, P, 'giv', p.i)}
-  <p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'giv')}</p>
+  ${p.ukAll ? s.calcs.map(c => `<p class="qtext"><b>${c.qn}.</b> ${qSegsHTML(c, P, 'giv')}</p>`).join('') : `<p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'giv')}</p>`}
   <div class="mini2"><div><h4 class="gh">Givens</h4><ul class="blist">${givRows(s, P, p, C.gmarks)}</ul>
   <button type="button" class="addhid" data-act="refadd" data-ci="${p.i}">+ A value from the reference table</button></div>
-  <div><h4 class="uh">Unknown</h4><ul class="blist">${C.unk ? `<li data-mark="${C.gmarks ? C.gmarks._u || '' : ''}"><span class="gtx"><span class="eq">${S(C.unk)} = ?</span><span class="src">${VN[C.unk].name}</span></span></li>` : '<li class="empty">Tap the question words to mark it.</li>'}</ul></div></div></div>
-  ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${hintBox(givHints(p), C.ghint)}${fbHTML(C.gmsg)}${actions(k, t, 'Check my givens')}`; };
-SUM.g = (s, P, p) => `Givens: ${givTxt(p)}. Unknown: ${S(p.unk)}.`;
-DONE.g = (s, P, p) => `<p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'static')}</p><ul class="blist row">${givRows(s, P, p, null).replace(/<button[^>]*data-rm[^>]*>✕<\/button>/g, '')}</ul>`;
+  ${p.ukAll ? `<div><h4 class="uh">Unknowns</h4><ul class="blist">${ukRows(s, P)}</ul></div>` : `<div><h4 class="uh">Unknown</h4><ul class="blist">${C.unk ? `<li data-mark="${C.gmarks ? C.gmarks._u || '' : ''}"><span class="gtx"><span class="eq">${S(C.unk)} = ?</span><span class="src">${VN[C.unk].name}</span></span></li>` : '<li class="empty">Tap the question words to mark it.</li>'}</ul></div>`}</div></div>
+  ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${hintBox(p.ukAll ? ukHints(s).concat(givHints(p)) : givHints(p), C.ghint)}${fbHTML(C.gmsg)}${actions(k, t, 'Check my givens')}`; };
+SUM.g = (s, P, p) => `Givens: ${givTxt(p)}. ${p.ukAll ? SUM.uk(s, P) : `Unknown: ${S(p.unk)}.`}`;
+DONE.g = (s, P, p) => `<p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'static')}</p><ul class="blist row">${givRows(s, P, p, null).replace(/<button[^>]*data-rm[^>]*>✕<\/button>/g, '')}</ul>${p.ukAll ? `<ul class="blist row">${ukRows(s, P, 'static')}</ul>` : ''}`;
 /* ---- the unknowns of the whole story, marked together before any formula (one step per story) ---- */
 const ukRows = (s, P, mode) => s.calcs.map(c => { const C = P.c[c.i], mk = (P.ukmarks || {})[c.i] || '';
   return `<li data-mark="${mk}"><span class="gtx"><span class="eq"><b>${c.qn}.</b> ${C.unk ? `${S(C.unk)} = ?` : 'not marked yet'}</span><span class="src">${C.unk ? VN[C.unk].name : (mode === 'static' ? '' : 'Tap the words that ask for it')}</span></span></li>`; }).join('');
@@ -2411,12 +2410,20 @@ const famClash = (a, b) => !!FAM[a] && FAM[a] === FAM[b] && !famOK(a, b);
 // does a given entry (variable v, value x) supply the needed variable w?
 const supplies = (p, e, w, x) => (famOK(e.v, w) || (p.alias[w] || []).includes(e.v)) && sameVal(x, p.giv[w]);
 const sameT = (x, y) => isFinite(x) && Math.abs(x - y) < 0.05 + Math.abs(y)*0.002;
+function ukCheck(s, P){ const marks = {}, items = [];
+  s.calcs.forEach(c => { const C = P.c[c.i], ok = !!C.unk && (famOK(C.unk, c.unk) || (c.alias[c.unk] || []).includes(C.unk));
+    marks[c.i] = ok ? 'ok' : 'bad';
+    if (!C.unk) items.push(`Question ${c.qn}: tap the words that ask for the unknown.`);
+    else if (!ok) items.push(`Question ${c.qn}: that isn’t what the question asks you to find. Look at the last words of the question.`); });
+  return { marks, items };
+}
 function checkGiv(p){
   const [s, P] = cur(), k = 'g' + p.i, t = stt(P, k), C = P.c[p.i];
-  if (!C.giv.length && !C.unk){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens.'] }; return render(); }
+  if (!C.giv.length && !(p.ukAll ? s.calcs.some(c => P.c[c.i].unk) : C.unk)){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens.'] }; return render(); }
   let best = null;
   p.routes.forEach(q => { const r = evalGiv(q, s, C); r.q = q; if (!best || r.items.length < best.items.length) best = r; });
-  const { marks, items, extras } = best;
+  const { marks, extras } = best, items = best.items.slice(), uk = p.ukAll ? ukCheck(s, P) : null;
+  if (uk){ items.push(...uk.items); P.ukmarks = uk.marks; P.ukmsg = null; }
   C.rt = Math.max(0, p.routes.indexOf(best.q));
   C.gmarks = marks;
   C.gx = !items.length && extras.length ? `${extras.map(e => `${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}`).join(', ')} ${extras.length === 1 ? 'is' : 'are'} right too. This question doesn’t need ${extras.length === 1 ? 'it' : 'them'}, but listing ${extras.length === 1 ? 'it' : 'them'} costs nothing.` : null;
@@ -2481,7 +2488,8 @@ function evalGiv(p, s, C){
     else if (w === 'G') items.push('Something is missing: <i>G</i>, the universal gravitational constant. It is on the reference table: use “+ A value from the reference table.”');
     else if (w === 'in' || w === 'out') items.push(`Something is missing: the energy ${w === 'in' ? 'put in (the input)' : 'that comes out as useful energy (the output)'}.`);
     else items.push(p.miss && p.miss[w] ? p.miss[w] : `Something is missing: the ${VN[w].name}. Look for a number that tells you ${S(w)}.`); });
-  if (!C.unk){ items.push('Tap the question words to mark the unknown.'); marks._u = ''; }
+  if (p.ukAll){ /* the unknowns of every question are checked in this step (ukCheck) */ }
+  else if (!C.unk){ items.push('Tap the question words to mark the unknown.'); marks._u = ''; }
   else if (!famOK(C.unk, p.unk) && !((p.alias[p.unk] || []).includes(C.unk))){ items.push(`The question asks for the ${VN[p.unk].name}, so the unknown is ${S(p.unk)}, not ${S(C.unk)}.`); marks._u = 'bad'; }
   else marks._u = 'ok';
   return { marks, items, extras };
@@ -2501,7 +2509,7 @@ function showGiv(p){
     out.push({ id:'e' + (++P.seq), v:c && !famOK(c.g.v, w) ? c.g.v : w, raw:c && c.written && w !== 'eff' ? c.written.str : sciT(p.giv[w]), chip:c ? c.id : null, ref:c && c.g.ref ? c.g.ref : undefined });
   });
   C.giv = out; C.rt = 0;
-  C.unk = p.unk; C.gmarks = null; C.gmsg = null; C.gx = null; if (!p.merge) stt(P, 'g' + p.i).done = 'shown';
+  (p.ukAll ? s.calcs : [p]).forEach(c => { P.c[c.i].unk = c.unk; }); P.ukmarks = null; P.ukmsg = null; C.gmarks = null; C.gmsg = null; C.gx = null; if (!p.merge) stt(P, 'g' + p.i).done = 'shown';
   save(); render();
 }
 // how a substitution box compares with a route's value (temperature changes can be typed as negative numbers)
@@ -2662,8 +2670,9 @@ document.addEventListener('click', e => {
   }
   const chip = t.closest('.live [data-chip]');
   if (chip){ const [s, P] = cur(), ak = activeKey(s, P), cc = s.chips[chip.dataset.chip];
-    if (ak && ak[0] === 'u'){ if (cc && cc.ask) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci, uk:true }); return; }
-    if (chip.hasAttribute('data-ask')) return;   // this question's unknown was already picked in the unknowns step
+    const ap = ak ? partOf(s, ak) : null;
+    if (ap && ap.ukAll){ if (cc && cc.ask) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci, uk:true }); else if (+chip.dataset.ci === ap.i) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci }); return; }
+    if (chip.hasAttribute('data-ask')) return;   // this question's unknown was already picked in the first step
     if (ak && (ak[0] === 'g' || (ak[0] === 'a' && (partOf(s, ak) || {}).merge))) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci });
     return; }
   if (POP && !t.closest('#pop')) closePop();
@@ -3422,7 +3431,7 @@ PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:TITLE, key:KEY, getName
 function missedList(){ const out = []; SETS.forEach((s, i) => s.keys.forEach(k => { if (isMissed(ST.P[i].st[k])) out.push({ i, k }); })); return out; }
 function wipe(P, k, s){
   const ty = kType(k), p = partOf(s, k);
-  if (ty === 'uk'){ s.calcs.forEach(c => { P.c[c.i].unk = null; }); P.ukmarks = null; P.ukmsg = null; P.ukhint = 0; }
+  if (ty === 'uk' || (ty === 'g' && p && p.ukAll)){ s.calcs.forEach(c => { P.c[c.i].unk = null; }); P.ukmarks = null; P.ukmsg = null; P.ukhint = 0; }
   else if (ty === 'fl'){ P.fl = {}; P.flmarks = null; P.flmsg = null; P.flhint = 0; }
   else if (ty === 'br'){ P.br = {}; P.brmarks = null; P.brmsg = null; P.brhint = 0; }
   else if (ty === 'ck'){ P.ck = {}; }
