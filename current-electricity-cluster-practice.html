@@ -1316,7 +1316,7 @@ const SPOTNM = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const TITLE = 'Regents Current Electricity Cluster Practice';
-const KEY = 'hsi-current-electricity-cluster-practice-v1', NAMEKEY = KEY + ':name';
+const KEY = 'hsi-current-electricity-cluster-practice-v2', NAMEKEY = KEY + ':name';
 const SUPD = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', '-':'⁻', '−':'⁻' };
 // plain text from story html: <sup>−7</sup> becomes ⁻⁷, tags dropped
 const plain = s => String(s == null ? '' : s).replace(/<sup>([^<]*)<\/sup>/g, (m, t) => [...t].map(c => SUPD[c] || c).join('')).replace(/<sub>([^<]*)<\/sub>/g, '$1').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
@@ -1553,6 +1553,8 @@ SETS.forEach((s, si) => {
   s.num = si + 1; s.chips = {}; s.notes = s.notes || {};
   s.paras = s.story.map(p => segsOf(p, s));
   s.keys = []; s.qn = {};
+  const fcIdx = s.parts.findIndex(p => p.k === 'calc');
+  if (fcIdx >= 0) s.parts.splice(fcIdx, 0, { k:'uk' });   // one unknowns step per story, before its first calculation
   let q = 0, nmc = 0;
   s.parts.forEach(p => {   // move the right answer of each multiple-choice question to its spot; the other choices keep their order
     if (p.k !== 'mc') return;
@@ -1563,6 +1565,7 @@ SETS.forEach((s, si) => {
   });
   let oi = 0;
   s.parts.forEach(p => {
+    if (p.k === 'uk'){ p.i = 'u'; p.qn = q + 1; p.keys = ['uk']; s.keys.push('uk'); s.qn.uk = String(q + 1); return; }
     q++; p.i = p.sid != null ? p.sid : oi++; p.qn = q;
     if (p.k === 'flow'){ p.keys = ['fl']; }
     else if (p.k === 'bar'){ p.keys = ['br']; }
@@ -1777,10 +1780,10 @@ function refSheetHTML(){
 }
 
 /* step cards */
-const TITLES = { fl:'Identify the energy types', br:'Construct the energy bar graphs', ck:'Check the boxes', dg:'Use the diagram', m:'Regents multiple choice', g:'Givens and the unknown', s:'Substitute into a formula', a:'Substitute and calculate', cl:'Support or refute the claim' };
+const TITLES = { uk:'Mark the unknowns', fl:'Identify the energy types', br:'Construct the energy bar graphs', ck:'Check the boxes', dg:'Use the diagram', m:'Regents multiple choice', g:'Givens and the unknown', s:'Substitute into a formula', a:'Substitute and calculate', cl:'Support or refute the claim' };
 const CLT = { tf:'True or false?', who:'Who is right?' };
 const stepTitle = (p, ty) => ty === 'cl' && p.fmt ? CLT[p.fmt] : TITLES[ty];
-const kType = k => k.startsWith('cl') ? 'cl' : ['fl', 'br', 'ck', 'dg'].includes(k) ? k : k[0];
+const kType = k => k.startsWith('cl') ? 'cl' : ['fl', 'br', 'ck', 'dg', 'uk'].includes(k) ? k : k[0];
 const fbHTML = m => !m ? '' : `<div class="fb" data-tone="${m.tone}" role="status">${m.head ? `<p><b>${m.head}</b></p>` : ''}${m.items && m.items.length ? (m.items.length === 1 && !m.head ? `<p>${m.items[0]}</p>` : `<ul>${m.items.map(x => `<li>${x}</li>`).join('')}</ul>`) : ''}</div>`;
 const ptsTag = t => `<span class="pts">${t.done === 'correct' ? (t.half ? '+½ pt' : '+1 pt') : '0 pts'}</span>`;
 function stateTxt(t, state){
@@ -1962,7 +1965,7 @@ function givHints(p){
     `The givens are ${givTxt(p)}. The unknown is ${S(p.unk)}, the ${VN[p.unk].name}.`];
 }
 BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
-  return `<p class="instr">Tap numbers in the story to list the givens, and tap the question words to mark the unknown. Some words point to a value on the reference table.</p>
+  return `<p class="instr">Tap numbers in the story to list the givens. The unknown was marked in the unknowns step. Some words point to a value on the reference table.</p>
   <div class="gwork live"><p class="chip-tip">Tap the words that give you numbers.</p><div class="story">${storyHTML(s, P, 'giv', p.i)}</div>
   ${tableHTML(s.table)}
   <p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'giv')}</p>
@@ -1972,6 +1975,30 @@ BODY.g = (s, P, p, k, t) => { const C = P.c[p.i];
   ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${hintBox(givHints(p), C.ghint)}${fbHTML(C.gmsg)}${actions(k, t, 'Check my givens')}`; };
 SUM.g = (s, P, p) => `Givens: ${givTxt(p)}. Unknown: ${S(p.unk)}.`;
 DONE.g = (s, P, p) => `<p class="qtext"><b>${p.qn}.</b> ${qSegsHTML(p, P, 'static')}</p><ul class="blist row">${givRows(s, P, p, null).replace(/<button[^>]*data-rm[^>]*>✕<\/button>/g, '')}</ul>`;
+/* ---- the unknowns of the whole story, marked together before any formula (one step per story) ---- */
+const ukRows = (s, P, mode) => s.calcs.map(c => { const C = P.c[c.i], mk = (P.ukmarks || {})[c.i] || '';
+  return `<li data-mark="${mk}"><span class="gtx"><span class="eq"><b>${c.qn}.</b> ${C.unk ? `${S(C.unk)} = ?` : 'not marked yet'}</span><span class="src">${C.unk ? VN[C.unk].name : (mode === 'static' ? '' : 'Tap the words that ask for it')}</span></span></li>`; }).join('');
+const ukHints = s => ['Each question ends by asking for one quantity. Look for the words “find”, “calculate”, “what is” or “how much”.',
+  s.calcs.map(c => `Question ${c.qn} asks for the ${VN[c.unk].name}, the ${S(c.unk)}.`).join(' ')];
+BODY.uk = (s, P, p, k, t) => `<p class="instr">Each question ends by asking for one quantity. Tap the words that ask for it in every question, then check. Formulas come next.</p>
+  <div class="gwork live"><div class="story">${s.calcs.map(c => `<p class="qtext"><b>${c.qn}.</b> ${qSegsHTML(c, P, 'giv')}</p>`).join('')}</div>
+  <div><h4 class="uh">Unknowns</h4><ul class="blist">${ukRows(s, P)}</ul></div>
+  ${hintBox(ukHints(s), P.ukhint || 0)}${fbHTML(P.ukmsg)}${actions(k, t, 'Check the unknowns')}</div>`;
+DONE.uk = (s, P) => `<ul class="blist row">${ukRows(s, P, 'static')}</ul>`;
+SUM.uk = (s, P) => `Unknowns: ${s.calcs.map(c => `${c.qn} ${S(P.c[c.i].unk || c.unk)}`).join(', ')}.`;
+function checkUk(){
+  const [s, P] = cur(), t = stt(P, 'uk'), marks = {}, items = [];
+  s.calcs.forEach(c => { const C = P.c[c.i], ok = !!C.unk && (famOK(C.unk, c.unk) || (c.alias[c.unk] || []).includes(C.unk));
+    marks[c.i] = ok ? 'ok' : 'bad';
+    if (!C.unk) items.push(`Question ${c.qn}: tap the words that ask for the unknown.`);
+    else if (!ok) items.push(`Question ${c.qn}: that isn’t what the question asks you to find. Look at the last words of the question.`); });
+  P.ukmarks = marks;
+  finish(t, !items.length);
+  P.ukmsg = items.length ? { tone:'bad', head:'Not yet.', items:items.slice(0, 3) } : null;
+  if (!items.length) P.ukhint = 0;
+  save(); render();
+}
+function showUk(){ const [s, P] = cur(); s.calcs.forEach(c => { P.c[c.i].unk = c.unk; }); P.ukmarks = null; P.ukmsg = null; stt(P, 'uk').done = 'shown'; save(); render(); }
 
 /* ---- calculation: pick a formula and substitute ---- */
 function slotHTML(p, P, v, locked){
@@ -2104,7 +2131,7 @@ function popAdd(){
   } else if (POP.mode === 'giv'){
     const C = P.c[POP.ci];
     if (!POP.pick) return;
-    if (POP.ask){ C.unk = POP.pick; }
+    if (POP.ask){ C.unk = POP.pick; if (POP.uk){ C.gmarks = null; C.gmsg = null; C.gx = null; save(); closePop(); render(); return; } }
     else {
       const raw = $('popNum').value.trim(), x = parseNum(raw);
       if (!isFinite(x)){ $('popMsg').textContent = 'Type a number, like 3700, 3.7e3 or 3.7 × 10^3.'; return; }
@@ -2205,7 +2232,7 @@ const supplies = (p, e, w, x) => (famOK(e.v, w) || (p.alias[w] || []).includes(e
 const sameT = (x, y) => isFinite(x) && Math.abs(x - y) < 0.05 + Math.abs(y)*0.002;
 function checkGiv(p){
   const [s, P] = cur(), k = 'g' + p.i, t = stt(P, k), C = P.c[p.i];
-  if (!C.giv.length && !C.unk){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens, and tap the question to mark the unknown.'] }; return render(); }
+  if (!C.giv.length && !C.unk){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens.'] }; return render(); }
   let best = null;
   p.routes.forEach(q => { const r = evalGiv(q, s, C); r.q = q; if (!best || r.items.length < best.items.length) best = r; });
   const { marks, items, extras } = best;
@@ -2382,7 +2409,7 @@ function slipMsg(q, x){
 }
 function checkMerged(p){
   const [s, P] = cur(), t = stt(P, 'a' + p.i), C = P.c[p.i];
-  if (!C.giv.length && !C.unk){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens, and tap the question to mark the unknown.'] }; return render(); }
+  if (!C.giv.length && !C.unk){ C.gmsg = { tone:'info', items:['Tap numbers in the story to list your givens.'] }; return render(); }
   let best = null;
   p.routes.forEach(q => { const r = evalGiv(q, s, C); r.q = q; if (!best || r.items.length < best.items.length) best = r; });
   const { marks, items, extras } = best;
@@ -2425,16 +2452,17 @@ const closePopIf = () => { if (POP) closePop(); };
 function act(name, k, el){
   const [s, P] = cur(), p = k ? partOf(s, k) : null, ty = k ? kType(k) : '';
   if (name === 'check'){
-    if (ty === 'fl') checkFlow(); else if (ty === 'br') checkBar(); else if (ty === 'ck') checkCk(p); else if (ty === 'dg') checkDg(); else if (ty === 'm') checkMc(p); else if (ty === 'cl') checkClaim(p);
+    if (ty === 'uk') checkUk(); else if (ty === 'fl') checkFlow(); else if (ty === 'br') checkBar(); else if (ty === 'ck') checkCk(p); else if (ty === 'dg') checkDg(); else if (ty === 'm') checkMc(p); else if (ty === 'cl') checkClaim(p);
     else if (ty === 'g') checkGiv(p); else if (ty === 'a') (p.merge ? checkMerged(p) : checkAns(p));
     const t = P.st[k]; if (t && t.done) setTimeout(() => { const nk = activeKey(s, P); const el2 = nk && document.querySelector(`.step[data-k="${nk}"]`); if (el2) el2.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 30);
   } else if (name === 'hint'){
     const t = stt(P, k); t.hints++;
-    if (ty === 'fl') P.flhint = Math.min(2, P.flhint + 1); else if (ty === 'br') P.brhint = Math.min(2, P.brhint + 1); else if (ty === 'dg') P.dghint = Math.min(2, P.dghint + 1);
+    if (ty === 'uk') P.ukhint = Math.min(2, (P.ukhint || 0) + 1);
+    else if (ty === 'fl') P.flhint = Math.min(2, P.flhint + 1); else if (ty === 'br') P.brhint = Math.min(2, P.brhint + 1); else if (ty === 'dg') P.dghint = Math.min(2, P.dghint + 1);
     else { const C = P.c[p.i]; if (ty === 'g') C.ghint = Math.min(2, C.ghint + 1); else if (ty === 's') C.shint = Math.min(2, C.shint + 1); else if (ty === 'a') C.ahint = Math.min(p.merge ? 6 : 4, C.ahint + 1); }
     save(); render();
   } else if (name === 'show'){
-    if (ty === 'fl') showFlow(); else if (ty === 'br') showBar(); else if (ty === 'dg') showDg(); else if (ty === 'g') showGiv(p); else if (ty === 'a'){ if (p.merge) showGiv(p); showAns(p); }
+    if (ty === 'uk') showUk(); else if (ty === 'fl') showFlow(); else if (ty === 'br') showBar(); else if (ty === 'dg') showDg(); else if (ty === 'g') showGiv(p); else if (ty === 'a'){ if (p.merge) showGiv(p); showAns(p); }
   } else if (name === 'brclear'){ P.br = {}; P.brmarks = null; P.brmsg = null; save(); render(); }
   else if (name === 'dgclear'){ P.dg = {}; P.dgi = 0; P.dgmarks = null; P.dgmsg = null; save(); render(); }
   else if (name === 'refadd'){ openPop('ref', el, { ci:+el.dataset.ci }); }
@@ -2451,7 +2479,9 @@ document.addEventListener('click', e => {
     return;
   }
   const chip = t.closest('.live [data-chip]');
-  if (chip){ const [s, P] = cur(), ak = activeKey(s, P);
+  if (chip){ const [s, P] = cur(), ak = activeKey(s, P), cc = s.chips[chip.dataset.chip];
+    if (ak && ak[0] === 'u'){ if (cc && cc.ask) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci, uk:true }); return; }
+    if (chip.hasAttribute('data-ask')) return;   // this question's unknown was already picked in the unknowns step
     if (ak && (ak[0] === 'g' || (ak[0] === 'a' && (partOf(s, ak) || {}).merge))) openPop('giv', chip, { chip:chip.dataset.chip, ci:+chip.dataset.ci });
     return; }
   if (POP && !t.closest('#pop')) closePop();
@@ -2934,17 +2964,18 @@ PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:TITLE, key:KEY, getName
 function missedList(){ const out = []; SETS.forEach((s, i) => s.keys.forEach(k => { if (isMissed(ST.P[i].st[k])) out.push({ i, k }); })); return out; }
 function wipe(P, k, s){
   const ty = kType(k), p = partOf(s, k);
-  if (ty === 'fl'){ P.fl = {}; P.flmarks = null; P.flmsg = null; P.flhint = 0; }
+  if (ty === 'uk'){ s.calcs.forEach(c => { P.c[c.i].unk = null; }); P.ukmarks = null; P.ukmsg = null; P.ukhint = 0; }
+  else if (ty === 'fl'){ P.fl = {}; P.flmarks = null; P.flmsg = null; P.flhint = 0; }
   else if (ty === 'br'){ P.br = {}; P.brmarks = null; P.brmsg = null; P.brhint = 0; }
   else if (ty === 'ck'){ P.ck = {}; }
   else if (ty === 'dg'){ P.dg = {}; P.dgi = 0; P.dgmarks = null; P.dgmsg = null; P.dghint = 0; }
   else if (ty === 'm') P.m[p.i] = {};
   else if (ty === 'cl') P.cl[p.i] = {};
   else { const C = P.c[p.i];
-    if (ty === 'g'){ C.giv = []; C.seeded = false; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
+    if (ty === 'g'){ C.giv = []; C.seeded = false; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }
     else if (ty === 's'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; }
     else if (ty === 'a'){ C.f = null; C.sub = {}; C.smarks = null; C.smsg = null; C.shint = 0; C.ans = ''; C.amsg = null; C.ahint = 0; }
-    if (ty === 'a' && p.merge){ C.giv = []; C.seeded = false; C.unk = null; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }   // merged step: its givens start over too
+    if (ty === 'a' && p.merge){ C.giv = []; C.seeded = false; C.gmarks = null; C.gmsg = null; C.ghint = 0; C.gx = null; }   // merged step: its givens start over too
     if (ty === 'g' || (ty === 'a' && p.merge)) C.rt = 0; }
 }
 HSI_REDO.wire({
