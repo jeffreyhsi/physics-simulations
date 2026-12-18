@@ -557,31 +557,35 @@ window.HSI_REDO = (() => {
 const G = 10;
 
 // Think-first prompts that every horizontally launched problem shares (down is + on y)
-const thinkH = (o, more) => [
+const thinkH = (o, more, short) => [
   { type:'num', fig:'launch', q:`The circled dot is where the ${o} is launched. It has a blue (x) arrow but no red (y) arrow yet. What is <i>v</i><sub>iy</sub>?`, ans:0, unit:'m/s',
     why:'Launched <b>horizontally</b> means it starts with no up-or-down speed: <i>v</i><sub>iy</sub> = 0 m/s. That’s a hidden given.',
     nope:'Look at the circled dot. Is there a red (up-and-down) arrow on it yet? No arrow means no speed on that axis.' },
   ...(more || []),
+  ...(short ? [] : [
   { q:`Look at the blue (x) arrows. What happens to them as the ${o} falls?`, opts:['They stay the same length', 'They get longer', 'They get shorter'], right:0,
     why:`Nothing pushes the ${o} sideways once it’s launched (we ignore air resistance), so <i>v</i><sub>x</sub> never changes: <i>a</i><sub>x</sub> = 0 m/s². Another hidden given.`,
     nope:'Compare the blue arrow on the first dot with the one on the last dot. Are they different lengths?' },
   { q:`What is pulling on the ${o} while it’s in the air?`, opts:['Gravity', 'The push that launched it', 'Nothing. It’s just moving.'], right:0,
     why:'Gravity pulls it down the whole time. That’s why only the red (y) arrows grow.', nope:'The launch is over once it’s in the air. What pulls every object toward the Earth?' },
+  ]),
   { type:'num', q:'Gravity gives every falling object the same acceleration. Type <i>a</i><sub>y</sub>. Down is + on the y-axis here.', ans:G, unit:'m/s²',
     why:'Gravity gives 10 m/s² downward, and down is +, so <i>a</i><sub>y</sub> = +10 m/s².',
     nope:'How much does gravity speed things up each second near Earth?', signMsg:'You have the size right. Gravity pulls down, and down is +, so the sign is positive.' },
 ];
 // …and every problem launched at an angle (up is + on y)
-const thinkA = (o, more) => [
+const thinkA = (o, more, short) => [
   { type:'num', fig:'top', q:`The circled dot is the top of the ${o}’s flight. Its red (y) arrow is gone. What is <i>v</i><sub>y</sub> at the top?`, ans:0, unit:'m/s',
     why:'At the very top the vertical velocity is 0 for an instant. Your y-axis stops there (BT), so <i>v</i><sub>fy</sub> = 0 m/s. That’s a hidden given.',
     nope:'Look at the circled dot. How long is its red (up-and-down) arrow?' },
   ...(more || []),
+  ...(short ? [] : [
   { q:'Look at the blue (x) arrows. What happens to them during the flight?', opts:['They stay the same length', 'They shrink to zero at the top', 'They get longer'], right:0,
     why:'Nothing pushes it sideways in the air, so <i>v</i><sub>x</sub> never changes: <i>a</i><sub>x</sub> = 0 m/s². Only the red (y) arrows shrink and grow.',
     nope:'It’s the red arrows that shrink at the top. Compare the blue arrows on the first and last dots.' },
   { q:`What is pulling on the ${o} while it’s in the air?`, opts:['Gravity', 'The launch', 'Nothing. It’s just moving.'], right:0,
     why:'Gravity pulls down the whole flight, on the way up and on the way down.', nope:'The launch is over once it’s in the air. What pulls every object toward the Earth, even one moving up?' },
+  ]),
   { type:'num', q:'Gravity gives every flying object the same acceleration. Type <i>a</i><sub>y</sub>. Up is + on the y-axis here.', ans:-G, unit:'m/s²',
     why:'Gravity gives 10 m/s² downward. Up is +, so <i>a</i><sub>y</sub> = −10 m/s².',
     nope:'How much does gravity change the vertical velocity each second near Earth? Gravity never turns off, even on the way up.', signMsg:'You have the size right. Gravity pulls down, and up is +, so the sign is negative.' },
@@ -614,9 +618,7 @@ const PROBS = [
     think:thinkH('sack', [
       { q:'When the sack is let go, how fast is it moving sideways?', opts:['0 m/s. It was just dropped.', '60 m/s, the same as the plane'], right:1,
         why:'The sack was moving along with the plane, so it leaves at the plane’s speed: <i>v</i><sub>ix</sub> = 60 m/s. “Drops” only means <i>v</i><sub>iy</sub> = 0.',
-        nope:'Before it’s let go, the sack is moving with the plane. Does letting go stop it sideways? Look at the blue arrow on the first dot.' } ]).concat([{ q:'Look at the last dot, just before the sack lands. Which way is it moving?', opts:['Down and to the right, at a slant', 'Straight down', 'Straight to the right'], right:0,
-        why:'It still has its sideways velocity (the blue arrow never shrinks), and now it is also moving down fast (the long red arrow). Together they point at a slant. The total velocity is the slanted side of a right triangle, so <i>v</i><sub>f</sub><sup>2</sup> = <i>v</i><sub>ix</sub><sup>2</sup> + <i>v</i><sub>fy</sub><sup>2</sup>.',
-        nope:'The last dot has a blue arrow and a red arrow. Does either one disappear just before it lands?' }]) },
+        nope:'Before it’s let go, the sack is moving with the plane. Does letting go stop it sideways? Look at the blue arrow on the first dot.' } ], true) },
 
   { title:'Rock off a quarry wall', kind:'h', scene:'wall', obj:'rock', dir:{ x:'l', y:'down' }, base:{ vix:3, h:11.25 },
     alt:'A boy on top of a quarry wall throws a rock to the left. It falls into the water below.',
@@ -624,7 +626,7 @@ const PROBS = [
     qs:['[How long is the rock in the air|?tx]?', '[How high above the water is the wall|?dy]?'],
     givens:['vix', 'ax', 'dx', 'viy', 'ay'], hid:['ax', 'ay'], targets:['tx', 'dy'],
     notes:{ impact:IMPACT },
-    think:thinkH('rock') },
+    think:thinkH('rock', null, true) },
 
   { title:'Bottle from a plane', kind:'h', scene:'plane', obj:'bottle', dir:{ x:'r', y:'down' }, base:{ vix:40, h:500 },
     alt:'An airplane flying to the right drops a bottle, which falls to the ground.',
@@ -636,7 +638,7 @@ const PROBS = [
     think:thinkH('bottle', [
       { q:'The bottle is let go from the moving plane. Its sideways speed is…', opts:['0 m/s', 'the same as the plane’s speed'], right:1,
         why:'The bottle was moving with the plane, so it leaves at the plane’s speed. Find <i>v</i><sub>ix</sub> and you’ve found how fast the plane was flying.',
-        nope:'Before it’s let go, the bottle moves with the plane. Look at the blue arrow on the first dot.' } ]) },
+        nope:'Before it’s let go, the bottle moves with the plane. Look at the blue arrow on the first dot.' } ], true) },
 
   /* ---------- launched at an angle: break v_i into components ---------- */
   { title:'Cannon at 65°', kind:'a', comp:'c', scene:'cannon', obj:'cannonball', dir:{ x:'r', y:'up' }, base:{ v:18, th:65 },
@@ -653,7 +655,7 @@ const PROBS = [
     qs:['[Find the time the ball is in the air|?tx].', '[Find the horizontal distance the ball travels|?dx].', '[Find the maximum height of the ball|?dy].'],
     givens:['v', 'th', 'ax', 'vfy', 'ay'], hid:['ax', 'vfy', 'ay'], targets:['tx', 'dx', 'dy'],
     notes:{ same:SAME }, extra:COMPX,
-    think:thinkA('football') },
+    think:thinkA('football', null, true) },
 
   { title:'Goal kick', kind:'a', comp:'c', scene:'field', obj:'soccer ball', dir:{ x:'r', y:'up' }, base:{ v:20, th:30 },
     alt:'A goalie kicks a soccer ball up and to the right at 30 degrees. It lands back on the field.',
@@ -661,7 +663,7 @@ const PROBS = [
     qs:['[How long does the ball take|?ty] [to reach its highest point|vfy]?', '[How high does it go|?dy]?', '[How far down the field does it land|?dx]?'],
     givens:['v', 'th', 'ax', 'vfy', 'ay'], hid:['ax', 'ay'], targets:['ty', 'dy', 'dx'],
     notes:{ same:SAME }, extra:COMPX,
-    think:thinkA('soccer ball') },
+    think:thinkA('soccer ball', null, true) },
 
   /* ---------- launched at an angle: combine the components with the Pythagorean theorem ---------- */
   { title:'Golf shot', kind:'a', comp:'p', scene:'field', obj:'golf ball', dir:{ x:'r', y:'up' }, base:{ vix:10, viy:20 },
@@ -675,7 +677,7 @@ const PROBS = [
     think:thinkA('golf ball', [
       { q:'The ball is in the air for 4.0 s. Which axis does that time belong to?', opts:['The x-axis (BTB): the whole flight', 'The y-axis (BT): just the trip up'], right:0,
         why:'4.0 s is the whole flight, launch to landing. That matches the x-axis, which runs BTB, so <i>t</i><sub>x</sub> = 4.0 s. The trip up (y, BT) takes half as long.',
-        nope:'The y-axis stops at the top. Does 4.0 s stop at the top, or does it go all the way to the landing?' } ]) },
+        nope:'The y-axis stops at the top. Does 4.0 s stop at the top, or does it go all the way to the landing?' } ], true) },
 
   { title:'Water balloon launcher', kind:'a', comp:'p', scene:'launcher', obj:'balloon', dir:{ x:'r', y:'up' }, base:{ vix:12, viy:16 },
     alt:'A launcher on level ground fires a water balloon up and to the right. It lands back at the same height.',
@@ -683,7 +685,7 @@ const PROBS = [
     qs:['[Find the speed of the balloon as it leaves the launcher|?v].', '[How long is it in the air|?tx]?', '[How far away does it land|?dx]?'],
     givens:['vix', 'ax', 'viy', 'vfy', 'ay'], hid:['ax', 'vfy', 'ay'], targets:['v', 'tx', 'dx'],
     notes:{ same:SAME },
-    think:thinkA('balloon') },
+    think:thinkA('balloon', null, true) },
 
   { title:'Frog jump', kind:'a', comp:'p', scene:'field', obj:'frog', dir:{ x:'l', y:'up' }, base:{ vix:2, viy:3 },
     alt:'A frog jumps up and to the left and lands back on level ground.',
@@ -691,7 +693,7 @@ const PROBS = [
     qs:['[Find the vertical part of its takeoff velocity|?viy].', '[Find the horizontal part of its takeoff velocity|?vix].', '[Find the frog’s takeoff speed|?v].'],
     givens:['ax', 'dx', 'vfy', 'ay', 'dy'], hid:['ax', 'ay'], targets:['viy', 'vix', 'v'],
     notes:{ same:SAME },
-    think:thinkA('frog') },
+    think:thinkA('frog', null, true) },
 ];
 
 const $ = id => document.getElementById(id);
