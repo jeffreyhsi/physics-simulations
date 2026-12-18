@@ -24,6 +24,7 @@ ICONS = {
 TOPICS = [
  ('featured', '', '', [
    ('basic-graphing-studio', 'Graphing and Linearization Studio', 'Graph your data and find the mathematical model.'),
+   ('regents-physics-review', 'Regents Physics Review', 'A review set built from the practice sims: kinematics problems 3 and 8 so far.'),
  ]),
  ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
    ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),

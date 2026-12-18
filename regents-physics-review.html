@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regents Physics Review</title>
+<meta name="claude:search" content="Regents Physics Review: a practice app for Regents physics. Students work through kinematics problems (rock dropped from a building, pop fly), tapping the givens and unknowns in each story, then choosing formulas and substituting numbers. It shows a score and can export a PDF of the work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+/* Colors and type match the other H·S·I practice sims (Momentum Problem Practice, Motion Maps and Graphs). */
+:root{
+  --paper:#E3EBE5; --panel:#FAFCFA; --panel-2:#F0F5F1; --ink:#1B2925; --ink-2:#53625D;
+  --line:#C5D3C9; --grid:#DCE6DF; --grid-strong:#A9BEB0;
+  --accent:#155E57; --accent-ink:#FFFFFF; --accent-soft:#D3E7E1;
+  --warn:#8A4B00; --warn-soft:#F6E7CF; --ok-soft:#D8EDE6; --focus:#D18F00;
+  --hl:#FBEBC4; --hl-line:#C88A12; --unk:#1F5FB4; --unk-soft:#DCE7F7;
+  --sky:#EEF4F7; --ground:#B9C9BC; --car:#C42E3A; --car2:#1F5FB4; --wheel:#2D3835; --win:#DDEBF3;
+  --bld:#D7DDD8; --water:#9CC3DB; --rock:#8B7E6E; --skin:#1B2925;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+    --line:#31423B; --grid:#24312B; --grid-strong:#3F544A;
+    --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35;
+    --warn:#F2B544; --warn-soft:#3A2E17; --ok-soft:#1F3B35; --focus:#F2B544;
+    --hl:#45381A; --hl-line:#F2B544; --unk:#7DB0F8; --unk-soft:#1D2C42;
+    --sky:#16211D; --ground:#34463D; --car:#F2646F; --car2:#6CA5F6; --wheel:#C7D2CD; --win:#2B3F4A;
+    --bld:#2A3732; --water:#24506A; --rock:#9C8F7E; --skin:#E1EBE5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111916; --panel:#18221E; --panel-2:#1D2924; --ink:#E1EBE5; --ink-2:#A2B2AB;
+  --line:#31423B; --grid:#24312B; --grid-strong:#3F544A;
+  --accent:#5DC3B5; --accent-ink:#0D1916; --accent-soft:#1F3B35;
+  --warn:#F2B544; --warn-soft:#3A2E17; --ok-soft:#1F3B35; --focus:#F2B544;
+  --hl:#45381A; --hl-line:#F2B544; --unk:#7DB0F8; --unk-soft:#1D2C42;
+  --sky:#16211D; --ground:#34463D; --car:#F2646F; --car2:#6CA5F6; --wheel:#C7D2CD; --win:#2B3F4A;
+  --bld:#2A3732; --water:#24506A; --rock:#9C8F7E; --skin:#E1EBE5;
+  color-scheme: dark;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%; overflow-x:clip;
+}
+.wrap{
+  max-width:1080px; margin:0 auto; padding-block:22px 90px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1{ font-size:clamp(1.6rem, 1.15rem + 1.6vw, 2.3rem); line-height:1.1; margin:0 0 8px; letter-spacing:-0.012em; text-wrap:balance; }
+header{ padding-top:28px; }
+.lede{ margin:0; color:var(--ink-2); max-width:70ch; }
+.name-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:16px; }
+.name-row label{ font-weight:700; }
+.text-in{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); width:min(100%, 300px); }
+.pts-chip{ margin-left:auto; padding:6px 14px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1.5px solid var(--accent); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+/* problem picker */
+.picker{ margin-top:20px; }
+.picker h2{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); margin:0 0 8px; }
+.pgrid{ display:grid; grid-template-columns:repeat(11, minmax(0,1fr)); gap:6px; }
+@media (max-width:640px){ .pgrid{ grid-template-columns:repeat(6, minmax(0,1fr)); } }
+.pbtn{ font:inherit; display:grid; justify-items:center; gap:2px; padding:7px 2px 6px; border-radius:10px; cursor:pointer;
+  border:1.5px solid var(--line); background:var(--panel); color:var(--ink); min-height:52px; }
+.pbtn .pn{ font-weight:700; font-size:1.08rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.pbtn .ps{ font-size:.72rem; color:var(--ink-2); line-height:1; min-height:.9em; white-space:nowrap; }
+.pbtn[data-state="part"] .ps{ color:var(--warn); }
+.pbtn[data-state="done"]{ border-color:var(--accent); }
+.pbtn[data-state="done"] .ps{ color:var(--accent); font-weight:700; }
+.pbtn[aria-current="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.pbtn[aria-current="true"] .ps{ color:var(--accent-ink); }
+
+/* cards */
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.prob{ margin-top:18px; padding:16px 18px 14px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,300px); gap:10px 20px; align-items:start; }
+@media (max-width:760px){ .prob{ grid-template-columns:minmax(0,1fr); } .scene{ max-width:420px; } }
+.eyebrow{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:700; margin:0 0 6px; }
+.prob-text{ font-size:1.14rem; line-height:1.75; margin:0; max-width:62ch; }
+.qlist{ list-style:none; margin:8px 0 0; padding:0; display:grid; gap:2px; font-size:1.08rem; line-height:1.75; }
+.qlist .ql{ font-weight:700; color:var(--ink-2); margin-right:6px; }
+.chip-tip{ margin:10px 0 0; font-size:.92rem; color:var(--accent); font-weight:700; }
+.scene{ margin:0; border-radius:12px; overflow:hidden; border:1px solid var(--line); }
+.scn{ display:block; width:100%; height:auto; }
+.scn .sky{ fill:var(--sky); } .scn .gr{ fill:var(--ground); } .scn .ln{ stroke:var(--ink-2); stroke-width:2; fill:none; }
+.scn .car{ fill:var(--car); } .scn .car2{ fill:var(--car2); } .scn .wh{ fill:var(--wheel); } .scn .win{ fill:var(--win); }
+.scn .bld{ fill:var(--bld); stroke:var(--ink-2); stroke-width:1.5; } .scn .wat{ fill:var(--water); } .scn .rock{ fill:var(--rock); }
+.scn .ppl{ stroke:var(--skin); stroke-width:2.4; fill:none; stroke-linecap:round; stroke-linejoin:round; } .scn .head{ fill:var(--skin); }
+.scn .path{ stroke:var(--ink-2); stroke-width:1.6; stroke-dasharray:4 5; fill:none; }
+.scn .ax{ stroke:var(--accent); stroke-width:3.2; fill:none; stroke-linecap:round; } .scn .axh{ fill:var(--accent); }
+.scn .axt{ fill:var(--accent); font:700 22px 'Atkinson Hyperlegible', Arial, sans-serif; }
+.scn .lbl{ fill:var(--ink-2); font:700 13px 'Atkinson Hyperlegible', Arial, sans-serif; }
+.scn .dim{ stroke:var(--ink-2); stroke-width:1.3; fill:none; }
+.scn .bat{ stroke:var(--rock); stroke-width:4.5; stroke-linecap:round; } .scn .ball{ fill:var(--panel); stroke:var(--ink-2); stroke-width:1.5; }
+
+/* clickable words */
+.chip{ border-radius:6px; padding:1px 2px; margin:0 -1px; border-bottom:2px dotted var(--grid-strong); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.live .chip{ cursor:pointer; }
+.live .chip:hover{ background:var(--panel-2); border-bottom-color:var(--accent); }
+.chip[data-used]{ background:var(--hl); border-bottom:2px solid var(--hl-line); }
+.chip[data-open]{ outline:2px solid var(--focus); outline-offset:1px; }
+.chip .tag{ font-size:.7em; font-weight:700; color:var(--warn); margin-left:3px; white-space:nowrap; }
+.chip[data-ask]{ background:var(--unk-soft); border-bottom:2px solid var(--unk); }
+.chip .tag.unk{ color:var(--unk); }
+.gcols{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:4px 18px; align-items:start; }
+.gchart.u .gc-t{ color:var(--unk); }
+@media (max-width:560px){ .gcols{ grid-template-columns:1fr; } }
+.static .chip{ border-bottom-color:transparent; }
+.static .chip[data-used]{ border-bottom-color:var(--hl-line); }
+
+/* variable symbols */
+.vb{ text-decoration:overline; text-decoration-thickness:1.5px; text-underline-offset:0; }
+sub{ font-size:.72em; }
+sup{ font-size:.72em; line-height:0; }
+.fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; }
+.fr > span{ padding:0 3px; line-height:1.2; display:block; text-align:center; white-space:nowrap; }
+.fr > span:first-child{ border-bottom:1.6px solid currentColor; padding-bottom:2px; }
+.fr > span:last-child{ padding-top:2px; }
+
+/* the board: Givens | Unknowns | Formulas, like a whiteboard chart */
+.board{ margin-top:14px; padding:14px 18px 16px; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 22px; }
+@media (max-width:760px){ .board{ grid-template-columns:repeat(2, minmax(0,1fr)); } .board .col.f{ grid-column:1 / -1; } }
+@media (max-width:420px){ .board{ grid-template-columns:minmax(0,1fr); } }
+.board h3{ margin:0 0 8px; font-size:1.15rem; display:inline-block; border-bottom:4px double currentColor; padding-bottom:1px; }
+.col.g h3{ color:var(--warn); } .col.u h3{ color:var(--unk); } .col.f h3{ color:var(--accent); }
+.blist{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.blist li{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; padding:5px 8px; border-radius:9px; background:var(--panel-2); border:1px solid var(--line); min-height:38px; }
+.blist .eq{ font-size:1.08rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.blist .src{ font-size:.8rem; color:var(--ink-2); min-width:0; overflow-wrap:anywhere; }
+.blist .gtx{ flex:1 1 0; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
+.blist li:has(.gtx){ flex-wrap:nowrap; }
+.blist .mk{ font-weight:700; margin-left:auto; }
+.blist li[data-mark="ok"]{ border-color:var(--accent); background:var(--ok-soft); }
+.blist li[data-mark="ok"] .mk{ color:var(--accent); }
+.blist li[data-mark="bad"]{ border-color:var(--warn); background:var(--warn-soft); }
+.blist li[data-mark="bad"] .mk{ color:var(--warn); }
+.blist li.ask{ border-color:var(--unk); }
+.blist .askt{ font-size:.78rem; font-weight:700; color:var(--unk); }
+.blist li.empty{ background:transparent; border-style:dashed; color:var(--ink-2); font-size:.9rem; }
+.rm{ font:inherit; font-size:.85rem; border:1px solid var(--line); background:var(--panel); color:var(--ink-2); border-radius:7px; width:30px; height:30px; cursor:pointer; margin-left:auto; flex:none; }
+.rm + .mk{ margin-left:0; }
+.board[hidden]{ display:none; }
+.gwork{ margin:14px 0 8px; padding:12px 16px 14px; background:var(--panel-2); border:1.5px solid var(--grid-strong); border-radius:12px; }
+.gwork .chip-tip{ margin:0 0 8px; }
+.gwork .gc-t{ margin:16px 0 8px; font-size:1.05rem; display:inline-block; border-bottom:4px double currentColor; padding-bottom:1px; }
+.addhid{ margin-top:8px; font:inherit; font-size:.9rem; font-weight:700; color:var(--warn); background:transparent; border:1.5px dashed var(--hl-line); border-radius:9px; padding:6px 10px; cursor:pointer; min-height:38px; text-align:left; }
+.blist .fx{ font-size:.95rem; }
+.blist .fres{ font-weight:700; white-space:nowrap; }
+.blist li.shown{ border-style:dashed; }
+
+/* steps */
+.steps{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:14px; }
+.step{ padding:14px 18px 16px; }
+.step-h{ display:flex; align-items:center; gap:10px; }
+.step-h h3{ font-size:1.12rem; margin:0; flex:1 1 auto; }
+.badge{ display:inline-grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; background:var(--panel-2); border:1.5px solid var(--line); font-weight:700; }
+.step[data-state="open"] .badge{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.step[data-state="done"] .badge{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.step[data-state="locked"]{ background:transparent; border-style:dashed; }
+.step[data-state="locked"] h3{ color:var(--ink-2); }
+.step-state{ font-size:.86rem; color:var(--ink-2); white-space:nowrap; }
+.step[data-state="done"] .step-state{ color:var(--accent); font-weight:700; }
+.step-tog{ font:inherit; font-size:.88rem; font-weight:700; color:var(--accent); background:transparent; border:1.5px solid var(--line); border-radius:8px; padding:4px 12px; min-height:32px; cursor:pointer; flex:none; }
+.step-tog::after{ content:' ▾'; }
+.step-tog[aria-expanded="true"]::after{ content:' ▴'; }
+.step[data-state="done"] .step-h h3{ cursor:pointer; }
+.step-sum{ margin:8px 0 0 40px; max-width:76ch; }
+.step-sum .pts{ color:var(--accent); font-weight:700; margin-right:6px; white-space:nowrap; }
+@media (max-width:560px){ .step-sum{ margin-left:0; } .step, .prob, .board{ padding-left:12px; padding-right:12px; } }
+.step-b{ margin-top:10px; display:grid; gap:12px; min-width:0; }
+.instr{ margin:0; max-width:72ch; }
+.rule{ margin:0; padding:8px 12px; border-left:4px solid var(--accent); background:var(--panel-2); border-radius:0 8px 8px 0; max-width:72ch; }
+.muted{ color:var(--ink-2); }
+.worth{ font-size:.92rem; }
+
+/* buttons and feedback */
+.actions{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.btn{ font:inherit; font-weight:700; border-radius:10px; padding:8px 18px; cursor:pointer; border:1.5px solid var(--accent); background:transparent; color:var(--accent); min-height:42px; }
+.btn.primary{ background:var(--accent); color:var(--accent-ink); min-width:110px; }
+.btn.quiet{ border-color:var(--line); color:var(--ink); font-weight:400; }
+.btn:hover{ filter:brightness(1.06); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; filter:none; }
+.fb{ border-radius:10px; padding:10px 14px; max-width:78ch; }
+.fb:empty{ display:none; }
+.fb[data-tone="ok"]{ background:var(--ok-soft); border:1px solid var(--accent); }
+.fb[data-tone="bad"]{ background:var(--warn-soft); border:1px solid var(--warn); }
+.fb[data-tone="info"]{ background:var(--panel-2); border:1px solid var(--line); }
+.fb p{ margin:0; } .fb p + p{ margin-top:6px; }
+.fb ul{ margin:4px 0 0; padding-left:1.2em; display:grid; gap:4px; }
+.hintbox{ padding:8px 12px; border-left:4px solid var(--hl-line); background:var(--panel-2); border-radius:0 8px 8px 0; max-width:78ch; display:grid; gap:4px; }
+.hintbox p{ margin:0; }
+
+/* step 1: direction */
+.dirs{ display:flex; flex-wrap:wrap; gap:10px; }
+.dbtn{ font:inherit; display:flex; align-items:center; gap:10px; padding:10px 16px; min-height:52px; border-radius:12px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; font-weight:700; }
+.dbtn .ar{ font-size:1.6rem; line-height:1; color:var(--accent); }
+.dbtn[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); }
+.dbtn[data-mark="right"]{ border-color:var(--accent); background:var(--ok-soft); }
+.dbtn[data-mark="wrong"]{ border-color:var(--warn); background:var(--warn-soft); }
+.dbtn:disabled{ cursor:default; opacity:1; }
+
+/* think-first prompts (free fall, stopping) */
+.think{ border:1.5px solid var(--hl-line); border-radius:12px; padding:12px 14px; background:var(--panel); display:grid; gap:12px; }
+.think h4{ margin:0; font-size:1rem; color:var(--warn); }
+.tq{ display:grid; gap:6px; }
+.tq p{ margin:0; }
+.tq .q{ font-weight:700; }
+.topts{ display:flex; flex-wrap:wrap; gap:6px; }
+.tbtn{ font:inherit; font-size:.95rem; padding:6px 12px; min-height:38px; border-radius:9px; border:1.5px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer; }
+.tbtn[data-mark="right"]{ border-color:var(--accent); background:var(--ok-soft); font-weight:700; }
+.tbtn[data-mark="wrong"]{ border-color:var(--warn); background:var(--warn-soft); }
+.tq .why{ font-size:.95rem; }
+.tq .why.ok{ color:var(--accent); }
+.tq .why.no{ color:var(--warn); }
+.tnum{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.tin{ font:inherit; width:9ch; min-height:38px; padding:4px 10px; border-radius:9px; border:1.5px solid var(--line); background:var(--panel-2); color:var(--ink); }
+.tin:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
+.tin:disabled{ border-color:var(--accent); background:var(--ok-soft); font-weight:700; }
+.tunit{ color:var(--ink-2); }
+.mfig{ margin:0; max-width:460px; }
+.mmap{ display:block; width:100%; height:auto; background:var(--panel-2); border:1.5px solid var(--line); border-radius:10px; }
+.mmap .mdot{ fill:var(--ink); } .mmap .mar{ stroke:var(--accent); stroke-width:3; } .mmap .mah{ fill:var(--accent); }
+.mmap .mlb{ fill:var(--ink-2); font:600 12px 'Atkinson Hyperlegible', Arial, sans-serif; }
+.mmap .mttl{ fill:var(--ink); font:700 14px 'Atkinson Hyperlegible', Arial, sans-serif; }
+.mmap .mring{ fill:none; stroke:var(--warn); stroke-width:3.2; } .mmap .mlet{ fill:var(--warn); font:700 13px 'Atkinson Hyperlegible', Arial, sans-serif; }
+.mmap .mtag{ fill:var(--ink-2); font:italic 700 12px 'Atkinson Hyperlegible', Arial, sans-serif; }
+.mmap .mdiv{ stroke:var(--line); stroke-width:1.5; }
+.mfig figcaption{ font-size:.88rem; color:var(--ink-2); margin-top:4px; }
+
+
+/* popover: what do these words tell you? */
+.pop{ position:absolute; z-index:50; width:min(340px, calc(100vw - 20px)); background:var(--panel); border:1.5px solid var(--accent); border-radius:14px; padding:12px 14px 14px; box-shadow:0 10px 30px rgba(0,0,0,.22); display:grid; gap:10px; }
+.pop-q{ margin:0; font-weight:700; }
+.pop-q q{ color:var(--warn); quotes:none; }
+.vgrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.vbtn{ font:inherit; display:grid; justify-items:center; gap:0; padding:6px 4px; min-height:54px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer; }
+.vbtn .s{ font-size:1.25rem; font-weight:700; line-height:1.2; }
+.vbtn .n{ font-size:.7rem; color:var(--ink-2); line-height:1.1; text-align:center; }
+.vbtn[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); }
+.pop-in{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:1.15rem; }
+.pop-in input{ font:inherit; font-size:16px; width:110px; min-height:42px; padding:6px 10px; border-radius:10px; border:1.5px solid var(--accent); background:var(--panel); color:var(--ink); text-align:right; }
+.pop-note{ margin:0; font-size:.85rem; color:var(--ink-2); }
+.pop-msg{ margin:0; font-size:.9rem; color:var(--warn); font-weight:700; }
+.pop-msg:empty{ display:none; }
+
+/* step 3: unknowns */
+.ugrid{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; max-width:640px; }
+@media (max-width:560px){ .ugrid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+.ubtn{ font:inherit; display:grid; justify-items:center; padding:8px 4px; min-height:64px; border-radius:12px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; }
+.ubtn .s{ font-size:1.4rem; font-weight:700; line-height:1.2; }
+.ubtn .n{ font-size:.72rem; color:var(--ink-2); text-align:center; line-height:1.1; }
+.ubtn[aria-pressed="true"]{ border-color:var(--unk); background:var(--unk-soft); }
+.ubtn[aria-pressed="true"] .s::after{ content:' ?'; color:var(--unk); }
+.ubtn:disabled{ cursor:default; opacity:1; }
+
+/* step 4: formulas */
+.find{ margin:0; font-size:1.05rem; }
+.find b{ color:var(--unk); }
+.known{ display:flex; flex-wrap:wrap; gap:6px; }
+.known > span{ padding:3px 10px; border-radius:999px; background:var(--panel-2); border:1px solid var(--line); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.known > span.new{ border-color:var(--accent); background:var(--ok-soft); }
+.known > span.unk{ border-color:var(--unk); background:var(--unk-soft); }
+.known .askt{ margin-left:4px; }
+.wchart{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 22px; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px 12px; background:var(--panel-2); max-width:760px; }
+@media (max-width:560px){ .wchart{ grid-template-columns:minmax(0,1fr); } }
+.wchart h4{ margin:0 0 6px; font-size:1rem; display:inline-block; border-bottom:4px double currentColor; padding-bottom:1px; }
+.wc.g h4{ color:var(--warn); } .wc.u h4{ color:var(--unk); }
+.ref{ border:1.5px solid var(--line); border-radius:12px; padding:10px 12px 12px; background:var(--panel-2); display:grid; gap:8px; max-width:640px; }
+.ref-h{ margin:0; font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); font-weight:700; }
+.ref-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.fbtn{ font:inherit; font-size:1.12rem; display:inline-flex; align-items:center; padding:6px 14px; min-height:52px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; white-space:nowrap; }
+.fbtn:hover{ border-color:var(--accent); }
+.fbtn[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); }
+.fbtn:disabled{ cursor:default; opacity:.6; }
+.or{ color:var(--ink-2); font-size:.9rem; }
+.lines{ display:grid; gap:10px; }
+.wline{ border:1.5px solid var(--line); border-radius:12px; padding:10px 12px 12px; background:var(--panel); display:grid; gap:10px; min-width:0; }
+.wline[data-state="open"]{ border-color:var(--accent); }
+.wline[data-state="ok"]{ background:var(--ok-soft); border-color:var(--accent); }
+.algbox{ border-left:4px solid var(--hl-line); background:var(--panel); border-radius:0 8px 8px 0; padding:8px 12px 10px; max-width:78ch; }
+.alg-h{ margin:0 0 6px; font-weight:700; }
+.alg{ margin:0; padding-left:1.6em; display:grid; gap:7px; }
+.alg li{ padding-left:2px; }
+.alg li::marker{ font-weight:700; color:var(--ink-2); }
+.alg .aeq{ display:block; font-size:1.06em; overflow-x:auto; }
+.alg .awhy{ display:block; color:var(--ink-2); font-size:.92em; }
+.wline[data-state="shown"]{ background:var(--panel-2); border-style:dashed; }
+.wl-h{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.wl-h b{ font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-2); }
+.wl-h .ftx{ font-size:1.05rem; }
+.wl-h .tagr{ margin-left:auto; font-size:.86rem; font-weight:700; color:var(--accent); }
+.wline[data-state="shown"] .wl-h .tagr{ color:var(--ink-2); }
+.tpl{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 2px; font-size:1.2rem; overflow-x:auto; padding:8px 2px 2px; }
+.tpl .tk{ white-space:pre; }
+.tpl .fr > span{ display:flex; align-items:center; justify-content:center; gap:2px; padding-left:4px; padding-right:4px; }
+.tpl .fr > span:first-child{ padding-bottom:5px; } .tpl .fr > span:last-child{ padding-top:9px; }
+.bx{ position:relative; display:inline-flex; }
+.bx .bl{ position:absolute; top:-9px; left:6px; font-size:.7rem; line-height:1; padding:1px 4px; background:var(--panel); border-radius:4px; color:var(--ink-2); pointer-events:none; font-weight:700; }
+.wline[data-state="ok"] .bx .bl{ background:var(--ok-soft); }
+.wline[data-state="shown"] .bx .bl{ background:var(--panel-2); }
+.bin, .ans{ font:inherit; font-size:16px; width:76px; height:42px; padding:4px 8px; border-radius:9px; border:1.5px solid var(--grid-strong); background:var(--panel); color:var(--ink); text-align:center; font-variant-numeric:tabular-nums; }
+.bin:placeholder-shown{ border-style:dashed; }
+.bin[data-bad="1"], .ans[data-bad="1"]{ border-color:var(--warn); background:var(--warn-soft); }
+.bin:disabled, .ans:disabled{ opacity:1; -webkit-text-fill-color:var(--ink); background:transparent; border-color:transparent; }
+.bin[data-u="1"]{ border-color:var(--unk); }
+.ans{ width:110px; border-color:var(--unk); border-style:solid; }
+.solvefor{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:1.1rem; }
+.solvefor .muted{ font-size:.9rem; }
+.solvefor .lead{ font-size:.95rem; color:var(--ink-2); }
+.solvefor b{ color:var(--unk); }
+.done-note{ font-weight:700; color:var(--accent); }
+.nav{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:16px; }
+
+/* answers */
+.answers{ margin-top:22px; padding:16px 18px 18px; display:grid; gap:10px; }
+.answers h2{ margin:0; font-size:1.25rem; }
+.answers p{ margin:0; max-width:72ch; }
+textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical; font:inherit; font-size:.95rem; line-height:1.5; color:var(--ink);
+  background:var(--panel-2); border:1.5px solid var(--line); border-radius:10px; padding:12px 14px; white-space:pre-wrap; }
+.redo{ border:1.5px dashed var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:8px; background:var(--panel); }
+.redo b{ font-size:1.05rem; }
+.how summary{ cursor:pointer; font-weight:700; color:var(--accent); }
+.how ul{ margin:6px 0 0; padding-left:1.2em; display:grid; gap:4px; max-width:72ch; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.offstage{ position:fixed; left:-10000px; top:0; width:640px; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){ *{ scroll-behavior:auto !important; } }
+.bunk{ display:inline-grid; place-items:center; width:76px; height:42px; border:1.5px solid var(--unk); border-radius:9px; background:var(--unk-soft); color:var(--unk); font-weight:700; font-size:1.15rem; cursor:not-allowed; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Regents Physics Review</h1>
+    <p class="lede">Solve each problem the same way every time: pick your + direction, pull the givens out of the words, list what’s still unknown, then choose formulas and type numbers into them. Each step is worth 1 point, and hints are free.</p>
+    <div class="name-row">
+      <label for="nameIn">Your name</label>
+      <input type="text" class="text-in" id="nameIn" autocomplete="name" maxlength="80" placeholder="First and last name">
+      <span class="pts-chip" role="status" aria-live="polite">Points: <span id="ptsNow">0</span> of <span id="ptsMax">0</span></span>
+    </div>
+  </header>
+
+  <nav class="picker" aria-labelledby="pickH">
+    <h2 id="pickH">Problems</h2>
+    <div class="pgrid" id="pick" role="group" aria-labelledby="pickH"></div>
+  </nav>
+
+  <main>
+    <section class="card prob" aria-labelledby="probEyebrow">
+      <div>
+        <p class="eyebrow" id="probEyebrow"></p>
+        <p class="prob-text" id="probText"></p>
+        <ol class="qlist" id="probQs"></ol>
+              </div>
+      <figure class="scene" id="scene"></figure>
+    </section>
+
+    <section class="card board" id="board" aria-label="Your chart">
+      <div class="col g"><h3>Givens</h3><ul class="blist" id="givList"></ul></div>
+      <div class="col u"><h3>Unknowns</h3><ul class="blist" id="unkList"></ul></div>
+      <div class="col f"><h3>Formulas</h3><ul class="blist" id="fList"></ul></div>
+    </section>
+
+    <ol class="steps" id="steps"></ol>
+    <div class="nav">
+      <button type="button" class="btn quiet" id="prevBtn">← Previous problem</button>
+      <button type="button" class="btn" id="nextBtn">Next problem →</button>
+    </div>
+
+    <section class="card answers" aria-labelledby="ansHead">
+      <h2 id="ansHead">Your answers</h2>
+      <p class="muted">When you’re done, download your work as a PDF and turn it in. It has your givens, unknowns and every formula you used.</p>
+      <div class="redo" id="redoBox">
+        <b id="redoScore"></b>
+        <p class="muted" id="redoInfo"></p>
+        <div class="actions"><button type="button" class="btn" id="redoBtn">Redo the ones I missed</button></div>
+        <details class="how">
+          <summary>How points work</summary>
+          <ul>
+            <li>Every step is worth 1 point: the + direction, the givens, the unknowns, and each answer the question asks for.</li>
+            <li>You can check as many times as you need, and hints are free. The + direction is the only step with one try.</li>
+            <li>Round answers to the nearest hundredth. Answers that are close still count, and significant figures don’t matter here.</li>
+            <li>“Show me the answer” earns 0 points, and so does a wrong + direction.</li>
+            <li>Those steps can be redone once from a clean start. A right answer on a redo earns ½ point.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button>
+        <button type="button" class="btn" id="showAnsBtn">Show all my answers</button>
+        <span class="muted" id="pdfNote" role="status"></span>
+      </div>
+      <div id="ansBox" hidden>
+        <label for="ansText" class="sr-only">All of your answers</label>
+        <textarea class="ans-list" id="ansText" readonly spellcheck="false"></textarea>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn" id="copyAnsBtn">Copy all my answers</button>
+          <span class="muted" id="copyNote" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popQ" hidden>
+  <p class="pop-q" id="popQ"></p>
+  <div class="vgrid" id="popVars"></div>
+  <div class="pop-in" id="popIn" hidden>
+    <label for="popNum" id="popLbl"></label>
+    <input type="text" id="popNum" autocomplete="off" spellcheck="false" enterkeyhint="done">
+    <span id="popUnit"></span>
+  </div>
+  <p class="pop-note" id="popNote" hidden>The number from the words is already typed in. Check it, and give it a sign that matches your + direction. Round to the nearest hundredth.</p>
+  <p class="pop-msg" id="popMsg" role="status"></p>
+  <div class="actions">
+    <button type="button" class="btn primary" id="popAdd" disabled>Add to Givens</button>
+    <button type="button" class="btn quiet" id="popCancel">Cancel</button>
+  </div>
+</div>
+<div class="offstage" id="offstage" aria-hidden="true"></div>
+<script>
+window.HSI_REDO = (() => {
+  const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+  const ptsOf = (t, v) => t && t.done === 'correct' ? (t.half ? 0.5 : 1)*(v == null ? 1 : v) : 0;
+  const isMissed = t => !!t && t.done !== 'correct' && !t.redone && (t.done === 'shown' || t.checks > 0);
+  const isWaiting = t => !!t && t.redone && !t.done;
+  const mark = t => !t ? '' : t.done === 'correct' ? (t.half ? '  ✓ (½)' : '  ✓') : t.done === 'shown' ? '  (shown)' : t.redone ? '  ↻ redo' : '';
+  const resText = (t, base) => !t ? base : t.done === 'correct' && t.half ? `Correct on redo, half credit (check ${t.at})` : t.done === 'shown' && t.redone ? 'Answer shown again on redo' : t.redone && !t.checks && !t.done ? `Reset for redo (was: ${t.first})` : base;
+  let cfg = null, armed = 0, timer = 0;
+  const $ = id => document.getElementById(id);
+  const keysOf = (bag, f) => Object.keys(bag.status || {}).filter(k => f(bag.status[k]));
+  const count = f => cfg.bags.reduce((n, b) => n + keysOf(b.bag, f).length, 0);
+  const nMissed = () => cfg.missedCount ? cfg.missedCount() : count(isMissed), nWaiting = () => cfg.waitingCount ? cfg.waitingCount() : count(isWaiting);
+  function refresh(){
+    if (!cfg || !$('redoBox')) return;
+    const m = nMissed(), w = nWaiting(), n = cfg.noun, pl = k => k === 1 ? n : n + 's', pts = cfg.points();
+    $('redoScore').textContent = `Your score: ${fmt(pts)} of ${cfg.max()} points`;
+    $('redoInfo').textContent = m ? `You checked ${m} ${pl(m)} but didn’t get ${m === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${m === 1 ? 'it' : 'them'} from a clean start and earn half credit for each one you get right. You can redo each ${n} once.`
+      : w ? `${w} ${pl(w)} ${w === 1 ? 'is' : 'are'} waiting for your redo. Find ${w === 1 ? 'it' : 'them'} in the lists at the top (marked ↻ redo). A correct redo earns half credit.`
+      : `Nothing to redo right now. Anything you haven’t tried yet is still worth full credit.`;
+    $('redoBtn').disabled = !m; if (!armed) $('redoBtn').textContent = 'Redo the ones I missed';
+  }
+  function redo(){
+    const done = [];
+    cfg.bags.forEach((b, bi) => keysOf(b.bag, isMissed).forEach(k => { const old = b.bag.status[k];
+      b.bag.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' };
+      delete b.bag[b.data || 'st'][k]; done.push({ bag:bi, key:k }); }));
+    return done;
+  }
+  function wire(c){
+    cfg = c; const b = $('redoBtn'); if (!b) return;
+    b.addEventListener('click', () => { const m = nMissed(); if (!m) return;
+      if (!armed){ armed = 1; b.textContent = `Click again to reset ${m} ${m === 1 ? cfg.noun : cfg.noun + 's'}`; clearTimeout(timer); timer = setTimeout(() => { armed = 0; refresh(); }, 5000); return; }
+      armed = 0; clearTimeout(timer); const list = cfg.doRedo ? cfg.doRedo() : redo(); cfg.onRedo(list); refresh();
+      $('redoInfo').textContent = `${list.length} ${list.length === 1 ? cfg.noun + ' was' : cfg.noun + 's were'} reset. ${list.length === 1 ? 'It is' : 'They are'} marked ↻ redo in the lists at the top.`; });
+    refresh();
+  }
+  return { fmt, ptsOf, isMissed, isWaiting, mark, resText, wire, refresh, redo, count:f => cfg ? count(f) : 0 };
+})();
+</script>
+<script>
+{
+/* ================= The ten problems =================
+   Problem text marks every clickable phrase with [ ]. After a bar:
+     a variable name (vi, vf, a, t, d)   these words can honestly give that variable (several with commas)
+     ?var                                 these words ASK for that variable (so it is an unknown)
+     !note                                special feedback from the problem's notes when the words are used as a given
+   Problems 1–7 are 12_U3 ws5 (problem 6 adds "starts from a standstill", which the worksheet assumes). 8–11 are free fall (11 is a toss and catch: the time to the top is half the total). */
+const PROBS = [
+  { title:'Poorly tuned car', pic:'car', kind:'h', dir:'r', alt:'A red car on a road, ready to drive to the right.',
+    dirQ:'Which way is positive for the car?', dirWhy:'The car moves to the right, so right is +.',
+    text:'[A poorly tuned car] [accelerates] [from rest|vi] [to a speed of 28 m/s|vf] [in 20 s|t].',
+    qs:['[What is the average acceleration|?a] [of the car]?', '[How far does it travel|?d] [in this time|t]?'],
+    targets:['a', 'd'], givens:{ vi:0, vf:28, t:20 }, hid:['vi'],
+    signWhy:{ a:'The car speeds up in the + direction, so <i>a</i> is positive.' },
+    miss:{ vi:'One given is hidden in words: how fast is the car going at the very <b>start</b>?' },
+    extra:{ a:'“Accelerates” tells you the car speeds up, but not by how much. You’ll calculate <i>a</i>, so it’s an unknown.' } },
+
+  { title:'Car slowing down', pic:'car', kind:'h', dir:'r', alt:'A red car on a road, moving to the right.',
+    dirQ:'Which way is positive for the car?', dirWhy:'The car moves to the right the whole time, so right is +. It slows down, so its acceleration will come out negative.',
+    text:'[At t = 0 s|!t0] [a car] [has a speed of 30 m/s|vi]. [After 6 s|t], [its speed is 15 m/s|vf].',
+    qs:['[What is the average acceleration|?a] [of the car]?', '[How far does it travel|?d] [in this time|t]?'],
+    targets:['a', 'd'], givens:{ vi:30, vf:15, t:6 }, hid:[],
+    notes:{ t0:{ t:'“At t = 0 s” is when the clock starts, not how long the car moves. Which words tell you how much time passes?',
+                 '*':'“At t = 0 s” only tells you when the clock starts. It isn’t a given.' } } },
+
+  { title:'Rock dropped from a building', pic:'building', kind:'v', dir:'down', ff:true, alt:'A student on the roof of a building holds a rock over the edge.',
+    dirQ:'Which way is positive for the rock?', dirWhy:'A dropped rock starts at rest, but the first way it moves is down. So down is +.',
+    text:'[A student] [drops|vi,a] [a rock] [from the top] [of a 30 meter tall building|d].',
+    qs:['[How fast will the rock be traveling|?vf] [just before impact|!impact]?', '[How long does the rock take|?t] [to reach the ground|!impact]?'],
+    targets:['vf', 't'], givens:{ vi:0, d:30, a:10 }, hid:['vi', 'a'],
+    signWhy:{ a:'Gravity pulls down, and down is +, so <i>a</i> = +10 m/s².' },
+    notes:{ impact:{ vf:'Just before impact the rock is still falling fast. It stops only <b>after</b> it hits, so <i>v</i><sub>f</sub> isn’t 0 here. It’s what the question asks you to find.',
+                     '*':'“Just before impact” tells you when the motion ends, not a number.' } },
+    extra:{ vf:'Just before impact the rock is still moving fast, so <i>v</i><sub>f</sub> isn’t 0. It’s what you’re asked to find, so it’s an unknown.' },
+    miss:{ vi:'Something is missing: the rock is <b>dropped</b>. How fast is it moving at the instant it’s let go?',
+           a:'Something is missing: the acceleration. What is pulling on the rock as it falls, and how much acceleration does that give it? Tap “drops,” or use “+ A given that isn’t written as a number.”' },
+    think:[
+      { type:'num', fig:'drop', q:'The student <b>drops</b> the rock. This motion map shows an object thrown up (left) and an object dropped (right). The circled dot is where the dropped object is let go. How fast is it moving at that instant?', ans:0, unit:'m/s',
+        why:'Dropped means let go from rest, so <i>v</i><sub>i</sub> = 0 m/s. The circled dot has no arrow because it isn’t moving yet. That’s a hidden given.',
+        nope:'Look at the circled dot. The arrows get longer as the dropped object speeds up. How long is the arrow at the very moment it’s let go?' },
+      { q:'What is pulling on the rock as it falls?', opts:['Gravity', 'The student’s hand', 'The air', 'Nothing. It just falls.'], right:0,
+        why:'Gravity pulls the rock down the whole time it falls.', nope:'The student already let go, so the hand isn’t pulling. What force pulls every falling object toward the Earth?' },
+      { type:'num', q:'Gravity gives every falling object the same acceleration. Type the rock’s acceleration. Down is + here.', ans:10, unit:'m/s²',
+        why:'Near Earth, gravity gives <i>a</i> = 10 m/s². Gravity pulls down and down is +, so <i>a</i> = +10 m/s². No number in the problem says this, so it’s another hidden given.',
+        nope:'Think about how fast gravity speeds things up near Earth. Every second a falling object gains the same amount of speed.',
+        signMsg:'You have the size right. Gravity pulls down, and down is +, so the sign is positive.' },
+      { q:'Is the rock still moving “just before impact”?', opts:['No, so <i>v</i><sub>f</sub> = 0', 'Yes, and <i>v</i><sub>f</sub> is what we want to find'], right:1,
+        why:'Right. It stops only after it hits the ground. Just before that it’s moving its fastest, so <i>v</i><sub>f</sub> is the unknown.', nope:'Just <b>before</b> it hits, has anything slowed it down yet?' } ] },
+
+  { title:'Bus braking', pic:'bus', kind:'h', dir:'r', alt:'A blue bus on a road, moving to the right.',
+    dirQ:'Which way is positive for the bus?', dirWhy:'The bus moves to the right the whole time, so right is +. It slows down, so its acceleration is negative.',
+    text:'[A bus] [initially moving at 20 m/s|vi] [slows by 4 m/s each second|a].',
+    qs:['[How much time|?t] does it take the bus [to stop|vf]?', '[How far does it travel|?d] [while braking]?'],
+    targets:['t', 'd'], givens:{ vi:20, a:-4, vf:0 }, hid:['vf'],
+    signWhy:{ a:'The bus slows down while it moves in the + direction, so its acceleration points the other way: <i>a</i> is negative.' },
+    wrong:{ a:'“Slows by 4 m/s each second” means the velocity changes by 4 m/s every second. That’s the acceleration, in m/s².' },
+    miss:{ vf:'Something is missing. The question asks how long until the bus <b>stops</b>. How fast is it moving at that moment?' },
+    think:[
+      { q:'The question asks how long it takes the bus <b>to stop</b>. What is its velocity at that moment?', opts:['0 m/s', '20 m/s', '4 m/s'], right:0,
+        why:'Stopped means not moving: <i>v</i><sub>f</sub> = 0 m/s. “To stop” is a hidden given, even though it’s in the question.', nope:'What is the speed of something that has stopped?' } ] },
+
+  { title:'Car slowing uniformly', pic:'car', kind:'h', dir:'r', alt:'A red car on a road, moving to the right.',
+    dirQ:'Which way is positive for the car?', dirWhy:'The car moves to the right the whole time, so right is +. It slows down, so its acceleration will come out negative.',
+    text:'[A car] [whose initial speed is 30 m/s|vi] [slows uniformly|!slows] [to 10 m/s|vf] [in 5 seconds|t].',
+    qs:['[Determine the acceleration|?a] [of the car].', '[Determine the distance the car travels|?d] [during the 5 seconds|t].'],
+    targets:['a', 'd'], givens:{ vi:30, vf:10, t:5 }, hid:[],
+    notes:{ slows:{ a:'“Slows uniformly” tells you the acceleration is steady and negative, but not how big it is. You’ll calculate <i>a</i>, so it’s an unknown.',
+                    '*':'“Slows uniformly” means it slows at a steady rate. It doesn’t give you a number.' } } },
+
+  { title:'Skier on a slope', pic:'skier', kind:'slope', dir:'down', alt:'A skier at the top of a snowy slope.',
+    dirQ:'Which way is positive for the skier?', dirWhy:'The skier moves down the slope, so down the slope is +.',
+    text:'[A physics student] [starts from a standstill|vi] [and skis down a slope] [with a constant acceleration of 2.0 m/s²|a] [for 15 seconds|t].',
+    qs:['[Determine the length of the slope|?d].', '[Determine the skier’s speed|?vf] [at the bottom of the slope|!bottom].'],
+    targets:['d', 'vf'], givens:{ vi:0, a:2, t:15 }, hid:['vi'],
+    notes:{ bottom:{ vf:'The skier is still moving fast at the bottom, so <i>v</i><sub>f</sub> isn’t 0. It’s what the question asks you to find.',
+                     '*':'“At the bottom of the slope” tells you where the motion ends. It isn’t a number.' } },
+    signWhy:{ a:'The skier speeds up down the slope (+), so <i>a</i> is positive.' },
+    miss:{ vi:'One given is hidden in words: how fast is the skier moving at the very <b>start</b>?' } },
+
+  { title:'Rock slide', pic:'goat', kind:'slope', dir:'down', alt:'A mountain goat at the top of a slope with loose rocks.',
+    dirQ:'Which way is positive for the rocks?', dirWhy:'The rocks move down the slope, so down the slope is +.',
+    text:'[A mountain goat] [starts a rock slide|vi] [and the rocks crash down the slope] [100 m|d] [in five seconds|t].',
+    qs:['[Determine the acceleration of the rocks|?a].', '[Determine the speed of the rocks|?vf] [at the bottom of the slope|!bottom].'],
+    targets:['a', 'vf'], givens:{ vi:0, d:100, t:5 }, hid:['vi'],
+    notes:{ bottom:{ vf:'The rocks are still moving fast at the bottom, so <i>v</i><sub>f</sub> isn’t 0. It’s what the question asks you to find.',
+                     '*':'“At the bottom of the slope” tells you where the motion ends. It isn’t a number.' } },
+    signWhy:{ a:'The rocks speed up down the slope (+), so <i>a</i> is positive.' },
+    miss:{ vi:'One given is hidden in words. The goat <b>starts</b> the rock slide. How fast were the rocks moving before that?',
+           t:'Something is missing: a time. Numbers can be written as words, too.' } },
+
+  { title:'Pop fly', pic:'popup', kind:'v', dir:'up', ff:true, alt:'A batter hits a baseball straight up.',
+    dirQ:'Which way is positive for the baseball?', dirWhy:'The ball first moves up, so up is +. Gravity pulls down, the opposite way, so <i>a</i> will be negative.',
+    text:'[A batter] [pops a baseball straight up|a] [at 20 m/s|vi].',
+    qs:['[How long does it take|?t] [to reach its highest point|vf]?', '[How high does it rise|?d]?'],
+    targets:['t', 'd'], givens:{ vi:20, vf:0, a:-10 }, hid:['vf', 'a'],
+    signWhy:{ a:'Gravity pulls down, and up is +, so <i>a</i> = −10 m/s².' },
+    miss:{ vf:'Something is missing. At its <b>highest point</b> the ball stops for an instant. What is <i>v</i><sub>f</sub> there?',
+           a:'Something is missing: the acceleration. What is pulling on the ball the whole time it’s in the air? How much acceleration does that give it, and which sign?' },
+    think:[
+      { type:'num', fig:'top', q:'This motion map shows the ball going up (left) and coming back down (right). The circled dot is the ball at its <b>highest point</b>. How fast is it moving at that instant?', ans:0, unit:'m/s',
+        why:'At the very top the ball stops for an instant before it falls back down: <i>v</i><sub>f</sub> = 0 m/s at the top. That’s why the circled dot has no arrow. It’s a hidden given.',
+        nope:'Look at the circled dot. The arrows shrink as the ball slows down on the way up. How long is the arrow at the very top?' },
+      { q:'What is pulling on the ball on the way up?', opts:['Gravity', 'The bat', 'The air', 'Nothing. It’s going up.'], right:0,
+        why:'Gravity pulls down the whole time, even while the ball is going up.', nope:'The ball already left the bat. What pulls every object toward the Earth, even one that is moving up?' },
+      { type:'num', q:'Gravity gives every falling or flying object the same acceleration. Type the ball’s acceleration. Up is + here.', ans:-10, unit:'m/s²',
+        why:'Gravity gives <i>a</i> = 10 m/s² downward. Up is +, so <i>a</i> = −10 m/s².',
+        nope:'Think about how fast gravity speeds things up near Earth. Gravity never turns off, even on the way up.',
+        signMsg:'You have the size right. Gravity pulls down, and up is +, so the sign is negative.' } ] },
+
+  { title:'Water bottle off a cliff', thinkRepeat:true, pic:'cliff', kind:'v', dir:'down', ff:true, alt:'A climber at the edge of a cliff holds a water bottle over the edge.',
+    dirQ:'Which way is positive for the bottle?', dirWhy:'A dropped bottle starts at rest, but the first way it moves is down. So down is +.',
+    text:'[A climber] [drops|vi,a] [a water bottle] [from the edge of a cliff]. [It hits the ground below|!impact] [2.5 s later|t].',
+    qs:['[How tall is the cliff|?d]?', '[How fast is the bottle moving|?vf] [just before it hits the ground|!impact]?'],
+    targets:['d', 'vf'], givens:{ vi:0, t:2.5, a:10 }, hid:['vi', 'a'],
+    signWhy:{ a:'Gravity pulls down, and down is +, so <i>a</i> = +10 m/s².' },
+    notes:{ impact:{ vf:'When it hits the ground the bottle is still moving fast. It stops only <b>after</b> the hit, so <i>v</i><sub>f</sub> isn’t 0. It’s an unknown.',
+                     '*':'These words tell you when the motion ends, not a number.' } },
+    extra:{ vf:'Just before it hits, the bottle is still moving, so <i>v</i><sub>f</sub> isn’t 0. It’s an unknown.' },
+    miss:{ vi:'Something is missing: the bottle is <b>dropped</b>. How fast is it moving at the instant it’s let go?',
+           a:'Something is missing: the acceleration. What is pulling on the bottle as it falls, and how much acceleration does that give it? Tap “drops,” or use “+ A given that isn’t written as a number.”' },
+    think:[
+      { type:'num', fig:'drop', q:'The climber <b>drops</b> the bottle. This motion map shows an object thrown up (left) and an object dropped (right). The circled dot is where the dropped object is let go. How fast is it moving at that instant?', ans:0, unit:'m/s',
+        why:'Dropped means it starts from rest: <i>v</i><sub>i</sub> = 0 m/s. The circled dot has no arrow because it isn’t moving yet.',
+        nope:'Look at the circled dot. The arrows get longer as the dropped object speeds up. How long is the arrow at the very moment it’s let go?' },
+      { type:'num', q:'Gravity gives every falling object the same acceleration. Type the bottle’s acceleration. Down is + here.', ans:10, unit:'m/s²',
+        why:'Gravity gives <i>a</i> = 10 m/s² downward. Down is +, so <i>a</i> = +10 m/s².',
+        nope:'Think about how fast gravity speeds things up near Earth. Every second a falling object gains the same amount of speed.',
+        signMsg:'You have the size right. Gravity pulls down, and down is +, so the sign is positive.' } ] },
+
+  { title:'Stone thrown off a bridge', pic:'bridge', kind:'v', dir:'down', ff:true, alt:'A student on a bridge over water holds a stone over the railing.',
+    dirQ:'Which way is positive for the stone?', dirWhy:'The stone first moves down, so down is +. Gravity also pulls down, so <i>a</i> will be positive.',
+    text:'[A student on a bridge] [throws a stone straight down|a] [at 5.0 m/s|vi]. [The stone hits the water|!impact] [1.5 s later|t].',
+    qs:['[How fast is the stone moving|?vf] [when it hits the water|!impact]?', '[How high is the bridge above the water|?d]?'],
+    targets:['vf', 'd'], givens:{ vi:5, t:1.5, a:10 }, hid:['a'],
+    signWhy:{ a:'Gravity pulls down, and down is +, so <i>a</i> = +10 m/s².' },
+    notes:{ impact:{ vf:'When it hits the water the stone is still moving fast, so <i>v</i><sub>f</sub> isn’t 0. It’s what you’re asked to find.',
+                     '*':'These words tell you when the motion ends, not a number.' } },
+    wrong:{ vi:'The stone is <b>thrown</b>, so it leaves the hand already moving. <i>v</i><sub>i</sub> is the speed it’s thrown with.' },
+    miss:{ a:'Something is missing: the acceleration. Once the stone leaves the hand, what is pulling on it, and how much acceleration does that give it?' },
+    think:[
+      { q:'The stone is <b>thrown</b> down at 5.0 m/s. What is <i>v</i><sub>i</sub>?', opts:['0 m/s, because it starts in the hand', '5.0 m/s', '10 m/s'], right:1,
+        why:'Thrown means it leaves the hand already moving: <i>v</i><sub>i</sub> = 5.0 m/s. Only a <b>dropped</b> object starts at 0.', nope:'The motion starts when the stone leaves the hand. How fast is it going then?' },
+      { q:'What is pulling on the stone after it leaves the hand?', opts:['Gravity', 'The student’s throw', 'The air', 'Nothing. It’s already moving.'], right:0,
+        why:'Once the stone leaves the hand, gravity is the only big pull on it.', nope:'The throw gave the stone its starting speed, but it’s over once the stone leaves the hand. What pulls every falling object toward the Earth?' },
+      { type:'num', q:'Gravity gives every falling object the same acceleration. Type the stone’s acceleration. Down is + here.', ans:10, unit:'m/s²',
+        why:'Gravity gives <i>a</i> = 10 m/s² downward. Down is +, so <i>a</i> = +10 m/s².',
+        nope:'Think about how fast gravity speeds things up near Earth. Every second a falling object gains the same amount of speed.',
+        signMsg:'You have the size right. Gravity pulls down, and down is +, so the sign is positive.' } ] },
+  { title:'Toss and catch', thinkRepeat:true, pic:'toss', kind:'v', dir:'up', ff:true, alt:'A student tosses a ball straight up from her hand.',
+    dirQ:'Which way is positive for the ball?', dirWhy:'The ball first moves up, so up is +. Gravity pulls down, the opposite way, so <i>a</i> will be negative.',
+    text:'[A student] [tosses a ball straight up|a,vf]. [She catches it] [at the same height|!same] [3.0 s after she throws it|t].',
+    qs:['[How fast did she throw the ball|?vi]?', '[How high above her hand does the ball rise|?d]?'],
+    targets:['vi', 'd'], givens:{ vf:0, a:-10, t:1.5 }, hid:['vf', 'a'],
+    signWhy:{ a:'Gravity pulls down, and up is +, so <i>a</i> = −10 m/s².' },
+    notes:{ same:{ d:'“At the same height” means the ball ends where it started, so for the <b>whole</b> trip <i>d</i> = 0. Use just the trip up instead: there <i>d</i> is how high the ball rises, which you’ll calculate.',
+                   '*':'“At the same height” tells you the ball comes back to where it started. That’s why the trip up and the trip down take the same time.' } },
+    wrong:{ t:'3.0 s is the time for the <b>whole</b> trip, up and back down. Use just the trip up, from her hand to the top. How long does that part take?' },
+    extra:{ vi:'The ball is thrown up, but the problem doesn’t say how fast. That’s what the question asks, so <i>v</i><sub>i</sub> is an unknown.' },
+    miss:{ vf:'Something is missing. Use just the trip up. At the <b>top</b> the ball stops for an instant. What is <i>v</i><sub>f</sub> there?',
+           a:'Something is missing: the acceleration. What is pulling on the ball the whole time it’s in the air? How much acceleration does that give it, and which sign?',
+           t:'Something is missing: a time. Which words tell you how long the ball is in the air? Remember, you only want the trip up.' },
+    think:[
+      { type:'num', fig:'catch', q:'This motion map shows the ball going up (left) and coming back down (right). The circled dot is the ball at the <b>top</b>. How fast is it moving at that instant?', ans:0, unit:'m/s',
+        why:'At the top the ball stops for an instant: <i>v</i> = 0 m/s. If you use just the trip up, the top is the end, so <i>v</i><sub>f</sub> = 0 m/s. That’s a hidden given.',
+        nope:'Look at the circled dot. The arrows shrink as the ball slows down on the way up. How long is the arrow at the very top?' },
+      { type:'num', q:'She catches the ball 3.0 s after she throws it. Use the times on the motion map. How long does the ball take to reach the top?', ans:1.5, unit:'s',
+        alts:[{ x:3, msg:'3.0 s is the whole trip, up <b>and</b> back down. On the map, count the time steps going up and the time steps coming down.' }],
+        why:'The trip up and the trip down take the same time, so the time to the top is half of 3.0 s: <i>t</i> = 1.5 s. Solve with just the trip up, from her hand to the top.',
+        nope:'On the map the dots are 0.5 s apart. Count the steps going up and the steps coming down. Are they the same? Then where does the top fall in the 3.0 s?' },
+      { type:'num', q:'Gravity gives every falling or flying object the same acceleration. Type the ball’s acceleration. Up is + here.', ans:-10, unit:'m/s²',
+        why:'Gravity gives <i>a</i> = 10 m/s² downward. Up is +, so <i>a</i> = −10 m/s².',
+        nope:'Think about how fast gravity speeds things up near Earth. Gravity never turns off, even on the way up.',
+        signMsg:'You have the size right. Gravity pulls down, and up is +, so the sign is negative.' } ] },
+];
+
+/* Regents Physics Review: the kinematics sets chosen for this app (problems 3 and 8 of the kinematics sim) */
+PROBS.splice(0, PROBS.length, PROBS[2], PROBS[7]);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const TITLE = 'Regents Physics Review';
+const KEY = 'hsi-regents-physics-review-v1', NAMEKEY = KEY + ':name';
+const ROM = ['i.', 'ii.', 'iii.'];
+
+/* ---------- the six kinematics variables ---------- */
+const VARS = ['d', 'vi', 'vf', 'vbar', 'a', 't'];
+const VN = {
+  d:    { h:'<i>d</i>', t:'d', name:'displacement', u:'m', uh:'m' },
+  vi:   { h:'<i>v</i><sub>i</sub>', t:'vi', name:'initial velocity', u:'m/s', uh:'m/s' },
+  vf:   { h:'<i>v</i><sub>f</sub>', t:'vf', name:'final velocity', u:'m/s', uh:'m/s' },
+  vbar: { h:'<i class="vb">v</i>', t:'v-bar', name:'average velocity', u:'m/s', uh:'m/s' },
+  a:    { h:'<i>a</i>', t:'a', name:'acceleration', u:'m/s²', uh:'m/s<sup>2</sup>' },
+  t:    { h:'<i>t</i>', t:'t', name:'time', u:'s', uh:'s' },
+};
+const S = v => VN[v].h;
+const plain = s => String(s).replace(/<sup>2<\/sup>/g, '²').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+
+/* ---------- numbers ---------- */
+// What a student typed, as a number: null when blank (or "?"), NaN when it isn't a number. Units after the number are ignored.
+function num(raw){
+  let s = String(raw == null ? '' : raw).trim().replace(/[−–—‒]/g, '-');
+  if (!s || s === '?') return null;
+  if (!s.includes('.') && /^[+-]?\d+,\d+/.test(s)) s = s.replace(',', '.');
+  const m = s.match(/^([+-]?\s?(?:\d+(?:\.\d*)?|\.\d+))\s*(?:m\/s\^?2|m\/s²|m\/s\/s|m\/s|meters?|m|seconds?|sec|s)?$/i);
+  return m ? Number(m[1].replace(/\s/g, '')) : NaN;
+}
+// "Close" = within 1.5% (or 0.011 near zero): rounding and significant figures never cost a point.
+const close = (x, y) => isFinite(x) && Math.abs(x - y) <= Math.max(0.015*Math.abs(y), 0.011);
+const r2 = x => Math.round(x*100)/100;
+function fmtN(x){ if (!isFinite(x)) return '?'; const r = r2(x); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(2).replace(/\.?0+$/, ''); }
+const sx = x => (x < 0 ? '−' : '') + String(Math.abs(x));            // a student's number, as typed
+const fmtP = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+
+/* ---------- formulas (Regents Physics Reference Table) ---------- */
+const fr = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const B = (v, k) => ({ b:v, k:k || 0 });
+const FR = (n, d) => ({ fr:[n, d] });
+const F = {
+  vbar_dt:  { vars:['vbar', 'd', 't'], h:`${S('vbar')} = ${fr('<i>d</i>', '<i>t</i>')}`, txt:'v-bar = d/t',
+              tpl:[B('vbar'), ' = ', FR([B('d')], [B('t')])] },
+  vbar_avg: { vars:['vbar', 'vf', 'vi'], h:`${S('vbar')} = ${fr(`${S('vf')} + ${S('vi')}`, '2')}`, txt:'v-bar = (vf + vi)/2',
+              tpl:[B('vbar'), ' = ', FR([B('vf'), ' + ', B('vi')], ['2'])] },
+  a_dv:     { vars:['a', 'vf', 'vi', 't'], h:`<i>a</i> = ${fr('Δ<i>v</i>', '<i>t</i>')} = ${fr(`${S('vf')} − ${S('vi')}`, '<i>t</i>')}`, txt:'a = (vf - vi)/t',
+              tpl:[B('a'), ' = ', FR([B('vf'), ' − ', B('vi')], [B('t')])] },
+  vf_at:    { vars:['vf', 'vi', 'a', 't'], h:`${S('vf')} = ${S('vi')} + <i>at</i>`, txt:'vf = vi + at',
+              tpl:[B('vf'), ' = ', B('vi'), ' + (', B('a'), ')(', B('t'), ')'] },
+  d_quad:   { vars:['d', 'vi', 't', 'a'], h:`<i>d</i> = ${S('vi')}<i>t</i> + ${fr('1', '2')}<i>at</i><sup>2</sup>`, txt:'d = vi t + 1/2 a t^2',
+              tpl:[B('d'), ' = (', B('vi'), ')(', B('t'), ') + ½(', B('a'), ')(', B('t', 1), ')<sup>2</sup>'] },
+  vf2:      { vars:['vf', 'vi', 'a', 'd'], h:`${S('vf')}<sup>2</sup> = ${S('vi')}<sup>2</sup> + 2<i>ad</i>`, txt:'vf^2 = vi^2 + 2ad',
+              tpl:['(', B('vf'), ')<sup>2</sup> = (', B('vi'), ')<sup>2</sup> + 2(', B('a'), ')(', B('d'), ')'] },
+};
+const REF_ROWS = [['vbar_dt', 'vbar_avg'], ['a_dv'], ['vf_at'], ['d_quad'], ['vf2']];
+// each formula solved for each of its variables, for hints ({x} = the variable or its number)
+const RE = {
+  vbar_dt:  { vbar:'{vbar} = {d} ÷ {t}', d:'{d} = {vbar} × {t}', t:'{t} = {d} ÷ {vbar}' },
+  vbar_avg: { vbar:'{vbar} = ({vf} + {vi}) ÷ 2', vf:'{vf} = 2 × {vbar} − {vi}', vi:'{vi} = 2 × {vbar} − {vf}' },
+  a_dv:     { a:'{a} = ({vf} − {vi}) ÷ {t}', vf:'{vf} = {vi} + {a} × {t}', vi:'{vi} = {vf} − {a} × {t}', t:'{t} = ({vf} − {vi}) ÷ {a}' },
+  d_quad:   { d:'{d} = {vi} × {t} + ½ × {a} × {t}²', a:'{a} = 2 × ({d} − {vi} × {t}) ÷ {t}²', vi:'{vi} = ({d} − ½ × {a} × {t}²) ÷ {t}', t:'{t} = √(2 × {d} ÷ {a})' },
+  vf2:      { vf:'{vf} = √({vi}² + 2 × {a} × {d})', vi:'{vi} = √({vf}² − 2 × {a} × {d})', a:'{a} = ({vf}² − {vi}²) ÷ (2 × {d})', d:'{d} = ({vf}² − {vi}²) ÷ (2 × {a})' },
+};
+RE.vf_at = RE.a_dv;
+// fill a rearranged formula: the variable solved for stays a symbol, the others become numbers when vals is given
+function fillRE(str, u, vals){
+  let first = true;
+  return str.replace(/\{(\w+)\}(²?)/g, (m, v, sq) => {
+    if (v === u && first){ first = false; return S(v) + (sq ? '<sup>2</sup>' : ''); }
+    if (!vals) return S(v) + (sq ? '<sup>2</sup>' : '');
+    const s = vals[v];
+    return (s.startsWith('−') || sq ? `(${s})` : s) + (sq ? '<sup>2</sup>' : '');
+  });
+}
+
+/* ---------- each problem: chips, and every variable's true value ---------- */
+function solveAll(g){
+  const V = Object.assign({}, g);
+  if (V.vi == null && V.vf != null && V.a != null && V.t != null) V.vi = V.vf - V.a*V.t;   // e.g. toss and catch: find vi from the trip up
+  const vi = V.vi;
+  if (V.vf != null && V.t != null) V.a = (V.vf - vi)/V.t;
+  else if (V.a != null && V.t != null) V.vf = vi + V.a*V.t;
+  else if (V.vf != null && V.a != null) V.t = (V.vf - vi)/V.a;
+  else if (V.d != null && V.a != null){ V.vf = Math.sqrt(vi*vi + 2*V.a*V.d); V.t = (V.vf - vi)/V.a; }
+  else if (V.d != null && V.t != null){ V.a = 2*(V.d - vi*V.t)/(V.t*V.t); V.vf = vi + V.a*V.t; }
+  if (V.d == null) V.d = (vi + V.vf)/2*V.t;
+  V.vbar = V.d/V.t;
+  return V;
+}
+PROBS.forEach((p, i) => {
+  p.V = solveAll(p.givens);
+  p.chips = {}; let k = 0;
+  const seg = str => str.split(/(\[[^\]]+\])/).filter(Boolean).map(s => {
+    const m = s.match(/^\[([^\]|]+)(?:\|([^\]]+))?\]$/);
+    if (!m) return { s };
+    const c = { id:`p${i}c${k++}`, text:m[1], sup:[], ask:null, note:null };
+    (m[2] || '').split(',').filter(Boolean).forEach(x => { if (x[0] === '?') c.ask = x.slice(1); else if (x[0] === '!') c.note = x.slice(1); else c.sup.push(x); });
+    p.chips[c.id] = c;
+    return { c };
+  });
+  p.segs = seg(p.text); p.qsegs = p.qs.map(seg);
+  p.notes = p.notes || {}; p.extra = p.extra || {}; p.miss = p.miss || {}; p.signWhy = p.signWhy || {}; p.wrong = p.wrong || {};
+  p.keys = ['dir', 'giv', ...p.targets.map(t => 'T:' + t)];
+  p.plain = plain(p.segs.map(s => s.c ? s.c.text : s.s).join(''));
+  p.qplain = p.qsegs.map(q => plain(q.map(s => s.c ? s.c.text : s.s).join('')));
+});
+const MAX = PROBS.reduce((s, p) => s + p.keys.length, 0);
+const DIRS = {
+  h:[{ k:'r', ar:'→', lab:'Right is +' }, { k:'l', ar:'←', lab:'Left is +' }],
+  slope:[{ k:'down', ar:'↘', lab:'Down the slope is +' }, { k:'up', ar:'↖', lab:'Up the slope is +' }],
+  v:[{ k:'up', ar:'↑', lab:'Up is +' }, { k:'down', ar:'↓', lab:'Down is +' }],
+};
+const dirLab = (p, k) => (DIRS[p.kind].find(o => o.k === k) || {}).lab || '';
+
+/* ---------- saved state ---------- */
+const blank = () => ({ dir:null, think:{}, giv:[], gmarks:null, gmsg:null, ghint:0, unk:[], uk:[], umsg:null, uhint:0, lines:[], open:null, tries:0, note:null, seq:0, st:{} });
+let ST = (() => {
+  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.P)) return j; } catch (e){}
+  return { cur:0, P:[] };
+})();
+PROBS.forEach((p, i) => { ST.P[i] = Object.assign(blank(), ST.P[i] || {}); });
+if (!(ST.cur >= 0 && ST.cur < PROBS.length)) ST.cur = 0;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e){} }
+const stt = (P, k) => P.st[k] || (P.st[k] = { done:null, checks:0, hints:0, at:0 });
+const ptsOf = t => t && t.done === 'correct' ? (t.half ? 0.5 : 1) : 0;
+const isMissed = t => !!t && !t.redone && (t.done === 'shown' || t.done === 'wrong');
+const isWaiting = t => !!t && t.redone && !t.done;
+const probPts = i => PROBS[i].keys.reduce((s, k) => s + ptsOf(ST.P[i].st[k]), 0);
+const totalPts = () => PROBS.reduce((s, p, i) => s + probPts(i), 0);
+const probDone = i => PROBS[i].keys.every(k => ST.P[i].st[k] && ST.P[i].st[k].done);
+const worth = t => t && t.redone ? '½ point' : '1 point';
+const plus = t => t.half ? '+½ point (redo)' : '+1 point';
+
+/* what the student knows right now: givens (once checked) and every solved line */
+function knownMap(P, p){
+  const K = {};
+  if (stt(P, 'giv').done) P.giv.forEach(e => { if (p.givens[e.v] != null) K[e.v] = { disp:sx(num(e.raw)), val:num(e.raw) }; });
+  P.lines.forEach(L => { K[L.u] = { disp:sx(num(L.ans)), val:num(L.ans) }; });
+  return K;
+}
+const STEP_KEYS = ['dir', 'giv', 'solve'];
+function stepDone(P, p, k){ return k === 'solve' ? p.targets.every(t => stt(P, 'T:' + t).done) : !!stt(P, k).done; }
+function stepState(P, p, n){
+  if (stepDone(P, p, STEP_KEYS[n])) return 'done';
+  for (let j = 0; j < n; j++) if (!stepDone(P, p, STEP_KEYS[j])) return 'locked';
+  return 'open';
+}
+const cur = () => [PROBS[ST.cur], ST.P[ST.cur]];
+// think-first choices show in a different (but fixed) order in each problem, so the right one isn't always first
+function thinkOrder(q, j){
+  const n = q.opts.length, a = [...Array(n).keys()];
+  let s = (ST.cur*2 + j*37 + n*7) % 233280 + 1;
+  for (let i = n - 1; i > 0; i--){ s = (s*9301 + 49297) % 233280; const r = Math.floor(s/233280*(i + 1)); [a[i], a[r]] = [a[r], a[i]]; }
+  return a;
+}
+
+/* ---------- pictures ---------- */
+function arrow(x1, y1, x2, y2){
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 13, W = 7.5, bx = x2 - L*Math.cos(a), by = y2 - L*Math.sin(a), px = -Math.sin(a)*W, py = Math.cos(a)*W, f = n => n.toFixed(1);
+  return `<line class="ax" x1="${x1}" y1="${y1}" x2="${f(bx)}" y2="${f(by)}"/><polygon class="axh" points="${x2},${y2} ${f(bx + px)},${f(by + py)} ${f(bx - px)},${f(by - py)}"/>`;
+}
+function axisSVG(kind, d){
+  if (kind === 'h') return d === 'r' ? arrow(196, 36, 288, 36) + '<text class="axt" x="294" y="44">+</text>' : arrow(288, 36, 196, 36) + '<text class="axt" x="176" y="44">+</text>';
+  if (kind === 'slope') return d === 'down' ? arrow(150, 58, 250, 95.5) + '<text class="axt" x="254" y="98">+</text>' : arrow(250, 95.5, 150, 58) + '<text class="axt" x="130" y="60">+</text>';
+  return d === 'down' ? arrow(296, 60, 296, 140) + '<text class="axt" x="289" y="166">+</text>' : arrow(296, 140, 296, 60) + '<text class="axt" x="289" y="52">+</text>';
+}
+const person = (x, y) => `<path class="ppl" d="M${x - 4} ${y} L${x} ${y - 12} L${x + 4} ${y} M${x} ${y - 12} L${x} ${y - 26} M${x} ${y - 22} L${x + 15} ${y - 17}"/><circle class="head" cx="${x}" cy="${y - 32}" r="5.5"/>`;
+const SKY = '<rect class="sky" width="320" height="180"/>';
+const ROAD = SKY + '<rect class="gr" x="0" y="140" width="320" height="40"/><line class="ln" x1="0" y1="140" x2="320" y2="140"/>';
+const SLOPE = SKY + '<path class="gr" d="M0 40 L320 160 L320 180 L0 180 Z"/><line class="ln" x1="0" y1="40" x2="320" y2="160"/>';
+// Motion maps for the Think-first prompts. Left: going up (dots from the bottom), right: coming down (dots from the top).
+// n equal time steps; spacing grows like k² and arrows like k, so both sides are true to free fall.
+const MAPS = {
+  drop:{ n:4, titles:['Thrown upward', 'Dropped'], up:['t = 0 s', 't = 1 s', 't = 2 s', 't = 3 s', 't = 4 s'], down:['t = 0 s', 't = 1 s', 't = 2 s', 't = 3 s', 't = 4 s'],
+    ring:['down', 0, 'let go'], tags:[], cap:'Each arrow shows the velocity at that dot. A longer arrow means faster.',
+    aria:'Two motion maps. Left: an object thrown upward, with long velocity arrows pointing up that shrink to nothing at the top. Right: an object dropped, with no arrow at the circled starting dot and velocity arrows pointing down that grow longer.' },
+  top:{ n:4, titles:['Going up', 'Coming down'], up:['', '', '', '', ''], down:['', '', '', '', ''],
+    ring:['up', 4, 'top'], tags:[['up', 0, 'hit']], cap:'The dots are equal times apart. Each arrow shows the velocity at that dot, and a longer arrow means faster. The top dot on each side is the same moment.',
+    aria:'Two motion maps of the baseball. Left, going up: long velocity arrows pointing up that shrink, with no arrow at the circled top dot. Right, coming down: no arrow at the top, then arrows pointing down that grow longer.' },
+  catch:{ n:3, titles:['Going up', 'Coming down'], up:['t = 0 s', 't = 0.5 s', 't = 1.0 s', 't = ?'], down:['t = ?', 't = 2.0 s', 't = 2.5 s', 't = 3.0 s'],
+    ring:['up', 3, 'top'], tags:[['up', 0, 'thrown'], ['down', 3, 'caught']], cap:'The dots are 0.5 s apart. Each arrow shows the velocity at that dot, and a longer arrow means faster. The top dot on each side is the same moment.',
+    aria:'Two motion maps of the tossed ball, dots 0.5 s apart. Left, going up: thrown at t = 0 s, then t = 0.5 s and t = 1.0 s, with arrows pointing up that shrink to nothing at the circled top dot, labeled t = ?. Right, coming down: the top at t = ?, then t = 2.0 s, t = 2.5 s and caught at t = 3.0 s, with arrows pointing down that grow longer.' },
+};
+function mapFig(m){
+  const n = m.n, X = { up:80, down:270 };
+  const ys = Array.from({ length:n + 1 }, (_, k) => Math.round(40 + 240 * (k / n) ** 2));
+  const lens = Array.from({ length:n + 1 }, (_, k) => Math.round(44 * k / n));
+  const yOf = (side, i) => side === 'up' ? ys[n - i] : ys[i];
+  const lenOf = (side, i) => side === 'up' ? lens[n - i] : lens[i];
+  const dot = (x, y) => `<circle class="mdot" cx="${x}" cy="${y}" r="6"/>`;
+  const vA = (x, y, len, dn) => { if (!len) return ''; const s = dn ? 1 : -1, y0 = y + s * 6, y1 = y + s * (6 + len);
+    return `<line class="mar" x1="${x}" y1="${y0}" x2="${x}" y2="${y1 - s * 5}"/><polygon class="mah" points="${x},${y1} ${x - 5},${y1 - s * 9} ${x + 5},${y1 - s * 9}"/>`; };
+  let g = '';
+  ['up', 'down'].forEach(side => m[side].forEach((lab, i) => {
+    const x = X[side], y = yOf(side, i);
+    g += dot(x, y) + vA(x, y, lenOf(side, i), side === 'down') + (lab ? `<text class="mlb" x="${x + 22}" y="${y + 4}">${lab}</text>` : '');
+  }));
+  m.tags.forEach(([side, i, txt]) => { g += `<text class="mtag" x="${X[side] - 20}" y="${yOf(side, i) + 4}" text-anchor="end">${txt}</text>`; });
+  const [rs, ri, rl] = m.ring, ry = yOf(rs, ri);
+  g += `<circle class="mring" cx="${X[rs]}" cy="${ry}" r="14"/><text class="mlet" x="${X[rs] - 22}" y="${ry + 4}" text-anchor="end">${rl}</text>`;
+  g += `<text class="mttl" x="80" y="18" text-anchor="middle">${m.titles[0]}</text><text class="mttl" x="270" y="18" text-anchor="middle">${m.titles[1]}</text><line class="mdiv" x1="175" y1="6" x2="175" y2="332"/>`;
+  return `<figure class="mfig"><svg class="mmap" viewBox="0 0 360 340" role="img" aria-label="${m.aria}">${g}</svg><figcaption>${m.cap}</figcaption></figure>`;
+}
+const PICS = {
+  car: ROAD + '<rect class="car" x="34" y="110" width="80" height="22" rx="7"/><path class="car" d="M50 111 L62 94 H92 L104 111 Z"/><path class="win" d="M56 110 L65 98 H76 V110 Z"/><path class="win" d="M80 110 V98 H90 L98 110 Z"/><circle class="wh" cx="54" cy="133" r="8"/><circle class="wh" cx="96" cy="133" r="8"/><path class="path" d="M124 124 H306"/>',
+  bus: ROAD + '<rect class="car2" x="22" y="86" width="132" height="44" rx="8"/>' + [0, 1, 2, 3, 4].map(n => `<rect class="win" x="${30 + n*22}" y="94" width="16" height="14" rx="2"/>`).join('') + '<rect class="win" x="140" y="94" width="10" height="26" rx="2"/><circle class="wh" cx="50" cy="132" r="9"/><circle class="wh" cx="126" cy="132" r="9"/><path class="path" d="M164 120 H306"/>',
+  skier: SLOPE + '<line class="ppl" x1="38" y1="54.3" x2="74" y2="67.8"/><path class="ppl" d="M50 58 L54 46 L60 61 M54 46 L57 32 M57 37 L67 43 M57 37 L47 45"/><circle class="head" cx="58" cy="26" r="5.5"/><line class="ppl" x1="67" y1="43" x2="71" y2="63" style="stroke-width:1.4"/><path class="path" d="M92 62 L292 137"/>',
+  goat: SLOPE + '<ellipse class="bld" cx="28" cy="40" rx="13" ry="7"/><path class="ppl" d="M20 45 V52 M25 46 V53 M32 46 V54 M37 45 V55"/><circle class="bld" cx="43" cy="31" r="5"/><path class="ppl" d="M42 26 Q40 19 35 20 M45 26 Q45 19 41 18"/><circle class="rock" cx="66" cy="59" r="6"/><circle class="rock" cx="81" cy="65" r="5"/><circle class="rock" cx="74" cy="52" r="4.5"/><path class="path" d="M96 64 L292 137"/>',
+  building: SKY + '<rect class="gr" x="0" y="160" width="320" height="20"/><line class="ln" x1="0" y1="160" x2="320" y2="160"/><rect class="bld" x="108" y="40" width="80" height="120"/>' +
+    [0, 1, 2, 3, 4].map(r => [0, 1, 2].map(c => `<rect class="win" x="${118 + c*22}" y="${50 + r*21}" width="12" height="12"/>`).join('')).join('') +
+    person(172, 40) + '<circle class="rock" cx="194" cy="24" r="5"/><path class="path" d="M194 32 V158"/><path class="dim" d="M226 40 V160 M220 40 H232 M220 160 H232"/><text class="lbl" x="234" y="104">30 m</text>',
+  toss: SKY + '<rect class="gr" x="0" y="160" width="320" height="20"/><line class="ln" x1="0" y1="160" x2="320" y2="160"/><path class="ppl" d="M92 160 L100 138 L108 160 M100 138 L100 116 M100 122 L112 106 M100 122 L90 134"/><circle class="head" cx="100" cy="108" r="6"/><circle class="ball" cx="114" cy="98" r="5.5"/><path class="path" d="M114 90 V18"/><path class="path" d="M126 18 V96"/><polygon class="axh" points="114,14 110,22 118,22" style="fill:var(--ink-2)"/><polygon class="axh" points="126,100 122,92 130,92" style="fill:var(--ink-2)"/>',
+  popup: SKY + '<rect class="gr" x="0" y="160" width="320" height="20"/><line class="ln" x1="0" y1="160" x2="320" y2="160"/><path class="ppl" d="M62 160 L70 138 L78 160 M70 138 L70 116 M70 122 L84 114"/><circle class="head" cx="70" cy="108" r="6"/><line class="bat" x1="84" y1="114" x2="102" y2="96"/><circle class="ball" cx="116" cy="90" r="5.5"/><path class="path" d="M116 82 V18"/>',
+  cliff: SKY + '<path class="gr" d="M0 52 H140 V180 H0 Z"/><rect class="gr" x="140" y="166" width="180" height="14"/><path class="ln" d="M0 52 H140 V166 H320"/>' + person(122, 52) + '<rect class="car2" x="141" y="30" width="8" height="15" rx="2"/><path class="path" d="M145 50 V164"/>',
+  bridge: SKY + '<rect class="wat" x="0" y="150" width="320" height="30"/><rect class="bld" x="0" y="52" width="196" height="10"/><path class="ln" d="M0 40 H196 M30 40 V52 M80 40 V52 M130 40 V52 M180 40 V52"/><rect class="bld" x="110" y="62" width="16" height="88"/>' + person(170, 52) + '<circle class="rock" cx="204" cy="34" r="5"/><path class="path" d="M204 42 V148"/>',
+};
+function sceneSVG(p, d){
+  return `<svg class="scn" viewBox="0 0 320 180" role="img" aria-label="${esc(p.alt + (d ? ' ' + dirLab(p, d) + '.' : ''))}">${PICS[p.pic]}${d ? axisSVG(p.kind, d) : ''}</svg>`;
+}
+
+/* ---------- rendering ---------- */
+const FOLD = {};          // which finished steps are open (not saved)
+let DIRPICK = null;       // the + direction a student has picked but not checked yet
+
+function render(){
+  const [p, P] = cur();
+  renderPicker(); renderProblem(); renderBoard(); renderSteps();
+  $('ptsNow').textContent = fmtP(totalPts()); $('ptsMax').textContent = MAX;
+  $('prevBtn').disabled = ST.cur === 0; $('nextBtn').disabled = ST.cur === PROBS.length - 1;
+  if (window.HSI_REDO) HSI_REDO.refresh();
+}
+function renderPicker(){
+  $('pick').innerHTML = PROBS.map((p, i) => {
+    const P = ST.P[i], waiting = p.keys.some(k => isWaiting(P.st[k]));
+    const started = P.dir || P.giv.length || p.keys.some(k => P.st[k] && (P.st[k].done || P.st[k].checks));
+    let state = '', lbl = '';
+    if (waiting){ state = 'part'; lbl = '↻ redo'; }
+    else if (probDone(i)){ state = 'done'; lbl = `${fmtP(probPts(i))}/${p.keys.length}`; }
+    else if (started){ state = 'part'; lbl = 'started'; }
+    return `<button type="button" class="pbtn" data-i="${i}" data-state="${state}" aria-current="${i === ST.cur}" aria-label="Problem ${i + 1}${lbl ? ', ' + lbl : ''}"><span class="pn">${i + 1}</span><span class="ps">${lbl}</span></button>`;
+  }).join('');
+}
+function chipHTML(c, P, live){
+  const used = P.giv.filter(e => e.chip === c.id), uk = (P.uk || []).find(e => e.chip === c.id);
+  return `<span class="chip" data-chip="${c.id}"${live ? ' role="button" tabindex="0"' : ''}${used.length ? ' data-used' : ''}${uk ? ' data-ask' : ''}>${esc(c.text)}${used.length ? `<span class="tag">${used.map(e => S(e.v)).join(', ')}</span>` : ''}${uk ? `<span class="tag unk">${S(uk.v)} ?</span>` : ''}</span>`;
+}
+const segHTML = (segs, P, live) => segs.map(s => s.c ? chipHTML(s.c, P, live) : esc(s.s)).join('');
+function renderProblem(){
+  const [p, P] = cur(), live = false;
+  $('probEyebrow').textContent = `Problem ${ST.cur + 1} of ${PROBS.length} · ${p.title}`;
+  $('probText').className = 'prob-text ' + (live ? 'live' : 'static');
+  $('probText').innerHTML = segHTML(p.segs, P, live);
+  $('probQs').className = 'qlist ' + (live ? 'live' : 'static');
+  $('probQs').innerHTML = p.qsegs.map((q, j) => `<li><span class="ql">${p.qs.length > 1 ? ROM[j] : 'Find:'}</span>${segHTML(q, P, live)}</li>`).join('');
+  const d = stepDone(P, p, 'dir') ? p.dir : DIRPICK;
+  $('scene').innerHTML = sceneSVG(p, d);
+}
+function givRowsK(p, P){
+  const gOpen = stepState(P, p, 1) === 'open', gDone = stepDone(P, p, 'giv');
+  return P.giv.length ? P.giv.map(e => {
+    const c = p.chips[e.chip], mk = gDone ? 'ok' : (P.gmarks && P.gmarks[e.id]) || '';
+    return `<li data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ${esc(sx(num(e.raw)))} ${VN[e.v].uh}</span><span class="src">${c ? '“' + esc(c.text) + '”' : 'not written as a number'}</span></span>${gOpen ? `<button type="button" class="rm" data-rm="${e.id}" aria-label="Remove ${VN[e.v].name}">✕</button>` : ''}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`;
+  }).join('') : `<li class="empty">${gOpen ? 'Tap words in the problem to add givens.' : 'Your givens go here.'}</li>`;
+}
+/* step 2 work area: the tappable problem and the Givens chart sit together, right above Check my givens */
+function givWorkHTML(p, P){
+  return `<div class="gwork"><p class="chip-tip">Tap the words that tell you something.</p>
+    <div class="gprob"><p class="prob-text live">${segHTML(p.segs, P, true)}</p><ol class="qlist live">${p.qsegs.map((q, j) => `<li><span class="ql">${p.qs.length > 1 ? ROM[j] : 'Find:'}</span>${segHTML(q, P, true)}</li>`).join('')}</ol></div>
+    <div class="gcols"><div class="gchart"><h4 class="gc-t">Givens</h4><ul class="blist">${givRowsK(p, P)}</ul><button type="button" class="addhid" data-act="addHid">+ A given that isn’t written as a number</button></div>
+    <div class="gchart u"><h4 class="gc-t">Unknowns</h4><ul class="blist">${ukRows(p, P)}</ul></div></div></div>`;
+}
+// unknowns the student marked by tapping the question words (in the givens step)
+function ukRows(p, P){
+  const uk = P.uk || [];
+  return uk.length ? uk.map(e => { const c = p.chips[e.chip], mk = (P.umarks && P.umarks[e.chip]) || '';
+    return `<li class="ask" data-mark="${mk}"><span class="gtx"><span class="eq">${S(e.v)} = ?</span><span class="src">${c ? '“' + esc(c.text) + '”' : ''}</span></span><button type="button" class="rm" data-rmu="${e.chip}" aria-label="Remove ${VN[e.v].name}">✕</button>${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`; }).join('')
+    : '<li class="empty">Tap the question words to mark what you need to find.</li>';
+}
+function renderBoard(){
+  const [p, P] = cur(), gOpen = stepState(P, p, 1) === 'open', gDone = stepDone(P, p, 'giv'), uDone = gDone;
+  // Givens
+  $('board').hidden = gOpen;                       /* while you list givens, the chart lives inside step 2 */
+  $('givList').innerHTML = givRowsK(p, P);
+  // Unknowns
+  const K = knownMap(P, p);
+  const unk = uDone ? VARS.filter(v => p.givens[v] == null) : (P.uk || []).map(e => e.v);
+  $('unkList').innerHTML = unk.length ? unk.map(v => {
+    const j = p.targets.indexOf(v), solved = uDone && K[v];
+    const L = P.lines.find(x => x.u === v);
+    return `<li class="${j >= 0 && uDone ? 'ask' : ''}" data-mark="${solved ? 'ok' : ''}"><span class="eq">${S(v)} = ${solved ? esc(K[v].disp) + ' ' + VN[v].uh : '?'}</span>${j >= 0 && uDone ? `<span class="askt">question ${p.targets.length > 1 ? ROM[j].replace('.', '') : ''}</span>` : ''}${solved ? `<span class="mk">${L && L.state === 'shown' ? 'shown' : '✓'}</span>` : ''}</li>`;
+  }).join('') : '<li class="empty">What you still don’t know goes here.</li>';
+  // Formulas
+  $('fList').innerHTML = P.lines.length ? P.lines.map(L => `<li class="${L.state === 'shown' ? 'shown' : ''}"><span class="fx">${F[L.f].h}</span><span class="fres">→ ${S(L.u)} = ${esc(sx(num(L.ans)))} ${VN[L.u].uh}</span></li>`).join('')
+    : '<li class="empty">Formulas you use show up here.</li>';
+}
+function stepCard(n, title, state, sumHTML, bodyHTML, stateTxt){
+  const k = `${ST.cur}:${n}`, open = state === 'open' || (state === 'done' && FOLD[k]);
+  return `<li class="card step" data-state="${state}" data-step="${n}">
+    <div class="step-h"><span class="badge">${n + 1}</span><h3 ${state === 'done' ? `data-tog="${n}"` : ''}>${title}</h3>
+      <span class="step-state">${stateTxt || (state === 'done' ? '✓ done' : state === 'locked' ? 'locked' : '')}</span>
+      ${state === 'done' ? `<button type="button" class="step-tog" data-tog="${n}" aria-expanded="${!!FOLD[k]}">${FOLD[k] ? 'Hide' : 'Show'}</button>` : ''}</div>
+    ${state === 'done' && sumHTML ? `<div class="step-sum">${sumHTML}</div>` : ''}
+    ${open && bodyHTML ? `<div class="step-b">${bodyHTML}</div>` : ''}
+  </li>`;
+}
+const fbHTML = m => !m ? '' : `<div class="fb" data-tone="${m.tone}" role="status">${m.head ? `<p>${m.head}</p>` : ''}${m.items && m.items.length ? (m.items.length === 1 && !m.head ? `<p>${m.items[0]}</p>` : `<ul>${m.items.map(x => `<li>${x}</li>`).join('')}</ul>`) : ''}</div>`;
+const ptsTag = t => `<span class="pts">${t.done === 'correct' ? (t.half ? '+½ pt' : '+1 pt') : '0 pts'}</span>`;
+
+function renderSteps(){
+  const [p, P] = cur(), out = [];
+  const s0 = stepState(P, p, 0), s1 = stepState(P, p, 1), s3 = stepState(P, p, 2);
+  /* 1 · + direction (one try) */
+  const td = stt(P, 'dir');
+  out.push(stepCard(0, 'Which way is positive?', s0,
+    `${ptsTag(td)}<b>${dirLab(p, p.dir)}.</b> ${td.done === 'wrong' ? `(You picked “${dirLab(p, P.dir)}.”) ` : ''}${p.dirWhy}`,
+    `<p class="rule">Rule: <b>+</b> is the direction the object <b>first moves</b>.</p>
+     <p class="instr">${p.dirQ}</p>
+     <div class="dirs" role="group" aria-label="Choose the positive direction">${DIRS[p.kind].map(o => `<button type="button" class="dbtn" data-dir="${o.k}" aria-pressed="${DIRPICK === o.k}"><span class="ar" aria-hidden="true">${o.ar}</span>${o.lab}</button>`).join('')}</div>
+     <div class="actions"><button type="button" class="btn primary" data-act="dirCheck" ${DIRPICK ? '' : 'disabled'}>Check</button><span class="muted worth">Worth ${worth(td)}. You get one try.</span></div>`));
+
+  /* 2 · givens */
+  const tg = stt(P, 'giv');
+  const think = p.thinkRepeat && !P.thinkOpen ? `<div class="think"><button type="button" class="btn quiet" data-act="thinkShow">Show me the thinking</button></div>` : p.think ? `<div class="think"><h4>Think first</h4>${p.think.map((q, j) => {
+      const a = P.think[j];
+      if (q.type === 'num'){
+        const ok = a && a.ok, val = a && a.val != null ? a.val : '';
+        return `<div class="tq">${q.fig ? mapFig(MAPS[q.fig]) : ''}<p class="q">${q.q}</p><div class="tnum"><input class="tin" data-tin="${j}" value="${esc(val)}" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="type a number"${ok ? ' disabled' : ''}><span class="tunit">${q.unit}</span><button type="button" class="btn" data-tchk="${j}"${ok ? ' disabled' : ''}>Check</button></div>${a && a.msg ? `<p class="why ${ok ? 'ok' : 'no'}">${a.msg}</p>` : ''}</div>`;
+      }
+      return `<div class="tq"><p class="q">${q.q}</p><div class="topts">${thinkOrder(q, j).map(k => [q.opts[k], k]).map(([o, k]) => `<button type="button" class="tbtn" data-think="${j}:${k}" ${a && a.pick === k ? `data-mark="${k === q.right ? 'right' : 'wrong'}"` : ''}>${o}</button>`).join('')}</div>${a ? `<p class="why ${a.pick === q.right ? 'ok' : 'no'}">${a.pick === q.right ? q.why : q.nope}</p>` : ''}</div>`;
+    }).join('')}</div>` : '';
+  const gh = P.ghint ? `<div class="hintbox">${givHints(p).slice(0, P.ghint).map(h => `<p>${h}</p>`).join('')}</div>` : '';
+  out.push(stepCard(1, 'List the givens and the unknowns', s1,
+    `${tg.done ? ptsTag(tg) : ''}Givens: ${Object.keys(p.givens).map(v => `${S(v)} = ${fmtN(p.givens[v])} ${VN[v].uh}`).join(', ')}. Unknowns: ${VARS.filter(v => p.givens[v] == null).map(v => p.targets.includes(v) ? `<b>${S(v)}</b>` : S(v)).join(', ')} (the question asks for ${p.targets.map(v => `<b>${S(v)}</b>`).join(' and ')}).${tg.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}`,
+    `${think}<p class="instr">Tap words in the problem that tell you a quantity. Pick its variable, type the number, and add it to your Givens chart. Some givens are hidden in words instead of numbers. Then tap the question words to mark what you need to find: they go in your Unknowns chart.</p>
+     ${s1 === 'open' ? givWorkHTML(p, P) : ''}
+     <div class="actions"><button type="button" class="btn primary" data-act="givCheck">Check my givens and unknowns</button><button type="button" class="btn" data-act="givHint">Hint</button>${tg.checks >= 3 ? '<button type="button" class="btn quiet" data-act="givShow">Show me the answer (0 points)</button>' : ''}<span class="muted worth">Worth ${worth(tg)}</span></div>
+     ${fbHTML(P.gmsg)}${gh}`));
+
+  /* 4 · formulas */
+  const sDone = s3 === 'done';
+  const sum4 = p.targets.map(v => { const t = stt(P, 'T:' + v), L = P.lines.find(x => x.u === v); return `${t.done ? ptsTag(t) : ''}${S(v)} = ${L ? esc(sx(num(L.ans))) : '?'} ${VN[v].uh}${t.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}`; }).join('<br>');
+  out.push(stepCard(2, 'Choose formulas and solve', s3,
+    sum4 + (sDone ? `<p class="done-note" style="margin:8px 0 0">Problem ${ST.cur + 1} done: ${fmtP(probPts(ST.cur))} of ${p.keys.length} points.${ST.cur < PROBS.length - 1 ? ' <button type="button" class="btn" data-act="next" style="margin-left:8px">Next problem →</button>' : ''}</p>` : ''),
+    solveBody(p, P, sDone),
+    s3 === 'open' ? `${p.targets.filter(v => stt(P, 'T:' + v).done).length} of ${p.targets.length} found` : ''));
+  $('steps').innerHTML = out.join('');
+}
+
+function solveBody(p, P, done){
+  const K = knownMap(P, p);
+  const lines = P.lines.map((L, j) => lineHTML(L, j + 1)).join('');
+  if (done) return `<div class="lines">${lines}</div>`;
+  const tnext = p.targets.find(v => !stt(P, 'T:' + v).done);
+  // Givens and unknowns sit right under the formula boxes the student is typing into (or under the formulas when none is open)
+  const qtag = v => p.targets.includes(v) ? ` <span class="askt">question ${ROM[p.targets.indexOf(v)].replace('.', '')}</span>` : '';
+  const givs = VARS.filter(v => p.givens[v] != null && K[v]).map(v => `<span>${S(v)} = ${esc(K[v].disp)} ${VN[v].uh}</span>`).join('');
+  const unks = VARS.filter(v => p.givens[v] == null).map(v => K[v] ? `<span class="new">${S(v)} = ${esc(K[v].disp)} ${VN[v].uh} ✓</span>` : `<span class="unk">${S(v)} = ?${qtag(v)}</span>`).join('');
+  const chart = `<div class="wchart" aria-label="Your givens and unknowns"><div class="wc g"><h4>Givens</h4><div class="known">${givs}</div></div><div class="wc u"><h4>Unknowns</h4><div class="known">${unks}</div></div></div>`;
+  return `<p class="find">Find: ${p.targets.map((v, j) => `<b>${S(v)}</b>${p.targets.length > 1 ? ` (${ROM[j].replace('.', '')})` : ''}${stt(P, 'T:' + v).done ? ' ✓' : ''}`).join(' and ')}</p>
+    ${fbHTML(P.note)}
+    <div class="ref" role="group" aria-label="Kinematics formulas"><p class="ref-h">Reference Table · kinematics</p>
+      ${REF_ROWS.map(r => `<div class="ref-row">${r.map(f => `<button type="button" class="fbtn" data-f="${f}" aria-pressed="${!!(P.open && P.open.f === f)}"><span>${F[f].h}</span></button>`).join('<span class="or">or</span>')}</div>`).join('')}</div>
+    <p class="instr">Pick a formula where you know everything <b>except one</b> quantity. Type the numbers you know into the boxes. The quantity you don’t know yet is marked <b>?</b>. It may take more than one formula.</p>
+    <div class="lines">${lines}${P.open ? lineHTML(P.open, P.lines.length + 1, true, chart) : ''}</div>
+    ${P.open ? '' : chart}
+    ${P.tries >= 3 && tnext ? `<div class="actions"><button type="button" class="btn quiet" data-act="solveShow">Show me how to find ${S(tnext)} (0 points)</button></div>` : ''}`;
+}
+// quantities in this formula you don't know yet (not a checked given, not an answer from an earlier line): their boxes show "?" and can't be typed in
+function lockedOf(L){ const [p, P] = cur(), K = knownMap(P, p); return F[L.f].vars.filter(v => !K[v]); }
+function emptiesOf(L){ const lk = lockedOf(L); return F[L.f].vars.filter(v => { if (lk.includes(v)) return true; const r = String(L.vals[v] || '').trim(); return !r || r === '?'; }); }
+function tokHTML(tok, L, live){
+  if (typeof tok === 'string') return `<span class="tk">${tok}</span>`;
+  if (tok.fr) return `<span class="fr"><span>${tok.fr[0].map(t => tokHTML(t, L, live)).join('')}</span><span>${tok.fr[1].map(t => tokHTML(t, L, live)).join('')}</span></span>`;
+  const v = tok.b, isU = !live && v === L.u, val = isU ? L.ans : (L.vals[v] || '');
+  if (live && lockedOf(L).includes(v)) return `<span class="bx"><span class="bunk" role="img" aria-label="${esc(VN[v].name)}: the unknown">?</span><span class="bl">${S(v)}</span></span>`;
+  const em = live ? emptiesOf(L) : [];
+  return `<span class="bx"><input class="bin" data-v="${v}" value="${esc(val)}" placeholder=" " aria-label="${VN[v].name}" autocomplete="off" spellcheck="false" enterkeyhint="done"${live ? '' : ' disabled'}${L.bad && L.bad[v] ? ' data-bad="1"' : ''}${isU || (em.length === 1 && em[0] === v) ? ' data-u="1"' : ''}><span class="bl">${S(v)}</span></span>`;
+}
+function solveForHTML(L){
+  const em = emptiesOf(L);
+  if (em.length === 1){
+    const u = em[0];
+    return `<span class="lead">Solving for <b>${S(u)}</b>:</span> <span>${S(u)} =</span> <input class="ans" value="${esc(L.ans || '')}" aria-label="Your answer for ${VN[u].name}" autocomplete="off" spellcheck="false" enterkeyhint="done"${L.bad && L.bad.ans ? ' data-bad="1"' : ''}> <span>${VN[u].uh}</span> <span class="muted">Round to the nearest hundredth.</span>`;
+  }
+  if (!em.length) return '<span class="lead">You already know every quantity in this formula. Pick a formula that has the quantity you still need.</span>';
+  const lk = lockedOf(L);
+  return lk.length > 1 ? `<span class="lead">You don’t know ${lk.map(S).join(' or ')} yet, so this formula has more than one unknown. Find one of them first with another formula, or pick a different formula.</span>` : '<span class="lead">Fill in every box except the <b>?</b> box.</span>';
+}
+function lineHTML(L, n, live, chart){
+  const f = F[L.f];
+  return `<div class="wline" data-state="${live ? 'open' : L.state}" data-line="${L.id}">
+    <div class="wl-h"><b>Line ${n}</b><span class="ftx">${f.h}</span>${live ? '<button type="button" class="btn quiet" data-act="clearLine" style="min-height:32px;padding:2px 12px">✕ Clear</button>' : `<span class="tagr">${L.state === 'shown' ? 'Shown' : '✓ ' + S(L.u) + ' = ' + esc(sx(num(L.ans))) + ' ' + VN[L.u].uh}</span>`}</div>
+    <div class="tpl">${f.tpl.map(t => tokHTML(t, L, live)).join('')}</div>
+    ${!live && L.state === 'shown' ? algHTML(cur()[0], L) : ''}
+    ${live ? `<div class="solvefor" data-sf="${emptiesOf(L).join(',')}">${solveForHTML(L)}</div>
+      ${chart || ''}
+      <div class="actions"><button type="button" class="btn primary" data-act="lineCheck">Check</button><button type="button" class="btn" data-act="lineHint">Hint</button><span class="muted worth">Each answer the question asks for is worth ${worth(stt(cur()[1], 'T:' + (cur()[0].targets.find(v => !stt(cur()[1], 'T:' + v).done) || '')))}.</span></div>
+      ${fbHTML(L.msg)}${L.hint ? `<div class="hintbox">${lineHints(L).slice(0, L.hint).map(h => `<p>${h}</p>`).join('')}</div>` : ''}` : ''}
+  </div>`;
+}
+
+/* ---------- step 1: direction ---------- */
+function checkDir(){
+  const [p, P] = cur(), t = stt(P, 'dir');
+  if (!DIRPICK || t.done) return;
+  P.dir = DIRPICK; t.checks = 1; t.at = 1;
+  if (DIRPICK === p.dir){ t.done = 'correct'; t.half = !!t.redone; } else t.done = 'wrong';
+  DIRPICK = null; FOLD[`${ST.cur}:0`] = false;
+  save(); render();
+}
+
+/* ---------- step 2: givens ---------- */
+const GEN_MISS = {
+  vi:'Something is missing: how fast is it moving at the <b>start</b>? Words like “from rest,” “drops” or “starts” are hidden givens.',
+  vf:'Something is missing: how fast is it moving at the <b>end</b>? Look for words that tell you, even without a number.',
+  a:'Something is missing: an acceleration. Look for words about speeding up, slowing down or falling.',
+  t:'Something is missing: a time. Look for a number with seconds.',
+  d:'Something is missing: a distance. Look for a number with meters.',
+  vbar:'Something is missing.',
+};
+const genExtra = v => `${S(v)} isn’t given in this problem.` + (v === 'vbar' ? ' Average velocity is something you calculate, so it goes in Unknowns.' : ' If you need it, you’ll calculate it, so it goes in Unknowns.');
+function givHints(p){
+  const g = Object.keys(p.givens), hid = p.hid.length, nums = g.length - hid;
+  return [
+    `This problem has <b>${g.length}</b> givens. ${nums} ${nums === 1 ? 'is' : 'are'} written with numbers${hid ? `, and ${hid} ${hid === 1 ? 'is' : 'are'} hidden in words` : ''}. The question${p.targets.length > 1 ? 's ask' : ' asks'} for ${p.targets.length === 1 ? 'one unknown' : p.targets.length + ' unknowns'}.`,
+    `The givens are ${g.map(v => `${S(v)} (${VN[v].name})`).join(', ')}. Use your + direction for the signs. The question asks for ${p.targets.map(v => `${S(v)} (${VN[v].name})`).join(' and ')}: tap the question words to mark ${p.targets.length > 1 ? 'them' : 'it'}.`,
+  ];
+}
+function checkGivens(){
+  const [p, P] = cur(), t = stt(P, 'giv');
+  if (t.done) return;
+  if (!P.giv.length && !(P.uk || []).length){ P.gmsg = { tone:'info', items:['Your Givens chart is empty. Tap words in the problem first.'] }; return render(); }
+  const marks = {}, items = [], seen = {};
+  for (const e of P.giv){
+    const c = p.chips[e.chip] || null, x = num(e.raw), want = p.givens[e.v], nm = S(e.v);
+    let msg = null;
+    if (seen[e.v]) msg = `You have ${nm} twice. Remove one of them.`;
+    else if (c && c.note && p.notes[c.note] && (p.notes[c.note][e.v] || p.notes[c.note]['*'])) msg = p.notes[c.note][e.v] || p.notes[c.note]['*'];
+    else if (want == null){
+      if (c && c.ask) msg = `“${esc(c.text)}” is a question. It asks you to find ${S(c.ask)}, so ${S(c.ask)} is an unknown, not a given.`;
+      else if (p.extra[e.v]) msg = p.extra[e.v];
+      else {
+        const w = c && c.sup.find(w => p.givens[w] != null);
+        msg = w ? `“${esc(c.text)}” tells you ${S(w)}, not ${nm}.` : genExtra(e.v);
+      }
+    } else if (!close(x, want)){
+      if (e.v === 'a' && p.ff && Math.abs(Math.abs(x) - 9.81) < 0.08) msg = 'In this class, use <i>g</i> = 10 m/s² for gravity.' + (Math.sign(x) !== Math.sign(want) ? ' Also check the sign.' : '');
+      else if (want !== 0 && close(x, -want)) msg = `Check the sign of ${nm}. ${p.signWhy[e.v] || 'It moves in your + direction, so its velocity is positive.'}`;
+      else if (p.wrong[e.v]) msg = p.wrong[e.v];
+      else {
+        const w = Object.keys(p.givens).find(w => w !== e.v && close(x, p.givens[w]) && !close(want, p.givens[w]));
+        msg = w ? `${esc(sx(x))} ${VN[w].uh} is ${S(w)} (${VN[w].name}), not ${nm}.` : `${nm} doesn’t match the problem. Re-read the words about the ${VN[e.v].name}.`;
+      }
+    }
+    seen[e.v] = 1; marks[e.id] = msg ? 'bad' : 'ok';
+    if (msg) items.push(msg);
+  }
+  Object.keys(p.givens).filter(v => !P.giv.some(e => e.v === v)).forEach(v => items.push(p.miss[v] || GEN_MISS[v]));
+  items.push(...checkUk(p, P));
+  t.checks++;
+  P.gmarks = marks;
+  if (!items.length){
+    t.done = 'correct'; t.half = !!t.redone; t.at = t.checks; P.gmsg = null; P.ghint = 0;
+    P.note = null; FOLD[`${ST.cur}:1`] = false;
+    flash(`All ${P.giv.length} givens and your unknown${p.targets.length > 1 ? 's are' : ' is'} right. ${plus(t)}. Now find ${p.targets.map(v => S(v)).join(' and ')}.`);
+  } else {
+    const ok = Object.values(marks).filter(m => m === 'ok').length;
+    P.gmsg = { tone:'bad', head:`Not yet. ${ok} of ${Object.keys(p.givens).length} givens are right so far.`, items:items.slice(0, 3) };
+  }
+  save(); render();
+}
+// the unknowns marked from the question words: every asked-for quantity, each from words that ask for it
+function checkUk(p, P){
+  const uk = P.uk || [], items = [];
+  P.umarks = {};
+  uk.forEach(e => { const c = p.chips[e.chip], ok = c && c.ask === e.v;
+    P.umarks[e.chip] = ok ? 'ok' : 'bad';
+    if (!ok) items.push(c ? `“${esc(c.text)}” doesn’t ask for ${S(e.v)} (${VN[e.v].name}). Read the question again: what does it ask you to find?` : `Remove ${S(e.v)} from your Unknowns.`); });
+  const miss = p.targets.filter(v => !uk.some(e => e.v === v && p.chips[e.chip] && p.chips[e.chip].ask === v));
+  const bad = uk.filter(e => P.umarks[e.chip] === 'bad').length;
+  if (miss.length > bad) items.push(!uk.length ? `Mark the unknown${p.targets.length > 1 ? 's' : ''} too: tap the question words that ask what to find.` : `A question still needs its unknown marked. Tap the words that ask what to find.`);
+  return items;
+}
+function showGivens(){
+  const [p, P] = cur(), t = stt(P, 'giv');
+  P.uk = p.targets.map(v => ({ chip:(Object.values(p.chips).find(c => c.ask === v) || {}).id, v })); P.umarks = null;
+  P.giv = Object.keys(p.givens).map(v => {
+    const c = Object.values(p.chips).find(c => c.sup.includes(v));
+    return { id:'g' + (++P.seq), chip:c ? c.id : 'hid', v, raw:fmtN(p.givens[v]) };
+  });
+  t.done = 'shown'; P.gmarks = null; P.gmsg = null; P.ghint = 0;
+  flash('Here are the givens. This step earns 0 points.', 'info');
+  save(); render();
+}
+
+/* ---------- step 3: unknowns ---------- */
+function checkUnknowns(){
+  const [p, P] = cur(), t = stt(P, 'unk');
+  if (t.done) return;
+  if (!P.unk.length){ P.umsg = { tone:'info', items:['Tap the variables you don’t know yet.'] }; return render(); }
+  const want = VARS.filter(v => p.givens[v] == null), items = [];
+  P.unk.filter(v => p.givens[v] != null).forEach(v => items.push(`${S(v)} is in your Givens (${S(v)} = ${fmtN(p.givens[v])} ${VN[v].uh}), so it’s known.`));
+  const miss = want.filter(v => !P.unk.includes(v));
+  if (miss.length) items.push(`You’re missing ${miss.length === 1 ? 'one unknown' : miss.length + ' unknowns'}. Which of the six variables don’t have a value yet?`);
+  t.checks++;
+  if (!items.length){ t.done = 'correct'; t.half = !!t.redone; t.at = t.checks; P.umsg = null; P.uhint = 0; FOLD[`${ST.cur}:2`] = false; flash(`Your unknowns are right. ${plus(t)}. Now find ${p.targets.map(v => S(v)).join(' and ')}.`); }
+  else P.umsg = { tone:'bad', items };
+  save(); render();
+}
+function showUnknowns(){
+  const [p, P] = cur(), t = stt(P, 'unk');
+  P.unk = VARS.filter(v => p.givens[v] == null); t.done = 'shown'; P.umsg = null;
+  flash('Here are the unknowns. This step earns 0 points.', 'info');
+  save(); render();
+}
+function flash(html, tone){ const [, P] = cur(); P.note = { tone:tone || 'ok', items:[html] }; }
+
+/* ---------- step 4: formulas ---------- */
+function pickFormula(f){
+  const [p, P] = cur();
+  if (stepState(P, p, 2) !== 'open') return;
+  if (P.open && P.open.f === f) return;
+  P.open = { id:'L' + (++P.seq), f, vals:{}, ans:'', bad:{}, msg:null, hint:0 };
+  save(); render();
+  const first = document.querySelector('.wline[data-state="open"] .bin');
+  if (first) first.focus({ preventScroll:true });
+  const ln = document.querySelector('.wline[data-state="open"]');
+  if (ln && ln.scrollIntoView) ln.scrollIntoView({ block:'nearest' });
+}
+// common slips for each formula and unknown: [the wrong answer it gives, what to say]
+function slips(f, u, V){
+  const { vi, vf, a, t, d, vbar } = V, out = [], add = (x, m) => out.push([x, m]);
+  switch (f + ':' + u){
+    case 'vbar_dt:vbar': add(d*t, 'Divide: <i class="vb">v</i> = <i>d</i> ÷ <i>t</i>.'); add(t/d, 'Put <i>d</i> on top: <i class="vb">v</i> = <i>d</i> ÷ <i>t</i>.'); break;
+    case 'vbar_dt:d': add(vbar/t, 'Multiply both sides by <i>t</i>: <i>d</i> = <i class="vb">v</i> × <i>t</i>.'); add(t/vbar, 'Multiply: <i>d</i> = <i class="vb">v</i> × <i>t</i>.'); break;
+    case 'vbar_dt:t': add(d*vbar, 'Divide: <i>t</i> = <i>d</i> ÷ <i class="vb">v</i>.'); add(vbar/d, 'Put <i>d</i> on top: <i>t</i> = <i>d</i> ÷ <i class="vb">v</i>.'); break;
+    case 'vbar_avg:vbar': add(vf + vi, 'Add them, then divide by 2.'); add((vf - vi)/2, 'It’s a plus sign: (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2.');
+      add(vf + vi/2, 'Your calculator divided only <i>v</i><sub>i</sub> by 2. Put the sum in parentheses: (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2.'); break;
+    case 'vbar_avg:vf': add(vbar - vi, 'Multiply <i class="vb">v</i> by 2 first.'); add(2*vbar + vi, 'Subtract <i>v</i><sub>i</sub>: <i>v</i><sub>f</sub> = 2<i class="vb">v</i> − <i>v</i><sub>i</sub>.');
+      add(2*(vbar - vi), 'Only <i class="vb">v</i> gets multiplied by 2. Multiply first, then subtract: 2 × <i class="vb">v</i> − <i>v</i><sub>i</sub>.'); add((vbar - vi)/2, 'To undo “÷ 2”, multiply <i class="vb">v</i> by 2 (don’t divide).'); break;
+    case 'vbar_avg:vi': add(vbar - vf, 'Multiply <i class="vb">v</i> by 2 first.'); add(2*vbar + vf, 'Subtract <i>v</i><sub>f</sub>: <i>v</i><sub>i</sub> = 2<i class="vb">v</i> − <i>v</i><sub>f</sub>.');
+      add(2*(vbar - vf), 'Only <i class="vb">v</i> gets multiplied by 2. Multiply first, then subtract: 2 × <i class="vb">v</i> − <i>v</i><sub>f</sub>.'); add((vbar - vf)/2, 'To undo “÷ 2”, multiply <i class="vb">v</i> by 2 (don’t divide).'); break;
+    case 'a_dv:a': case 'vf_at:a':
+      add((vi - vf)/t, 'It’s <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> (final minus initial). The order sets the sign.');
+      add(vf - vi, 'That’s Δ<i>v</i>. Divide by <i>t</i> to get <i>a</i>.'); add((vf + vi)/t, 'Subtract: Δ<i>v</i> = <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>.');
+      add((vf - vi)*t, 'Divide by <i>t</i>, don’t multiply.'); add(vf/t, 'Subtract <i>v</i><sub>i</sub> from <i>v</i><sub>f</sub> before you divide.');
+      add(vf - vi/t, 'Your calculator divided only <i>v</i><sub>i</sub> by <i>t</i>. Put parentheses around the top: (<i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>) ÷ <i>t</i>.'); add(t/(vf - vi), 'Put <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> on top and <i>t</i> on the bottom.'); break;
+    case 'a_dv:t': case 'vf_at:t':
+      add((vf - vi)*a, 'Divide by <i>a</i>: <i>t</i> = (<i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>) ÷ <i>a</i>.'); add(a/(vf - vi), 'Put <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> on top.');
+      add(vf/a, 'Subtract <i>v</i><sub>i</sub> from <i>v</i><sub>f</sub> first.'); add((vf + vi)/a, 'Subtract: <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>.');
+      add(vf - vi/a, 'Your calculator divided only <i>v</i><sub>i</sub> by <i>a</i>. Put parentheses around the top: (<i>v</i><sub>f</sub> − <i>v</i><sub>i</sub>) ÷ <i>a</i>.'); add((vi - vf)/a, 'It’s <i>v</i><sub>f</sub> − <i>v</i><sub>i</sub> (final minus initial). The order sets the sign.'); break;
+    case 'a_dv:vf': case 'vf_at:vf':
+      add(a*t, 'Don’t forget to add <i>v</i><sub>i</sub>.'); add(vi + a, 'Multiply <i>a</i> by <i>t</i> before adding.'); add((vi + a)*t, 'Multiply <i>a</i> × <i>t</i> first, then add <i>v</i><sub>i</sub>.'); add(vi - a*t, 'It’s <i>v</i><sub>i</sub> <b>plus</b> <i>at</i>. Keep the sign of <i>a</i>.'); break;
+    case 'a_dv:vi': case 'vf_at:vi': add(vf + a*t, 'Subtract: <i>v</i><sub>i</sub> = <i>v</i><sub>f</sub> − <i>a</i> × <i>t</i>.'); add(vf - a, 'Multiply <i>a</i> by <i>t</i> first.');
+      add((vf - a)*t, 'Multiply <i>a</i> × <i>t</i> first, then subtract it from <i>v</i><sub>f</sub>.'); add(a*t - vf, 'It’s <i>v</i><sub>f</sub> − <i>a</i> × <i>t</i>, in that order.'); break;
+    case 'd_quad:d':
+      add(vi*t + a*t*t, 'Don’t forget the ½.'); add(vi*t + 0.5*a*t, 'Square <i>t</i> (<i>t</i> × <i>t</i>).'); add(vi*t + (0.5*a*t)**2, 'Only <i>t</i> is squared.');
+      add(vi*t + 0.5*(a*t)**2, 'Only <i>t</i> is squared, not <i>a</i> × <i>t</i>.'); add(0.5*a*t*t, 'Don’t forget the <i>v</i><sub>i</sub><i>t</i> part.'); add(vi + 0.5*a*t*t, 'Multiply <i>v</i><sub>i</sub> by <i>t</i>.'); add(vi*t + a*t, 'Square <i>t</i> and take half.'); break;
+    case 'd_quad:a': add((d - vi*t)/(t*t), 'Multiply by 2 to undo the ½.'); add(2*(d - vi*t)/t, 'Divide by <i>t</i><sup>2</sup> (<i>t</i> × <i>t</i>), not <i>t</i>.'); add(2*d/(t*t), 'Subtract <i>v</i><sub>i</sub><i>t</i> from <i>d</i> first.'); add(d/(t*t), 'Multiply by 2 to undo the ½.');
+      add((d - vi*t)/(2*t*t), 'To undo the ½, multiply by 2. Don’t divide by 2.'); add(2*d - vi/t, 'Your calculator divided only part of the top. Put parentheses around the whole top: 2 × (<i>d</i> − <i>v</i><sub>i</sub> × <i>t</i>) ÷ <i>t</i><sup>2</sup>.');
+      add(2*(d - vi*t), 'Your calculator divided by <i>t</i> and then multiplied by <i>t</i> again. Use the x² key, or put (<i>t</i><sup>2</sup>) in parentheses.'); add(2*(d - vi*t)/(t*t*t*t), 'Square <i>t</i> once: <i>t</i><sup>2</sup> = <i>t</i> × <i>t</i>.'); break;
+    case 'd_quad:t': add(2*d/a, 'That’s <i>t</i><sup>2</sup>. Take the square root.'); add(Math.sqrt(d/a), 'Multiply <i>d</i> by 2 first: <i>t</i> = √(2<i>d</i> ÷ <i>a</i>).');
+      add(Math.sqrt(2*d)/a, 'Put the whole fraction under the square root: √(2 × <i>d</i> ÷ <i>a</i>). Close the parentheses after <i>a</i>.'); add(Math.sqrt(d/(2*a)), 'To undo the ½, multiply by 2: <i>t</i><sup>2</sup> = 2 × <i>d</i> ÷ <i>a</i>.');
+      add(Math.sqrt(2*d*a), 'Divide by <i>a</i>, don’t multiply: <i>t</i><sup>2</sup> = 2 × <i>d</i> ÷ <i>a</i>.'); add(d/a, 'Multiply <i>d</i> by 2, then take the square root.'); break;
+    case 'd_quad:vi': add(d - 0.5*a*t*t, 'Divide by <i>t</i> at the end.'); add(d - 0.5*a*t, 'Your calculator divided only part of the top. Put parentheses around it: (<i>d</i> − ½ × <i>a</i> × <i>t</i><sup>2</sup>) ÷ <i>t</i>.');
+      add((d + 0.5*a*t*t)/t, 'Subtract ½ × <i>a</i> × <i>t</i><sup>2</sup> from <i>d</i>. Keep the sign of <i>a</i>.'); add((d - 0.5*a*t)/t, 'Square <i>t</i> in the ½ × <i>a</i> × <i>t</i><sup>2</sup> part.'); break;
+    case 'vf2:vf': add(vi*vi + 2*a*d, 'That’s <i>v</i><sub>f</sub><sup>2</sup>. Take the square root.'); add(Math.sqrt(Math.abs(vi*vi + a*d)), 'Don’t forget the 2 in 2<i>ad</i>.'); add(vi + 2*a*d, 'Square <i>v</i><sub>i</sub>, then take the square root at the end.'); add(Math.sqrt(Math.abs(vi + 2*a*d)), 'Square <i>v</i><sub>i</sub> before adding.');
+      add(Math.abs(vi) + 2*a*d, 'Your calculator took the square root of <i>v</i><sub>i</sub><sup>2</sup> only. Put the whole thing under the square root: √(<i>v</i><sub>i</sub><sup>2</sup> + 2<i>ad</i>).');
+      if (2*a*d > 0) add(Math.abs(vi) + Math.sqrt(2*a*d), 'You can’t take the square root of each part separately. Add <i>v</i><sub>i</sub><sup>2</sup> + 2<i>ad</i> first, then take one square root.'); break;
+    case 'vf2:vi': add(vf*vf - 2*a*d, 'That’s <i>v</i><sub>i</sub><sup>2</sup>. Take the square root.'); add(Math.sqrt(Math.abs(vf*vf + 2*a*d)), 'Subtract 2<i>ad</i> from <i>v</i><sub>f</sub><sup>2</sup>.');
+      add(Math.abs(vf) - 2*a*d, 'Your calculator took the square root of <i>v</i><sub>f</sub><sup>2</sup> only. Put the whole thing under the square root: √(<i>v</i><sub>f</sub><sup>2</sup> − 2<i>ad</i>).'); break;
+    case 'vf2:d':
+      add((vf*vf - vi*vi)/a, 'Divide by 2<i>a</i>, not just <i>a</i>.'); add((vf*vf - vi*vi)*2*a, 'Divide by 2<i>a</i>.'); add((vf*vf - vi*vi)/2*a, 'Divide by the whole 2<i>a</i>: put (2 × <i>a</i>) in parentheses.');
+      add((vf - vi)**2/(2*a), 'Square each velocity on its own: <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>.'); add((vf - vi)/(2*a), 'Square the velocities.');
+      add(vf*vf - vi*vi/(2*a), 'Your calculator divided only <i>v</i><sub>i</sub><sup>2</sup>. Put parentheses around the top: (<i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>) ÷ (2 × <i>a</i>).'); add((vi*vi - vf*vf)/(2*a), 'It’s <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup> (final minus initial). The order sets the sign.'); break;
+    case 'vf2:a':
+      add((vf*vf - vi*vi)/d, 'Divide by 2<i>d</i>, not just <i>d</i>.'); add((vf*vf - vi*vi)/2*d, 'Divide by the whole 2<i>d</i>: put (2 × <i>d</i>) in parentheses.');
+      add((vf - vi)**2/(2*d), 'Square each velocity on its own: <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>.'); add((vf - vi)/(2*d), 'Square the velocities.');
+      add(vf*vf - vi*vi/(2*d), 'Your calculator divided only <i>v</i><sub>i</sub><sup>2</sup>. Put parentheses around the top: (<i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup>) ÷ (2 × <i>d</i>).'); add((vi*vi - vf*vf)/(2*d), 'It’s <i>v</i><sub>f</sub><sup>2</sup> − <i>v</i><sub>i</sub><sup>2</sup> (final minus initial). The order sets the sign.'); break;
+  }
+  return out;
+}
+/* ---------- each formula solved for each unknown, as a number ----------
+   Q(v) is v squared. A calculator slip can swap it, e.g. −20² typed without parentheses gives −400. */
+const SOLVE = {
+  'vbar_dt:vbar':V => V.d/V.t, 'vbar_dt:d':V => V.vbar*V.t, 'vbar_dt:t':V => V.d/V.vbar,
+  'vbar_avg:vbar':V => (V.vf + V.vi)/2, 'vbar_avg:vf':V => 2*V.vbar - V.vi, 'vbar_avg:vi':V => 2*V.vbar - V.vf,
+  'a_dv:a':V => (V.vf - V.vi)/V.t, 'a_dv:t':V => (V.vf - V.vi)/V.a, 'a_dv:vf':V => V.vi + V.a*V.t, 'a_dv:vi':V => V.vf - V.a*V.t,
+  'd_quad:d':(V, Q) => V.vi*V.t + 0.5*V.a*Q('t'), 'd_quad:a':(V, Q) => 2*(V.d - V.vi*V.t)/Q('t'), 'd_quad:vi':(V, Q) => (V.d - 0.5*V.a*Q('t'))/V.t, 'd_quad:t':V => Math.sqrt(2*V.d/V.a),
+  'vf2:vf':(V, Q) => Math.sqrt(Q('vi') + 2*V.a*V.d), 'vf2:vi':(V, Q) => Math.sqrt(Q('vf') - 2*V.a*V.d), 'vf2:a':(V, Q) => (Q('vf') - Q('vi'))/(2*V.d), 'vf2:d':(V, Q) => (Q('vf') - Q('vi'))/(2*V.a),
+};
+['a', 't', 'vf', 'vi'].forEach(u => { SOLVE['vf_at:' + u] = SOLVE['a_dv:' + u]; });
+const SQUARED = { d_quad:['t'], vf2:['vf', 'vi'] };
+function solveWith(f, u, V, Q){
+  const fn = SOLVE[f + ':' + u]; if (!fn) return NaN;
+  let x = fn(V, Q || (v => V[v]*V[v]));
+  if ((f === 'vf2' && (u === 'vf' || u === 'vi')) && V[u] < 0) x = -x;   // the square root gives the size; the chart has the sign
+  return x;
+}
+
+/* ---------- a wrong answer: which algebra or calculator slip would give it? ---------- */
+function diagnose(p, L, u, ax){
+  const V = p.V, f = L.f, K = knownMap(cur()[1], p), right = V[u];
+  const hit = slips(f, u, V).find(([x]) => isFinite(x) && !close(x, right) && close(ax, x));
+  if (hit) return hit[1];
+  // a negative number typed without the (−) key or without parentheses
+  for (const w of F[f].vars){
+    if (w === u || !(V[w] < 0)) continue;
+    const x = solveWith(f, u, Object.assign({}, V, { [w]:-V[w] }));
+    if (isFinite(x) && !close(x, right) && close(ax, x)){
+      const sub = RE[f][u] && RE[f][u].includes('− {' + w + '}') ? ` Subtracting a negative number is the same as adding: 6 − (−4) = 10.` : '';
+      return `Your boxes are right, but your calculator used ${S(w)} as ${fmtN(-V[w])} instead of ${esc(K[w] ? K[w].disp : fmtN(V[w]))}. Type a negative number with the (−) key and put it in parentheses, like (${esc(K[w] ? K[w].disp : fmtN(V[w]))}).${sub}`;
+    }
+  }
+  // squaring a negative number without parentheses: −20² = −400
+  for (const w of SQUARED[f] || []){
+    if (w === u || !(V[w] < 0)) continue;
+    const x = solveWith(f, u, V, v => v === w ? -V[w]*V[w] : V[v]*V[v]);
+    if (isFinite(x) && !close(x, right) && close(ax, x)){
+      const d = esc(K[w] ? K[w].disp : fmtN(V[w]));
+      return `When you square a negative number, put it in parentheses. (${d})<sup>2</sup> = ${fmtN(V[w]*V[w])}, but ${d}<sup>2</sup> without parentheses gives −${fmtN(V[w]*V[w])} on a calculator.`;
+    }
+  }
+  const mx = avgMix(p, u, ax); if (mx) return mx;
+  if (right !== 0 && close(ax, -right)) return signSlip(p, u);
+  if (ax < 0 && (u === 't' || u === 'd')) return signSlip(p, u);
+  if (Math.abs(right) < 1e-9) return null;
+  // the size of the answer is off in a telling way
+  if (Math.abs(Math.abs(right) - 1) > 0.05){
+    if (close(ax, 1/right)) return 'Your answer is upside down (1 ÷ the right answer). Check which number goes on top when you divide.';
+    if (close(ax, right*right)) return 'It looks like you squared your answer at the end. Look again at the formula solved for ' + S(u) + ': is there a square root, or no square at all?';
+    if (right > 0 && close(ax, Math.sqrt(right))) return 'It looks like you took a square root you didn’t need. Only take a square root when the unknown itself is squared.';
+  }
+  if (close(ax, 2*right)) return 'Your answer is twice the right answer. Check the ½ or the 2 in the formula.';
+  if (close(ax, right/2)) return 'Your answer is half the right answer. Check the ½ or the 2 in the formula.';
+  for (const k of [1, 2, 3]) if (close(ax, right*Math.pow(10, k)) || close(ax, right/Math.pow(10, k))) return 'The digits are right, but the decimal point is in the wrong place. Check how you typed the decimals on your calculator.';
+  if (Math.abs(ax - right) <= 0.06*Math.abs(right)) return 'You’re close. Did you round a number before the last step? Keep every digit on your calculator until the end, then round to the nearest hundredth.';
+  return null;
+}
+
+/* ---------- the algebra, step by step, for a line whose answer is shown ---------- */
+// rearranging: [equation, why]; {v} becomes the symbol
+const ALG = {
+  'vbar_dt:d':[['{vbar} × {t} = {d}', 'Multiply both sides by {t}.'], ['{d} = {vbar} × {t}', 'Flip the two sides so {d} is on the left.']],
+  'vbar_dt:t':[['{vbar} × {t} = {d}', 'Multiply both sides by {t}.'], ['{t} = {d} ÷ {vbar}', 'Divide both sides by {vbar}.']],
+  'vbar_avg:vf':[['2 × {vbar} = {vf} + {vi}', 'Multiply both sides by 2.'], ['{vf} = 2 × {vbar} − {vi}', 'Subtract {vi} from both sides.']],
+  'vbar_avg:vi':[['2 × {vbar} = {vf} + {vi}', 'Multiply both sides by 2.'], ['{vi} = 2 × {vbar} − {vf}', 'Subtract {vf} from both sides.']],
+  'a_dv:vf':[['{a} × {t} = {vf} − {vi}', 'Multiply both sides by {t}.'], ['{vf} = {vi} + {a} × {t}', 'Add {vi} to both sides.']],
+  'a_dv:vi':[['{a} × {t} = {vf} − {vi}', 'Multiply both sides by {t}.'], ['{vi} + {a} × {t} = {vf}', 'Add {vi} to both sides.'], ['{vi} = {vf} − {a} × {t}', 'Subtract {a} × {t} from both sides.']],
+  'a_dv:t':[['{a} × {t} = {vf} − {vi}', 'Multiply both sides by {t}.'], ['{t} = ({vf} − {vi}) ÷ {a}', 'Divide both sides by {a}.']],
+  'vf_at:vi':[['{vi} = {vf} − {a} × {t}', 'Subtract {a} × {t} from both sides.']],
+  'vf_at:a':[['{vf} − {vi} = {a} × {t}', 'Subtract {vi} from both sides.'], ['{a} = ({vf} − {vi}) ÷ {t}', 'Divide both sides by {t}.']],
+  'vf_at:t':[['{vf} − {vi} = {a} × {t}', 'Subtract {vi} from both sides.'], ['{t} = ({vf} − {vi}) ÷ {a}', 'Divide both sides by {a}.']],
+  'd_quad:a':[['{d} − {vi} × {t} = ½ × {a} × {t}²', 'Subtract {vi} × {t} from both sides.'], ['2 × ({d} − {vi} × {t}) = {a} × {t}²', 'Multiply both sides by 2 to undo the ½.'], ['{a} = 2 × ({d} − {vi} × {t}) ÷ {t}²', 'Divide both sides by {t}².']],
+  'd_quad:vi':[['{d} − ½ × {a} × {t}² = {vi} × {t}', 'Subtract ½ × {a} × {t}² from both sides.'], ['{vi} = ({d} − ½ × {a} × {t}²) ÷ {t}', 'Divide both sides by {t}.']],
+  'd_quad:t':[['{d} = ½ × {a} × {t}²', '{vi} = 0 here, so the {vi} × {t} part is 0.'], ['2 × {d} = {a} × {t}²', 'Multiply both sides by 2 to undo the ½.'], ['{t}² = 2 × {d} ÷ {a}', 'Divide both sides by {a}.'], ['{t} = √(2 × {d} ÷ {a})', 'Take the square root of both sides.']],
+  'vf2:vf':[['{vf} = √({vi}² + 2 × {a} × {d})', 'Take the square root of both sides.']],
+  'vf2:vi':[['{vi}² = {vf}² − 2 × {a} × {d}', 'Subtract 2 × {a} × {d} from both sides.'], ['{vi} = √({vf}² − 2 × {a} × {d})', 'Take the square root of both sides.']],
+  'vf2:a':[['{vf}² − {vi}² = 2 × {a} × {d}', 'Subtract {vi}² from both sides.'], ['{a} = ({vf}² − {vi}²) ÷ (2 × {d})', 'Divide both sides by 2 × {d}.']],
+  'vf2:d':[['{vf}² − {vi}² = 2 × {a} × {d}', 'Subtract {vi}² from both sides.'], ['{d} = ({vf}² − {vi}²) ÷ (2 × {a})', 'Divide both sides by 2 × {a}.']],
+};
+// the arithmetic: n.v is the number in the line (in parentheses when negative), N(x) an in-between result
+const NUMS = {
+  'vbar_dt:vbar':(n) => [[`${n.d} ÷ ${n.t}`, 'Divide.']],
+  'vbar_dt:d':(n) => [[`${n.vbar} × ${n.t}`, 'Multiply.']],
+  'vbar_dt:t':(n) => [[`${n.d} ÷ ${n.vbar}`, 'Divide.']],
+  'vbar_avg:vbar':(n, V, N) => [[`(${n.vf} + ${n.vi}) ÷ 2`, 'Add inside the parentheses first.'], [`${N(V.vf + V.vi)} ÷ 2`, 'Then divide by 2.']],
+  'vbar_avg:vf':(n, V, N) => [[`2 × ${n.vbar} − ${n.vi}`, 'Multiply first.'], [`${N(2*V.vbar)} − ${n.vi}`, 'Then subtract.']],
+  'vbar_avg:vi':(n, V, N) => [[`2 × ${n.vbar} − ${n.vf}`, 'Multiply first.'], [`${N(2*V.vbar)} − ${n.vf}`, 'Then subtract.']],
+  'a_dv:a':(n, V, N) => [[`(${n.vf} − ${n.vi}) ÷ ${n.t}`, 'Subtract inside the parentheses first.'], [`${N(V.vf - V.vi)} ÷ ${n.t}`, 'Then divide.']],
+  'a_dv:t':(n, V, N) => [[`(${n.vf} − ${n.vi}) ÷ ${n.a}`, 'Subtract inside the parentheses first.'], [`${N(V.vf - V.vi)} ÷ ${n.a}`, 'Then divide.']],
+  'a_dv:vf':(n, V, N) => [[`${n.vi} + ${n.a} × ${n.t}`, 'Multiply first.'], [`${n.vi} + ${N(V.a*V.t)}`, 'Then add.']],
+  'a_dv:vi':(n, V, N) => [[`${n.vf} − ${n.a} × ${n.t}`, 'Multiply first.'], [`${n.vf} − ${N(V.a*V.t)}`, 'Then subtract. Subtracting a negative number is the same as adding.']],
+  'd_quad:d':(n, V, N) => [[`${n.vi} × ${n.t} + ½ × ${n.a} × ${n.t}²`, 'Square first.'], [`${n.vi} × ${n.t} + ½ × ${n.a} × ${N(V.t*V.t)}`, 'Then multiply each part.'], [`${N(V.vi*V.t)} + ${N(0.5*V.a*V.t*V.t)}`, 'Then add.']],
+  'd_quad:a':(n, V, N) => [[`2 × (${n.d} − ${n.vi} × ${n.t}) ÷ ${n.t}²`, 'Multiply inside the parentheses, and square.'], [`2 × (${n.d} − ${N(V.vi*V.t)}) ÷ ${N(V.t*V.t)}`, 'Subtract inside the parentheses.'], [`2 × ${N(V.d - V.vi*V.t)} ÷ ${N(V.t*V.t)}`, 'Multiply by 2, then divide.']],
+  'd_quad:vi':(n, V, N) => [[`(${n.d} − ½ × ${n.a} × ${n.t}²) ÷ ${n.t}`, 'Work out ½ × a × t² first.'], [`(${n.d} − ${N(0.5*V.a*V.t*V.t)}) ÷ ${n.t}`, 'Subtract inside the parentheses.'], [`${N(V.d - 0.5*V.a*V.t*V.t)} ÷ ${n.t}`, 'Then divide.']],
+  'd_quad:t':(n, V, N) => [[`√(2 × ${n.d} ÷ ${n.a})`, 'Work out what is under the square root first.'], [`√${N(2*V.d/V.a)}`, 'Then take the square root.']],
+  'vf2:vf':(n, V, N) => [[`√(${n.vi}² + 2 × ${n.a} × ${n.d})`, 'Square, and multiply, inside the square root.'], [`√(${N(V.vi*V.vi)} + ${N(2*V.a*V.d)})`, 'Add inside the square root.'], [`√${N(V.vi*V.vi + 2*V.a*V.d)}`, 'Then take the square root.']],
+  'vf2:vi':(n, V, N) => [[`√(${n.vf}² − 2 × ${n.a} × ${n.d})`, 'Square, and multiply, inside the square root.'], [`√(${N(V.vf*V.vf)} − ${N(2*V.a*V.d)})`, 'Subtract inside the square root.'], [`√${N(V.vf*V.vf - 2*V.a*V.d)}`, 'Then take the square root.']],
+  'vf2:a':(n, V, N) => [[`(${n.vf}² − ${n.vi}²) ÷ (2 × ${n.d})`, 'Square each velocity, and multiply 2 × d.'], [`(${N(V.vf*V.vf)} − ${N(V.vi*V.vi)}) ÷ ${N(2*V.d)}`, 'Subtract inside the parentheses.'], [`${N(V.vf*V.vf - V.vi*V.vi)} ÷ ${N(2*V.d)}`, 'Then divide.']],
+  'vf2:d':(n, V, N) => [[`(${n.vf}² − ${n.vi}²) ÷ (2 × ${n.a})`, 'Square each velocity, and multiply 2 × a.'], [`(${N(V.vf*V.vf)} − ${N(V.vi*V.vi)}) ÷ ${N(2*V.a)}`, 'Subtract inside the parentheses.'], [`${N(V.vf*V.vf - V.vi*V.vi)} ÷ ${N(2*V.a)}`, 'Then divide.']],
+};
+['a', 't', 'vf', 'vi'].forEach(u => { NUMS['vf_at:' + u] = NUMS['a_dv:' + u]; });
+// every step for line L: [{eq, why}] in html
+function algSteps(p, L){
+  const f = L.f, u = L.u, V = p.V, key = f + ':' + u;
+  const sym = str => str.replace(/\{(\w+)\}(²?)/g, (m, v, sq) => S(v) + (sq ? '<sup>2</sup>' : '')).replace(/²/g, '<sup>2</sup>');
+  const out = [{ eq:F[f].h, why:'Start with the formula from the reference table.' }];
+  const re = ALG[key] || [];
+  if (!re.length) out.push({ eq:'', why:`This formula already has ${S(u)} by itself on the left, so no rearranging is needed.` });
+  re.forEach(([eq, why]) => out.push({ eq:sym(eq), why:sym(why) }));
+  const n = {}; F[f].vars.forEach(v => { if (v === u) return; const s = String(L.vals[v] != null ? L.vals[v] : fmtN(V[v])).trim().replace(/^-/, '−'); n[v] = s.startsWith('−') ? `(${esc(s)})` : esc(s); });
+  const N = x => { const s = fmtN(x); return s.startsWith('−') ? `(${s})` : s; };
+  const ar = (NUMS[key] || (() => []))(n, V, N);
+  ar.forEach(([eq, why], j) => out.push({ eq:(j ? '' : S(u) + ' ') + '= ' + eq.replace(/²/g, '<sup>2</sup>'), why:j ? why : 'Put in the numbers. Keep negative numbers in parentheses. ' + why }));
+  const root = f === 'vf2' && (u === 'vf' || u === 'vi');
+  if (root && V[u] < 0) out.push({ eq:'= ' + fmtN(Math.abs(V[u])), why:`The square root gives the size. ${S(u)} points in the − direction here, so it is negative.` });
+  out.push({ eq:`<b>${S(u)} = ${fmtN(V[u])} ${VN[u].uh}</b>`, why:'Round to the nearest hundredth.' });
+  return out;
+}
+const algHTML = (p, L) => `<div class="algbox"><p class="alg-h">How to solve it, step by step</p><ol class="alg">${algSteps(p, L).map(s => `<li>${s.eq ? `<span class="aeq">${s.eq}</span>` : ''}<span class="awhy">${s.why}</span></li>`).join('')}</ol></div>`;
+const algPlain = s => plain(String(s).replace(/<i class="vb">v<\/i>/g, 'v-bar'));
+const algText = (p, L) => algSteps(p, L).map((s, j) => `${j + 1}. ${j === 0 ? F[L.f].txt + '   ' : s.eq ? algPlain(s.eq) + '   ' : ''}(${algPlain(s.why)})`);
+
+function signSlip(p, u){
+  if (u === 't') return 'A time can’t be negative. Check the order of subtraction and the sign of <i>a</i>.';
+  const pos = p.V[u] > 0, dir = pos ? 'your + direction' : 'the − direction', sg = pos ? 'positive' : 'negative';
+  if (u === 'd') return `Check the sign. It moves in ${dir}, so <i>d</i> is ${sg}.`;
+  if (u === 'a') return 'Check the sign of <i>a</i>. ' + (p.signWhy.a || (p.V.a < 0 ? 'It slows down while moving in the + direction, so <i>a</i> is negative.' : 'It speeds up in the + direction, so <i>a</i> is positive.'));
+  return `Check the sign. It moves in ${dir}, so ${S(u)} is ${sg}.`;
+}
+function lineHints(L){
+  const [p, P] = cur(), em = emptiesOf(L);
+  if (em.length !== 1) return ['Fill in every box except the ? box first. Then Hint can show you the formula solved for the unknown.'];
+  const u = em[0], K = knownMap(P, p), vals = {};
+  F[L.f].vars.forEach(v => { vals[v] = K[v] ? K[v].disp : (v === u ? '?' : fmtN(p.V[v])); });
+  if (L.f === 'd_quad' && u === 't' && Math.abs(p.V.vi) > 1e-9) return ['This formula has <i>t</i> in it twice. Pick a formula where <i>t</i> shows up only once.'];
+  const missing = F[L.f].vars.filter(v => v !== u && !K[v]);
+  if (missing.length) return [`You don’t know ${missing.map(S).join(' or ')} yet. Find ${missing.length === 1 ? 'it' : 'them'} first, or pick a formula where everything except ${S(u)} is known.`];
+  return [`Solved for ${S(u)}: ${fillRE(RE[L.f][u], u)}`, `With your numbers: ${fillRE(RE[L.f][u], u, vals)} = ?`];
+}
+// v-bar used as vf (or vi): remind them the average sits between the start and the end
+function avgMix(p, v, x){
+  const V = p.V;
+  if ((v !== 'vf' && v !== 'vi') || !close(x, V.vbar) || close(V[v], V.vbar)) return null;
+  const vb = '<i class="vb">v</i>', which = v === 'vf' ? 'final' : 'initial';
+  const faster = Math.abs(V.vf) > Math.abs(V.vi);
+  const how = v === 'vf' ? (faster ? 'It keeps speeding up, so it ends <b>faster</b> than its average.' : 'It keeps slowing down, so it ends <b>slower</b> than its average.')
+                         : (faster ? 'It speeds up, so it starts <b>slower</b> than its average.' : 'It slows down, so it starts <b>faster</b> than its average.');
+  return `${esc(sx(x))} m/s is ${vb}, the <b>average</b> velocity, not the ${which} velocity ${S(v)}. The average is halfway between the start and the end: ${vb} = (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2. ${how}`;
+}
+function checkLine(){
+  const [p, P] = cur(), L = P.open;
+  if (!L) return;
+  const f = F[L.f], V = p.V, K = knownMap(P, p), tgt = p.targets.find(v => !stt(P, 'T:' + v).done);
+  const tt = tgt ? stt(P, 'T:' + tgt) : null;
+  const say = (tone, items, count) => { L.msg = { tone, items:[].concat(items) }; if (count){ P.tries++; if (tt) tt.checks++; } save(); render(); focusBad(); };
+  L.bad = {};
+  const LK = lockedOf(L); LK.forEach(v => { delete L.vals[v]; });
+  const vals = {}, em = [];
+  for (const v of f.vars){
+    const x = num(L.vals[v]);
+    if (x === null){ em.push(v); continue; }
+    if (!isFinite(x)){ L.bad[v] = 1; return say('bad', `Type just a number in the ${S(v)} box (like 12.34 or −5.6).`); }
+    vals[v] = x;
+  }
+  if (!em.length) return say('info', 'You already know every quantity in this formula. Pick a formula that has the quantity you still need to find.');
+  if (em.length > 1) return say('info', LK.length > 1 ? `You don’t know ${LK.map(S).join(' or ')} yet, so this formula has more than one unknown. Find one of them first with another formula, or pick a different formula.` : `Fill in the ${em.filter(v => !LK.includes(v)).map(S).join(', ').replace(/, ([^,]*)$/, ' and $1')} box${em.filter(v => !LK.includes(v)).length === 1 ? '' : 'es'}. Every box except the ? box needs a number.`);
+  const u = em[0];
+  if (K[u]) return say('info', `You already know ${S(u)} = ${esc(K[u].disp)} ${VN[u].uh}. Leave empty the quantity you still need to find.`);
+  if (L.f === 'd_quad' && u === 't' && Math.abs(V.vi) > 1e-9) return say('info', 'Solving this formula for <i>t</i> would take the quadratic formula, because <i>t</i> shows up twice. Pick a formula where <i>t</i> appears only once.');
+  const msgs = [];
+  for (const v of f.vars){
+    if (v === u || close(vals[v], V[v])) continue;
+    L.bad[v] = 1;
+    const x = vals[v];
+    const mix = avgMix(p, v, x);
+    if (mix) msgs.push(mix + (K[v] ? ` Your chart says ${S(v)} = ${esc(K[v].disp)} ${VN[v].uh}.` : ` You don’t know ${S(v)} yet. Find it first, for example with ${'<i class="vb">v</i>'} = (<i>v</i><sub>f</sub> + <i>v</i><sub>i</sub>) ÷ 2.`));
+    else if (!K[v]) msgs.push(`You don’t know ${S(v)} yet. It’s still in your Unknowns. Find it first with another formula, or pick a formula where ${S(v)} doesn’t appear.`);
+    else if (V[v] !== 0 && close(x, -V[v])) msgs.push(`Check the sign in the ${S(v)} box. Your chart says ${S(v)} = ${esc(K[v].disp)} ${VN[v].uh}.`);
+    else {
+      const w = VARS.find(w => w !== v && K[w] && close(x, V[w]) && !close(V[v], V[w]));
+      msgs.push(w ? `You put ${esc(sx(x))} in the ${S(v)} box, but ${esc(sx(x))} is ${S(w)}. Your chart says ${S(v)} = ${esc(K[v].disp)} ${VN[v].uh}.` : `The ${S(v)} box should match your chart: ${S(v)} = ${esc(K[v].disp)} ${VN[v].uh}.`);
+    }
+  }
+  if (msgs.length) return say('bad', msgs.slice(0, 2), true);
+  const ax = num(L.ans);
+  if (ax === null) return say('info', `Now type your answer for ${S(u)} on the “Solving for” line.`);
+  if (!isFinite(ax)){ L.bad.ans = 1; return say('bad', 'Type your answer as a number.'); }
+  if (!close(ax, V[u])){
+    L.bad.ans = 1;
+    const m = diagnose(p, L, u, ax);
+    return say('bad', [`Not quite. ${m || 'Check your arithmetic: do what’s inside parentheses and square roots first, then multiply and divide, then add and subtract last.'}`, L.hint ? 'Compare with the hint below.' : 'Tap <b>Hint</b> to see the formula solved for ' + S(u) + '.'], true);
+  }
+  // right
+  const line = { id:L.id, f:L.f, vals:Object.assign({}, L.vals), ans:L.ans.trim(), u, state:'ok' };
+  P.lines.push(line); P.open = null;
+  const tip = Math.abs(ax - r2(V[u])) > 0.0051 ? ` Rounded to the nearest hundredth, that’s ${fmtN(V[u])}.` : '';
+  const tu = p.targets.includes(u) ? stt(P, 'T:' + u) : null;
+  if (tu && !tu.done){
+    tu.done = 'correct'; tu.half = !!tu.redone; tu.at = tu.checks + 1; P.tries = 0;
+    const left = p.targets.filter(v => !stt(P, 'T:' + v).done);
+    P.note = { tone:'ok', items:[`${S(u)} = ${esc(sx(ax))} ${VN[u].uh} ✓ ${plus(tu)}.${tip}` + (left.length ? ` Now find ${left.map(S).join(' and ')}.` : ` That’s everything this problem asks for.`)] };
+    if (!left.length) FOLD[`${ST.cur}:2`] = false;
+  } else {
+    P.note = { tone:'ok', items:[`${S(u)} = ${esc(sx(ax))} ${VN[u].uh} ✓${tip} That’s a stepping stone (no point by itself). Use it to find ${p.targets.filter(v => !stt(P, 'T:' + v).done).map(S).join(' and ')}.`] };
+  }
+  save(); render();
+}
+function focusBad(){
+  const el = document.querySelector('.wline[data-state="open"] [data-bad="1"]');
+  if (el) el.focus({ preventScroll:true });
+}
+// "Show me": one way to the next unknown the question asks for, using only what the student already knows
+const ORDER = ['a_dv', 'vf_at', 'd_quad', 'vf2', 'vbar_avg', 'vbar_dt'];
+function oneStep(K, T, V){
+  return ORDER.find(f => F[f].vars.includes(T) && F[f].vars.every(v => v === T || K.has(v)) && !(f === 'd_quad' && T === 't' && Math.abs(V.vi) > 1e-9)) || null;
+}
+function findPath(K0, T, V){
+  const K = new Set(K0), f = oneStep(K, T, V);
+  if (f) return [[f, T]];
+  for (const h of VARS){
+    if (K.has(h) || h === T) continue;
+    const f1 = oneStep(K, h, V); if (!f1) continue;
+    const f2 = oneStep(new Set([...K, h]), T, V);
+    if (f2) return [[f1, h], [f2, T]];
+  }
+  return null;
+}
+function showSolve(){
+  const [p, P] = cur(), T = p.targets.find(v => !stt(P, 'T:' + v).done);
+  if (!T) return;
+  const path = findPath(Object.keys(knownMap(P, p)), T, p.V) || [];
+  P.open = null;
+  for (const [f, u] of path){
+    const K = knownMap(P, p), vals = {};
+    F[f].vars.forEach(v => { if (v !== u) vals[v] = K[v] ? K[v].disp : fmtN(p.V[v]); });
+    P.lines.push({ id:'L' + (++P.seq), f, vals, ans:fmtN(p.V[u]), u, state:'shown', forT:T });
+  }
+  const t = stt(P, 'T:' + T); t.done = 'shown'; P.tries = 0;
+  const left = p.targets.filter(v => !stt(P, 'T:' + v).done);
+  P.note = { tone:'info', items:[`Here is one way to find ${S(T)}. This answer earns 0 points.` + (left.length ? ` Now try ${left.map(S).join(' and ')} yourself.` : '')] };
+  save(); render();
+}
+
+/* ---------- the popover: what do these words tell you? ---------- */
+let POP = null;
+const POPADD = $('popAdd').textContent;
+function openPop(chipId, anchor){
+  const [p, P] = cur();
+  if (stepState(P, p, 1) !== 'open') return;
+  closePop();
+  POP = { chip:chipId, v:null, anchor };
+  const c = p.chips[chipId], had = c && c.ask && (P.uk || []).find(e => e.chip === chipId);
+  POP.ask = !!(c && c.ask);
+  $('popQ').innerHTML = POP.ask ? `What does “<q>${esc(c.text)}</q>” ask you to find?` : c ? `“<q>${esc(c.text)}</q>” tells you…` : 'Which variable is it?';
+  $('popVars').innerHTML = VARS.map(v => `<button type="button" class="vbtn" data-v="${v}" aria-pressed="${!!had && had.v === v}"><span class="s">${S(v)}</span><span class="n">${VN[v].name}</span></button>`).join('');
+  $('popIn').hidden = true; $('popNote').hidden = true; $('popAdd').disabled = !had; $('popMsg').textContent = ''; $('popNum').value = '';
+  $('popAdd').textContent = POP.ask ? 'Mark as an unknown' : POPADD;
+  if (had) POP.v = had.v;
+  $('pop').hidden = false;
+  if (anchor && anchor.setAttribute) anchor.setAttribute('data-open', '');
+  placePop();
+  const b = $('popVars').querySelector('button'); if (b) b.focus({ preventScroll:true });
+}
+function placePop(){
+  if (!POP || !POP.anchor) return;
+  const r = POP.anchor.getBoundingClientRect(), pop = $('pop'), w = pop.offsetWidth;
+  const left = Math.min(Math.max(r.left, 10), document.documentElement.clientWidth - w - 10);
+  pop.style.left = (left + window.scrollX) + 'px';
+  pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+}
+function closePop(){
+  if (!POP) return;
+  const a = POP.anchor; POP = null; $('pop').hidden = true;
+  if (a && a.removeAttribute){ a.removeAttribute('data-open'); try { a.focus({ preventScroll:true }); } catch (e){} }
+}
+function popPick(v){
+  POP.v = v;
+  $('popVars').querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  if (POP.ask){ $('popAdd').disabled = false; $('popMsg').textContent = ''; $('popAdd').focus({ preventScroll:true }); return; }
+  $('popIn').hidden = false; $('popNote').hidden = false;
+  $('popLbl').innerHTML = `${S(v)} =`; $('popUnit').innerHTML = VN[v].uh; $('popAdd').disabled = false; $('popMsg').textContent = '';
+  $('popNum').setAttribute('aria-label', `${VN[v].name} in ${VN[v].u}`);
+  // the number written in the words is typed in for the student (the sign is still theirs to choose)
+  const wc = POP.chip && cur()[0].chips[POP.chip], wm = wc && wc.text.match(/\d[\d,]*\.?\d*/);
+  if (wm && !$('popNum').value) $('popNum').value = wm[0].replace(/,/g, '').replace(/\.$/, '');
+  $('popNum').focus(); $('popNum').select();
+}
+function popAdd(){
+  const [p, P] = cur();
+  if (!POP || !POP.v) return;
+  if (POP.ask){
+    P.uk = (P.uk || []).filter(e => e.chip !== POP.chip); P.uk.push({ chip:POP.chip, v:POP.v });
+    P.umarks = null; P.gmsg = null; POP.anchor = null; closePop(); save(); render(); return;
+  }
+  const x = num($('popNum').value);
+  if (x === null){ $('popMsg').textContent = 'Type the number first.'; return; }
+  if (!isFinite(x)){ $('popMsg').textContent = 'Type just a number, like 12.34 or −5.6.'; return; }
+  if (P.giv.some(e => e.v === POP.v)){ $('popMsg').innerHTML = `You already have ${S(POP.v)} in your Givens. Remove that one first (✕) to change it.`; return; }
+  P.giv.push({ id:'g' + (++P.seq), chip:POP.chip, v:POP.v, raw:$('popNum').value.trim() });
+  P.gmarks = null; P.gmsg = null;
+  POP.anchor = null; closePop();
+  save(); render();
+}
+
+/* ---------- events ---------- */
+$('pick').addEventListener('click', e => { const b = e.target.closest('.pbtn'); if (b) go(+b.dataset.i); });
+function go(i){ if (i < 0 || i >= PROBS.length) return; closePop(); ST.cur = i; DIRPICK = null; save(); render(); window.scrollTo({ top:$('pick').getBoundingClientRect().top + window.scrollY - 10 }); }
+$('prevBtn').addEventListener('click', () => go(ST.cur - 1));
+$('nextBtn').addEventListener('click', () => go(ST.cur + 1));
+function chipEvent(e){
+  const c = e.target.closest('.chip[role="button"]');
+  if (!c) return;
+  if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault(); openPop(c.dataset.chip, c);
+}
+$('steps').addEventListener('click', chipEvent); $('steps').addEventListener('keydown', chipEvent);
+function gwork(e){
+  const h = e.target.closest('[data-act="addHid"]'); if (h) return openPop('hid', h);
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const [, P] = cur(); P.giv = P.giv.filter(g => g.id !== b.dataset.rm); P.gmarks = null; P.gmsg = null; save(); render();
+}
+$('steps').addEventListener('click', gwork); $('givList').addEventListener('click', gwork);
+$('popVars').addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b) popPick(b.dataset.v); });
+$('popAdd').addEventListener('click', popAdd);
+$('popCancel').addEventListener('click', closePop);
+$('popNum').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); popAdd(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && POP) closePop(); });
+document.addEventListener('pointerdown', e => { if (POP && !e.target.closest('#pop') && !e.target.closest('.chip') && !e.target.closest('[data-act="addHid"]')) closePop(); });
+window.addEventListener('resize', placePop);
+
+$('steps').addEventListener('click', e => {
+  const [p, P] = cur(), t = e.target;
+  const tog = t.closest('[data-tog]');
+  if (tog){ const k = `${ST.cur}:${tog.dataset.tog}`; FOLD[k] = !FOLD[k]; return renderSteps(); }
+  const d = t.closest('[data-dir]');
+  if (d && !d.disabled){ DIRPICK = d.dataset.dir; renderSteps(); renderProblem(); const c = document.querySelector('[data-act="dirCheck"]'); if (c) c.focus({ preventScroll:true }); return; }
+  const tc = t.closest('[data-tchk]');
+  if (tc){ return checkThink(+tc.dataset.tchk); }
+  const th = t.closest('[data-think]');
+  if (th){ const [j, k] = th.dataset.think.split(':').map(Number); P.think[j] = { pick:k }; save(); return renderSteps(); }
+  const ru = t.closest('[data-rmu]');
+  if (ru){ P.uk = (P.uk || []).filter(e => e.chip !== ru.dataset.rmu); P.umarks = null; P.gmsg = null; save(); return render(); }
+  const u = t.closest('[data-unk]');
+  if (u && !u.disabled){ const v = u.dataset.unk; P.unk = P.unk.includes(v) ? P.unk.filter(x => x !== v) : VARS.filter(x => x === v || P.unk.includes(x)); P.umsg = null; save(); renderSteps(); renderBoard(); return; }
+  const fb = t.closest('[data-f]');
+  if (fb) return pickFormula(fb.dataset.f);
+  const a = t.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'dirCheck') checkDir();
+  else if (act === 'givCheck') checkGivens();
+  else if (act === 'givHint'){ P.ghint = Math.min(2, P.ghint + 1); stt(P, 'giv').hints++; save(); renderSteps(); }
+  else if (act === 'thinkShow'){ P.thinkOpen = true; save(); renderSteps(); }
+  else if (act === 'givShow') showGivens();
+  else if (act === 'unkCheck') checkUnknowns();
+  else if (act === 'unkHint'){ P.uhint = 1; stt(P, 'unk').hints++; save(); renderSteps(); }
+  else if (act === 'unkShow') showUnknowns();
+  else if (act === 'lineCheck') checkLine();
+  else if (act === 'lineHint'){ if (P.open){ P.open.hint = Math.min(2, (P.open.hint || 0) + 1); const tg = p.targets.find(v => !stt(P, 'T:' + v).done); if (tg) stt(P, 'T:' + tg).hints++; save(); renderSteps(); } }
+  else if (act === 'clearLine'){ P.open = null; save(); renderSteps(); }
+  else if (act === 'solveShow') showSolve();
+  else if (act === 'next') go(ST.cur + 1);
+});
+function checkThink(j){
+  const [p, P] = cur(), q = p.think[j], inp = document.querySelector(`.tin[data-tin="${j}"]`);
+  const raw = inp ? inp.value : '', x = num(raw);
+  const a = P.think[j] = { val:raw };
+  if (x === null) a.msg = 'Type a number in the box first.';
+  else if (!isFinite(x)) a.msg = 'Type just a number (like 7.25 or −0.38).';
+  else if (close(x, q.ans)){ a.ok = true; a.msg = q.why; }
+  else if ((q.alts || []).some(o => close(x, o.x))) a.msg = q.alts.find(o => close(x, o.x)).msg;
+  else if (q.ans !== 0 && close(Math.abs(x), Math.abs(q.ans))) a.msg = q.signMsg || q.nope;
+  else if (Math.abs(q.ans) === 10 && Math.abs(Math.abs(x) - 9.81) < 0.08) a.msg = 'Close, but in this class we use 10 m/s² for gravity.' + (Math.sign(x) !== Math.sign(q.ans) ? ' ' + (q.signMsg || '') : '');
+  else a.msg = q.nope;
+  save(); renderSteps();
+  const nx = document.querySelector(`.tin[data-tin="${j}"]`); if (nx && !a.ok) nx.focus({ preventScroll:true });
+}
+$('steps').addEventListener('input', e => {
+  const [, P] = cur(), L = P.open, t = e.target;
+  if (t.classList.contains('tin')){ const j = +t.dataset.tin; P.think[j] = Object.assign({}, P.think[j], { val:t.value }); save(); return; }
+  if (!L) return;
+  if (t.classList.contains('bin')){
+    const v = t.dataset.v; L.vals[v] = t.value;
+    const ln = t.closest('.wline');
+    ln.querySelectorAll(`.bin[data-v="${v}"]`).forEach(b => { if (b !== t) b.value = t.value; b.removeAttribute('data-bad'); });
+    const em = emptiesOf(L), sf = ln.querySelector('.solvefor');
+    ln.querySelectorAll('.bin').forEach(b => { if (em.length === 1 && b.dataset.v === em[0]) b.setAttribute('data-u', '1'); else b.removeAttribute('data-u'); });
+    if (sf && sf.dataset.sf !== em.join(',')){ sf.dataset.sf = em.join(','); sf.innerHTML = solveForHTML(L); }
+    if (L.hint) { const hb = ln.querySelector('.hintbox'); if (hb) hb.innerHTML = lineHints(L).slice(0, L.hint).map(h => `<p>${h}</p>`).join(''); }
+    save();
+  } else if (t.classList.contains('ans')){ L.ans = t.value; t.removeAttribute('data-bad'); save(); }
+});
+$('steps').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('tin')){ e.preventDefault(); return checkThink(+e.target.dataset.tin); }
+  if (e.key === 'Enter' && (e.target.classList.contains('bin') || e.target.classList.contains('ans'))){ e.preventDefault(); checkLine(); }
+});
+
+/* ---------- name, answers, PDF ---------- */
+try { $('nameIn').value = localStorage.getItem(NAMEKEY) || ''; } catch (e){}
+$('nameIn').addEventListener('input', () => { try { localStorage.setItem(NAMEKEY, $('nameIn').value); } catch (e){} });
+// a line's numbers as plain text, e.g. "a = (28 − 0)/20"
+const subText = L => {
+  const wrap = s => /\s/.test(s.trim()) ? `(${s.trim()})` : s.trim();
+  const tk = t => typeof t === 'string' ? plain(t).replace(/½/g, '1/2') : t.fr ? `${wrap(t.fr[0].map(tk).join(''))}/${wrap(t.fr[1].map(tk).join(''))}`
+    : (t.b === L.u ? VN[t.b].t : sx(num(L.vals[t.b])));
+  return F[L.f].tpl.map(tk).join('').replace(/\s+/g, ' ').trim();
+};
+function answersText(){
+  const name = $('nameIn').value.trim(), out = [TITLE, `Name: ${name || '(no name)'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ''];
+  PROBS.forEach((p, i) => {
+    const P = ST.P[i];
+    out.push(`Problem ${i + 1}: ${p.title} (${fmtP(probPts(i))} of ${p.keys.length} points)`);
+    out.push(`  + direction: ${P.dir ? dirLab(p, P.dir) + (P.dir === p.dir ? '' : ` (right answer: ${dirLab(p, p.dir)})`) : '(not done)'}`);
+    out.push(`  Givens: ${P.giv.length ? P.giv.map(e => `${VN[e.v].t} = ${sx(num(e.raw))} ${VN[e.v].u}`).join('; ') : '(none yet)'}${stt(P, 'giv').done === 'shown' ? ' (shown)' : ''}`);
+    out.push(`  Unknowns: ${stepDone(P, p, 'giv') ? VARS.filter(v => p.givens[v] == null).map(v => VN[v].t).join(', ') : (P.uk || []).length ? P.uk.map(e => VN[e.v].t).join(', ') + ' (not checked)' : '(not done)'}`);
+    P.lines.forEach((L, j) => { out.push(`  Line ${j + 1}: ${F[L.f].txt}  ->  ${subText(L)}  ->  ${VN[L.u].t} = ${sx(num(L.ans))} ${VN[L.u].u}${L.state === 'shown' ? ' (shown)' : ''}`);
+      if (L.state === 'shown') algText(p, L).forEach(x => out.push('     ' + x)); });
+    out.push('');
+  });
+  return out.join('\n');
+}
+$('showAnsBtn').addEventListener('click', () => { $('ansText').value = answersText(); $('ansBox').hidden = false; });
+$('copyAnsBtn').addEventListener('click', async () => {
+  const txt = $('ansText').value = answersText();
+  try { await navigator.clipboard.writeText(txt); $('copyNote').textContent = 'Copied.'; }
+  catch (e){ $('ansText').select(); $('copyNote').textContent = 'Press Ctrl+C (or ⌘C) to copy.'; }
+});
+async function picFor(p, d){
+  const box = $('offstage');
+  box.innerHTML = sceneSVG(p, d);
+  try { return await PDFX.svgPic(box.firstElementChild, { width:400 }); } finally { box.innerHTML = ''; }
+}
+const stepPts = t => t && t.done === 'correct' ? (t.half ? '+0.5 (redo)' : '+1') : t && t.done ? '0' : '-';
+const stepRes = (t, base) => !t || !t.done ? (t && t.redone ? 'Reset for redo (was: ' + t.first + ')' : 'Not done') : t.done === 'shown' ? (t.redone ? 'Answer shown again on redo' : 'Answer shown') : t.done === 'wrong' ? 'Wrong' : t.half ? 'Correct on redo, half credit' : base || 'Correct';
+async function buildPdfSpec(){
+  const name = $('nameIn').value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
+  const redone = PROBS.reduce((s, p, i) => s + p.keys.filter(k => ST.P[i].st[k] && ST.P[i].st[k].redone).length, 0);
+  const B = [];
+  B.push({ t:'title', text:TITLE, sub:'Kinematics: problems 3 and 8 (givens, unknowns and formulas)' });
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true],
+    ['Points', `${fmtP(totalPts())} of ${MAX}` + (redone ? ` (includes ${redone} redone for half credit)` : '')],
+    ['Problems finished', `${PROBS.filter((p, i) => probDone(i)).length} of ${PROBS.length}`]] });
+  B.push({ t:'table', head:['#', 'Problem', 'Answers', 'Points'], cols:[0.07, 0.36, 0.39, 0.18], rows:PROBS.map((p, i) => {
+    const P = ST.P[i];
+    return [String(i + 1), p.title, p.targets.map(v => { const L = P.lines.find(x => x.u === v); return `${VN[v].t} = ${L ? sx(num(L.ans)) + ' ' + VN[v].u + (L.state === 'shown' ? ' (shown)' : '') : '?'}`; }).join('; '),
+      `${fmtP(probPts(i))} of ${p.keys.length}`];
+  }) });
+  for (let i = 0; i < PROBS.length; i++){
+    const p = PROBS[i], P = ST.P[i];
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Problem ${i + 1} of ${PROBS.length}`, text:p.title });
+    B.push({ t:'p', text:p.plain, bold:true, after:2 });
+    p.qplain.forEach((q, j) => B.push({ t:'p', text:(p.qs.length > 1 ? ROM[j] + ' ' : '') + q, after:2 }));
+    B.push({ t:'gap', h:6 });
+    const pic = await picFor(p, P.dir ? p.dir : null);
+    B.push({ t:'keep', h:pic.h*0.75 + 30 }, { t:'img', url:pic.url, w:pic.w, h:pic.h, label:'Picture', note:P.dir ? `${dirLab(p, p.dir)} (${stepPts(P.st.dir)} pt)` : 'no + direction yet' });
+    B.push({ t:'p', text:`1. Positive direction: ${P.dir ? dirLab(p, P.dir) : '(not done)'}  -  ${stepRes(P.st.dir, 'Correct')}${P.dir && P.dir !== p.dir ? ` (right answer: ${dirLab(p, p.dir)})` : ''}  [${stepPts(P.st.dir)}]`, after:6 });
+    B.push({ t:'keep', h:90 }, { t:'p', text:`2. Givens and unknowns  -  ${stepRes(P.st.giv)}  [${stepPts(P.st.giv)}]`, bold:true, after:3 });
+    if (P.giv.length) B.push({ t:'table', head:['Given', 'Value', 'From the words'], cols:[0.2, 0.3, 0.5], rows:P.giv.map(e => [VN[e.v].t, `${sx(num(e.raw))} ${VN[e.v].u}`, p.chips[e.chip] ? `"${p.chips[e.chip].text}"` : 'not written as a number']) });
+    else B.push({ t:'p', text:'(none yet)', color:'ink2' });
+    B.push({ t:'p', text:`Unknowns: ${stepDone(P, p, 'giv') ? VARS.filter(v => p.givens[v] == null).map(v => VN[v].t + (p.targets.includes(v) ? ' (asked for)' : '')).join(', ') : (P.uk || []).length ? P.uk.map(e => VN[e.v].t).join(', ') + ' (not checked)' : '(not done)'}`, after:6 });
+    B.push({ t:'keep', h:90 }, { t:'p', text:'3. Formulas and answers', bold:true, after:3 });
+    if (P.lines.length) B.push({ t:'table', head:['Line', 'Formula', 'Numbers in it', 'Answer'], cols:[0.1, 0.27, 0.38, 0.25], rows:P.lines.map((L, j) => [String(j + 1) + (L.state === 'shown' ? ' (shown)' : ''), F[L.f].txt, subText(L), `${VN[L.u].t} = ${sx(num(L.ans))} ${VN[L.u].u}`]) });
+    else B.push({ t:'p', text:'(no formulas yet)', color:'ink2' });
+    P.lines.forEach((L, j) => { if (L.state !== 'shown') return; const st = algText(p, L);
+      B.push({ t:'keep', h:20 + 13*st.length }, { t:'p', text:`Line ${j + 1} (shown), step by step:`, bold:true, after:1 });
+      st.forEach((x, k) => B.push({ t:'p', text:x, after:k === st.length - 1 ? 6 : 1 })); });
+    p.targets.forEach((v, j) => B.push({ t:'p', text:`${p.qs.length > 1 ? ROM[j] + ' ' : ''}${VN[v].t}: ${stepRes(P.st['T:' + v])}  [${stepPts(P.st['T:' + v])}]`, after:2 }));
+    B.push({ t:'p', text:`Points on this problem: ${fmtP(probPts(i))} of ${p.keys.length}`, bold:true, color:'accent', after:4 });
+  }
+  return { footer:`${TITLE}  ·  ${name}`, blocks:B };
+}
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '√':'sqrt', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
+
+PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:TITLE, key:KEY, getName:() => $('nameIn').value,
+  nameField:$('nameIn'), nameMsg:'Type your name in the box at the top first, so your teacher knows whose work this is.',
+  fallback:'Use “Show all my answers” and copy them instead.', make:buildPdfSpec });
+
+/* redo for half credit: steps answered with "Show me the answer" and a wrong + direction */
+function missedList(){ const out = []; PROBS.forEach((p, i) => p.keys.forEach(k => { if (isMissed(ST.P[i].st[k])) out.push({ i, k }); })); return out; }
+function wipe(P, k){
+  if (k === 'dir') P.dir = null;
+  else if (k === 'giv'){ P.giv = []; P.gmarks = null; P.gmsg = null; P.ghint = 0; P.uk = []; P.umarks = null; }
+  else if (k === 'unk'){ P.unk = []; P.umsg = null; P.uhint = 0; }
+  else { const v = k.slice(2); P.lines = P.lines.filter(L => L.forT !== v && L.u !== v); P.open = null; P.tries = 0; }
+  P.note = null;
+}
+HSI_REDO.wire({
+  bags:[], noun:'step', points:totalPts, max:() => MAX,
+  missedCount:() => missedList().length,
+  waitingCount:() => PROBS.reduce((s, p, i) => s + p.keys.filter(k => isWaiting(ST.P[i].st[k])).length, 0),
+  doRedo(){
+    const list = missedList();
+    list.forEach(({ i, k }) => { const P = ST.P[i], old = P.st[k];
+      P.st[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' };
+      wipe(P, k); });
+    save(); return list;
+  },
+  onRedo(list){ if (list.length){ ST.cur = list[0].i; DIRPICK = null; save(); } render(); },
+});
+
+render();
+SAVEBADGE.init();
+window.__rpr = { PROBS, F, get ST(){ return ST; }, diagnose, slips, solveWith, SQUARED, algSteps, algText, render, go, num, close, fmtN, solveAll, findPath, knownMap, checkGivens, checkUnknowns, checkLine, checkDir, showSolve, showGivens, showUnknowns,
+  pickFormula, openPop, popPick, popAdd, buildPdfSpec, answersText, totalPts, MAX, missedList, setDir:d => { DIRPICK = d; } };
+}
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
