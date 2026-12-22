@@ -298,6 +298,10 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
 .axbox{border:1px solid var(--rule);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--surface)}
 .axbox h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
 .axbox .q3none{align-self:flex-start}
+.below{border-top:1px solid var(--rule);padding-top:12px}
+.below[hidden]{display:none!important}
+.below #checkBtn{max-width:360px}
+@media (min-width:700px){.below .axgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media (max-width:1080px){
   .masthead{grid-template-columns:minmax(0,1fr);gap:12px}
   .intro-grid{grid-template-columns:minmax(0,1fr)}
@@ -421,6 +425,18 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
           <button type="button" id="sizeUp" aria-label="Make this arrow longer">+</button>
         </div>
       </div>
+      <div id="below" class="sheet-in below">
+        <section>
+          <div class="step-h"><span class="n">3</span><h2 id="q3H">Write a force equation for each axis</h2></div>
+          <p class="hint q3note" id="q3Note" hidden></p>
+          <div class="axgrid" id="axGrid" role="group" aria-labelledby="q3H"></div>
+          <p class="hint" id="q3Hint"></p>
+        </section>
+        <section>
+          <button type="button" class="btn primary big" id="checkBtn" disabled>Check my answer</button>
+          <p class="hint" id="checkHint"></p>
+        </section>
+      </div>
     </section>
     <aside class="panel sheet" aria-label="Your answer">
       <div id="build" class="sheet-in">
@@ -439,16 +455,6 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
             <button type="button" role="radio" aria-checked="false" data-v="unbalanced"><b>Unbalanced</b><small>There is a net force</small></button>
           </div>
           <p class="hint" id="balHint" hidden>One answer covers both objects.</p>
-        </section>
-        <section>
-          <div class="step-h"><span class="n">3</span><h2 id="q3H">Write a force equation for each axis</h2></div>
-          <p class="hint q3note" id="q3Note" hidden></p>
-          <div class="axgrid" id="axGrid" role="group" aria-labelledby="q3H"></div>
-          <p class="hint" id="q3Hint"></p>
-        </section>
-        <section>
-          <button type="button" class="btn primary big" id="checkBtn" disabled>Check my answer</button>
-          <p class="hint" id="checkHint"></p>
         </section>
       </div>
       <div id="review" class="sheet-in" hidden>
@@ -1210,7 +1216,9 @@ const sizeTo = (c, p, lv0) => { if (lockd(c) || Math.hypot(p.x, p.y) < 20) sizeB
 let scr = 'intro', held = false;
 
 const stageEl = $('#stage'), arrowsSvg = $('#arrows'), handlesEl = $('#handles'), readout = $('#readout'), trayEl = $('#tray'), ghost = $('#ghost');
-const buildEl = $('#build'), reviewEl = $('#review'), viewWrap = $('#viewWrap'), netChip = $('#netChip'), checkBtn = $('#checkBtn'), checkHint = $('#checkHint'), nextBtn = $('#nextBtn');
+const belowEl = $('#below'), buildEl = $('#build'), reviewEl = $('#review'), viewWrap = $('#viewWrap'), netChip = $('#netChip'), checkBtn = $('#checkBtn'), checkHint = $('#checkHint'), nextBtn = $('#nextBtn');
+/* One column (tablet, phone): steps 1 and 2 come first, then the equation steps and Check. */
+{ const mq = matchMedia('(max-width:1080px)'), stagePanel = $('section.stage-panel'), sheetEl = $('aside.sheet'); const place = () => { if (mq.matches) { if (belowEl.parentNode !== sheetEl) sheetEl.insertBefore(belowEl, reviewEl); } else if (belowEl.parentNode !== stagePanel) stagePanel.appendChild(belowEl); }; mq.addEventListener('change', place); place(); }
 const pipsEl = $('#pips'), nameIn = $('#nameIn'), nameMsg = $('#nameMsg'), pauseBtn = $('#pauseBtn'), speedVal = $('#speedVal'), speedBar = $('#speedBar'), headArrow = $('#headArrow');
 const objTabs = $('#objTabs'), verdictsEl = $('#verdicts'), notesEl = $('#notes'), sizer = $('#sizer'), sizePips = [...$('#sizePips').children];
 const jumpBtn = $('#jumpBtn'), jumpPanel = $('#jumpPanel'), jumpList = $('#jumpList');
@@ -1489,7 +1497,7 @@ function load(i) {
   $('#scene').setAttribute('aria-label', 'Animation: ' + sc.title + '. The speed gauge shows how fast ' + sc.objs[0].name + ' is moving.');
   FORCE.t = sc.names ? sc.names.t : T0; ORDER.forEach(k => { const T = TOK[k]; T.el.hidden = (k === 'u' && !sc.names) || (k === 'm' && !sc.variants) || (k === 'd' && !!(sc.names || sc.variants)); T.main.querySelector('sub').textContent = FORCE[k].sub; T.main.querySelector('b').textContent = FORCE[k].name; }); SLOTS.forEach(c => { AR[c].h.querySelector('sub').textContent = FORCE[fk(c)].sub; });
   objTabs.innerHTML = ''; sc.objs.forEach((ob, o) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = cap(ob.name.replace(/^the /, '')); b.addEventListener('click', () => setObj(o)); objTabs.append(b); });
-  buildEl.parentNode.classList.remove('rev'); buildEl.parentNode.scrollTop = 0; buildEl.hidden = false; reviewEl.hidden = true; viewWrap.hidden = true; netChip.hidden = true; $('#practiceTip').hidden = !sc.practice; $('#balHint').hidden = !two; $('#pairHint').hidden = !two; $('#trayHint').hidden = two && !sc.ax; $('#trayHint').textContent = sc.hint || (sc.ax ? 'The slanted force is fixed at 5, and dashed arrows show its two parts, 3 and 4. Size the other forces so that along each line they cancel, or one side is bigger, to match the motion.' : 'Use only the forces that act on the object. A longer arrow means a bigger force.');
+  buildEl.parentNode.classList.remove('rev'); buildEl.parentNode.scrollTop = 0; buildEl.hidden = false; belowEl.hidden = false; reviewEl.hidden = true; viewWrap.hidden = true; netChip.hidden = true; $('#practiceTip').hidden = !sc.practice; $('#balHint').hidden = !two; $('#pairHint').hidden = !two; $('#trayHint').hidden = two && !sc.ax; $('#trayHint').textContent = sc.hint || (sc.ax ? 'The slanted force is fixed at 5, and dashed arrows show its two parts, 3 and 4. Size the other forces so that along each line they cancel, or one side is bigger, to match the motion.' : 'Use only the forces that act on the object. A longer arrow means a bigger force.');
   headArrow.style.visibility = sc.heading == null ? 'hidden' : 'visible'; if (sc.heading != null) headArrow.style.transform = 'rotate(' + (-sc.heading) + 'deg)';
   stage.set(sc); stage.size(); layout(); syncSheet(); syncTop(); syncSizer(); hud(); say(''); window.scrollTo(0, 0);
   const rr = S.results[sc.num - 1]; if (rr && !sc.practice) revisit(sc, rr);
@@ -1572,7 +1580,7 @@ function doCheck(rp) {
     if (pr && pts * 0.5 <= pr.p) { S.results[sc.num - 1] = Object.assign({}, pr, { tried: true }); keptFirst = true; }
     else S.results[sc.num - 1] = { d, dm, b, q, p: pts, m: max, half: !!pr };
     persist(); } if (!rp) delete drafts[S.seq[S.i]];
-  buildEl.hidden = true; reviewEl.hidden = false; viewWrap.hidden = false; verdictsEl.innerHTML = ''; notesEl.innerHTML = ''; reviewEl.parentNode.classList.add('rev'); reviewEl.parentNode.scrollTop = 0;
+  buildEl.hidden = true; belowEl.hidden = true; reviewEl.hidden = false; viewWrap.hidden = false; verdictsEl.innerHTML = ''; notesEl.innerHTML = ''; reviewEl.parentNode.classList.add('rev'); reviewEl.parentNode.scrollTop = 0;
   const isRedo = !sc.practice && !!S.redo[sc.num - 1]; $('#ptsNum').textContent = sc.practice ? (pts === max ? 'Got it' : 'Practice') : isRedo ? (keptFirst ? 'Kept' : '+' + fmtP(pts * 0.5)) : '+' + pts; $('#ptsOf').textContent = sc.practice ? 'This round doesn\u2019t count.' : isRedo ? (keptFirst ? 'Half credit for this redo (' + fmtP(pts * 0.5) + ') is lower than your first score, so your first score stays.' : 'of ' + fmtP(max * 0.5) + ' points (redo: half credit)') : 'of ' + max + ' points';
   if (rp) { const rr = S.results[sc.num - 1]; $('#ptsNum').textContent = '+' + fmtP(rr.p * RW(rr)); $('#ptsOf').textContent = 'of ' + fmtP(rr.m * RW(rr)) + ' points' + (rr.half ? ' (redo, half credit)' : rr.tried ? ' (redo: your first score was kept)' : '') + '. You are looking at this scenario again, so nothing here can change.'; }
   const row = (ok, title, text) => { const li = document.createElement('li'); li.className = ok ? 'ok' : 'no'; li.innerHTML = '<span class="mk"></span><span><b></b><span></span></span>'; li.firstChild.textContent = ok ? '\u2713' : '\u2715'; li.querySelector('b').textContent = title; li.lastChild.lastChild.textContent = text; verdictsEl.append(li); };
