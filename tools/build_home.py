@@ -48,6 +48,7 @@ TOPICS = [
    ('gravity-of-orbits', 'Gravity of Orbits', 'Explore gravitational force and orbits.'),
    ('newtons-cannon', "Newton's Cannon", 'Fire faster and faster until the shot goes into orbit.'),
    ('circular-motion-gravity-cluster-practice', 'Regents Circular Motion and Gravity Cluster Practice', 'Ten Regents-style stories: velocity and acceleration in a circle, centripetal force and friction on curves, weight on other worlds and universal gravitation, with force diagrams, tap-the-diagram and misconception questions.'),
+   ('circular-motion-gravity-problem-guide', 'Circular Motion & Gravity Problem Guide', 'Eight guided clusters, one tab each, from highway ramps to reaching orbit: picture the forces first, then the idea, the math and a check.'),
  ]),
  ('momentum', 'Momentum and Collisions', 'Impulse, momentum bar graphs, collisions and explosions.', [
    ('collision-carts', 'Collision Carts', 'Two-cart collisions and explosions with momentum bar graphs.'),

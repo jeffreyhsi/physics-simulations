@@ -1073,7 +1073,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const SUPD = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', '-':'⁻', '−':'⁻' };
 // plain text from story html: <sup>−7</sup> becomes ⁻⁷, tags dropped
-const plain = s => String(s == null ? '' : s).replace(/<sup>([^<]*)<\/sup>/g, (m, t) => [...t].map(c => SUPD[c] || c).join('')).replace(/<sub>([^<]*)<\/sub>/g, '$1').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+const plain = s => String(s == null ? '' : s).replace(/<sup>([^<]*)<\/sup>/g, (m, t) => [...t].map(c => SUPD[c] || c).join('')).replace(/<sub>([^<]*)<\/sub>/g, '$1').replace(/<[^>]+>/g, '').replace(/&(ensp|emsp|nbsp);/g, ' ').replace(/&amp;/g, '&');
 
 /* ---------- numbers ---------- */
 const SUPN = { '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁻':'-' };
@@ -1428,7 +1428,7 @@ const PROBS = [
         { do:'solve', label:'1a', ask:'Determine the [momentum of the ball just before the hit|?pi]. Include the sign.', answer:-5 },
         { do:'solve', label:'1b', ask:'Determine the [momentum of the ball just after the hit|?pf]. Include the sign.', answer:7 },
         { do:'predict', name:'dp', q:'The ball comes in at 25 m/s and leaves at 35 m/s the other way. How will the size of its change in momentum compare with its momentum after the hit (7.0 kg·m/s)?', opts:['Less than 7.0 kg·m/s', 'About 7.0 kg·m/s', 'More than 7.0 kg·m/s'], ok:2, coach:'The bat has to stop the ball first, and then send it back.' },
-        { do:'mistake', q:'Sam found the change in momentum.', lines:['Before the hit: 5.0 kg·m/s.', 'After the hit: 7.0 kg·m/s.', 'Δ<i>p</i> = 7.0 − 5.0 = 2.0 kg·m/s.'], bad:0, fine:'That number is right, but look at the line above.', opts:['Momentum after should be smaller, because the bat slows the ball down.', 'The change in momentum is the two values added: 5.0 + 7.0 + 2.0.', 'The ball was moving toward the catcher, so its momentum before was −5.0.'], ok:2, why:['The ball leaves faster than it came in.', 'Subtract, but keep the signs.', 'With the sign, Δ<i>p</i> = 7.0 − (−5.0) = 12 kg·m/s.'], fix:'Put the sign on the momentum before the hit, then subtract.' },
+        { do:'mistake', q:'Sam found the change in momentum.', lines:['Before the hit: 5.0 kg·m/s.', 'After the hit: 7.0 kg·m/s.', 'Δ<i>p</i> = 7.0 − 5.0 = 2.0 kg·m/s.'], bad:0, fine:{ 1:'That number is right, but look at the line above.' }, opts:['Momentum after should be smaller, because the bat slows the ball down.', 'The change in momentum is the two values added: 5.0 + 7.0 + 2.0.', 'The ball was moving toward the catcher, so its momentum before was −5.0.'], ok:2, why:['The ball leaves faster than it came in.', 'Subtract, but keep the signs.', 'With the sign, Δ<i>p</i> = 7.0 − (−5.0) = 12 kg·m/s.'], fix:'Put the sign on the momentum before the hit, then subtract.' },
         { do:'solve', label:'1c', ask:'Determine the [change in momentum|?dp] of the ball.', answer:12 },
         { do:'sense', of:'dp', checks:[{ t:'Is the change bigger than the 7.0 kg·m/s the ball leaves with?', ok:0, why:'The bat takes away 5.0 to stop the ball and then adds 7.0 the other way.' }] },
       ] },
@@ -1827,17 +1827,19 @@ const partsOf = (g, k, d) => !fixed5(g, k, d) ? null : g.tilt ? [[g.tilt === 'R'
 const fhd = (x, y, ang, col, s) => { const a1 = ang + 2.6, a2 = ang - 2.6; return `<path d="M${r1(x)} ${r1(y)} L${r1(x + s*Math.cos(a1))} ${r1(y + s*Math.sin(a1))} L${r1(x + s*Math.cos(a2))} ${r1(y + s*Math.sin(a2))} Z" fill="${col}"/>`; };
 function fArrow(g, k, d, n, o){
   const [cx, cy] = FDOT, F0 = FORCE[k], col = F0.col, [ux, uy] = vecA(angOf(g, d)), L = n*FU, x2 = cx + ux*L, y2 = cy - uy*L, ang = Math.atan2(y2 - cy, x2 - cx), pt = partsOf(g, k, d);
+  // forces that point the same way are drawn side by side, so that neither one hides the other
+  const twin = o.pl ? FORDER.filter(q => o.pl[q] && o.pl[q].d === d) : [k], sh = twin.length > 1 ? twin.indexOf(k) - (twin.length - 1)/2 : 0, ox = Math.abs(uy)*sh*22, oy = Math.abs(ux)*sh*26;
   let s = '';
   if (pt) pt.forEach(([a, m]) => { const [px, py] = vecA(a), clash = o.pl && FORDER.some(q => q !== k && o.pl[q] && Math.abs(angOf(g, o.pl[q].d) - a) < 3), tw = clash ? ((ux*-py - uy*px) > 0 ? -27 : 27) : 0, bx = cx - py*tw, by = cy - px*tw, ex = bx + px*m*FU, ey = by - py*m*FU, A = Math.atan2(ey - by, ex - bx), nx = -Math.sin(A), ny = Math.cos(A), side = clash ? ((bx - cx)*nx + (by - cy)*ny > 0 ? 1 : -1) : (x2 - cx)*nx + (y2 - cy)*ny > 0 ? -1 : 1;
     s += `<path d="M${r1(bx)} ${r1(by)} L${r1(ex - 7*Math.cos(A))} ${r1(ey - 7*Math.sin(A))}" stroke="${col}" stroke-width="2.4" stroke-dasharray="6 5" fill="none"/>${fhd(ex, ey, A, col, 10)}`;
     const fq = clash ? .85 : .5, tx = bx + (ex - bx)*fq + nx*14*side, ty = by + (ey - by)*fq + ny*14*side; s += `<circle cx="${r1(tx)}" cy="${r1(ty)}" r="9" fill="#FFFFFF" fill-opacity=".85"/><text x="${r1(tx)}" y="${r1(ty + 5)}" text-anchor="middle" fill="${col}" font-size="13" font-weight="700">${m}</text>`; });
   if (o.sel) s += `<path d="M${cx} ${cy} L${r1(x2)} ${r1(y2)}" stroke="${col}" stroke-opacity=".28" stroke-width="14" stroke-linecap="round" fill="none"/>`;
   s += `<path d="M${cx} ${cy} L${r1(x2 - Math.cos(ang)*10)} ${r1(y2 - Math.sin(ang)*10)}" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M${cx} ${cy} L${r1(x2 - Math.cos(ang)*10)} ${r1(y2 - Math.sin(ang)*10)}" stroke="${col}" stroke-width="4" stroke-linecap="round" fill="none"/>${fhd(x2, y2, ang, col, 15)}`;
-  const w = 34 + 7*F0.sub.length, off = 14 + Math.abs(Math.cos(ang))*(w/2 - 8), lx = x2 + Math.cos(ang)*off, ly = y2 + Math.sin(ang)*off;
+  const w = 34 + 7*F0.sub.length, off = 14 + Math.abs(Math.cos(ang))*(w/2 - 8), lx = x2 + Math.cos(ang)*off + Math.abs(uy)*sh*34, ly = y2 + Math.sin(ang)*off;
   s += `<g transform="translate(${r1(lx)} ${r1(ly)})"><rect x="${-w/2}" y="-11" width="${w}" height="22" rx="11" fill="${col}"/><text x="0" y="5" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700"><tspan font-style="italic">F</tspan><tspan font-size="9" dy="3">${F0.sub}</tspan><tspan dy="-3"> ${n}</tspan></text>`;
   if (o.mark) s += `<g transform="translate(${r1(w/2 + 2)} -10)"><circle r="9" fill="${o.mark === 'ok' ? '#1F8A4C' : '#C0392B'}" stroke="#FFFFFF" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">${o.mark === 'ok' ? '✓' : '✗'}</text></g>`;
   s += '</g>'; if (o.live) s += `<path class="fqhit" data-farr="${k}" d="M${cx} ${cy} L${r1(x2)} ${r1(y2)} L${r1(lx)} ${r1(ly)}" stroke="transparent" stroke-width="26" stroke-linecap="round" fill="none"/>`;
-  return `<g class="fqa">${s}</g>`;
+  return `<g class="fqa"${sh ? ` transform="translate(${r1(ox)} ${r1(oy)})"` : ''}>${s}</g>`;
 }
 const fdList = (g, pl) => FORDER.filter(k => pl[k]).map(k => `${FORCE[k].name.toLowerCase()} ${pl[k].n} ${dn(g, pl[k].d)}`);
 function fbdSVG(g, pl, o){ o = o || {}; const [cx, cy] = FDOT;
@@ -2194,7 +2196,7 @@ function misBodyF(p, P, k, lock){ const s = p.step[k], A = Wk(P, k), found = loc
 BODY.f = (p, P, k, t) => `${misBodyF(p, P, k)}${hints(p, P, k)}${fbHTML(Wk(P, k).msg)}${actions(k, t, Wk(P, k).found ? 'Check my reason' : 'Check this line')}`;
 HINT.f = (p, P, k) => { const s = p.step[k]; return [s.hint || 'Don’t start with the arithmetic. Ask whether each line uses the right idea for this situation, the right numbers and the right signs.', Wk(P, k).found ? s.why[s.ok] : `The mistake is ${s.bad < s.lines.length/2 ? 'in the first half' : 'in the second half'} of the work.`]; };
 CHECK.f = k => { const [p, P] = cur(), s = p.step[k], A = Wk(P, k), t = stt(P, k);
-  if (!A.found){ if (A.line == null) A.msg = { tone:'info', items:['Tap a line first.'] }; else if (A.line === s.bad){ A.found = true; A.msg = { tone:'ok', items:['Yes, that’s the line. Now say what went wrong.'] }; } else { t.checks++; A.msg = { tone:'bad', head:'Not that line.', items:[(s.fine && s.fine[A.line]) || (A.line > s.bad ? 'This line only repeats a mistake that came earlier. Look above it.' : 'This line is fine. Keep reading.')] }; } save(); return render(); }
+  if (!A.found){ if (A.line == null) A.msg = { tone:'info', items:['Tap a line first.'] }; else if (A.line === s.bad){ A.found = true; A.msg = { tone:'ok', items:['Yes, that’s the line. Now say what went wrong.'] }; } else { t.checks++; A.msg = { tone:'bad', head:'Not that line.', items:[(typeof s.fine === 'string' ? (A.line < s.bad ? s.fine : '') : s.fine && s.fine[A.line]) || (A.line > s.bad ? 'This line only repeats a mistake that came earlier. Look above it.' : 'This line is fine. Keep reading.')] }; } save(); return render(); }
   if (A.j == null){ A.msg = { tone:'info', items:['Choose what went wrong.'] }; return render(); }
   finish(t, A.j === s.ok); A.msg = t.done ? null : { tone:'bad', head:'Not yet.', items:[s.why[A.j]] }; if (t.done) FOLD[`${ST.cur}:${k}`] = true; save(); render(); };
 SHOW.f = k => { const [p, P] = cur(), s = p.step[k]; P.w[k] = { line:s.bad, found:true, j:s.ok }; stt(P, k).done = 'shown'; FOLD[`${ST.cur}:${k}`] = true; save(); render(); };
