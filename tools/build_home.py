@@ -55,6 +55,7 @@ TOPICS = [
    ('momentum-challenge', 'Momentum Challenge', 'Build momentum bar graphs for twelve problems.'),
    ('momentum-problem-practice', 'Momentum Problem Practice', 'Step-by-step conservation and impulse problems.'),
    ('momentum-impulse-problem-solving', 'Momentum and Impulse Problem Solving', 'List givens and unknowns, draw momentum arrows and bar graphs, then solve impulse and collision problems.'),
+   ('momentum-impulse-problem-guide', 'Momentum & Impulse Problem Guide', 'Eight guided momentum clusters, one tab each: arrows and bars first, then the idea, the math and a check.'),
  ]),
  ('energy', 'Energy', 'Where the energy starts, where it goes, and what does the work.', [
    ('energy-bar-graph-challenge', 'Energy Bar Graph Challenge', 'Choose the system and build the energy bar graphs.'),
