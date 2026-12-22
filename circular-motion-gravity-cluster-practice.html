@@ -786,6 +786,24 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
 /* long worked equations and headings stay inside a phone screen */
 .step-sum{ overflow-x:auto; }
 @media (max-width:560px){ .step-h{ flex-wrap:wrap; } .step-h h3{ min-width:0; } }
+
+/* force equations for each axis */
+.axgrid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+@media (max-width:760px){ .axgrid{ grid-template-columns:minmax(0,1fr); } }
+.eqtop{ display:grid; grid-template-columns:minmax(0,330px) minmax(0,1fr); gap:12px 18px; align-items:center; }
+@media (max-width:760px){ .eqtop{ grid-template-columns:minmax(0,1fr); } }
+.axbox{ border:1.5px solid var(--line); border-radius:12px; padding:12px 14px 14px; background:var(--panel-2); min-width:0; display:grid; gap:10px; align-content:start; }
+.axbox[data-mark="ok"]{ border-color:var(--accent); } .axbox[data-mark="bad"]{ border-color:var(--warn); }
+.axbox h4{ margin:0; font-size:1.05rem; } .axbox .plus{ margin:0; font-size:.92rem; color:var(--ink-2); }
+.nonebtn{ font:inherit; min-height:42px; padding:8px 12px; border-radius:10px; border:1.5px dashed var(--grid-strong); background:var(--panel); color:var(--ink); cursor:pointer; text-align:left; }
+.nonebtn[aria-pressed="true"]{ border:2px solid var(--accent); background:var(--accent-soft); font-weight:700; }
+.nonebtn:disabled, .axbox select:disabled{ opacity:1; cursor:default; color:var(--ink); }
+.axeq{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0; font-size:1.2rem; min-height:44px; }
+.fbtn.mine{ border-color:var(--unk); background:var(--unk-soft); }
+.fbtn.mine .ftag{ display:block; font-size:.78rem; color:var(--ink-2); margin-top:2px; }
+.rhsb{ font:inherit; font-size:1.1rem; min-width:48px; min-height:42px; padding:4px 12px; border-radius:9px; border:1.5px solid var(--grid-strong); background:var(--panel); color:var(--ink); cursor:pointer; }
+.rhsb[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.rhsb:disabled{ cursor:default; }
 </style>
 </head>
 <body>
@@ -834,7 +852,7 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
         <details class="how">
           <summary>How points work</summary>
           <ul>
-            <li>Every step is worth 1 point: the force diagram, which force acts as m<i>a</i><sub>c</sub>, the diagram, each multiple-choice question, the check boxes, the givens and unknown, the formula with numbers and its answer, and the claim.</li>
+            <li>Every step is worth 1 point: the force diagram, the force equations, the diagram, each multiple-choice question, the check boxes, the givens and unknown, the formula with numbers and its answer, and the claim.</li>
             <li>Force diagrams, diagrams, givens and calculations can be checked as many times as you need, and hints are free.</li>
             <li>Multiple-choice questions, check boxes and claims get one try, like on the Regents.</li>
             <li>“Show me the answer” earns 0 points.</li>
@@ -975,7 +993,7 @@ const SETS = [
 { id:'kart', title:'The Go-Kart on a Rainy Day', tags:['Forces on a car in a curve', 'a<sub>c</sub> = v²/r', 'F<sub>net</sub> = ma', 'F<sub>f</sub> = μF<sub>N</sub>'],
   story:[
     'At a go-kart track, a kart and its driver have a combined mass of [200. kilograms|g=m:200]. The kart takes a flat, circular curve with a radius of [16 meters|g=r:16] at a constant speed of [8.0 meters per second|g=v:8].',
-    'Diagram 1 shows the kart from behind (rear view) as it turns. The center of the curve is to the left. On a flat track, the normal force on the kart equals the kart’s weight.' ],
+    'Diagram 1 shows the kart from behind (rear view) as it turns. The center of the curve is to the left.' ],
   fig:{ id:'kart', title:'Diagram 1: The kart in the curve (rear view)' },
   parts:[
     { k:'fbd', sid:30, obj:'the kart', scene:'kart', ctr:'left', ctrTxt:'to the left of the kart',
@@ -998,9 +1016,12 @@ const SETS = [
     { k:'calc', q:'Determine [the friction force|ask=Ff] the track must exert on the tires to keep the kart on the curve.',
       giv:{ m:200, a:4 }, unk:'Fnet', f:['fnet'], ans:800, alias:{ Fnet:['Ff'] }, after:'Friction is the only sideways force, so it is the net (centripetal) force.',
       skip:[['r', 16, 'The radius was used for the acceleration. Now use the mass and the acceleration.'], ['v', 8, 'The speed was used for the acceleration. Now use the mass and the acceleration.']] },
-    { k:'calc', q:'Determine [the normal force|ask=FN] of the track on the kart.',
-      giv:{ m:200, g:10 }, unk:'Fg', f:['fgmg'], ans:2000, alias:{ Fg:['FN'] }, miss:{ g:GMISS },
+    { k:'calc', sid:31, q:'Determine [the weight|ask=Fg] of the kart and its driver.',
+      giv:{ m:200, g:10 }, unk:'Fg', f:['fgmg'], ans:2000, miss:{ g:GMISS },
       skip:[['r', 16, 'The radius isn’t needed for the weight. Use the mass and g.'], ['v', 8, 'The speed isn’t needed for the weight. Use the mass and g.']] },
+    { k:'calc', q:'Determine [the normal force|ask=FN] of the track on the kart.',
+      giv:{ Fg:2000 }, unk:'FN', f:['ykart'], ans:2000, after:'The up and down forces add up to 0.',
+      alt:[{ giv:{ Fg:1960 }, f:['ykart'], unk:'FN', ans:1960 }, { giv:{ m:200, g:10 }, f:['fgmg'], unk:'Fg', ans:2000, alias:{ Fg:['FN'] } }, { giv:{ m:200, g:9.8 }, f:['fgmg'], unk:'Fg', ans:1960, alias:{ Fg:['FN'] } }] },
     { k:'calc', q:'Determine [the minimum coefficient of friction|ask=mu] between the tires and the track that keeps the kart on the curve.',
       giv:{ Ff:800, FN:2000 }, unk:'mu', f:['fric'], ans:0.4, alias:{ Ff:['Fnet'], FN:['Fg'] },
       alt:[{ giv:{ Ff:800, FN:1960 }, f:['fric'], unk:'mu', ans:0.408 }],
@@ -1015,7 +1036,7 @@ const SETS = [
 /* 3 */
 { id:'stopper', title:'The Whirling Stopper', tags:['Velocity and acceleration in a circle', 'F<sub>net</sub> = ma', 'a<sub>c</sub> = v²/r', 'Changing the radius'],
   story:[
-    'In a lab, Maya whirls a [0.050-kilogram|g=m:0.05] rubber stopper on a string in a horizontal circle with a radius of [0.80 meter|g=r:0.8]. The string slants up a little to Maya’s hand. The horizontal part of the string’s pull on the stopper, toward the center of the circle, is [2.5 newtons|g=Fnet:2.5]. The stopper moves counterclockwise at a constant speed.',
+    'In a lab, Maya whirls a [0.050-kilogram|g=m:0.05] rubber stopper on a string in a horizontal circle with a radius of [0.80 meter|g=r:0.8]. The string slants up a little to Maya’s hand. The horizontal part of the string’s pull on the stopper, toward the center of the circle, is [2.5 newtons|g=FTx:2.5]. The stopper moves counterclockwise at a constant speed.',
     'Diagram 1 shows the circle from above, with four points, A through D, marked on it.' ],
   fig:{ id:'stopper', title:'Diagram 1: The stopper’s circle, seen from above' },
   parts:[
@@ -1038,7 +1059,7 @@ const SETS = [
       skip:[['r', 0.8, 'The speed isn’t known yet, so a<sub>c</sub> = v²/r can’t be used. Use the force and the mass: F<sub>net</sub> = ma.']] },
     { k:'calc', q:'Determine [the speed of the stopper|ask=v].',
       giv:{ ac:50, r:0.8 }, unk:'v', f:['acv'], ans:6.3246,
-      skip:[['m', 0.05, 'The mass was used for the acceleration. Now use the acceleration and the radius.'], ['Fnet', 2.5, 'The force was used for the acceleration. Now use the acceleration and the radius.']] },
+      skip:[['m', 0.05, 'The mass was used for the acceleration. Now use the acceleration and the radius.'], ['FTx', 2.5, 'The force was used for the acceleration. Now use the acceleration and the radius.']] },
     { k:'chk', q:'Place a check mark in <b>three</b> boxes to show the statements that are true while the stopper moves in a circle at a constant speed.',
       opts:['The stopper’s velocity keeps changing.', 'The stopper is in equilibrium.', 'The string pulls the stopper toward the center.', 'The net force on the stopper is zero.', 'The stopper’s acceleration points toward the center.', 'The stopper’s speed keeps changing.'], ok:[0, 2, 4],
       why:['Its direction keeps changing, and velocity includes direction.', 'Equilibrium means zero net force. The stopper accelerates toward the center, so it isn’t in equilibrium.',
@@ -1055,7 +1076,7 @@ const SETS = [
 { id:'carousel', title:'The Merry-Go-Round', tags:['Speed and velocity in a circle', 'F<sub>net</sub> = ma', 'a<sub>c</sub> = v²/r', 'Riders at different radii'],
   story:[
     'Ava and Ben ride a merry-go-round that turns at a steady rate. Ava sits on a horse near the outer edge without holding on, and Ben sits on a bench close to the center. They both go around once in the same amount of time.',
-    'Ava has a mass of [30. kilograms|g=m:30] and moves at a speed of [3.0 meters per second|g=v:3]. The saddle grips her: static friction pushes her toward the center with a force of [45 newtons|g=Fnet:45]. Diagram 1 is a top view of the ride with three seats, J, K and L.' ],
+    'Ava has a mass of [30. kilograms|g=m:30] and moves at a speed of [3.0 meters per second|g=v:3]. The saddle grips her: static friction pushes her toward the center with a force of [45 newtons|g=Ff:45]. Diagram 1 is a top view of the ride with three seats, J, K and L.' ],
   fig:{ id:'carousel', title:'Diagram 1: The merry-go-round, seen from above' },
   parts:[
     { k:'fbd', sid:30, obj:'Ava', scene:'carousel', ctr:'right', ctrTxt:'to the right of Ava',
@@ -1077,7 +1098,7 @@ const SETS = [
       skip:[['v', 3, 'The speed isn’t needed here, because the radius isn’t known yet. Use the force and the mass: F<sub>net</sub> = ma.']] },
     { k:'calc', q:'Determine [how far Ava sits from the center|ask=r] of the merry-go-round.',
       giv:{ v:3, ac:1.5 }, unk:'r', f:['acv'], ans:6,
-      skip:[['m', 30, 'The mass was used for the acceleration. Now use the speed and the acceleration.'], ['Fnet', 45, 'The force was used for the acceleration. Now use the speed and the acceleration.']] },
+      skip:[['m', 30, 'The mass was used for the acceleration. Now use the speed and the acceleration.'], ['Ff', 45, 'The force was used for the acceleration. Now use the speed and the acceleration.']] },
     { k:'mc', q:'Which statement describes Ava’s motion while the merry-go-round turns at a steady rate?',
       opts:['Her speed is constant, and her velocity is changing.', 'Her speed and her velocity are both constant.', 'Her speed is changing, and her velocity is constant.', 'Her speed and her velocity are both changing.'], ok:0,
       why:['She covers the same distance each second (constant speed), but her direction keeps turning, so her velocity changes.', 'Velocity includes direction. Ava’s direction keeps changing as she goes around.',
@@ -1132,7 +1153,7 @@ const SETS = [
 /* 6 */
 { id:'hammer', title:'The Hammer Throw', tags:['Path after release', 'a<sub>c</sub> = v²/r', 'F<sub>net</sub> = ma', 'Centripetal force'],
   story:[
-    'In the hammer throw, an athlete spins a metal ball on the end of a wire. Just before she lets go, the ball moves in a horizontal circle with a radius of [1.6 meters|g=r:1.6] at a speed of [24 meters per second|g=v:24]. The wire slants up a little to her hands. The horizontal part of the wire’s pull on the ball, toward the center of the circle, is [1440 newtons|g=Fnet:1440].',
+    'In the hammer throw, an athlete spins a metal ball on the end of a wire. Just before she lets go, the ball moves in a horizontal circle with a radius of [1.6 meters|g=r:1.6] at a speed of [24 meters per second|g=v:24]. The wire slants up a little to her hands. The horizontal part of the wire’s pull on the ball, toward the center of the circle, is [1440 newtons|g=FTx:1440].',
     'Diagram 1 shows the circle from above. The ball moves clockwise, and she lets go when the ball is at point R.' ],
   fig:{ id:'hammer', title:'Diagram 1: The hammer’s circle, seen from above' },
   parts:[
@@ -1149,7 +1170,7 @@ const SETS = [
         hint:'Once she lets go, nothing pulls the ball toward the center. It keeps moving in a straight line in the direction it was already going.' } ] },
     { k:'calc', q:'Determine [the magnitude of the ball’s centripetal acceleration|ask=ac] just before she lets go.',
       giv:{ v:24, r:1.6 }, unk:'ac', f:['acv'], ans:360,
-      skip:[['Fnet', 1440, 'The mass isn’t known yet, so F<sub>net</sub> = ma can’t give the acceleration. Use the speed and the radius.']] },
+      skip:[['FTx', 1440, 'The mass isn’t known yet, so F<sub>net</sub> = ma can’t give the acceleration. Use the speed and the radius.']] },
     { k:'calc', q:'Determine [the mass of the ball|ask=m].',
       giv:{ Fnet:1440, a:360 }, unk:'m', f:['fnet'], ans:4,
       skip:[['v', 24, 'The speed was used for the acceleration. Now use the force and the acceleration.'], ['r', 1.6, 'The radius was used for the acceleration. Now use the force and the acceleration.']] },
@@ -1648,6 +1669,8 @@ const VN = {
   Ff:{ h:'<i>F</i><sub>f</sub>', name:'friction force', s:'friction', u:'N' },
   FN:{ h:'<i>F</i><sub>N</sub>', name:'normal force', s:'normal force', u:'N' },
   FT:{ h:'<i>F</i><sub>T</sub>', name:'tension', s:'tension', u:'N' },
+  FTx:{ h:'<i>F</i><sub>Tx</sub>', name:'horizontal part of the tension', s:'tension, sideways', u:'N' },
+  FTy:{ h:'<i>F</i><sub>Ty</sub>', name:'vertical part of the tension', s:'tension, up', u:'N' },
   mu:{ h:'<i>μ</i>', name:'coefficient of friction', s:'coef. of friction', u:'' },
 };
 const S = v => VN[v].h, ST_ = v => plain(VN[v].h);
@@ -1727,11 +1750,38 @@ const effAlias = (alias, f) => { alias = Object.assign({}, alias || {}); if (f.i
   // the two masses in Fg = Gm₁m₂/r² can be labeled either way
   if (f.includes('grav')){ alias.m1 = [...new Set([...(alias.m1 || []), 'm2'])]; alias.m2 = [...new Set([...(alias.m2 || []), 'm1'])]; }
   return alias; };
+/* ---------- the student's own force equations (Hsi): one for each axis, made from the force diagram ----------
+   On the axis that points toward the center, the forces add up to ma_c. On the other axis they add up to 0, or there are none.
+   Each one becomes a formula the student can pick in that set's calculations. */
+const EQV = { g:'Fg', n:'FN', f:'Ff', a:'Fapp', t:'FT', tx:'FTx', ty:'FTy' };
+function buildEqs(s, p){
+  const parts = {}, sideways = d => d === 'left' || d === 'right';
+  ['g', 'n', 'f', 'a', 't'].forEach(k => { if (!p.F[k]) return; const d = p.F[k][0], m = /^(up|down)(left|right)$/.exec(d); if (m){ parts[k + 'x'] = m[2]; parts[k + 'y'] = m[1]; } else parts[k] = d; });
+  const E = { rows:Object.keys(parts), parts, rad:sideways(p.ctr) ? 'x' : 'y', slant:!!parts.tx };
+  ['x', 'y'].forEach(ax => { const w = {}, plus = ax === E.rad ? p.ctr : ax === 'x' ? 'right' : 'up';
+    Object.entries(parts).forEach(([k, d]) => { if (sideways(d) === (ax === 'x')) w[k] = d === plus ? 1 : -1; });
+    const ks = [...Object.keys(w).filter(k => w[k] > 0), ...Object.keys(w).filter(k => w[k] < 0)], rhs = !ks.length ? 'none' : ax === E.rad ? 'mac' : '0';
+    E[ax] = { w, ks, plus, rhs, name:ax === 'x' ? 'Horizontal' : 'Vertical', f:rhs === 'none' ? null : ax + s.id };
+    if (rhs === 'none') return;
+    const vs = ks.map(k => EQV[k]), X = vs[0], tpl = ks.flatMap((k, n) => [...(w[k] < 0 ? [n ? ' − ' : '−'] : n ? [' + '] : []), [EQV[k]]]);
+    if (rhs === 'mac') F[ax + s.id] = { eq:X, txt:`${ST_(X)} = mac`, vars:[X, 'm', 'ac'], tpl:[...tpl, ' = ', ['m'], ['ac']],
+      solve:{ [X]:o => o.m*o.ac, m:o => o[X]/o.ac, ac:o => o[X]/o.m }, re:{ [X]:`{${X}} = {m} × {ac}`, m:`{m} = {${X}} ÷ {ac}`, ac:`{ac} = {${X}} ÷ {m}` } };
+    else { const Y = vs[1]; F[ax + s.id] = { txt:`${ST_(X)} − ${ST_(Y)} = 0`, vars:[X, Y], tpl:[...tpl, ' = 0'], solve:{ [X]:o => o[Y], [Y]:o => o[X] }, re:{ [X]:`{${X}} = {${Y}}`, [Y]:`{${Y}} = {${X}}` } }; }
+  });
+  s.eqs = E;
+  // a calculation that used Fnet = ma now uses the student's equation toward the center; Fnet = ma still works
+  const X = F[E.rad + s.id].eq, ren = v => v === 'Fnet' ? X : v === 'a' ? 'ac' : v;
+  s.parts.forEach(q => { if (q.k !== 'calc' || q.f[0] !== 'fnet') return;
+    const old = { giv:q.giv, f:q.f, unk:q.unk, ans:q.ans, alias:Object.assign({}, q.alias, { Fnet:[...new Set([...((q.alias || {}).Fnet || []), X])] }) };
+    q.giv = Object.fromEntries(Object.entries(q.giv).map(([v, x]) => [ren(v), x])); q.unk = ren(q.unk); q.f = [E.rad + s.id]; q.alias = { [X]:['Fnet'] }; q.alt = [old, ...(q.alt || [])]; });
+  Object.values(s.chips).forEach(c => { if (c.g && c.g.v === X && X !== 'Fg') c.g.alt.push('Fnet'); });
+}
 SETS.forEach((s, si) => {
   s.num = si + 1; s.chips = {}; s.notes = s.notes || {};
   s.paras = s.story.map(p => segsOf(p, s));
   if (s.table) s.tsegs = s.table.rows.map(r => r.map(c => segsOf(c, s)));
   s.keys = []; s.qn = {};
+  const fb = s.parts.find(p => p.k === 'fbd'); if (fb) buildEqs(s, fb);
   const fcIdx = s.parts.findIndex(p => p.k === 'calc');
   if (fcIdx >= 0) s.parts[fcIdx].ukAll = true;   // the first givens step also marks the unknowns of every question in the story
   let q = 0, nmc = 0;
@@ -1964,7 +2014,7 @@ function refSheetHTML(){
 }
 
 /* step cards */
-const TITLES = { uk:'Mark the unknowns', fd:'Draw the forces', fc:'Which force acts as m<i>a</i><sub>c</sub>?', fl:'Identify the energy types', br:'Construct the energy bar graphs', ck:'Check the boxes', dg:'Use the diagram', m:'Regents multiple choice', g:'Givens and the unknown', s:'Substitute into a formula', a:'Substitute and calculate', cl:'Support or refute the claim' };
+const TITLES = { uk:'Mark the unknowns', fd:'Draw the forces', fc:'Write the force equations', fl:'Identify the energy types', br:'Construct the energy bar graphs', ck:'Check the boxes', dg:'Use the diagram', m:'Regents multiple choice', g:'Givens and the unknown', s:'Substitute into a formula', a:'Substitute and calculate', cl:'Support or refute the claim' };
 const CLT = { tf:'True or false?', who:'Who is right?' };
 const stepTitle = (p, ty) => ty === 'cl' && p.fmt ? CLT[p.fmt] : TITLES[ty];
 const kType = k => k.startsWith('cl') ? 'cl' : ['fl', 'br', 'ck', 'dg', 'fd', 'fc', 'uk'].includes(k) ? k : k[0];
@@ -2203,7 +2253,8 @@ function slotHTML(p, P, v, locked){
 function sheetHTML(p, P, k){
   const C = P.c[p.i];
   const btn = (f, part) => `<button type="button" class="fbtn${part ? ' part' : ''}" data-f="${f}" data-ci="${p.i}" aria-pressed="${C.f === f}" aria-label="${esc(fTxt(f))}"><span class="fx">${fHTML(f)}</span></button>`;
-  return `<div class="ref"><p class="ref-h">Your formula sheet</p>${FBOX.map(B => `<p class="ref-b">${B.title}</p><div class="fwrap">${B.rows.map(r => r.info ? `<p class="finfo">${r.info} <span class="muted small">(no calculation needed)</span></p>` : r.length === 1 ? btn(r[0]) : `<div class="frow">${r.map((f, j) => (j ? '<span class="feq">=</span>' : '') + btn(f, true)).join('')}</div>`).join('')}</div>`).join('')}
+  const E = cur()[0].eqs, mine = !E ? '' : `<p class="ref-h">Your force equations</p><div class="fwrap">${['x', 'y'].filter(ax => E[ax].f).map(ax => `<button type="button" class="fbtn mine" data-f="${E[ax].f}" data-ci="${p.i}" aria-pressed="${C.f === E[ax].f}" aria-label="${esc(fTxt(E[ax].f))}"><span class="fx">${fHTML(E[ax].f)}</span><span class="ftag">${E[ax].name}</span></button>`).join('')}</div>`;
+  return `<div class="ref">${mine}<p class="ref-h"${E ? ' style="margin-top:12px"' : ''}>Your formula sheet</p>${FBOX.map(B => `<p class="ref-b">${B.title}</p><div class="fwrap">${B.rows.map(r => r.info ? `<p class="finfo">${r.info} <span class="muted small">(no calculation needed)</span></p>` : r.length === 1 ? btn(r[0]) : `<div class="frow">${r.map((f, j) => (j ? '<span class="feq">=</span>' : '') + btn(f, true)).join('')}</div>`).join('')}</div>`).join('')}
     <p class="fnote small">In a circle, the net force points toward the center, so <i>F</i><sub>net</sub> = <i>ma</i> uses the centripetal acceleration <i>a</i><sub>c</sub> for <i>a</i>. <i>F</i><sub>f</sub> = <i>μF</i><sub>N</sub> is from your class sheet; the others are on the 2025 Reference Tables.</p></div>`;
 }
 // the student's own Givens/Unknowns chart (everything listed or carried, minus anything marked wrong): it doesn't give the formula away
@@ -2215,7 +2266,7 @@ function subHints(p){ const f = p.f[0], others = F[f].vars.filter(v => v !== SL(
   return [`Look for a formula that has ${S(SL(p))} in it${p.via ? ` (the formula finds ${S(p.via)}, and ${S(p.via)} leads to ${S(p.unk)})` : ''}, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(box).join(', ')}.`]; }
 BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(routeFor(p, C), C)}
-  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
+  <p class="instr">Pick ${cur()[0].eqs ? 'one of your force equations or a formula' : 'the formula from the reference table'} that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
   ${sheetHTML(p, P, k)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(routeFor(p, C), P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p></div>` : ''}
   ${hintBox(subHints(routeFor(p, C)), C.shint)}${fbHTML(C.smsg)}${actions(k, t, 'Check my substitution')}`; };
@@ -2235,11 +2286,11 @@ function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(SL(p))} by
 // one step: pick the formula, put the givens in its boxes, and calculate the unknown (Hsi: one step instead of two)
 // the hints in the order a student needs them: when the unknown isn't alone on one side of the formula, the rearranging hint comes right after the formula hint
 const hintSeq = q => { const f = q.f[0], [s1, s2] = subHints(q), [a1, a2] = ansHints(q), first = F[f].tpl[0];
-  const alone = Array.isArray(first) && first.length === 1 && first[0] === SL(q);
+  const alone = Array.isArray(first) && first.length === 1 && first[0] === SL(q) && F[f].tpl[1] === ' = ';
   return alone ? [s1, s2, a1, a2] : [s1, a1, s2, a2]; };
 const answerBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q, C)}
-  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
+  <p class="instr">Pick ${cur()[0].eqs ? 'one of your force equations or a formula' : 'the formula from the reference table'} that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
   ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
@@ -2254,7 +2305,7 @@ const mergedBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   <button type="button" class="addhid" data-act="refadd" data-ci="${p.i}">+ A value from the reference table</button></div>
   <div><h4 class="uh">Unknown</h4><ul class="blist">${C.unk ? `<li data-mark="${C.gmarks ? C.gmarks._u || '' : ''}"><span class="gtx"><span class="eq">${S(C.unk)} = ?</span><span class="src">${VN[C.unk].name}</span></span></li>` : '<li class="empty">Tap the question words to mark it.</li>'}</ul></div></div></div>
   ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${fbHTML(C.gmsg)}
-  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
+  <p class="instr">Pick ${cur()[0].eqs ? 'one of your force equations or a formula' : 'the formula from the reference table'} that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
   ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
@@ -2297,7 +2348,8 @@ function openPop(mode, anchor, o){
   const first = $('popVars').querySelector('button'); if (first) first.focus();
 }
 function varGrid(pick){
-  return GROUPS.map(([g, vs]) => `<div class="vgrp"><span class="vgl">${g}</span><div class="vgrid">${vs.map(v => `<button type="button" class="vbtn" data-v="${v}" aria-pressed="${pick === v}"><span class="s">${S(v)}</span><span class="n">${VN[v].s}</span></button>`).join('')}</div></div>`).join('');
+  const sl = cur()[0].eqs && cur()[0].eqs.slant;   // the parts of a slanted tension show up only where there is one
+  return GROUPS.map(([g, vs]) => [g, sl && g === 'Forces' ? [...vs, 'FTx', 'FTy'] : vs]).map(([g, vs]) => `<div class="vgrp"><span class="vgl">${g}</span><div class="vgrid">${vs.map(v => `<button type="button" class="vbtn" data-v="${v}" aria-pressed="${pick === v}"><span class="s">${S(v)}</span><span class="n">${VN[v].s}</span></button>`).join('')}</div></div>`).join('');
 }
 function placePop(){
   const pop = $('pop'), a = POP && POP.anchor;
@@ -2420,7 +2472,7 @@ function checkClaim(p){
 
 // variable names that stand for the same quantity (none in this set yet); alias lists in the data cover the rest
 // a general symbol (q, F) can stand for a numbered or labeled one (q1, q2, Fe, Fg, Fnet)
-const FAM = { m:'m', m1:'m', m2:'m', v:'v', vb:'v', a:'a', ac:'a', q:'q', q1:'q', q2:'q', F:'F', Fe:'F', Fg:'F', Fnet:'F', Ff:'F', FN:'F', FT:'F', R:'R', Req:'R', R1:'R', R2:'R', R3:'R', I:'I', I1:'I', I2:'I', I3:'I', V:'V', V1:'V', V2:'V', V3:'V' };
+const FAM = { m:'m', m1:'m', m2:'m', v:'v', vb:'v', a:'a', ac:'a', q:'q', q1:'q', q2:'q', F:'F', Fe:'F', Fg:'F', Fnet:'F', Ff:'F', FN:'F', FT:'F', FTx:'F', FTy:'F', R:'R', Req:'R', R1:'R', R2:'R', R3:'R', I:'I', I1:'I', I2:'I', I3:'I', V:'V', V1:'V', V2:'V', V3:'V' };
 const GEN = new Set(['m', 'v', 'a', 'q', 'F', 'R', 'I', 'V']);
 const famOK = (a, b) => a === b || (!!FAM[a] && FAM[a] === FAM[b] && (GEN.has(a) || GEN.has(b)));
 const famClash = (a, b) => !!FAM[a] && FAM[a] === FAM[b] && !famOK(a, b);
@@ -2579,6 +2631,9 @@ function subEval(p, C){
 function showSub(p){ const [s, P] = cur(), C = P.c[p.i], r = p.routes[C.rt || 0] || p.routes[0]; C.f = r.f[0]; F[C.f].vars.forEach(v => { if (v !== SL(r)) C.sub[v] = sciT(r.vals[v]); }); C.smsg = null; C.smarks = null; stt(P, 's' + p.i).done = 'shown'; save(); render(); }
 // common algebra and calculator slips, by formula
 function slipMsg(q, x){
+  const E = F[q.f[0]].eq;   // a slip in the student's own equation is the same slip as in Fnet = ma, with their force in it
+  if (E){ const g = Object.assign({}, q.vals, { Fnet:q.vals[E], a:q.vals.ac }), r = slipMsg(Object.assign({}, q, { f:['fnet'], vals:g, unk:q.unk === E ? 'Fnet' : q.unk === 'ac' ? 'a' : q.unk }), x);
+    return r && r.replace(/<i>F<\/i><sub>net<\/sub>/g, S(E)).replace(/<i>a<\/i>/g, S('ac')); }
   const o = q.vals, f = q.f[0], u = q.unk, a = q.ans, n = y => isFinite(y) && near(Math.abs(x), Math.abs(y));
   const gN = q.vals.g || 10;
   if (f === 'acv'){
@@ -2613,7 +2668,7 @@ function slipMsg(q, x){
 }
 function checkAns(p){
   const [s, P] = cur(), k = 'a' + p.i, t = stt(P, k), C = P.c[p.i], x = parseNum(C.ans);
-  if (!C.f){ C.amsg = { tone:'info', items:['Pick a formula from the reference table first.'] }; return render(); }
+  if (!C.f){ C.amsg = { tone:'info', items:['Pick a formula first.'] }; return render(); }
   const se = subEval(p, C);
   C.smarks = se.marks;
   if (se.items.length){ finish(t, false); C.amsg = { tone:'bad', head:'Not yet.', items:se.items.slice(0, 3) }; save(); return render(); }
@@ -2825,11 +2880,11 @@ async function buildPdfSpec(){
   return { footer:`${TITLE}  ·  ${name}`, blocks:B };
 }
 
-/* ---------- force diagrams: draw the forces, then say which force acts as ma_c ----------
+/* ---------- force diagrams: draw the forces, then write a force equation for each axis ----------
    Modeled on Hsi's Circular Motion Challenge (horizontal circles): the same six forces, an arrow sized by how far from the
    dot the student taps (whole numbers, shown on the arrow), a slanted force fixed at 5 with dashed parts 4 and 3, and the
-   selected-force controls right under the picture. Then each force is marked + (toward the center), − (away) or left
-   blank, which builds the equation ΣF = ma_c. "Centripetal force" is never one of the choices. */
+   selected-force controls right under the picture. Then the student writes one
+   force equation for each axis, and those equations are choices in the calculations. "Centripetal force" is never one of the choices. */
 const FORDER = ['g', 'n', 'f', 'a', 't', 'd'];
 const FORCE = {
   g:{ name:'Gravity', sub:'g', d:'Earth’s pull (weight)', the:'Gravity', a:'Gravity', col:'#6A43AE' },
@@ -2841,7 +2896,7 @@ const FORCE = {
   tx:{ name:'Tension, horizontal part', sub:'Tx', the:'The horizontal part of the tension', col:'#A52E77' },
   ty:{ name:'Tension, vertical part', sub:'Ty', the:'The vertical part of the tension', col:'#A52E77' } };
 const FSYM = k => `<i>F</i><sub>${FORCE[k].sub}</sub>`;
-const MAC = 'm<i>a</i><sub>c</sub>';
+const MAC = '<i>ma</i><sub>c</sub>';
 const FU = 20, FDOT = [200, 150], FMAX = 6, FSL = 37;   // px per unit of force; where the dot is; biggest size; slant in degrees (parts 4 and 3)
 const FDIRS = ['right', 'upright', 'up', 'upleft', 'left', 'downleft', 'down', 'downright'];
 const FANG = { right:0, upright:FSL, up:90, upleft:180 - FSL, left:180, downleft:180 + FSL, down:270, downright:360 - FSL };
@@ -3010,66 +3065,53 @@ function checkFd(){
 function showFd(){ const [s, P] = cur(), p = fbdPart(s), D = fdOf(P); D.pl = {}; FORDER.forEach(k => { if (p.F[k]) D.pl[k] = { d:p.F[k][0], n:isDiag(p.F[k][0]) ? 5 : p.F[k][1] }; }); D.sel = null; D.marks = null; D.msg = null; stt(P, 'fd').done = 'shown'; save(); render(); }
 function fdPlace(P, k, d, n){ const D = fdOf(P); D.pl[k] = { d, n:isDiag(d) ? 5 : Math.max(1, Math.min(FMAX, n)) }; D.sel = k; D.marks = null; D.msg = null; save(); render(); }
 
-/* ---- step b: + toward the center, − away, blank for neither; the marked forces add up to ma_c ---- */
-const slantK = p => FORDER.find(k => p.F[k] && isDiag(p.F[k][0]));
-const fcRows = p => slantK(p) ? ['g', 'n', 'f', 'a', slantK(p) + 'x', slantK(p) + 'y'] : FORDER.slice();
-function fcPart(p, k){   // the direction of a force or part of one on the right diagram (null if it isn't there)
-  if (p.F[k]) return p.F[k][0];
-  const m = /^([a-z])([xy])$/.exec(k); if (!m || !p.F[m[1]]) return null;
-  const d = p.F[m[1]][0]; return m[2] === 'x' ? (d.endsWith('left') ? 'left' : 'right') : (d.startsWith('up') ? 'up' : 'down');
-}
-function fcWant(p){ const c = dvec(p.ctr), w = {};
-  fcRows(p).forEach(k => { const d = fcPart(p, k); if (d){ const v = dvec(d); w[k] = fsgn(v[0]*c[0] + v[1]*c[1]); } });
-  return w; }
-const eqHTML = (m, rows) => { const ks = rows.filter(k => m[k]); return (ks.length ? ks.map((k, j) => (m[k] < 0 ? (j ? ' − ' : '−') : j ? ' + ' : '') + FSYM(k)).join('') : '?') + ` = ${MAC}`; };
-const eqTxt = (m, rows) => { const ks = rows.filter(k => m[k]); return (ks.length ? ks.map((k, j) => (m[k] < 0 ? (j ? ' − ' : '−') : j ? ' + ' : '') + 'F_' + FORCE[k].sub).join('') : '?') + ' = ma_c'; };
-function fcRowsHTML(p, P, locked, marks){ const C = fcOf(P);
-  return `<div class="crows">${fcRows(p).map(k => { const v = C.s[k] || 0, mk = marks ? marks[k] || '' : '';
-    const b = (x, lab, al) => `<button type="button" class="sgn" data-sgn="${k}:${x}" aria-pressed="${v === x}" aria-label="${esc(FORCE[k].name)}: ${al}"${locked ? ' disabled' : ''}>${lab}</button>`;
-    return `<div class="crow" data-mark="${mk}">${ftok(k)}<span class="cnm">${FORCE[k].name}</span>${b(1, '+', 'toward the center')}${b(-1, '−', 'away from the center')}</div>`; }).join('')}</div>`; }
-function fcHints(p){ const w = fcWant(p), rows = fcRows(p), pl = rows.filter(k => w[k] > 0).length, mi = rows.filter(k => w[k] < 0).length;
-  return [`The center of the circle is ${p.ctrTxt}. A force (or part of one) that points that way gets +. One that points the opposite way gets −. A force that points neither toward nor away from the center gets no mark.`,
-    `Here, ${pl === 1 ? 'one force, or part of a force, points' : NUMW[pl] + ' forces point'} toward the center, and ${mi ? NUMW[mi] + (mi === 1 ? ' points' : ' point') : 'none point'} away from it.`]; }
-BODY.fc = (s, P, p, k, t) => { const C = fcOf(P), rows = fcRows(p);
-  return `<p class="qtext"><b>${s.qn.fc}.</b> Which force acts as ${MAC} on ${p.obj}? Mark the forces on your diagram.</p>
-  <p class="instr">Mark <b>+</b> if a force, or part of a force, points toward the center of the circle. Mark <b>−</b> if it points away from the center. Leave the rest blank. The forces you mark add up to ${MAC}.</p>
-  <div class="fcgrid"><figure class="fbfig small">${fbdSVG(p, fdOf(P).pl, {})}</figure><div>${fcRowsHTML(p, P, false, C.marks)}<p class="feq"><span class="muted">Toward the center:</span> ${eqHTML(C.s, rows)}</p></div></div>
-  ${hintBox(fcHints(p), C.hint || 0)}${fbHTML(C.msg)}${actions(k, t, 'Check my answer')}`; };
-const fcAnsHTML = p => { const w = fcWant(p), rows = fcRows(p), ks = rows.filter(k => w[k] > 0);
-  return `${ks.map(k => FORCE[k].name.replace('Tension, horizontal part', 'The horizontal part of the tension')).join(' and ')} ${ks.length === 1 ? 'acts' : 'act'} as ${MAC}: ${eqHTML(w, rows)}`; };
-SUM.fc = (s, P, p) => fcAnsHTML(p) + '.';
-DONE.fc = (s, P, p, k, t) => `<p class="qtext"><b>${s.qn.fc}.</b> Which force acts as ${MAC} on ${p.obj}?</p><div class="fcgrid"><figure class="fbfig small">${fbdSVG(p, fdOf(P).pl, {})}</figure><div>${fcRowsHTML(p, P, true, fcEvalMarks(p, fcOf(P).s))}</div></div>
-  <div class="fb" data-tone="${t.done === 'correct' ? 'ok' : 'bad'}"><p><b>${t.done === 'correct' ? 'Right.' : 'The answer:'}</b> ${fcAnsHTML(p)}.</p>${p.cenWhy ? `<p>${p.cenWhy}</p>` : ''}</div>`;
-function fcEvalMarks(p, m){ const w = fcWant(p), out = {}; fcRows(p).forEach(k => { if ((m[k] || 0) !== (w[k] || 0)) out[k] = 'bad'; else if (w[k]) out[k] = 'ok'; }); return out; }
-function fcEval(p, m){
-  const w = fcWant(p), items = [], marks = fcEvalMarks(p, m);
-  fcRows(p).forEach(k => { const want = w[k] || 0, got = m[k] || 0, d = fcPart(p, k), F0 = FORCE[k];
-    if (want === got) return;
-    if (!d) items.push(`There is no ${F0.name.toLowerCase()} on the diagram of ${p.obj}. Mark only forces that are on the diagram.`);
-    else if (!want) items.push(`${F0.the} points ${DN[d]}, and the center is ${p.ctrTxt}. Does it point toward the center, away from it, or neither?`);
-    else items.push(`${F0.the} points ${DN[d]}. Where is the center of the circle from ${p.obj}?`); });
-  return { items, marks };
-}
+/* ---- step b: a force equation for each axis (as in Newton's Laws Problem Solving) ---- */
+const fcAx = (P, ax) => { const C = fcOf(P); return C[ax] || (C[ax] = { s:{}, none:false, rhs:'' }); };
+const fcWantAx = (s, ax) => { const A = s.eqs[ax]; return { s:A.rhs === 'none' ? {} : A.w, none:A.rhs === 'none', rhs:A.rhs === 'none' ? '' : A.rhs }; };
+const DIRW = { left:'to the left', right:'to the right', up:'up', down:'down' };
+const plusTxt = (s, ax) => ax === s.eqs.rad ? `toward the center (${DIRW[s.eqs[ax].plus]})` : DIRW[s.eqs[ax].plus];
+const lhs = (s, m) => { const ks = [...s.eqs.rows.filter(k => m[k] > 0), ...s.eqs.rows.filter(k => m[k] < 0)]; return ks.length ? ks.map((k, n) => (m[k] < 0 ? (n ? ' − ' : '−') : n ? ' + ' : '') + FSYM(k)).join('') : '?'; };
+const axEq = (s, e) => e.none ? 'no forces on this axis' : `${lhs(s, e.s)} = ${e.rhs === 'mac' ? MAC : e.rhs || '?'}`;
+const axEqTxt = (s, e) => plain(axEq(s, e).replace(/<sub>/g, '_<sub>'));
+function axBox(s, P, ax, lock){ const A = s.eqs[ax], e = lock || fcAx(P, ax), mk = !lock && fcOf(P).marks ? fcOf(P).marks[ax] || '' : '', dis = lock ? ' disabled' : '';
+  return `<div class="axbox" data-mark="${mk}"><h4>${A.name}</h4><p class="plus"><b>+</b> means ${plusTxt(s, ax)}</p>
+  <div class="crows">${s.eqs.rows.map(k => { const v = e.s[k] || 0, b = (x, lab, al) => `<button type="button" class="sgn" data-sgn="${ax}:${k}:${x}" aria-pressed="${v === x}" aria-label="${A.name}: ${esc(FORCE[k].name)}, ${al}"${dis}>${lab}</button>`; return `<div class="crow">${ftok(k)}<span class="cnm">${FORCE[k].name}</span>${b(1, '+', 'plus')}${b(-1, '−', 'minus')}</div>`; }).join('')}</div>
+  <button type="button" class="nonebtn" data-none="${ax}" aria-pressed="${!!e.none}"${dis}>No forces on this axis</button>
+  <p class="axeq">${e.none ? 'No equation needed' : `<span>${lhs(s, e.s)} =</span>${[['0', '0', 'zero'], ['mac', MAC, 'm a c']].map(([v, h, al]) => `<button type="button" class="rhsb" data-rhs="${ax}:${v}" aria-pressed="${e.rhs === v}" aria-label="${A.name}: the forces add up to ${al}"${dis}>${h}</button>`).join('')}`}</p></div>`; }
+const fcHints = (s, p) => [`The object moves in a circle, so it accelerates toward the center, which is ${p.ctrTxt}. On that axis, the forces add up to ${MAC}. On the other axis, nothing speeds up or slows down, so the forces add up to 0.`,
+  ['x', 'y'].map(ax => { const n = s.eqs[ax].ks.length; return `${s.eqs[ax].name}: ${n ? `${NUMW[n]} ${n === 1 ? 'force, or part of a force, points' : 'forces, or parts of forces, point'} along this axis` : 'no force points along this axis'}`; }).join('. ') + '.'];
+BODY.fc = (s, P, p, k, t) => { const C = fcOf(P);
+  return `<div class="eqtop"><figure class="fbfig">${fbdSVG(p, fdOf(P).pl, {})}</figure><div><p class="qtext"><b>${s.qn.fc}.</b> Write a force equation for each axis for ${p.obj}.</p><p class="instr">Mark <b>+</b> or <b>−</b> on the forces that point along that axis, and leave the others blank. Then choose what the forces add up to: 0 or ${MAC}. If nothing points along an axis, tap “No forces on this axis.”</p></div></div>
+  <div class="axgrid">${axBox(s, P, 'x')}${axBox(s, P, 'y')}</div>${hintBox(fcHints(s, p), C.hint || 0)}${fbHTML(C.msg)}${actions(k, t, 'Check my equations')}`; };
+SUM.fc = s => ['x', 'y'].map(ax => `${s.eqs[ax].name}: ${axEq(s, fcWantAx(s, ax))}`).join('. ') + '.';
+const fcWhy = (s, p) => ['x', 'y'].map(ax => { const A = s.eqs[ax]; return `<li>${A.name}: ${A.rhs === 'mac' ? `${low1(FORCE[A.ks[0]].the)} points toward the center, so it acts as ${MAC}.` : A.rhs === '0' ? `${p.obj} doesn’t speed up or slow down along this axis, so the forces add up to 0.` : 'no force points along this axis.'}</li>`; }).join('');
+const low1 = x => x.charAt(0).toLowerCase() + x.slice(1);
+DONE.fc = (s, P, p) => `<div class="axgrid">${axBox(s, P, 'x', fcWantAx(s, 'x'))}${axBox(s, P, 'y', fcWantAx(s, 'y'))}</div><ul class="why small">${fcWhy(s, p)}</ul>`;
 function checkFc(){
-  const [s, P] = cur(), p = fbdPart(s), C = fcOf(P), t = stt(P, 'fc');
-  if (!fcRows(p).some(k => C.s[k])){ C.msg = { tone:'info', items:['Mark at least one force with + or −.'] }; return render(); }
-  const r = fcEval(p, C.s);
-  C.marks = r.marks; finish(t, !r.items.length);
-  C.msg = r.items.length ? { tone:'bad', head:'Not yet.', items:r.items } : null;
-  if (!r.items.length){ C.hint = 0; FOLD[`${ST.cur}:fc`] = true; }
+  const [s, P] = cur(), p = fbdPart(s), C = fcOf(P), t = stt(P, 'fc'), items = [], marks = {}, any = e => Object.values(e.s).some(Boolean);
+  const un = ['x', 'y'].filter(ax => { const e = fcAx(P, ax); return !e.none && (!any(e) || !e.rhs); });
+  if (un.length){ C.msg = { tone:'info', items:un.map(ax => `${s.eqs[ax].name}: ${any(fcAx(P, ax)) ? `choose what the forces add up to, 0 or ${MAC}.` : 'mark the forces with + or −, or tap “No forces on this axis.”'}`) }; return render(); }
+  ['x', 'y'].forEach(ax => { const A = s.eqs[ax], e = fcAx(P, ax), n0 = items.length;
+    if (e.none && A.rhs !== 'none') items.push(`${A.name}: look at your diagram again. At least one force points along this axis.`);
+    else if (!e.none && A.rhs === 'none') items.push(`${A.name}: does any arrow on your diagram point ${ax === 'x' ? 'sideways' : 'up or down'}?`);
+    else if (!e.none){
+      s.eqs.rows.forEach(k => { const a = A.w[k] || 0, b = e.s[k] || 0, nm = low1(FORCE[k].the); if (a === b || items.length - n0 > 1) return;
+        items.push(!a ? `${A.name}: ${nm} doesn’t point along this axis, so leave it blank here.` : !b ? `${A.name}: a force is missing. Does ${nm} point along this axis?` : `${A.name}: check the sign of ${nm}. + means ${plusTxt(s, ax)}.`); });
+      if (e.rhs !== A.rhs) items.push(`${A.name}: ${A.rhs === 'mac' ? 'where is the center of the circle? The object accelerates toward it, so can the forces on this axis add up to 0?' : 'does the center of the circle lie along this axis? Is there any acceleration along it?'}`); }
+    marks[ax] = items.length > n0 ? 'bad' : 'ok'; });
+  C.marks = marks; finish(t, !items.length); C.msg = items.length ? { tone:'bad', head:'Not yet.', items:items.slice(0, 4) } : null;
+  if (!items.length) C.hint = 0;
   save(); render();
 }
-function showFc(){ const [s, P] = cur(), p = fbdPart(s), C = fcOf(P); C.s = Object.assign({}, fcWant(p)); C.marks = null; C.msg = null; stt(P, 'fc').done = 'shown'; FOLD[`${ST.cur}:fc`] = true; save(); render(); }
+function showFc(){ const [s, P] = cur(); P.fc = { s:{} }; ['x', 'y'].forEach(ax => { const w = fcWantAx(s, ax); P.fc[ax] = { s:Object.assign({}, w.s), none:w.none, rhs:w.rhs }; }); stt(P, 'fc').done = 'shown'; save(); render(); }
 
 /* ---- text for "Show all my answers" and the PDF ---- */
 function fbdLines(s, P, p){
-  const tf = P.st.fd, tc = P.st.fc, D = fdOf(P), C = fcOf(P), rows = fcRows(p), L = [];
+  const tf = P.st.fd, tc = P.st.fc, D = fdOf(P), C = fcOf(P), L = [];
   L.push(`${s.qn.fd}. Draw the forces on ${plain(p.obj)}  [${stepRes(tf)}, ${stepPts(tf)}]`);
   L.push(`   Your diagram: ${fdList(D.pl).join('; ') || '-'}`);
-  L.push(`${s.qn.fc}. Which force acts as ma_c on ${plain(p.obj)}?  [${stepRes(tc)}, ${stepPts(tc)}]`);
-  const mk = rows.filter(k => C.s[k]).map(k => `${C.s[k] > 0 ? '+' : '−'} ${FORCE[k].name.toLowerCase()}`);
-  L.push(`   You marked: ${mk.join(', ') || '-'}.  Your equation: ${eqTxt(C.s, rows)}`);
-  if (tc && tc.done && tc.done !== 'correct') L.push(`   Answer: ${eqTxt(fcWant(p), rows)}`);
+  L.push(`${s.qn.fc}. Write a force equation for each axis for ${plain(p.obj)}  [${stepRes(tc)}, ${stepPts(tc)}]`);
+  ['x', 'y'].forEach(ax => { const e = tc && tc.done && !C[ax] ? fcWantAx(s, ax) : fcAx(P, ax); L.push(`   ${s.eqs[ax].name}: ${axEqTxt(s, e)}`); });
   return L;
 }
 
@@ -3093,7 +3135,9 @@ document.addEventListener('click', e => {
   if (b.dataset.faim){ const D = fdOf(P); if (!D.sel) return; const st = D.pl[D.sel]; return fdPlace(P, D.sel, b.dataset.faim, st && !isDiag(st.d) ? st.n : 3); }
   if (b.dataset.fsz){ const D = fdOf(P), st = D.sel && D.pl[D.sel]; if (!st || isDiag(st.d)) return; return fdPlace(P, D.sel, st.d, st.n + (+b.dataset.fsz)); }
   if (b.dataset.frm){ const D = fdOf(P); if (D.sel){ delete D.pl[D.sel]; D.sel = null; D.marks = null; D.msg = null; save(); render(); } return; }
-  if (b.dataset.sgn){ const C = fcOf(P), [k, v] = b.dataset.sgn.split(':'); C.s[k] = C.s[k] === +v ? 0 : +v; C.marks = null; C.msg = null; save(); return render(); }
+  if (b.dataset.sgn || b.dataset.none || b.dataset.rhs){ const C = fcOf(P), [ax, x, v] = (b.dataset.sgn || b.dataset.none || b.dataset.rhs).split(':'), e = fcAx(P, ax);
+    if (b.dataset.sgn){ e.s[x] = e.s[x] === +v ? 0 : +v; e.none = false; } else if (b.dataset.rhs) e.rhs = e.rhs === x ? '' : x; else { e.none = !e.none; if (e.none){ e.s = {}; e.rhs = ''; } }
+    C.marks = null; C.msg = null; save(); return render(); }
 });
 
 /* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
@@ -3481,7 +3525,7 @@ HSI_REDO.wire({
 render();
 SAVEBADGE.init();
 window.__cgs = { SETS, F, VN, FIGS, ENT, barVal, setBar, get ST(){ return ST; }, render, go, act, parseNum, sci, numFromText, openPop, popAdd, popPickVar, closePop,
-  checkFlow, checkBar, checkCk, checkDg, checkFd, checkFc, fdEval, fcWant, fcRows, FORCE, checkGiv, subEval, checkAns, answersText, buildPdfSpec, totalPts, MAX, missedList, figHTML, activeKey, keyState, cur };
+  checkFlow, checkBar, checkCk, checkDg, checkFd, checkFc, fdEval, fcWantAx, FORCE, checkGiv, subEval, checkAns, answersText, buildPdfSpec, totalPts, MAX, missedList, figHTML, activeKey, keyState, cur };
 
 }
 </script>
