@@ -366,7 +366,7 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
     <ol class="procedure">
       <li><span><b>Watch.</b> Each object moves around a circle, or part of one. The dot marks the moment to analyze.</span></li>
       <li><span><b>Draw.</b> Drag each real force onto the dot. Aim it, and make it longer for a bigger force.</span></li>
-      <li><span><b>Decide.</b> Which way does the net force point? Then write a force equation for the horizontal axis and for the vertical axis.</span></li>
+      <li><span><b>Decide.</b> Which way does the net force point? Then write a force equation for each of two axes. Most scenarios use horizontal and vertical. Some use a line toward the center and a line along the path.</span></li>
       <li><span><b>Check.</b> You get one check per scenario. Then you see the correct diagram.</span></li>
     </ol>
   </header>
@@ -826,31 +826,33 @@ const SC = {
     oval(cx, yb + 34, R, 24, C.black); alpha(.6, () => oval(cx, yb + 40, R - 16, 16, C.metal3));
     rect(-30, yt - 14, 16, yb - yt + 52, C.metal3); rect(2 * R - 14, yt - 14, 16, yb - yt + 52, C.metal3);
     person({ x: 4.8, y: 62.4, s: 1.2, dir: 1, hip: [-4, -38], neck: [-4, -66], head: [-1, -76], fF: [8, -3], fB: [2, -1], hF: [-7, -40], hB: [-9, -42], top: C.teal, hat: { t: 'cap', c: C.yellow } }); },
-  tarzan() { const L = 160, th = tarzanTh(E.t);
+  tarzan() { const L = 160, al = E.sc.spot || 0, th = (E.sc.amp || .66) * Math.sin(TW * E.t), pv = [-L * Math.sin(al), -L * Math.cos(al)];
     sky(); rep(0, 140, E.X0, E.X1, (x, i) => { rect(x + hsh(i, 1) * 50, -210, 22 + hsh(i, 3) * 12, 420, C.trunk); disc(x + 20, -190 + hsh(i, 2) * 70, 55 + hsh(i, 4) * 20, i % 2 ? C.leaf : C.leaf2); });
     rep(0, 90, E.X0, E.X1, (x, i) => line([x + 30, -200, x + 30 + hsh(i, 6) * 10, -90 + hsh(i, 5) * 120], 2, C.leaf2));
     rect(-E.hw - 2, 150, E.W + 4, 70, C.ice2); rep(E.t * 14, 70, E.X0, E.X1, (x, i) => line([x, 166 + hsh(i, 7) * 30, x + 26, 166 + hsh(i, 7) * 30], 2, C.ice3)); rep(0, 110, E.X0, E.X1, (x, i) => disc(x, 152, 30 + hsh(i, 8) * 16, C.leaf2));
-    rect(-E.hw - 2, -L - 18, E.W + 4, 18, C.trunk); rep(0, 60, E.X0, E.X1, (x, i) => disc(x, -L - 22, 16 + hsh(i, 9) * 10, C.leaf));
-    const swing = a => { ctx.save(); ctx.translate(0, -L); ctx.rotate(-a); line([0, 0, 0, L - 40], 3, C.leaf2); person({ x: 0, y: L + 50, hip: [0, -38], neck: [0, -66], head: [0, -76], fF: [6, 0], fB: [-4, 0], hF: [3, -92], hB: [-2, -92], eF: -1, top: C.orange }); ctx.restore(); };
-    snapGhost(() => swing(0), 34);
+    rect(-E.hw - 2, pv[1] - 18, E.W + 4, 18, C.trunk); rep(0, 60, E.X0, E.X1, (x, i) => disc(x, pv[1] - 22, 16 + hsh(i, 9) * 10, C.leaf));
+    const swing = a => { ctx.save(); ctx.translate(pv[0], pv[1]); ctx.rotate(-a); line([0, 0, 0, L - 40], 3, C.leaf2); person({ x: 0, y: L + 50, hip: [0, -38], neck: [0, -66], head: [0, -76], fF: [6, 0], fB: [-4, 0], hF: [3, -92], hB: [-2, -92], eF: -1, top: C.orange }); ctx.restore(); };
+    snapGhost(() => swing(al), 34);
     swing(th); },
-  loop() { const sd = !!E.sc.side, top = !!E.sc.top, R = 92, cx = sd ? R : 0, cy = sd ? 0 : top ? 92 : -92, tr = R + 14, ph = loopPhi(E.t), gy = sd ? 166 : top ? 260 : 64;
+  loop() { const A = E.sc.spot, sd = !!E.sc.side, top = !!E.sc.top, R = 92, cx = A !== undefined ? -R * Math.sin(A) : sd ? R : 0, cy = A !== undefined ? -R * Math.cos(A) : sd ? 0 : top ? 92 : -92, tr = R + 14, ph = loopPhi(E.t), gy = A !== undefined ? cy + tr + 50 : sd ? 166 : top ? 260 : 64;
     sky(); clouds(E.t * 3, -165, 40);
     rep(-150, 300, E.X0, E.X1, (x, i) => { if (Math.abs(x - cx) < 170) return; const h = 50 + hsh(i, 2) * 50; if (i % 2) { circS(x, gy - h - 30, 34, C.bld3, 3); line([x - 20, gy, x, gy - h - 30, x + 20, gy], 3, C.bld3); } else rect(x - 8, gy - h - 60, 16, h + 60, C.bld3, 3); });
     rect(-E.hw - 2, gy, E.W + 4, E.hh + 80, C.grass);
     for (const sx of [-1, 1]) { line([cx + sx * 40, gy, cx + sx * tr * .7, cy + tr * .7], 6, C.metal3); if (!sd) line([cx + sx * 90, gy, cx + sx * tr, cy], 5, C.metal3); }
     const by = cy + tr; line([-E.hw - 10, by, E.hw + 10, by], 7, C.red, 'butt'); rep(0, 22, E.X0, E.X1, x => line([x, by - 6, x, by + 6], 2, C.metal3, 'butt'));
     circS(cx, cy, tr, C.red, 7); circS(cx, cy, tr - 9, C.metal2, 2);
-    snapGhost(() => coaster(0, 0, top ? Math.PI : sd ? Math.PI / 2 : 0), 34);
+    snapGhost(() => coaster(0, 0, A !== undefined ? -A : top ? Math.PI : sd ? Math.PI / 2 : 0), 34);
     coaster(cx + R * Math.sin(ph), cy + R * Math.cos(ph), -ph); },
-  hill() { const Rs = 230, Cy = 48 + Rs, Rp = Rs + 48, a = hillAl(E.t), p = mod(E.t / HT, 1);
+  hill() { const Rs = 230, Cy = 48 + Rs, Rp = Rs + 48, a = hillAl(E.t), p = mod(E.t / HT, 1), sp = E.sc.spot !== undefined, al = E.sc.spot || 0;
     sky(); clouds(E.t * 4, -150, 50); hills(0, 60, 60, C.hill2);
+    if (sp) { ctx.save(); ctx.translate(-Rp * Math.sin(al), Rp * Math.cos(al) - Cy); }
     disc(0, Cy, Rs, C.grass); ctx.strokeStyle = C.road; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(0, Cy, Rs - 7, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
     for (const sx of [-1, 1]) tree(sx * 170, Cy - Math.sqrt(Rs * Rs - 170 * 170) + 8, 1.1);
     const sk = b => { ctx.save(); ctx.translate(Rp * Math.sin(b), Cy - Rp * Math.cos(b)); ctx.rotate(b); line([-28, 44, 28, 44, 34, 39], 4, C.black); disc(-18, 48.5, 3.6, C.tire); disc(18, 48.5, 3.6, C.tire);
       person({ x: 0, y: 42, hip: [-3, -32], neck: [5, -58], head: [10, -67], fF: [14, 0], fB: [-14, 0], hF: [27, -42], hB: [-24, -44], eB: -1, top: C.green, hat: { t: 'helmet', c: C.orange } }); ctx.restore(); };
-    snapGhost(() => sk(0), 32);
-    alpha(clamp(Math.min(p, 1 - p) / .08, 0, 1), () => sk(a)); },
+    if (sp) alpha(.3, () => sk(al)); else snapGhost(() => sk(0), 32);
+    alpha(clamp(Math.min(p, 1 - p) / .08, 0, 1), () => sk(a));
+    if (sp) { ctx.restore(); ring(0, 0, 32); } },
   jet() { flyChase(); jetRear(0, 0, H37 * RAD); },
   orbit() { const R = 120, ph = E.t * OW;
     full(SPACE.bg); stars(17);
@@ -869,13 +871,13 @@ const SC = {
     snapGhost(() => kid(0, 22, 1), 30);
     const kx = cx - R * cs, ky = ys + 21 * sn;
     if (sn < 0) { kid(kx, ky, cs > 0 ? 1 : -1); post(); } else { post(); kid(kx, ky, cs > 0 ? 1 : -1); } },
-  bucket() { const R = 82, pv = [0, 82], ph = bucketPhi(E.t), gy = 198;
+  bucket() { const R = 82, A = E.sc.spot || 0, pv = [-R * Math.sin(A), R * Math.cos(A)], ph = bucketPhi(E.t), gy = 198;
     sky(); clouds(E.t * 4, -150, 50); rect(-E.hw - 2, 92, E.W + 4, 56, C.wood); rep(0, 26, E.X0, E.X1, x => line([x, 92, x, 148], 2, C.wood2, 'butt')); rect(-E.hw - 2, 92, E.W + 4, 6, C.wood2);
     rect(-E.hw - 2, 146, E.W + 4, E.hh, C.grass); rep(0, 150, E.X0, E.X1, x => rect(x, 146, 75, E.hh, C.grass2));
-    const s = 2.1, px = -58, hand = [(pv[0] - px) / s, (pv[1] - gy) / s];
+    const s = 2.1, px = pv[0] - 58, hand = [(pv[0] - px) / s, (pv[1] - gy) / s];
     person({ x: px, y: gy, s, dir: 1, hip: [0, -38], neck: [2, -66], head: [4, -76], fF: [6, 0], fB: [-8, 0], hF: hand, hB: [-6, -38], top: C.blue, hat: { t: 'cap', c: C.red } });
     const wb = (x, y, rot) => { const ex = x + 40 * Math.sin(rot), ey = y - 40 * Math.cos(rot); line([pv[0], pv[1], ex, ey], 2, C.rope); ctx.save(); ctx.translate(x, y); ctx.rotate(rot); line([-22, -18, 0, -40, 22, -18], 2, C.metal3); poly([-24, -18, 24, -18, 18, 22, -18, 22], C.metal); poly([-21, 4, 21, 4, 18, 21, -18, 21], C.blue); alpha(.4, () => line([-20, 4, 20, 4], 2, C.white)); rect(-27, -22, 54, 6, C.metal3, 3); ctx.restore(); };
-    snapGhost(() => wb(0, 0, Math.PI), 30);
+    snapGhost(() => wb(0, 0, Math.PI + A), 30);
     wb(pv[0] + R * Math.sin(ph), pv[1] - R * Math.cos(ph), Math.PI + ph); },
   ferris() { const R = 120, cy = 92, ph = E.t * FW;
     sky(); clouds(E.t * 3, -165, 40); skyline(0, 236, 3);
@@ -900,7 +902,7 @@ const FLAT = 'Sizes are whole numbers. Make the up and down forces cancel, and m
 const SLANT = 'The slanted force is fixed at 5, and dashed arrows show its two parts. Size gravity so the up and down forces cancel.';
 const VERT = 'The center of this circle is straight up or straight down from the dot. Size the arrows so more force points toward the center.';
 const NETL = { up: 'straight up', down: 'straight down', left: 'to the left', right: 'to the right', upleft: 'up and to the left', upright: 'up and to the right', downleft: 'down and to the left', downright: 'down and to the right', zero: 'zero (balanced)' };
-const CENN = { g: 'gravity', n: 'the normal force', f: 'friction', a: 'the applied force', t: 'tension', d: 'the lift force', dx: 'the horizontal part of the lift force', dy: 'the vertical part of the lift force', tx: 'the horizontal part of the tension', ty: 'the vertical part of the tension', nx: 'the horizontal part of the normal force', ny: 'the vertical part of the normal force' };
+const CENN = { g: 'gravity', n: 'the normal force', f: 'friction', a: 'the applied force', t: 'tension', d: 'the lift force', dx: 'the horizontal part of the lift force', gx: 'the perpendicular part of gravity', gy: 'the parallel part of gravity', dy: 'the vertical part of the lift force', tx: 'the horizontal part of the tension', ty: 'the vertical part of the tension', nx: 'the horizontal part of the normal force', ny: 'the vertical part of the normal force' };
 const cenList = ks => { const a = ORDER.filter(k => ks.includes(k)).map(k => CENN[k]); return a.length < 2 ? (a[0] || 'nothing') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
 const signText = m => { const a = CORD.filter(k => m[k] > 0).concat(CORD.filter(k => m[k] < 0)).map(k => (m[k] > 0 ? '+ ' : '\u2212 ') + CENN[k]); return a.length ? a.join(', ') : 'nothing'; };
 const sameSigns = (a, b) => { const ka = Object.keys(a).filter(k => a[k]), kb = Object.keys(b); return ka.length === kb.length && kb.every(k => a[k] === b[k]); };
@@ -926,17 +928,17 @@ const SCN = [
     no: { n: 'Nothing outside the bucket pushes on it. The water pushes on the bucket, but the water is part of the object here.', a: 'The person pulls on the bucket only through the rope, and that pull is tension.', c: CEN('Here, gravity plus the tension is the net force.') },
     cen: { g: 1, t: 1 }, cenWhy: 'Gravity and the tension both point down, toward the hand at the center: both +.', netKey: 'down', toward: 'toward the hand at the center of the circle', rule: 'At the top of a vertical circle, the net force points down, toward the center.',
     why: 'At the top, both forces point down, toward the hand at the center of the circle. The water stays in because the bucket is pulled down even faster than gravity alone would make the water fall.' },
-  { id: 'loopbot', set: ['Roller coaster loop', 1, 3], title: 'Roller coaster loop: the bottom', blurb: 'A roller coaster car races through a vertical loop. Ignore friction and air resistance.', where: 'at the very bottom of the loop', obj: 'the coaster car', scene: 'loop', snap: true, ck: [], hint: VERT, motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
+  { id: 'loopbot', set: ['Roller coaster loop', 1, 4], title: 'Roller coaster loop: the bottom', blurb: 'A roller coaster car races through a vertical loop. Ignore friction and air resistance.', where: 'at the very bottom of the loop', obj: 'the coaster car', scene: 'loop', snap: true, ck: [], hint: VERT, motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
     F: { g: ['down', 2], n: ['up', 5, 'The track pushes up on the car.'] },
     no: { a: 'Nothing pushes the car along. It coasts through the loop.', f: 'We\u2019re ignoring friction in this one.', c: CEN('Here, the normal force minus gravity is the net force.') },
     cen: { n: 1, g: -1 }, cenWhy: 'The track\u2019s normal force points up, toward the center: +. Gravity points down, away from it: \u2212.', netKey: 'up', toward: 'toward the center of the loop', rule: 'At the bottom of a loop, the net force points up, toward the center.',
     why: 'At the bottom, the center of the loop is above the car, so the net force points up. The track has to push up harder than gravity pulls down. That\u2019s why riders feel heavy at the bottom of a loop.' },
-  { id: 'looptop', set: ['Roller coaster loop', 2, 3], top: true, title: 'Roller coaster loop: the top', blurb: 'The same car at the very top of the loop, upside down. It is going fast enough to stay pressed against the track. Ignore friction and air resistance.', where: 'at the very top of the loop', obj: 'the coaster car', scene: 'loop', snap: true, ck: [], hint: VERT, motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
+  { id: 'looptop', set: ['Roller coaster loop', 2, 4], top: true, title: 'Roller coaster loop: the top', blurb: 'The same car at the very top of the loop, upside down. It is going fast enough to stay pressed against the track. Ignore friction and air resistance.', where: 'at the very top of the loop', obj: 'the coaster car', scene: 'loop', snap: true, ck: [], hint: VERT, motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
     F: { g: ['down', 2], n: ['down', 1, 'The car is upside down, so the track above it pushes down on the car.'] },
     no: { a: 'Nothing pushes the car along. It coasts through the loop.', f: 'We\u2019re ignoring friction in this one.', c: CEN('Here, gravity plus the normal force is the net force.') },
     cen: { g: 1, n: 1 }, cenWhy: 'Gravity and the normal force both point down, toward the center: both +.', netKey: 'down', toward: 'toward the center of the loop', rule: 'At the top of a loop, the net force points down, toward the center.',
     why: 'At the top, the center of the loop is below the car, so the net force points down. Both forces point down: gravity, and the track pushing on the upside-down car. Together they keep bending the car\u2019s path around the loop.' },
-  { id: 'loopside', set: ['Roller coaster loop', 3, 3], side: true, title: 'Roller coaster loop: the left side', blurb: 'The same car on the left side of the loop, on its way back down. It is going fast enough to stay pressed against the track. Ignore friction and air resistance.', where: 'on the left side of the loop', obj: 'the coaster car', scene: 'loop', snap: true, ck: [], hint: 'The center of the loop is to the right of the dot. Think about which forces point toward the center and which point along the track.', motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
+  { id: 'loopside', set: ['Roller coaster loop', 3, 4], side: true, title: 'Roller coaster loop: the left side', blurb: 'The same car on the left side of the loop, on its way back down. It is going fast enough to stay pressed against the track. Ignore friction and air resistance.', where: 'on the left side of the loop', obj: 'the coaster car', scene: 'loop', snap: true, ck: [], hint: 'The center of the loop is to the right of the dot. Think about which forces point toward the center and which point along the track.', motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
     F: { g: ['down', 2], n: ['right', 3, 'The car is on the side of the loop, so the track beside it pushes sideways on the car, toward the center.'] },
     no: { a: 'Nothing pushes the car along. It coasts through the loop.', f: 'We\u2019re ignoring friction in this one.' },
     cen: { n: 1 }, cenWhy: 'The track\u2019s normal force points to the right, toward the center: +. Gravity points straight down, along the track here, so it is neither + nor \u2212.', netKey: 'downright', toward: 'between the center and straight down', rule: 'On the side of a loop, the net force doesn\u2019t point straight at the center.',
@@ -945,11 +947,51 @@ const SCN = [
     F: { g: ['down', 4], n: ['up', 3, 'The seat pushes up on the rider, but a little less than gravity pulls down.'] },
     no: { a: 'Nothing pushes the rider except the seat.', c: CEN('Here, gravity minus the seat\u2019s push is the net force.') },
     cen: { g: 1, n: -1 }, cenWhy: 'Gravity points down, toward the center of the wheel: +. The seat\u2019s normal force points up, away from it: \u2212.', netKey: 'down', toward: 'toward the center of the wheel', rule: 'At the top of a vertical circle, the net force points down, toward the center.',
-    why: 'At the top, the center of the wheel is below the rider, so the net force points down. Gravity has to be bigger than the seat\u2019s push. That\u2019s why riders feel a little lighter at the top.' }
+    why: 'At the top, the center of the wheel is below the rider, so the net force points down. Gravity has to be bigger than the seat\u2019s push. That\u2019s why riders feel a little lighter at the top.' }  ,
+  { id: 'swing37', title: 'Tarzan partway through the swing', blurb: 'Tarzan swings back and forth on a vine, up to 60\u00b0 away from straight down on each side. Ignore air resistance.', where: 'when the vine is 37\u00b0 from straight down, on the right side', obj: 'Tarzan', scene: 'tarzan', spot: H37 * RAD, amp: 1.05, snap: true, tilt: H37, ck: ['g'], hint: 'Gravity is fixed at 5, and dashed arrows show its two parts, 3 and 4. The vine\u2019s pull is fixed at 7 in this one.',
+    motion: M.loop(t => { const th = 1.05 * Math.sin(TW * t); return Math.sqrt(Math.max(0, 2 * 9.8 * 8 * (Math.cos(th) - Math.cos(1.05)))); }, 9), headAt: t => { const th = 1.05 * Math.sin(TW * t), dth = 1.05 * TW * Math.cos(TW * t); return Math.atan2(Math.sin(th) * dth, Math.cos(th) * dth) / RAD; }, k: 1,
+    F: { g: ['down', 5], t: ['out', 7, 'The vine pulls Tarzan toward the branch it hangs from, which is the center of the swing.'] }, fix: { '0t': 7 },
+    no: { a: 'Nothing pushes Tarzan along. He keeps swinging on his own.' },
+    dnames: { out: ['toward the branch, along the vine', 'toward the branch'], into: ['away from the branch', 'away from the branch'], upslope: ['up the arc, away from the bottom', 'up the arc'], downslope: ['down the arc, toward the bottom', 'down the arc'] },
+    tx: { c: 'out', m: 'downslope', cplus: 'toward the branch, the center of the swing', mplus: 'down the path, toward the bottom of the swing' },
+    netKey: 'left', toward: 'about halfway between toward the branch and down the path', rule: 'Away from the bottom of a swing, the net force has a part toward the center and a part along the path.',
+    why: 'Tarzan moves on a circle around the branch, so there is a net force toward the branch: the vine pulls 7, and the part of gravity pointing away from the branch is 4, which leaves 3. Gravity\u2019s parallel part, 3, points down the path toward the bottom and nothing balances it, so his speed is changing too. The net force is those two parts together.' },
+  { id: 'hillslide', title: 'Skateboarder partway down the hill', blurb: 'A skateboarder coasts over the rounded top of a hill and keeps rolling down the far side without pushing. Ignore friction and air resistance.', where: 'partway down the far side of the hill, 37\u00b0 from the top', obj: 'the skateboarder', scene: 'hill', spot: H37 * RAD, snap: true, tilt: -H37, ck: ['g'], hint: 'Gravity is fixed at 5, and dashed arrows show its two parts, 3 and 4. The normal force is fixed at 1 in this one.',
+    motion: M.loop(t => Math.sqrt(23.5 + 235.2 * (1 - Math.cos(hillAl(t)))), 9.5), headAt: t => -hillAl(t) / RAD, k: 1,
+    F: { g: ['down', 5], n: ['out', 1, 'The ground pushes straight out from the hill, away from its center. It is small because he is moving fast.'] }, fix: { '0n': 1 },
+    no: { a: 'Nothing pushes the skateboarder forward. He is coasting.', f: 'We\u2019re ignoring friction in this one.' },
+    dnames: { out: ['straight out from the hill, away from the center', 'away from the center'], into: ['toward the center of the hill', 'toward the center'], upslope: ['backward along the path, up the hill', 'back up the hill'], downslope: ['forward along the path, down the hill', 'forward, down the hill'] },
+    tx: { c: 'into', m: 'downslope', cplus: 'toward the center of the hill', mplus: 'forward along the path, the way he is moving' },
+    netKey: 'down', toward: 'about halfway between toward the center of the hill and forward along the path', rule: 'Partway down a hill, the net force has a part toward the center and a part along the path.',
+    why: 'The hilltop is part of a circle, so there is a net force toward its center: the part of gravity pointing toward the center is 4 and the normal force pushes away with 1, which leaves 3. Gravity\u2019s parallel part, 3, points forward along the path and nothing balances it, so he speeds up. The net force is those two parts together.' },
+  { id: 'hillbrake', title: 'Skateboarder braking down the hill', blurb: 'A skateboarder drags one foot on the road to keep a steady speed on the way down the far side of a hill. Ignore air resistance.', where: 'partway down the far side of the hill, 37\u00b0 from the top', obj: 'the skateboarder', scene: 'hill', spot: H37 * RAD, snap: true, tilt: -H37, ck: ['g'], hint: 'Gravity is fixed at 5, and dashed arrows show its two parts, 3 and 4. His speed is steady, so think about what the forces along the path have to do.',
+    motion: M.c(8.4), headAt: t => -hillAl(t) / RAD, k: 1,
+    F: { g: ['down', 5], n: ['out', 2, 'The ground pushes straight out from the hill, away from its center.'], f: ['upslope', 3, 'His foot drags on the road, so friction points backward along the path, up the hill.'] },
+    no: { a: 'Nothing pushes the skateboarder forward. He is only dragging his foot.' },
+    dnames: { out: ['straight out from the hill, away from the center', 'away from the center'], into: ['toward the center of the hill', 'toward the center'], upslope: ['backward along the path, up the hill', 'back up the hill'], downslope: ['forward along the path, down the hill', 'forward, down the hill'] },
+    tx: { c: 'into', m: 'downslope', cplus: 'toward the center of the hill', mplus: 'forward along the path, the way he is moving' },
+    netKey: 'downleft', toward: 'toward the center of the hill, because the forces along the path cancel', rule: 'At a steady speed, the forces along the path cancel and the net force points toward the center.',
+    why: 'His speed is steady, so there is no net force along the path: friction, 3, cancels the parallel part of gravity, 3. The hilltop is part of a circle, so the net force points toward its center: the part of gravity toward the center is 4 and the normal force pushes away, which leaves less than 4 toward the center.' },
+  { id: 'buckettilt', title: 'Bucket of water partway down', blurb: 'Someone swings a bucket of water in a vertical circle, fast enough that no water spills. Treat the bucket and its water as one object. Ignore air resistance.', where: '37\u00b0 past the top of the circle, on the way down the far side', obj: 'the bucket and water', scene: 'bucket', spot: H37 * RAD, snap: true, tilt: -H37, ck: ['g'], hint: 'Gravity is fixed at 5, and dashed arrows show its two parts, 3 and 4. The rope\u2019s pull is fixed at 4 in this one.',
+    motion: M.loop(t => 4.6 * (1 - .3 * Math.cos(BW * t)), 6), headAt: t => -bucketPhi(t) / RAD, k: 1,
+    F: { g: ['down', 5], t: ['into', 4, 'The rope pulls the bucket toward the person\u2019s hand, the center of the circle.'] }, fix: { '0t': 4 },
+    no: { n: 'Nothing outside the bucket pushes on it. The water pushes on the bucket, but the water is part of the object here.', a: 'The person pulls on the bucket only through the rope, and that pull is tension.' },
+    dnames: { out: ['away from the center', 'away from the center'], into: ['toward the hand at the center', 'toward the center'], upslope: ['backward along the circle, toward the top', 'back toward the top'], downslope: ['forward along the circle, down the far side', 'forward along the circle'] },
+    tx: { c: 'into', m: 'downslope', cplus: 'toward the hand, the center of the circle', mplus: 'forward along the circle, the way the bucket is moving' },
+    netKey: 'down', toward: 'mostly toward the center of the circle, with a smaller part forward along the path', rule: 'Away from the top of a vertical circle, the net force has a part toward the center and a part along the path.',
+    why: 'The bucket moves on a circle around the hand, so there is a net force toward the center: the rope pulls 4 and the part of gravity toward the center is 4 too, which makes 8. Gravity\u2019s parallel part, 3, points forward along the circle and nothing balances it, so the bucket is speeding up. The net force is those two parts together.' },
+  { id: 'loopdown', set: ['Roller coaster loop', 4, 4], title: 'Roller coaster loop: just before the bottom', blurb: 'The same car on the left side of the loop, 37\u00b0 before the very bottom, still on its way down. It is going fast enough to stay pressed against the track. Ignore friction and air resistance.', where: 'on the left side of the loop, 37\u00b0 before the bottom', obj: 'the coaster car', scene: 'loop', spot: -H37 * RAD, snap: true, tilt: -H37, ck: ['g'], hint: 'Gravity is fixed at 5, and dashed arrows show its two parts, 3 and 4. The track\u2019s push is fixed at 7 in this one.',
+    motion: M.loop(t => 15.4 * (1 + LE * Math.cos(LW * t)), 20), headAt: t => loopPhi(t) / RAD, k: 1,
+    F: { g: ['down', 5], n: ['out', 7, 'The track pushes the car toward the center of the loop.'] }, fix: { '0n': 7 },
+    no: { a: 'Nothing pushes the car along. It coasts through the loop.', f: 'We\u2019re ignoring friction in this one.' },
+    dnames: { out: ['toward the center of the loop', 'toward the center'], into: ['away from the center of the loop', 'away from the center'], upslope: ['backward along the track, up the left side', 'back along the track'], downslope: ['forward along the track, toward the bottom', 'forward along the track'] },
+    tx: { c: 'out', m: 'downslope', cplus: 'toward the center of the loop', mplus: 'forward along the track, the way the car is moving' },
+    netKey: 'right', toward: 'about halfway between toward the center of the loop and forward along the track', rule: 'Away from the top and bottom of a loop, the net force has a part toward the center and a part along the track.',
+    why: 'The track pushes toward the center with 7, and the part of gravity pointing away from the center is 4, which leaves 3 toward the center. Gravity\u2019s parallel part, 3, points forward along the track and nothing balances it, so the car speeds up on its way down. The net force is those two parts together.' }
 ];
 const SZ = {}, SZNOTE = {}, ALT = {}, TWO = {}, PAIR = {};
 /* Each object gets rules for the lines its forces lie along: [direction, 0 if the forces cancel or 1 if more force points that way, why, title]. */
-const TOW = 'Toward the center';
+const TOW = 'Toward the center', EQC = 'm<i>a</i><sub>c</sub>', EQP = 'm<i>a</i>';
 const AX = {
   practice: [[['up', 0, 'The puck isn\u2019t moving up or down, so the normal force has to cancel gravity.'], ['left', 1, 'The puck circles the peg, so more force has to point toward the center, to the left.', TOW]]],
   turn: [[['up', 0, 'The car isn\u2019t moving up or down, so the normal force has to cancel gravity.'], ['left', 1, 'The car is turning left, so more force has to point to the left, toward the center of the turn.', TOW]]],
@@ -966,7 +1008,12 @@ const AX = {
   orbit: [[['down', 1, 'The center of the orbit is Earth\u2019s center, below the satellite.', TOW]]],
   merry: [[['up', 0, 'The child isn\u2019t moving up or down, so the normal force has to cancel gravity.'], ['right', 1, 'The child circles the middle of the merry-go-round, so more force has to point to the right, toward the center.', TOW]]],
   bucket: [[['down', 1, 'The center of the circle is the hand, below the bucket, so more force has to point down.', TOW]]],
-  ferris: [[['down', 1, 'The center of the wheel is below the rider, so more force has to point down: gravity has to be bigger than the seat\u2019s push.', TOW]]]
+  ferris: [[['down', 1, 'The center of the wheel is below the rider, so more force has to point down: gravity has to be bigger than the seat\u2019s push.', TOW]]],
+  swing37: [[['out', 1, 'Tarzan moves on a circle around the branch, so more force has to point toward the branch than away from it.', TOW, 'toward the branch', 'away from the branch'], ['downslope', 1, 'Gravity\u2019s parallel part points down the path and nothing balances it, so his speed is changing.', 'Along the path', 'down the path', 'up the path']]],
+  hillslide: [[['into', 1, 'The center of the hill is below him, so more force has to point toward the center: the part of gravity toward the center has to be bigger than the normal force.', TOW, 'toward the center', 'away from the center'], ['downslope', 1, 'Gravity\u2019s parallel part points forward along the path and nothing balances it, so he speeds up.', 'Along the path', 'forward', 'backward']]],
+  hillbrake: [[['into', 1, 'The center of the hill is below him, so more force has to point toward the center: the part of gravity toward the center has to be bigger than the normal force.', TOW, 'toward the center', 'away from the center'], ['downslope', 0, 'His speed is steady, so the forces along the path have to cancel: friction has to be as big as gravity\u2019s parallel part.', 'Along the path', 'forward', 'backward']]],
+  buckettilt: [[['into', 1, 'The center of the circle is the hand, so more force has to point toward the center.', TOW, 'toward the center', 'away from the center'], ['downslope', 1, 'Gravity\u2019s parallel part points forward along the circle and nothing balances it, so the bucket speeds up.', 'Along the path', 'forward', 'backward']]],
+  loopdown: [[['out', 1, 'The center of the loop is up and to the right, so more force has to point toward the center: the track has to push harder than the part of gravity pointing away from it.', TOW, 'toward the center', 'away from the center'], ['downslope', 1, 'Gravity\u2019s parallel part points forward along the track and nothing balances it, so the car speeds up.', 'Along the path', 'forward', 'backward']]]
 };
 SCN.forEach(sc => { sc.sz = []; sc.szNote = ''; sc.two = null; sc.bal = false; });
 SCN.forEach((sc, n) => {
@@ -976,6 +1023,8 @@ SCN.forEach((sc, n) => {
     D = { right: 0, up: 90, left: 180, down: 270, upslope: up, downslope: dn, out, into };
     N = { 0: 'level, to the right', 90: 'straight up', 180: 'level, to the left', 270: 'straight down' }; N[up] = 'up the ' + w; N[dn] = 'down the ' + w; N[out] = 'perpendicular to the ' + w + ', away from the surface'; N[into] = 'perpendicular to the ' + w + ', into the surface';
     NS = Object.assign({}, N); NS[out] = 'perpendicular, away from the ' + w; NS[into] = 'perpendicular, into the ' + w; sc.dirs = [0, 90, 180, 270, up, dn, out, into].sort((a, b) => a - b); }
+  if (sc.dnames) for (const k in sc.dnames) { N[D[k]] = sc.dnames[k][0]; NS[D[k]] = sc.dnames[k][1]; }
+  if (sc.tx) sc.axes = { x: { name: 'Toward the center', ang: D[sc.tx.c], plus: sc.tx.cplus, lab: EQC }, y: { name: 'Along the path', ang: D[sc.tx.m], plus: sc.tx.mplus, lab: EQP } };
   sc.N = N; sc.NS = NS;
   const mk = (name, at, F, no, sz, szNote) => { const sol = {}; for (const k in F) sol[k] = { dir: D[F[k][0]], mag: F[k][1], why: F[k][2] || '', the: F[k][3] || '' }; return { name, at, S: sol, no: no || {}, sz: sz || [], szNote: szNote || '' }; };
   sc.objs = [mk(sc.obj, [0, 0], sc.F, sc.no, sc.sz, sc.szNote)];
@@ -983,7 +1032,7 @@ SCN.forEach((sc, n) => {
   sc.cam = sc.two ? [sc.objs[1].at[0] / 2 - (sc.two.shift || 0), sc.objs[1].at[1] / 2 + (sc.two.lift || 0)] : [0, 0]; sc.objs.forEach(ob => { ob.at = [ob.at[0] - sc.cam[0], ob.at[1] - sc.cam[1]]; });
   if (AX[sc.id]) { sc.ax = true; sc.cbase = t; sc.ckeys = sc.ck || (t ? ['g'] : ['t', 'u', 'a']);
     const opp = { right: 'left', up: 'down', upslope: 'downslope', downslope: 'upslope', out: 'into', down: 'up', left: 'right' }, nm = { right: 'to the right', left: 'to the left', up: 'up', down: 'down', upslope: 'up the ' + w, downslope: 'down the ' + w, out: 'away from the ' + w, into: 'into the ' + w }, ttl = { right: 'Sideways', left: 'Sideways', up: 'Up and down', down: 'Up and down', upslope: 'Along the ' + w, downslope: 'Along the ' + w, out: 'Perpendicular to the ' + w };
-    AX[sc.id].forEach((rules, o) => { sc.objs[o].ax = rules.map(r => [D[r[0]], r[1], r[2], r[3] || ttl[r[0]], nm[r[0]], nm[opp[r[0]]]]); }); sc.objs.forEach(ob => { for (const k in ob.S) if (sc.ckeys.includes(k) && Math.abs(Math.sin(2 * (ob.S[k].dir - t) * RAD)) > .02) ob.S[k].mag = 5; }); }
+    AX[sc.id].forEach((rules, o) => { sc.objs[o].ax = rules.map(r => [D[r[0]], r[1], r[2], r[3] || ttl[r[0]], r[4] || nm[r[0]], r[5] || nm[opp[r[0]]]]); }); sc.objs.forEach(ob => { for (const k in ob.S) if (sc.ckeys.includes(k) && Math.abs(Math.sin(2 * (ob.S[k].dir - t) * RAD)) > .02) ob.S[k].mag = 5; }); }
   if (sc.pos) { sc.cam = [0, 0]; sc.pos(0).forEach((q, i) => { sc.objs[i].at = q; }); }
   sc.netDir = sc.net ? D[sc.net] : null;
   sc.heading = sc.motion.kind === 'rest' ? null : sc.axis === 'y' ? (sc.head > 0 ? 90 : 270) : mod(t + (sc.head > 0 ? 0 : 180), 360);
@@ -1216,16 +1265,16 @@ function syncSizer0() {
 }
 function bump(dv) { const c = S.sel; if (S.phase !== 'build' || !c || S.placed[c] === undefined) return; S.size[c] = clamp(lvOf(c) + dv, 0, LV.length - 1); layout(); syncSizer(); say(FORCE[fk(c)].name + ': ' + szText(c) + '.'); }
 /* Step 3 rows. Where a slanted force's horizontal part is what points toward the center, that force is split into its parts. */
-const CNAME = { g: 'Gravity', n: 'Normal force', f: 'Friction', a: 'Applied force', t: 'Tension', d: 'Lift force', dx: 'Lift, horizontal', dy: 'Lift, vertical', tx: 'Tension, horizontal', ty: 'Tension, vertical', nx: 'Normal, horizontal', ny: 'Normal, vertical' };
-const CSUB = { g: 'g', n: 'N', f: 'f', a: 'app', t: 'T', d: 'air', dx: 'air,x', dy: 'air,y', tx: 'Tx', ty: 'Ty', nx: 'Nx', ny: 'Ny' };
-const CORD = ['g', 'n', 'nx', 'ny', 'f', 'a', 't', 'tx', 'ty', 'd', 'dx', 'dy'];
+const CNAME = { g: 'Gravity', n: 'Normal force', f: 'Friction', a: 'Applied force', t: 'Tension', d: 'Lift force', dx: 'Lift, horizontal', dy: 'Lift, vertical', gx: 'Gravity, perpendicular', gy: 'Gravity, parallel', tx: 'Tension, horizontal', ty: 'Tension, vertical', nx: 'Normal, horizontal', ny: 'Normal, vertical' };
+const CSUB = { g: 'g', n: 'N', f: 'f', a: 'app', t: 'T', d: 'air', dx: 'air,x', dy: 'air,y', gx: 'g,perp', gy: 'g,par', tx: 'Tx', ty: 'Ty', nx: 'Nx', ny: 'Ny' };
+const CORD = ['g', 'gx', 'gy', 'n', 'nx', 'ny', 'f', 'a', 't', 'tx', 'ty', 'd', 'dx', 'dy'];
 const cpar = k => k.charAt(0), csym = k => 'F<sub>' + CSUB[k] + '</sub>';
 /* ---------- Step 3: a force equation for each axis (horizontal and vertical). + is toward the center on the axis the net force points along. ---------- */
-const axRows = sc => sc.cenKeys || ['g', 'n', 'f', 'a', 't', 'd'];
+const axRows = sc => sc.cenKeys || (sc.axes ? ['gx', 'gy', 'n', 'f', 'a', 't', 'd'] : ['g', 'n', 'f', 'a', 't', 'd']);
 const axPart = k => { const m = /^([a-z])(x|y)$/.exec(k); return m ? { f: m[1], p: m[2] } : { f: k, p: null }; };
 const axNet = sc => { let x = 0, y = 0; const S0 = sc.objs[0].S; for (const f in S0) { x += S0[f].mag * Math.cos(S0[f].dir * RAD); y += S0[f].mag * Math.sin(S0[f].dir * RAD); } return { x, y }; };
-const EQC = 'm<i>a</i><sub>c</sub>', EQP = 'm<i>a</i>';
 function axDefs(sc) {
+  if (sc.axes) return sc.axes;
   const n = axNet(sc), pure = ['up', 'down', 'left', 'right'].indexOf(sc.netKey) >= 0;
   const xa = n.x < -.02 ? 180 : 0, ya = n.y < -.02 ? 270 : 90;
   const cen = (v) => pure && Math.abs(v) > .02 ? ', toward the center' : '';
@@ -1249,7 +1298,7 @@ function axWhy(sc, ax, W) {
 }
 function renderQ3(sc) {
   const rows = axRows(sc), ad = axDefs(sc);
-  $('#q3Hint').textContent = 'On each axis, mark + on the forces that point the + way and \u2212 on the forces that point the other way. Leave the others blank. Then choose 0 or ma. If nothing points along an axis, tap \u201cNo forces on this axis.\u201d';
+  $('#q3Hint').textContent = 'On each axis, mark + on the forces that point the + way and \u2212 on the forces that point the other way. Leave the others blank. Then choose 0 or ma. If nothing points along an axis, tap \u201cNo forces on this axis.\u201d' + (sc.axes ? ' Here the two axes tilt with the circle, so gravity is split into its parallel part (along the path) and its perpendicular part (toward or away from the center).' : '');
   axGridEl.innerHTML = ['x', 'y'].map(ax => '<div class="axbox" data-ax="' + ax + '"><h3>' + ad[ax].name + '</h3><p class="hint"><b>+</b> means ' + ad[ax].plus + '</p><div class="cenrows">' + rows.map(k => { const nm = CNAME[k]; return '<div class="cenrow" data-k="' + k + '"><span class="sym" data-f="' + cpar(k) + '">' + csym(k) + '</span><span class="cn">' + nm + '</span><span class="sign" role="group" aria-label="' + ad[ax].name + ', ' + nm + '"><button type="button" role="checkbox" aria-checked="false" data-ax="' + ax + '" data-k="' + k + '" data-s="1" aria-label="' + nm + ', plus">+</button><button type="button" role="checkbox" aria-checked="false" data-ax="' + ax + '" data-k="' + k + '" data-s="-1" aria-label="' + nm + ', minus">\u2212</button></span></div>'; }).join('') + '</div><button type="button" class="q3none" data-ax="' + ax + '" aria-pressed="false">No forces on this axis</button><p class="cenexpr" aria-live="polite"></p></div>').join('');
 }
 const axBlank = () => ({ x: { s: {}, none: false, rhs: '' }, y: { s: {}, none: false, rhs: '' } });
@@ -1926,6 +1975,7 @@ setPaused(reduce); hero.paused = reduce;
 
 /* Pick up saved progress. Scenarios can be done in any order, so count what's finished and resume at the first open one. */
 const saved = store.load();
+if (saved && saved.v === 2 && Array.isArray(saved.results) && saved.results.length < N) { while (saved.results.length < N) saved.results.push(null); saved.done = false; }   /* new scenarios were added at the end */
 if (saved && saved.v === 2 && saved.name && Array.isArray(saved.results) && saved.results.length === N) {
   const got = saved.results.filter(Boolean).length, open = saved.results.findIndex(r => !r);
   if (saved.done || open < 0) { S.name = saved.name; S.results = saved.results; S.redo = saved.redo || {}; S.at = saved.at || Date.now(); S.done = true; renderResults(); show('results'); }
