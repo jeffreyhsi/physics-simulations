@@ -840,6 +840,7 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
 .fg .nguide{ stroke:var(--ink); stroke-width:1.4; stroke-dasharray:4 4; fill:none; }
 .fg .nldk{ fill:#1B2925; font:600 12px 'Atkinson Hyperlegible', Arial, sans-serif; } .fg .nlmv{ fill:var(--ink); font:700 13px 'Atkinson Hyperlegible', Arial, sans-serif; }
 .fg.onlight .nlmv{ fill:#1B2925; }
+.step-b .dlab{ margin:0; }
 </style>
 </head>
 <body>
@@ -888,11 +889,11 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
         <details class="how">
           <summary>How points work</summary>
           <ul>
-            <li>Every step is worth 1 point: each force diagram, each pair of force equations, the givens and unknowns, and each question you solve.</li>
-            <li>You can check a step as many times as you need, and hints are free.</li>
+            <li>Every step is worth 1 point: each force diagram, each pair of force equations, the givens and unknowns, each question you solve, and each multiple-choice or claim question.</li>
+            <li>Multiple-choice and claim questions get one try, like on the Regents. You can check every other step as many times as you need, and hints are free.</li>
             <li>Close rounding never costs a point.</li>
             <li>“Show me the answer” earns 0 points.</li>
-            <li>Steps you had to have shown can be redone once from a clean start. A right answer on a redo earns ½ point.</li>
+            <li>Steps you missed or had shown can be redone once from a clean start. A right answer on a redo earns ½ point.</li>
           </ul>
         </details>
       </div>
@@ -1310,6 +1311,76 @@ function fbButton(b, p, P){ const j = actStage(), X = b.dataset; if (j < 0) retu
   else if (X.none){ const [js, ax] = X.none.split(':'), E = feOf(P, +js), e = E[ax]; e.none = !e.none; if (e.none){ e.s = {}; e.rhs = ''; } E.marks = null; E.msg = null; }
   else return; save(); render(); }
 
+/* ---------- misconception questions, mixed into the problems (Hsi) ----------
+   One try each. fmt: mc, who (which student is right), sr (support or refute), tf (true or false), ad (agree or disagree).
+   after: the step this question follows. ok: the right choice (its displayed place is set on purpose and never changes).
+   yes: the right verdict for sr / tf / ad. n3: a Newton's third law question. */
+const MIS = {
+  couch:[{ after:'e0', fmt:'who', n3:1, q:'The mover pushes the couch, the couch pushes back on the mover, and the couch speeds up. Three students compare the two pushes.', ok:2,
+    opts:[['Ana', 'His push on the couch is bigger than the couch’s push on him. That’s why the couch speeds up.'], ['Ben', 'The two pushes are the same size, so they cancel, and only the friction is left over.'], ['Cole', 'The pushes are the same size, but they act on different objects, so they don’t cancel.']],
+    why:['If his push were bigger, Newton’s third law would be broken. The couch speeds up because his push on the couch is bigger than the friction on the couch.', 'They are the same size, but forces cancel only when they act on the same object. One push acts on the couch, and the other acts on the mover.', 'Newton’s third law: the pushes are equal and opposite. Only the push on the couch belongs on the couch’s diagram, and it’s bigger than the friction.'] }],
+  slide:[{ after:'e0', fmt:'mc', q:'Why does the player keep moving to the right during the slide?', ok:1,
+    opts:['The force from his running is still pushing him, but it slowly runs out.', 'He was already moving, and friction needs time to bring his speed to zero.', 'The ground pushes him forward, but a little less than friction pulls back.', 'His mass gives him a forward force that is bigger than friction at first.'],
+    why:['A force from running doesn’t travel along with him. It ended when his feet stopped pushing on the ground.', 'An object in motion stays in motion unless a net force changes it. Friction is that net force, and it takes time to bring his speed to zero.', 'The ground’s sideways force on him is friction, and it points backward the whole time.', 'Mass isn’t a force. It makes his motion harder to change, but it doesn’t push him.'] },
+   { after:'q2', fmt:'tf', n3:1, q:'While the player slides, he pulls up on Earth with a gravitational force of 735 newtons.', yes:true, ok:0,
+    opts:['Earth and the player pull on each other with equal forces.', 'The normal force is 735 N, so that force is his pull on Earth.', 'Earth has far more mass, so only Earth can do the pulling.', 'Earth would move toward him if he pulled on it that hard.'],
+    why:['Gravity is a pull between two objects. Earth pulls down on him with 735 N, so he pulls up on Earth with 735 N.', 'The statement is true, but the normal force is the ground’s push on him. It isn’t his pull on Earth.', 'Both objects pull. Newton’s third law says the two pulls are the same size, even when the masses are very different.', 'The pull is real, but Earth’s mass is so huge that its acceleration is far too small to notice.'] }],
+  sled:[{ after:'e1', fmt:'sr', who:'Dev', q:'The sled could be pulled at a steady 4.0 m/s or at a steady 10.0 m/s. With the same friction, the tension would be the same for both.', yes:true, ok:3,
+    opts:['A faster sled has a bigger force of motion, and the rope has to supply it.', 'The sled’s weight sets the tension, and its weight is the same at any speed.', 'More speed always takes more force, so the rope must pull harder at 10.0 m/s.', 'At any steady speed, the acceleration is zero, so tension just matches friction.'],
+    why:['There is no “force of motion.” A net force changes speed. It isn’t needed to keep the same speed.', 'The claim is right, but the tension is horizontal and the weight is vertical. The tension has to match the friction.', 'More force is needed to speed up, not to stay at a higher steady speed.', 'Steady speed means zero acceleration and zero net force. The tension equals the friction at 4.0 m/s and at 10.0 m/s.'] },
+   { after:'q2', fmt:'mc', n3:1, q:'The snowmobile’s track pushes backward on the snow. Which force speeds up the snowmobile to the right?', ok:0,
+    opts:['the snow’s forward push on the track, equal to the track’s push on the snow', 'the snow’s forward push on the track, bigger than the track’s push on the snow', 'the track’s backward push on the snow, which drives the snowmobile ahead', 'the engine’s forward push on the snowmobile, which moves the track along'],
+    why:['The track pushes back on the snow, and the snow pushes forward on the track with an equal force. That forward push acts on the snowmobile, so it speeds the snowmobile up.', 'The direction is right, but the two pushes are a third-law pair, so they are always the same size.', 'That push acts on the snow, not on the snowmobile. A force on the snow can’t speed up the snowmobile.', 'The engine is part of the snowmobile. An object can’t speed itself up with a force from inside. Something outside has to push it.'] }],
+  jump:[{ after:'e0', fmt:'mc', n3:1, q:'The floor’s normal force pushes up on the player. Which force is the other half of that Newton’s third law pair?', ok:2,
+    opts:['Earth’s gravity pulling down on the player', 'the player’s gravity pulling upward on Earth', 'the player’s feet pushing down on the floor', 'the player’s legs pushing up on her body'],
+    why:['Gravity and the normal force both act on the player. A third-law pair always acts on two different objects.', 'That’s the partner of Earth’s gravity on her, not of the floor’s push.', 'The floor pushes up on her, and she pushes down on the floor. The two objects trade places, and the forces are equal and opposite.', 'That force is inside the player. The partner has to be the player’s force on the floor.'] },
+   { after:'q2', fmt:'ad', q:'At the highest point, the player’s speed is zero, so the net force on her is zero at that instant.', yes:false, ok:0,
+    opts:['Gravity still pulls on her, and nothing else balances it.', 'Gravity and the upward force of her jump are equal there.', 'The force of her jump is still a bit bigger than gravity.', 'An object with no speed can’t have a net force acting on it.'],
+    why:['Gravity is the only force on her in the air, even at the top. The net force is her weight, and that’s why she starts to come back down.', 'The floor’s push ended when her feet left the floor. There is no upward force to balance gravity.', 'The floor’s push ended when her feet left the floor. No upward force travels with her.', 'Zero speed isn’t the same as zero acceleration. Her velocity is still changing at the top.'] }],
+  elev:[{ after:'e0', fmt:'tf', n3:1, q:'While the elevator speeds up, the passenger pushes down on the scale with a force bigger than the passenger’s weight.', yes:true, ok:3,
+    opts:['The passenger’s weight gets bigger while the elevator speeds up.', 'The passenger can push down only as hard as gravity pulls down.', 'The scale pushes up harder, so the push down has to be smaller.', 'The push down always matches the scale’s push up on the passenger.'],
+    why:['The statement is true, but weight is <i>mg</i>, and neither <i>m</i> nor <i>g</i> changes. It’s the normal force that gets bigger.', 'The push on the scale isn’t gravity. It’s the partner of the normal force, and the normal force is bigger than the weight here.', 'The two pushes are a third-law pair. They are always the same size, even when the passenger speeds up.', 'The normal force is bigger than the weight while speeding up. By Newton’s third law, the passenger pushes down on the scale just as hard.'] },
+   { after:'q2', fmt:'who', q:'Between speeding up and slowing down, the elevator moves up at a steady 6.0 m/s. Three students predict the scale reading.', ok:1,
+    opts:[['Priya', 'It reads more than 686 N, because the scale has to keep pushing the passenger up.'], ['Quinn', 'It reads 686 N, because the passenger’s speed isn’t changing during that part.'], ['Rosa', 'It reads less than 686 N, because the passenger feels lighter once it’s moving.']],
+    why:['Moving up doesn’t take extra force. Only speeding up while moving up does.', 'At a steady speed, the acceleration is zero, so the normal force equals the weight: 686 N, the same as at rest.', 'The reading drops below 686 N only while the elevator slows down on the way up.'] }],
+  box:[{ after:'e0', fmt:'sr', who:'Mia', q:'Suppose the student pulls with the same tension, but horizontally. The friction on the sliding box would be the same, because its weight is the same.', yes:false, ok:2,
+    opts:['Friction depends only on the two surfaces, and those don’t change.', 'With the angled rope, the box has less mass, so friction is smaller.', 'With the angled rope, the floor presses less, so friction is smaller.', 'The normal force always equals the weight, so friction can’t change.'],
+    why:['The surfaces set the coefficient of friction. The friction force also depends on the normal force.', 'The mass and the weight don’t change. What changes is how hard the floor has to push up.', 'The angled rope holds up part of the weight, so the normal force is smaller, and <i>F</i><sub>f</sub> = <i>μF</i><sub>N</sub> is smaller. A horizontal rope would give more friction.', 'The normal force equals the weight only when nothing else pushes or pulls vertically. The angled rope pulls partly upward.'] }],
+  ski:[{ after:'q2', fmt:'mc', q:'A second skier weighs twice as much and starts from rest on the same icy hill. How does the second skier’s acceleration compare with the first skier’s?', ok:1,
+    opts:['It’s half as big, because twice the mass is twice as hard to speed up.', 'It’s the same, because both the force and the mass are twice as big.', 'It’s a little bigger, because the hill pushes back twice as hard.', 'It’s twice as big, because gravity pulls twice as hard down the hill.'],
+    why:['Twice the mass is harder to speed up, but gravity also pulls twice as hard on it.', 'The force along the hill doubles and the mass doubles, so <i>a</i> = <i>F</i>/<i>m</i> stays the same. The mass cancels.', 'The normal force is perpendicular to the hill, so it can’t speed the skier up along the hill.', 'The force is twice as big, but so is the mass that it has to speed up.'] }],
+  ramp:[{ after:'e0', fmt:'ad', q:'To speed the crate up the ramp, the tension in the cable has to be bigger than the crate’s full weight.', yes:false, ok:3,
+    opts:['Friction adds to the weight, so the cable has to beat both of them.', 'To raise any object, the pull on it has to be bigger than its weight.', 'The ramp’s normal force pushes the crate up along with the cable.', 'Only part of the weight pulls the crate down the ramp, plus friction.'],
+    why:['Friction does pull down the ramp, but only part of the weight does. The rest presses into the ramp.', 'That’s true for lifting straight up. On a ramp, the normal force holds up part of the weight.', 'The normal force is perpendicular to the ramp, so it doesn’t push the crate along the ramp.', 'Along the ramp, the tension has to beat <i>F</i><sub>g∥</sub> and friction. Together they can be less than the full weight.'] }],
+};
+PROBS.forEach(p => { p.mis = MIS[p.id] || []; });
+const FMT = { mc:'Choose the best answer', who:'Who is right?', sr:'Support or refute?', tf:'True or false?', ad:'Agree or disagree?' };
+const VERD = { sr:['Support', 'Refute'], tf:['True', 'False'], ad:['Agree', 'Disagree'] };
+const misOf = (P, j) => (P.mc = P.mc || {})[j] || (P.mc[j] = {});
+const misOpt = (q, n) => q.fmt === 'who' ? `${q.opts[n][0]}: “${q.opts[n][1]}”` : q.opts[n];
+const misRight = (q, A) => A.j === q.ok && (!VERD[q.fmt] || A.v === (q.yes ? 0 : 1));
+function misBody(p, P, k, lock){
+  const j = kIdx(k), q = p.mis[j], A = misOf(P, j), V = VERD[q.fmt], mk = (n, right, pick) => lock ? ` disabled data-mark="${right ? 'right' : pick ? 'wrong' : ''}"` : '';
+  const opt = (o, n) => `<button type="button" class="${q.fmt === 'mc' ? 'mcbtn' : 'jbtn'}" data-mj="${n}" data-k="${k}" aria-pressed="${A.j === n}"${mk(n, n === q.ok, A.j === n)}>${q.fmt === 'mc' ? `<span class="on">(${n + 1})</span><span>${o}</span>` : q.fmt === 'who' ? `<span><b>${o[0]}:</b> “${o[1]}”</span>` : o}</button>`;
+  if (!V) return `<p class="qtext">${q.q}</p>${q.fmt === 'who' ? '<p class="instr">Choose the student whose reasoning is right.</p>' : ''}<div class="${q.fmt === 'mc' ? 'mcopts' : 'justs who'}">${q.opts.map(opt).join('')}</div>`;
+  return `<div class="claim"><p>${q.who ? `<b>${q.who}</b> makes this claim:` : q.fmt === 'tf' ? 'Is this statement true or false?' : 'Do you agree or disagree with this statement?'}</p><blockquote>${q.q}</blockquote></div>
+    <div class="dirs">${V.map((v, n) => `<button type="button" class="dbtn" data-mv="${n}" data-k="${k}" aria-pressed="${A.v === n}"${mk(n, n === (q.yes ? 0 : 1), A.v === n)}><span class="cbox">${A.v === n ? '✓' : ''}</span>${v}</button>`).join('')}</div>
+    <p class="dlab">Then choose the best reason:</p><div class="justs">${q.opts.map(opt).join('')}</div>`;
+}
+const verdOf = q => VERD[q.fmt] ? `${VERD[q.fmt][q.yes ? 0 : 1]}. ` : q.fmt === 'who' ? `${q.opts[q.ok][0]} is right. ` : '';
+BODY.c = (p, P, k, t) => `${misBody(p, P, k, false)}${fbHTML(misOf(P, kIdx(k)).msg)}<div class="actions"><button type="button" class="btn primary" data-act="check" data-k="${k}">Check my answer</button><span class="muted worth">Worth ${worth(t)} · one try</span></div>`;
+SUM.c = (p, P, k) => { const q = p.mis[kIdx(k)]; return `<b>${verdOf(q)}</b>${q.fmt === 'who' ? '' : misOpt(q, q.ok).replace(/\.$/, '') + '.'}`; };
+DONE.c = (p, P, k, t) => { const j = kIdx(k), q = p.mis[j], A = misOf(P, j), ok = t.done === 'correct', V = VERD[q.fmt];
+  return `${misBody(p, P, k, true)}<div class="fb" data-tone="${ok ? 'ok' : 'bad'}">${ok ? '' : A.j === q.ok ? `<p><b>Right reason, but it leads to “${V[q.yes ? 0 : 1]}.”</b></p>` : A.j != null ? `<p><b>Not quite.</b> You chose “${q.fmt === 'who' ? q.opts[A.j][0] : misOpt(q, A.j).replace(/\.$/, '')}.” ${q.why[A.j]}</p>` : ''}<p><b>${ok ? 'Right.' : 'The answer:'}</b> ${verdOf(q)}${ok || q.fmt === 'who' ? '' : `“${misOpt(q, q.ok).replace(/\.$/, '')}.” `}${q.why[q.ok]}</p></div>`; };
+function checkMis(k){
+  const [p, P] = cur(), j = kIdx(k), q = p.mis[j], A = misOf(P, j), t = stt(P, k);
+  if (A.j == null || (VERD[q.fmt] && A.v == null)){ A.msg = { tone:'info', items:[VERD[q.fmt] ? `Choose ${VERD[q.fmt][0]} or ${VERD[q.fmt][1]}, and then choose a reason.` : 'Choose an answer first.'] }; return render(); }
+  A.msg = null; finish(t, misRight(q, A)); if (!t.done) t.done = 'wrong'; FOLD[`${ST.cur}:${k}`] = true; save(); render();
+}
+function misLines(p, P, k, t){ const j = kIdx(k), q = p.mis[j], A = misOf(P, j), V = VERD[q.fmt], L = [`   ${q.who ? q.who + '’s claim: ' : ''}${plain(q.q)}`];
+  L.push(`   You chose: ${V && A.v != null ? V[A.v] + '. ' : ''}${A.j == null ? '-' : misOpt(q, A.j)}`);
+  if (t && t.done) L.push(`   Answer: ${V ? V[q.yes ? 0 : 1] + '. ' : ''}${misOpt(q, q.ok)}`); return L; }
+
 /* ---------- variables ---------- */
 // [symbol, subscript, name, short name, unit]
 const BV = {
@@ -1414,8 +1485,9 @@ function segsOf(html, p){
 PROBS.forEach((p, i) => {
   p.num = i + 1; p.chips = {}; p.paras = p.story.map(t => segsOf(t, p)); p.qsegs = p.asks.map(a => segsOf(a[0], p));
   p.G = {}; Object.values(p.chips).forEach(c => { if (c.g) p.G[c.g.v] = c.g.x; });
-  p.keys = []; p.stages.forEach((g, j) => p.keys.push('d' + j, 'e' + j)); p.keys.push('g'); p.asks.forEach((a, j) => p.keys.push('q' + j));
-  p.qn = {}; let n = 0; p.stages.forEach((g, j) => { n++; p.qn['d' + j] = n + 'a'; p.qn['e' + j] = n + 'b'; }); p.qn.g = String(++n); p.asks.forEach((a, j) => { p.qn['q' + j] = String(++n); });
+  const ks = []; p.stages.forEach((g, j) => ks.push('d' + j, 'e' + j)); ks.push('g'); p.asks.forEach((a, j) => ks.push('q' + j));
+  p.keys = ks.flatMap(k => [k, ...p.mis.map((q, n) => q.after === k ? 'c' + n : null).filter(Boolean)]);
+  p.qn = {}; let n = 0; p.keys.forEach(k => { p.qn[k] = k[0] === 'd' ? ++n + 'a' : k[0] === 'e' ? n + 'b' : String(++n); });
   p.V98 = closure(p, Object.assign({ g:9.8 }, p.G)).K; p.V10 = closure(p, Object.assign({ g:10 }, p.G)).K;
 });
 const MAX = PROBS.reduce((n, p) => n + p.keys.length, 0);
@@ -1429,7 +1501,7 @@ if (!(ST.cur >= 0 && ST.cur < PROBS.length)) ST.cur = 0;
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e){} }
 const stt = (P, k) => P.st[k] || (P.st[k] = { done:null, checks:0, hints:0, at:0 });
 const ptsOf = t => t && t.done === 'correct' ? (t.half ? 0.5 : 1) : 0;
-const isMissed = t => !!t && !t.redone && t.done === 'shown';
+const isMissed = t => !!t && !t.redone && (t.done === 'shown' || t.done === 'wrong');
 const isWaiting = t => !!t && t.redone && !t.done;
 const setPts = i => PROBS[i].keys.reduce((n, k) => n + ptsOf(ST.P[i].st[k]), 0);
 const totalPts = () => PROBS.reduce((n, p, i) => n + setPts(i), 0);
@@ -1491,11 +1563,11 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 const fbHTML = m => !m ? '' : `<div class="fb" data-tone="${m.tone}" role="status">${m.head ? `<p><b>${m.head}</b></p>` : ''}${m.items && m.items.length ? (m.items.length === 1 ? `<p>${m.items[0]}</p>` : `<ul>${m.items.map(x => `<li>${x}</li>`).join('')}</ul>`) : ''}</div>`;
 const ptsTag = t => `<span class="pts">${t.done === 'correct' ? (t.half ? '+½ pt' : '+1 pt') : '0 pts'}</span>`;
-const stateTxt = (t, s) => s === 'locked' ? 'Finish the step above first' : s === 'open' ? (t && t.redone ? '↻ Redo for ½ point' : 'Your turn') : t.done === 'correct' ? (t.half ? '✓ Right on redo (+½)' : '✓ Right (+1)') : 'Answer shown (0)';
+const stateTxt = (t, s) => s === 'locked' ? 'Finish the step above first' : s === 'open' ? (t && t.redone ? '↻ Redo for ½ point' : 'Your turn') : t.done === 'correct' ? (t.half ? '✓ Right on redo (+½)' : '✓ Right (+1)') : t.done === 'wrong' ? 'Not right (0)' : 'Answer shown (0)';
 const hintBox = (list, n) => n ? `<div class="hintbox">${list.slice(0, n).map(h => `<p>💡 ${h}</p>`).join('')}</div>` : '';
 const actions = (k, t, label, extra) => `<div class="actions"><button type="button" class="btn primary" data-act="check" data-k="${k}">${label}</button><button type="button" class="btn" data-act="hint" data-k="${k}">Hint</button>${t.checks >= 3 ? `<button type="button" class="btn quiet" data-act="show" data-k="${k}">Show me the answer (0 points)</button>` : ''}${extra || ''}<span class="muted worth">Worth ${worth(t)}</span></div>`;
 const whenTxt = (p, j) => p.stages.length > 1 && p.stages[j] ? ` ${p.stages[j].when}` : '';
-const stepTitle = (p, k) => { const j = kIdx(k); return { d:`Draw the forces${whenTxt(p, j)}`, e:`Write the force equations${whenTxt(p, j)}`, g:'Givens and unknowns', q:`Solve question ${LET[j]}` }[k[0]]; };
+const stepTitle = (p, k) => { const j = kIdx(k); return { d:`Draw the forces${whenTxt(p, j)}`, e:`Write the force equations${whenTxt(p, j)}`, g:'Givens and unknowns', q:`Solve question ${LET[j]}`, c:k[0] === 'c' ? FMT[p.mis[j].fmt] : '' }[k[0]]; };
 
 function renderSteps(){
   const [p, P] = cur();
@@ -1666,8 +1738,8 @@ function showQ(k){ const [p, P] = cur(), j = kIdx(k), K = known(p, P, j);
 function go(i){ if (i < 0 || i >= PROBS.length) return; closePopIf(); ST.cur = i; save(); render(); window.scrollTo({ top:$('setCard').offsetTop - 10, behavior:'smooth' }); }
 function act(name, k, el){
   const [p, P] = cur(), ty = k ? k[0] : '', j = k ? kIdx(k) : 0;
-  if (name === 'check'){ ({ d:() => checkFd(j), e:() => checkFe(j), g:checkGiv, q:() => checkQ(k) })[ty]();
-    if (P.st[k] && P.st[k].done) setTimeout(() => { const nk = activeKey(p, P), e2 = nk && document.querySelector(`.step[data-k="${nk}"]`); if (e2) e2.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30); }
+  if (name === 'check'){ ({ d:() => checkFd(j), e:() => checkFe(j), g:checkGiv, q:() => checkQ(k), c:() => checkMis(k) })[ty]();
+    if (P.st[k] && P.st[k].done && ty !== 'c') setTimeout(() => { const nk = activeKey(p, P), e2 = nk && document.querySelector(`.step[data-k="${nk}"]`); if (e2) e2.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30); }
   else if (name === 'hint'){ stt(P, k).hints++; if (ty === 'g') P.ghint = Math.min(2, P.ghint + 1); else if (ty === 'q') C_(P).hint = Math.min(3, (C_(P).hint || 0) + 1); else { const D = ty === 'd' ? fdOf(P, j) : feOf(P, j); D.hint = Math.min(2, (D.hint || 0) + 1); } save(); render(); }
   else if (name === 'show') ({ d:() => showFd(j), e:() => showFe(j), g:showGiv, q:() => showQ(k) })[ty]();
   else if (name === 'fdclear'){ P.fd[j] = { pl:{} }; save(); render(); }
@@ -1686,6 +1758,7 @@ document.addEventListener('click', e => {
   const b = t.closest('button'); if (!b) return;
   const [p, P] = cur(), D = b.dataset;
   if (D.act) return act(D.act, D.k, b);
+  if (D.mj != null || D.mv != null){ const A = misOf(P, kIdx(D.k)); if (D.mj != null) A.j = +D.mj; else A.v = +D.mv; A.msg = null; save(); return render(); }
   if (D.pick) return go(+D.pick);
   if (D.tog){ const fk = `${ST.cur}:${D.tog}`; FOLD[fk] = !FOLD[fk]; return render(); }
   if (D.rm || D.rmu){ if (D.rm) P.giv = P.giv.filter(e => e.id !== D.rm); else P.unk = P.unk.filter(e => e.id !== D.rmu); clearG(P); save(); return render(); }
@@ -1718,12 +1791,13 @@ try { $('nameIn').value = localStorage.getItem(NAMEKEY) || ''; } catch (e){}
 $('nameIn').addEventListener('input', () => { try { localStorage.setItem(NAMEKEY, $('nameIn').value); } catch (e){} });
 
 /* ---------- all answers as text, and the PDF ---------- */
-const stepRes = t => !t || !t.done ? (t && t.redone ? 'Reset for redo' : 'Not done') : t.done === 'shown' ? 'Answer shown' : t.half ? 'Right on redo, half credit' : 'Right';
+const stepRes = t => !t || !t.done ? (t && t.redone ? 'Reset for redo' : 'Not done') : t.done === 'shown' ? 'Answer shown' : t.done === 'wrong' ? 'Not right' : t.half ? 'Right on redo, half credit' : 'Right';
 const stepPts = t => t && t.done === 'correct' ? (t.half ? '+0.5 (redo)' : '+1') : t && t.done ? '0' : '-';
 const lineTxt = (p, L) => { const f = inst(p, L.key), T = v => vinfo(p, v).t; return `${tplTxt(f.tpl, T)}:  ${tplTxt(f.tpl, v => v === L.u ? T(v) : `(${nfT(L.b[v])})`)}  →  ${T(L.u)} = ${plain(withU(p, L.u, L.x))}${L.shown ? '  (shown)' : ''}`; };
 function stepLines(p, P, k){
   const t = P.st[k], j = kIdx(k), L = [`${p.qn[k]}. ${plain(k[0] === 'q' ? p.asks[j][0].replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1') : stepTitle(p, k))}  [${stepRes(t)}, ${stepPts(t)}]`];
-  if (k[0] === 'd') L.push('   Your diagram: ' + (fdList(p.stages[j], fdOf(P, j).pl).join('; ') || '-'));
+  if (k[0] === 'c') L.push(...misLines(p, P, k, t));
+  else if (k[0] === 'd') L.push('   Your diagram: ' + (fdList(p.stages[j], fdOf(P, j).pl).join('; ') || '-'));
   else if (k[0] === 'e') ['x', 'y'].forEach(ax => L.push(`   ${p.stages[j].ax[ax].name}: ${feTxt(p, j, ax, feOf(P, j)[ax])}`));
   else if (k[0] === 'g'){ L.push('   Givens: ' + (P.giv.map(e => `${vinfo(p, e.v).t} = ${e.raw}${uSp(p, e.v)}`).join(', ') || '-')); L.push('   Unknowns: ' + (P.unk.map(e => vinfo(p, e.v).t).join(', ') || '-')); }
   else { const ls = qLines(P, j); ls.forEach(x => L.push('   ' + lineTxt(p, x))); if (!ls.length && t && t.done) L.push('   Found in an earlier question.'); }
@@ -2100,7 +2174,7 @@ PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Newtons Laws Problem S
 
 /* redo for half credit: steps that were wrong or shown */
 function missedList(){ const out = []; PROBS.forEach((p, i) => p.keys.forEach(k => { if (isMissed(ST.P[i].st[k])) out.push({ i, k }); })); return out; }
-function wipe(P, k){ const j = kIdx(k); if (k[0] === 'd') delete P.fd[j]; else if (k[0] === 'e') delete P.fe[j]; else if (k[0] === 'g'){ P.giv = []; P.unk = []; P.ghint = 0; clearG(P); } else { P.lines = P.lines.filter(L => L.q !== j); P.cur = {}; } }
+function wipe(P, k){ const j = kIdx(k); if (k[0] === 'c'){ if (P.mc) delete P.mc[j]; } else if (k[0] === 'd') delete P.fd[j]; else if (k[0] === 'e') delete P.fe[j]; else if (k[0] === 'g'){ P.giv = []; P.unk = []; P.ghint = 0; clearG(P); } else { P.lines = P.lines.filter(L => L.q !== j); P.cur = {}; } }
 HSI_REDO.wire({
   bags:[], noun:'step', points:totalPts, max:() => MAX,
   missedCount:() => missedList().length,
