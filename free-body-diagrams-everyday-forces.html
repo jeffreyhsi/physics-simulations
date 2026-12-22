@@ -294,6 +294,10 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
 .eqmenu li{font:700 16px var(--font-mono);padding:6px 12px;border-radius:6px;cursor:pointer;color:var(--ink)}
 .eqmenu li:hover,.eqmenu li:focus{background:var(--accent-soft);outline:none}
 .eqmenu li[aria-selected="true"]{color:var(--accent)}
+.axgrid{display:grid;gap:12px}
+.axbox{border:1px solid var(--rule);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--surface)}
+.axbox h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.axbox .q3none{align-self:flex-start}
 .lvltabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1.5px solid var(--rule)}
 .lvltabs button{display:inline-flex;align-items:baseline;gap:10px;padding:8px 16px 7px;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;border-radius:8px 8px 0 0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
 .lvltabs button b{font-family:var(--font-display);font-weight:600;font-size:21px;letter-spacing:.03em;text-transform:uppercase}
@@ -362,7 +366,7 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
     <ol class="procedure">
       <li><span><b>Watch.</b> The camera follows the object, so the background slides past. Read the speed gauge.</span></li>
       <li><span><b>Draw.</b> Drag each force that acts on the object onto the picture. Aim it, and make it longer for a bigger force.</span></li>
-      <li><span><b>Decide.</b> Are the forces balanced or unbalanced? Which forces point with the motion or against it?</span></li>
+      <li><span><b>Decide.</b> Are the forces balanced or unbalanced? Then write a force equation for the horizontal axis and for the vertical axis.</span></li>
       <li><span><b>Check.</b> You get one check per scenario. Then you see the correct diagram.</span></li>
     </ol>
   </header>
@@ -452,11 +456,9 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
           <p class="hint" id="balHint" hidden>One answer covers both objects.</p>
         </section>
         <section>
-          <div class="step-h"><span class="n">3</span><h2 id="q3H">Which forces point with the motion or against it?</h2></div>
+          <div class="step-h"><span class="n">3</span><h2 id="q3H">Write a force equation for each axis</h2></div>
           <p class="hint q3note" id="q3Note" hidden></p>
-          <div class="cenrows" id="q3Rows" role="group" aria-labelledby="q3H"></div>
-          <button type="button" class="q3none" id="q3None" aria-pressed="false">No forces point along the motion</button>
-          <p class="cenexpr" id="q3Expr" aria-live="polite"></p>
+          <div class="axgrid" id="axGrid" role="group" aria-labelledby="q3H"></div>
           <p class="hint" id="q3Hint"></p>
         </section>
         <section>
@@ -481,14 +483,14 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
     <div class="lvres" id="lvres1"><h2>Level 1</h2>
       <div class="scoreline">
         <p class="bigscore"><span id="resScore1">0</span><small id="resOf1"></small></p>
-        <div class="subs"><p><b id="resPct1"></b>overall</p><p><b id="resD1"></b>free-body diagrams</p><p><b id="resB1"></b>balanced or unbalanced</p><p><b id="resQ1"></b>+ and − signs</p></div>
+        <div class="subs"><p><b id="resPct1"></b>overall</p><p><b id="resD1"></b>free-body diagrams</p><p><b id="resB1"></b>balanced or unbalanced</p><p><b id="resQ1"></b>force equations</p></div>
       </div>
       <ol class="grid20" id="resGrid1"></ol>
     </div>
     <div class="lvres" id="lvres2"><h2>Level 2 N3L</h2>
       <div class="scoreline">
         <p class="bigscore"><span id="resScore2">0</span><small id="resOf2"></small></p>
-        <div class="subs"><p><b id="resPct2"></b>overall</p><p><b id="resD2"></b>free-body diagrams</p><p><b id="resB2"></b>balanced or unbalanced</p><p><b id="resQ2"></b>+ and − signs</p></div>
+        <div class="subs"><p><b id="resPct2"></b>overall</p><p><b id="resD2"></b>free-body diagrams</p><p><b id="resB2"></b>balanced or unbalanced</p><p><b id="resQ2"></b>force equations</p></div>
       </div>
       <ol class="grid20" id="resGrid2"></ol>
     </div>
@@ -1423,58 +1425,94 @@ function syncSizer0() {
   $('#sizePips').hidden = LV !== LVC; $('#sizeNum').hidden = LV === LVC; $('#sizeNum').textContent = fmt1(lenOf(c) / 16 * (cur().su || 1)); $('#sizeDown').disabled = lv <= 0 || lockd(c); $('#sizeUp').disabled = lv >= LV.length - 1 || lockd(c);
 }
 function bump(dv) { const c = S.sel; if (S.phase !== 'build' || !c || S.placed[c] === undefined) return; S.size[c] = clamp(lvOf(c) + dv, 0, LV.length - 1); layout(); syncSizer(); say(FORCE[fk(c)].name + ': ' + szText(c) + '.'); }
-const q3RowsEl = document.getElementById('q3Rows'), q3NoneBtn = document.getElementById('q3None');
-function renderQ3(sc) {
-  const Q = sc.q3, mov = !!Q.mot;
-  $('#q3H').textContent = mov ? 'Which forces point with the motion or against it?' : 'Nothing moves: which forces oppose each other?';
-  $('#q3Note').textContent = Q.note || ''; $('#q3Note').hidden = !Q.note; q3NoneBtn.hidden = !mov;
-  $('#q3Hint').textContent = mov ? 'Mark + if a force, or part of it, points the way the object starts out moving. Mark \u2212 if it points the opposite way. Leave the rest blank.' : 'Mark forces that oppose each other with opposite signs, + and \u2212. Leave the rest blank.';
-  q3RowsEl.innerHTML = Q.rows.map(k => { const nm = q3name(k, sc); return '<div class="cenrow" data-k="' + k + '"><span class="sym" data-f="' + q3col(k) + '">F<sub>' + q3s(k, sc) + '</sub></span><span class="cn">' + nm + '</span><span class="sign" role="group" aria-label="' + nm + '"><button type="button" role="checkbox" aria-checked="false" data-k="' + k + '" data-s="1" aria-label="' + nm + ', plus">+</button><button type="button" role="checkbox" aria-checked="false" data-k="' + k + '" data-s="-1" aria-label="' + nm + ', minus">\u2212</button></span></div>'; }).join('');
-}
-/* Step 3 equation: the signed forces, then = and a menu of 0 (balanced) or m<i>a</i> (unbalanced). */
+const axGridEl = document.getElementById('axGrid');
+/* ---------- Step 3: a force equation for each axis (horizontal and vertical, or along and across a slope) ---------- */
+const AXFOCUS = { backpack: 1, pulldrop: 1, atwood: 1 };
+const AXSLOPE = ['gpa', 'gpe', 'n', 'f', 'a', 't'], AXFLAT = ['g', 'n', 'f', 'a', 't', 'd'];
+const axObj = sc => AXFOCUS[sc.id] || 0;
+const axRows = sc => sc.q3.tags ? (sc.tilt ? AXSLOPE : AXFLAT) : sc.q3.rows;
+const axPart = k => { const m = /^([a-z])(x|y|pa|pe)$/.exec(k); return m ? { f: m[1], p: m[2] === 'x' || m[2] === 'pa' ? 'x' : 'y' } : { f: k, p: null }; };
+const axBlank = () => ({ x: { s: {}, none: false, rhs: '' }, y: { s: {}, none: false, rhs: '' } });
+const axLow = s => s.charAt(0).toLowerCase() + s.slice(1);
 const EQMA = 'm<i>a</i>';
-function eqHTML() {
-  const v = S.eq || '', on = S.phase === 'build';
-  return '<span class="eqeq">=</span><span class="eqsel"><button type="button" class="eqbtn' + (v ? '' : ' empty') + '" aria-haspopup="listbox" aria-expanded="false" aria-label="Net force equals zero or m a"' + (on ? '' : ' disabled') + '>' + (v === '0' ? '0' : v === 'ma' ? EQMA : '?') + '</button><ul class="eqmenu" role="listbox" aria-label="Choose" hidden><li role="option" tabindex="-1" data-v="0" aria-selected="' + (v === '0') + '">0</li><li role="option" tabindex="-1" data-v="ma" aria-selected="' + (v === 'ma') + '">' + EQMA + '</li></ul></span>';
+function axDefs(sc) {
+  const t = sc.tilt || 0, w = sc.surf || 'hill', hd = sc.heading;
+  let xa = 0, ya = 90, xn = 'Horizontal', yn = 'Vertical';
+  if (t) { xa = mod(t > 0 ? t : 180 + t, 360); ya = mod(t + 90, 360); xn = 'Along the ' + w; yn = 'Perpendicular to the ' + w; }
+  const up = xa, out = ya; let xh = false, yh = false;
+  if (hd !== null && hd !== undefined) {
+    if (Math.abs(Math.cos((hd - xa) * RAD)) > .7) { if (Math.cos((hd - xa) * RAD) < 0) xa = mod(xa + 180, 360); xh = true; }
+    else if (Math.abs(Math.cos((hd - ya) * RAD)) > .7) { if (Math.cos((hd - ya) * RAD) < 0) ya = mod(ya + 180, 360); yh = true; } }
+  const xt = t ? (xa === up ? 'up the ' + w : 'down the ' + w) : xa === 0 ? 'to the right' : 'to the left', yt = t ? (ya === out ? 'away from the ' + w : 'into the ' + w) : ya === 90 ? 'up' : 'down';
+  return { x: { name: xn, ang: xa, plus: xt + (xh ? ', the way it moves' : '') }, y: { name: yn, ang: ya, plus: yt + (yh ? ', the way it moves' : '') } };
+}
+function axCompute(sc, ob) {
+  const ad = axDefs(sc), rows = axRows(sc), W = {};
+  ['x', 'y'].forEach(ax => { const A = ad[ax], m = {}; let net = 0;
+    for (const f in ob.S) net += ob.S[f].mag * Math.cos((ob.S[f].dir - A.ang) * RAD);
+    rows.forEach(k => { const { f, p } = axPart(k), F = ob.S[f]; if (!F || (p && p !== ax)) return; const c = Math.cos((F.dir - A.ang) * RAD); if (Math.abs(c) > .05) m[k] = c > 0 ? 1 : -1; });
+    W[ax] = Object.keys(m).length ? { s: m, rhs: sc.bal || Math.abs(net) < .02 ? '0' : 'ma' } : { s: {}, rhs: 'none' }; });
+  return W;
+}
+const axWants = sc => { const o = axObj(sc); return (sc.variants ? sc.variants.map(v => v.objs[o]) : [sc.objs[o]]).map(ob => axCompute(sc, ob)); };
+const axSigned = (E, rows) => rows.filter(k => E.s[k] > 0).concat(rows.filter(k => E.s[k] < 0));
+function axOne(E, W) { if (W.rhs === 'none') return !!E.none; if (E.none) return false; const ks = Object.keys(E.s).filter(k => E.s[k]), wk = Object.keys(W.s); return ks.length === wk.length && wk.every(k => E.s[k] === W.s[k]) && E.rhs === W.rhs; }
+function axCheck(sc) { let best = null; axWants(sc).forEach(w => { const r = { w, x: axOne(S.ax.x, w.x), y: axOne(S.ax.y, w.y) }; r.n = (r.x ? 1 : 0) + (r.y ? 1 : 0); if (!best || r.n > best.n) best = r; }); best.ok = best.x && best.y; return best; }
+const q3ok = sc => axCheck(sc).ok;
+const axDone = () => ['x', 'y'].every(a => { const E = S.ax[a]; return E.none || (Object.keys(E.s).some(k => E.s[k]) && !!E.rhs); });
+const axTouched = () => !!S.ax && ['x', 'y'].some(a => { const E = S.ax[a]; return E.none || E.rhs || Object.keys(E.s).some(k => E.s[k]); });
+const axTxt = (sc, E, W) => { const e = W || E; if (e.rhs === 'none' || (!W && E.none)) return 'no forces on this axis'; const rows = axRows(sc), ks = axSigned(e, rows); return (ks.length ? ks.map((k, n) => (e.s[k] < 0 ? (n ? ' \u2212 ' : '\u2212') : n ? ' + ' : '') + axLow(q3name(k, sc))).join('') : '?') + ' = ' + (e.rhs === 'ma' ? 'ma' : e.rhs || '?'); };
+function axWhy(sc, ax, W) {
+  if (W.rhs === 'none') return 'Nothing points along this axis, so there is no equation for it.';
+  const rows = axRows(sc), pl = rows.filter(k => W.s[k] > 0).map(k => axLow(q3name(k, sc))), mi = rows.filter(k => W.s[k] < 0).map(k => axLow(q3name(k, sc))), cp = s => s.charAt(0).toUpperCase() + s.slice(1), ve = l => l.length > 1 ? ' point ' : ' points ';
+  return (pl.length ? cp(pl.join(' and ')) + ve(pl) + 'the + way: +. ' : '') + (mi.length ? cp(mi.join(' and ')) + ve(mi) + 'the opposite way: \u2212. ' : '') + (W.rhs === 'ma' ? 'The motion changes along this axis (it speeds up or slows down), so the forces add up to ma.' : 'The motion doesn\u2019t change along this axis, so the forces add up to 0.');
+}
+const axEqLine = ax => { const sc = cur(), E = S.ax[ax], rows = axRows(sc), ks = axSigned(E, rows);
+  return E.none ? '<span>no forces on this axis</span>' : (ks.length ? ks.map(k => '<b>' + (E.s[k] > 0 ? '+' : '\u2212') + '</b>' + q3sym(k, sc)).join('') : '<span>\u03A3F</span>') + eqHTML(ax); };
+function eqHTML(ax) {
+  const v = S.ax[ax].rhs, on = S.phase === 'build';
+  return '<span class="eqeq">=</span><span class="eqsel" data-ax="' + ax + '"><button type="button" class="eqbtn' + (v ? '' : ' empty') + '" aria-haspopup="listbox" aria-expanded="false" aria-label="The forces add up to zero, or to mass times acceleration"' + (on ? '' : ' disabled') + '>' + (v === '0' ? '0' : v === 'ma' ? EQMA : '?') + '</button><ul class="eqmenu" role="listbox" aria-label="Choose" hidden><li role="option" tabindex="-1" data-v="0" aria-selected="' + (v === '0') + '">0</li><li role="option" tabindex="-1" data-v="ma" aria-selected="' + (v === 'ma') + '">' + EQMA + '</li></ul></span>';
+}
+function renderQ3(sc) {
+  const rows = axRows(sc), ad = axDefs(sc), o = axObj(sc);
+  $('#q3H').textContent = 'Write a force equation for each axis';
+  const note = sc.objs.length > 1 ? 'Only the forces on ' + sc.objs[o].name + '. Leave out Newton\u2019s third law action-reaction pairs.' : ''; $('#q3Note').textContent = note; $('#q3Note').hidden = !note;
+  $('#q3Hint').textContent = 'On each axis, mark + or \u2212 on the forces that point along it, and leave the others blank. Then choose 0 or ma. If nothing points along an axis, tap \u201cNo forces on this axis.\u201d';
+  axGridEl.innerHTML = ['x', 'y'].map(ax => '<div class="axbox" data-ax="' + ax + '"><h3>' + ad[ax].name + '</h3><p class="hint"><b>+</b> means ' + ad[ax].plus + '</p><div class="cenrows">' + rows.map(k => { const nm = q3name(k, sc); return '<div class="cenrow" data-k="' + k + '"><span class="sym" data-f="' + q3col(k) + '">F<sub>' + q3s(k, sc) + '</sub></span><span class="cn">' + nm + '</span><span class="sign" role="group" aria-label="' + ad[ax].name + ', ' + nm + '"><button type="button" role="checkbox" aria-checked="false" data-ax="' + ax + '" data-k="' + k + '" data-s="1" aria-label="' + nm + ', plus">+</button><button type="button" role="checkbox" aria-checked="false" data-ax="' + ax + '" data-k="' + k + '" data-s="-1" aria-label="' + nm + ', minus">\u2212</button></span></div>'; }).join('') + '</div><button type="button" class="q3none" data-ax="' + ax + '" aria-pressed="false">No forces on this axis</button><p class="cenexpr" aria-live="polite"></p></div>').join('');
+}
+function syncQ3() {
+  if (!S.ax) return;
+  ['x', 'y'].forEach(ax => { const box = axGridEl.querySelector('.axbox[data-ax="' + ax + '"]'), E = S.ax[ax]; if (!box) return;
+    box.querySelectorAll('.sign button').forEach(b => b.setAttribute('aria-checked', String(E.s[b.dataset.k] === +b.dataset.s)));
+    box.querySelectorAll('.cenrow').forEach(r => r.classList.toggle('on', !!E.s[r.dataset.k]));
+    box.querySelector('.q3none').setAttribute('aria-pressed', String(E.none)); box.querySelector('.cenexpr').innerHTML = axEqLine(ax); });
 }
 function eqClose() { document.querySelectorAll('.eqmenu').forEach(m => { m.hidden = true; const b = m.parentNode.querySelector('.eqbtn'); if (b) b.setAttribute('aria-expanded', 'false'); }); }
-function eqPick(v) { if (S.phase !== 'build') return; S.eq = v; syncSheet(); const b = document.querySelector('#q3Expr .eqbtn'); if (b) b.focus(); }
+function eqPick(ax, v) { if (S.phase !== 'build') return; S.ax[ax].rhs = v; syncSheet(); const b = document.querySelector('.eqsel[data-ax="' + ax + '"] .eqbtn'); if (b) b.focus(); }
 document.addEventListener('click', ev => { if (!ev.target.closest('.eqsel')) eqClose(); });
-document.querySelector('#q3Expr').addEventListener('click', ev => {
-  const o = ev.target.closest('.eqmenu li'); if (o) { eqPick(o.dataset.v); return; }
-  const b = ev.target.closest('.eqbtn'); if (!b || b.disabled) return;
-  const m = b.parentNode.querySelector('.eqmenu'), open = m.hidden; eqClose(); m.hidden = !open; b.setAttribute('aria-expanded', String(open));
-  if (open) { const sel = m.querySelector('[aria-selected="true"]') || m.firstChild; sel.focus(); }
+axGridEl.addEventListener('click', ev => {
+  const o = ev.target.closest('.eqmenu li'); if (o) { eqPick(o.closest('.eqsel').dataset.ax, o.dataset.v); return; }
+  const bb = ev.target.closest('.eqbtn'); if (bb) { if (bb.disabled) return; const m = bb.parentNode.querySelector('.eqmenu'), open = m.hidden; eqClose(); m.hidden = !open; bb.setAttribute('aria-expanded', String(open)); if (open) { const sel = m.querySelector('[aria-selected="true"]') || m.firstChild; sel.focus(); } return; }
+  if (S.phase !== 'build') return;
+  const sg = ev.target.closest('.sign button'); if (sg) { const E = S.ax[sg.dataset.ax], k = sg.dataset.k, v = +sg.dataset.s; if (E.s[k] === v) delete E.s[k]; else E.s[k] = v; E.none = false; syncSheet(); return; }
+  const nn = ev.target.closest('.q3none'); if (nn) { const E = S.ax[nn.dataset.ax]; E.none = !E.none; if (E.none) { E.s = {}; E.rhs = ''; } syncSheet(); }
 });
-document.querySelector('#q3Expr').addEventListener('keydown', ev => {
-  const o = ev.target.closest('.eqmenu li'), b = ev.target.closest('.eqbtn');
+axGridEl.addEventListener('keydown', ev => {
+  const o = ev.target.closest('.eqmenu li'), bb = ev.target.closest('.eqbtn');
   if (o) {
     if (ev.key === 'ArrowDown' && o.nextElementSibling) { o.nextElementSibling.focus(); ev.preventDefault(); }
     else if (ev.key === 'ArrowUp' && o.previousElementSibling) { o.previousElementSibling.focus(); ev.preventDefault(); }
-    else if (ev.key === 'Enter' || ev.key === ' ') { eqPick(o.dataset.v); ev.preventDefault(); }
-    else if (ev.key === 'Escape') { const bb = o.closest('.eqsel').querySelector('.eqbtn'); eqClose(); bb.focus(); }
-  } else if (b && !b.disabled && ev.key === 'ArrowDown') { b.click(); ev.preventDefault(); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { eqPick(o.closest('.eqsel').dataset.ax, o.dataset.v); ev.preventDefault(); }
+    else if (ev.key === 'Escape') { const b2 = o.closest('.eqsel').querySelector('.eqbtn'); eqClose(); b2.focus(); }
+  } else if (bb && !bb.disabled && ev.key === 'ArrowDown') { bb.click(); ev.preventDefault(); }
 });
-function syncQ3() {
-  const sc = cur(), Q = sc.q3;
-  q3RowsEl.querySelectorAll('.sign button').forEach(b => b.setAttribute('aria-checked', String(S.q3[b.dataset.k] === +b.dataset.s)));
-  q3RowsEl.querySelectorAll('.cenrow').forEach(r => r.classList.toggle('on', !!S.q3[r.dataset.k]));
-  q3NoneBtn.setAttribute('aria-pressed', String(S.q3none));
-  const ks = Q.rows.filter(k => S.q3[k] > 0).concat(Q.rows.filter(k => S.q3[k] < 0));
-  $('#q3Expr').innerHTML = (S.q3none ? '<span>no forces</span>' : ks.length ? ks.map(k => '<b>' + (S.q3[k] > 0 ? '+' : '\u2212') + '</b>' + q3sym(k, sc)).join('') : '<span>\u03A3F</span>') + eqHTML();
-}
-/* Moving: the signs must match exactly. At rest: on each line, the two sides need opposite signs, either way round. */
-function q3ok(sc) {
-  const Q = sc.q3, m = S.q3, keys = Object.keys(m).filter(k => m[k]);
-  if (Q.mot) { const kb = Object.keys(Q.mot); if (S.q3none) return kb.length === 0; return keys.length === kb.length && kb.every(k => m[k] === Q.mot[k]); }
-  return [Q.rest].concat(Q.alts || []).some(spec => { const used = new Set(); for (const [A, B] of spec) { const sg = m[A[0]]; if (!sg) return false; for (const k of A) { if (m[k] !== sg) return false; used.add(k); } for (const k of B) { if (m[k] !== -sg) return false; used.add(k); } } return keys.every(k => used.has(k)); });
-}
+const axSolved = sc => { const w = axWants(sc)[0], E = axBlank(); ['x', 'y'].forEach(a => { if (w[a].rhs === 'none') E[a].none = true; else { E[a].s = Object.assign({}, w[a].s); E[a].rhs = w[a].rhs; } }); return E; };
 function syncSheet() {
   const sc = cur(), two = sc.objs.length > 1, need = sc.objs.findIndex((ob, o) => !ORDER.some(k => S.placed[o + k] !== undefined));
   ORDER.forEach(k => { const T = TOK[k], c = S.o + k, on = S.placed[c] !== undefined; T.el.classList.toggle('placed', on); T.x.hidden = !on; T.small.textContent = on ? sc.NS[S.placed[c]] : FORCE[k].tip; });
   objTabs.hidden = !two; [...objTabs.children].forEach((b, o) => b.setAttribute('aria-pressed', String(o === S.o)));
   balBtns.forEach(b => b.setAttribute('aria-checked', String(S.choice === b.dataset.v)));
-  syncQ3(); const q3done = S.q3none || Object.keys(S.q3).length > 0; checkBtn.disabled = !(need < 0 && S.choice && q3done); checkHint.textContent = need >= 0 ? (two ? 'Place at least one force on ' + sc.objs[need].name + '.' : 'Place at least one force first.') : !S.choice ? 'Now choose balanced or unbalanced.' : !q3done ? 'Now mark the forces in step 3.' : 'You get one check, so look it over first.';
+  syncQ3(); const q3done = axDone(); checkBtn.disabled = !(need < 0 && S.choice && q3done); checkHint.textContent = need >= 0 ? (two ? 'Place at least one force on ' + sc.objs[need].name + '.' : 'Place at least one force first.') : !S.choice ? 'Now choose balanced or unbalanced.' : !q3done ? 'Now finish the equation for each axis in step 3.' : 'You get one check, so look it over first.';
 }
 function syncTop() {
   let pts = 0, max = 0; const dn = [0, 0, 0];
@@ -1488,7 +1526,7 @@ function syncTop() {
 function nextOpen() { const n = S.seq.length; for (let d = 1; d <= n; d++) { const p = (S.i + d) % n, j = S.seq[p]; if (j > 0 && SCN[j].lvl === S.lvl && !S.results[j - 1]) return p; } return -1; }
 function nextOpenAny() { const n = S.seq.length; for (let d = 1; d <= n; d++) { const p = (S.i + d) % n, j = S.seq[p]; if (j > 0 && !S.results[j - 1]) return p; } return -1; }
 function firstOpenIn(l) { return S.seq.findIndex(j => j > 0 && SCN[j].lvl === l && !S.results[j - 1]); }
-function saveDraft() { const j = S.seq[S.i]; if (j === undefined) return; if (S.phase === 'build' && (Object.keys(S.placed).length || S.choice || S.eq || S.q3none || Object.keys(S.q3).length)) drafts[j] = { placed: Object.assign({}, S.placed), size: Object.assign({}, S.size), choice: S.choice, q3: Object.assign({}, S.q3), q3none: S.q3none, eq: S.eq, o: S.o }; else delete drafts[j]; }
+function saveDraft() { const j = S.seq[S.i]; if (j === undefined) return; if (S.phase === 'build' && (Object.keys(S.placed).length || S.choice || axTouched())) drafts[j] = { placed: Object.assign({}, S.placed), size: Object.assign({}, S.size), choice: S.choice, ax: JSON.parse(JSON.stringify(S.ax)), o: S.o }; else delete drafts[j]; }
 function goTo(j) { closeJump(); const p = S.seq.indexOf(j); if (p < 0 || p === S.i) return; saveDraft(); load(p); }
 function renderJump() {
   const here = S.seq[S.i]; jumpList.innerHTML = '';
@@ -1514,8 +1552,8 @@ function revisit(sc, rr) {
   layout(); doCheck(true);
 }
 function load(i) {
-  S.i = i; const sc = cur(), two = sc.objs.length > 1; S.lvl = sc.lvl; LV = LVF; LV0 = sc.ax ? 1 : 4; S.o = 0; S.placed = {}; S.size = {}; S.choice = null; S.q3 = {}; S.q3none = false; S.eq = ''; S.phase = 'build'; S.grade = null; S.preview = null; S.sel = null; S.drag = null; S.view = 'mine'; held = false; arm(null); closeJump();
-  const dr = drafts[S.seq[i]]; if (dr) { S.placed = Object.assign({}, dr.placed); S.size = Object.assign({}, dr.size); S.choice = dr.choice; S.q3 = Object.assign({}, dr.q3 || {}); S.q3none = !!dr.q3none; S.eq = dr.eq || ''; S.o = dr.o; }
+  S.i = i; const sc = cur(), two = sc.objs.length > 1; S.lvl = sc.lvl; LV = LVF; LV0 = sc.ax ? 1 : 4; S.o = 0; S.placed = {}; S.size = {}; S.choice = null; S.ax = axBlank(); S.phase = 'build'; S.grade = null; S.preview = null; S.sel = null; S.drag = null; S.view = 'mine'; held = false; arm(null); closeJump();
+  const dr = drafts[S.seq[i]]; if (dr) { S.placed = Object.assign({}, dr.placed); S.size = Object.assign({}, dr.size); S.choice = dr.choice; S.ax = dr.ax ? JSON.parse(JSON.stringify(dr.ax)) : axBlank(); S.o = dr.o; }
   $('#scnCount').textContent = sc.practice ? 'Practice' : LVN[sc.lvl] + ' \u00b7 Scenario ' + sc.ln + ' of ' + LN[sc.lvl] + (sc.set ? ' (' + sc.set[0] + ', part ' + sc.set[1] + ' of ' + sc.set[2] + ')' : '');
   $('#scnTitle').textContent = sc.title; renderQ3(sc); $('#scnBlurb').textContent = sc.blurb; $('#scnObj').textContent = 'Draw the forces on ' + sc.objs[0].name + (two ? ' and on ' + sc.objs[1].name : '') + '.';
   $('#scene').setAttribute('aria-label', 'Animation: ' + sc.title + '. The speed gauge shows how fast ' + sc.objs[0].name + ' is moving.');
@@ -1620,7 +1658,8 @@ function doCheck(rp) {
   if (rp) (S.results[sc.num - 1].w ? S.results[sc.num - 1].w.verdicts : []).slice(dm).forEach(v => row(!!v[0], v[1], v[2]));
   else {
   row(G.bal, 'Balanced or unbalanced', 'You chose ' + S.choice + '. ' + (G.bal ? 'Correct.' : 'The forces are ' + (sc.bal ? 'balanced' : 'unbalanced') + '.'));
-  row(qOk, sc.q3.mot ? 'Signs along the motion' : 'Opposing forces', 'You marked ' + (S.q3none ? 'no forces' : q3text(S.q3, sc)) + '. ' + (qOk ? 'Correct. ' : sc.q3.mot ? 'It should be ' + q3text(sc.q3.mot, sc) + '. ' : '') + sc.q3.why);
+  const axr = axCheck(sc), axd = axDefs(sc);
+  ['x', 'y'].forEach(a => row(axr[a], axd[a].name + ' equation', 'You wrote ' + axTxt(sc, S.ax[a]) + '. ' + (axr[a] ? 'Correct. ' : 'It should be ' + axTxt(sc, null, axr.w[a]) + '. ') + axWhy(sc, a, axr.w[a])));
   }
   $('#ruleLine').textContent = sc.rule + ' means ' + (sc.bal ? 'balanced' : 'unbalanced') + ' forces.'; $('#whyText').textContent = sc.why;
   const nx = nextOpen(); nextBtn.textContent = nx < 0 ? (nextOpenAny() < 0 ? 'See my final score' : 'Go to ' + LVN[S.lvl === 1 ? 2 : 1]) : sc.practice ? 'Start scenario ' + SCN[S.seq[nx]].ln : 'Next scenario';
@@ -1657,8 +1696,6 @@ $('#startBtn').addEventListener('click', () => start(true));
 $('#skipBtn').addEventListener('click', () => start(false));
 nameIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') start(true); });
 balBtns.forEach(b => b.addEventListener('click', () => { if (S.phase !== 'build') return; S.choice = b.dataset.v; syncSheet(); }));
-q3RowsEl.addEventListener('click', ev => { const b = ev.target.closest('.sign button'); if (!b || S.phase !== 'build') return; const k = b.dataset.k, v = +b.dataset.s; if (S.q3[k] === v) delete S.q3[k]; else S.q3[k] = v; S.q3none = false; syncSheet(); });
-q3NoneBtn.addEventListener('click', () => { if (S.phase !== 'build') return; S.q3none = !S.q3none; if (S.q3none) S.q3 = {}; syncSheet(); });
 viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 checkBtn.addEventListener('click', () => doCheck());
 $('#sizeDown').addEventListener('click', () => bump(-1)); $('#sizeUp').addEventListener('click', () => bump(1));
@@ -2132,7 +2169,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stage.draw(); hero.draw(); });
-if (location.protocol === 'file:') window.__lab = { pdfSpec, S, SCN, stage, load, layout, syncSheet, doCheck, finish, setView, setObj, MAXP, LN, LS, goTo, drafts: () => drafts, solve() { const sc = cur(); S.placed = {}; S.size = {}; const mags = [...new Set(sc.objs.flatMap(ob => Object.values(ob.S).map(f => f.mag)))].sort((a, b) => a - b); sc.objs.forEach((ob, o) => { for (const k in ob.S) { S.placed[o + k] = ob.S[k].dir; S.size[o + k] = keyN(sc, o, k, ob.S[k]) - 1; } }); S.choice = sc.bal ? 'balanced' : 'unbalanced'; S.q3 = {}; S.q3none = !!sc.q3.mot && !Object.keys(sc.q3.mot).length; if (sc.q3.mot) Object.assign(S.q3, sc.q3.mot); else sc.q3.rest.forEach(([A, B]) => { A.forEach(k => { S.q3[k] = 1; }); B.forEach(k => { S.q3[k] = -1; }); }); syncSheet(); doCheck(); } };
+if (location.protocol === 'file:') window.__lab = { pdfSpec, S, SCN, stage, load, layout, syncSheet, doCheck, finish, setView, setObj, MAXP, LN, LS, goTo, drafts: () => drafts, solve() { const sc = cur(); S.placed = {}; S.size = {}; const mags = [...new Set(sc.objs.flatMap(ob => Object.values(ob.S).map(f => f.mag)))].sort((a, b) => a - b); sc.objs.forEach((ob, o) => { for (const k in ob.S) { S.placed[o + k] = ob.S[k].dir; S.size[o + k] = keyN(sc, o, k, ob.S[k]) - 1; } }); S.choice = sc.bal ? 'balanced' : 'unbalanced'; S.ax = axSolved(sc); syncSheet(); doCheck(); } };
 })();
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
