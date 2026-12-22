@@ -1279,8 +1279,12 @@ function mfd(L, alt){ const cx = 85, cy = 72; return `<svg class="fg mini" viewB
 const svgBox = (inner, w, h, alt) => `<svg class="fg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(alt || 'Picture')}">${inner}</svg>`;
 
 /* Pictures for the circular motion and gravity guide */
-const RIM = () => `<circle cx="200" cy="120" r="96" fill="none" stroke="#8C9A94" stroke-width="14"/><circle cx="200" cy="120" r="4" class="chdot"/>`;
-const WALL = h => `<rect class="nconc" x="0" y="0" width="172" height="${h}"/><path class="nedge" d="M172 0 V${h}"/>`;
+// a counterclockwise arrow around the left side of a circle or oval
+const CCW = (cx, cy, rx, ry, c) => { const P = d => [r1(cx + rx*Math.cos(d*Math.PI/180)), r1(cy - ry*Math.sin(d*Math.PI/180))], [ax, ay] = P(140), [bx, by] = P(216), [ex, ey] = P(224), t = Math.atan2(ey - by, ex - bx), h = 13, w = .5;
+  return `<path d="M${ax} ${ay} A${rx} ${ry} 0 0 0 ${bx} ${by}" fill="none" stroke="${c}" stroke-width="3.5"/><path d="M${ex} ${ey} L${r1(ex - h*Math.cos(t - w))} ${r1(ey - h*Math.sin(t - w))} L${r1(ex - h*Math.cos(t + w))} ${r1(ey - h*Math.sin(t + w))} Z" fill="${c}"/>`; };
+// the Rotor from above: the rider is at (224, 120), touching the inside of the wall
+const RIM = () => `<circle cx="160" cy="120" r="78" fill="none" stroke="#8C9A94" stroke-width="12"/><circle cx="160" cy="120" r="4" class="chdot"/><path class="nguide" d="M224 120 V36 M224 120 V204 M224 120 H318 M224 120 H202"/><circle cx="224" cy="120" r="8" class="chdot"/>` + CCW(160, 120, 102, 102, '#B8322A') + TX(48, 125, 'spin', 'end', 'nldk');
+const WALL = (h, w) => `<rect class="nconc" x="0" y="0" width="${w || 172}" height="${h}"/><path class="nedge" d="M${w || 172} 0 V${h}"/>`;
 const WT = (x, y, s, a, z) => `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" font-size="${z || 13}" font-weight="600" fill="#F2F5F8">${s}</text>`;
 const SPACE = h => `<rect x="0" y="0" width="400" height="${h || 240}" fill="#101B2C"/>` + [[30, 40], [90, 20], [150, 60], [340, 30], [380, 90], [60, 200], [310, 210], [250, 18], [20, 130], [375, 190]].filter(q => q[1] < (h || 240)).map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="1.4" fill="#C9D6E6"/>`).join('');
 // straight arrow with a head, in any color
@@ -1302,7 +1306,7 @@ const LOOP = () => BGD('nsky') + cloud(40, 50) + FLR(212, 'ngrass') + `<path d="
 // Cluster 6
 const SUN = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#F2B530" stroke="#C98A12" stroke-width="2"/>`;
 const EARTH = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3D7FC4" stroke="#BBD6F0" stroke-width="1.5"/><path d="M${x - r*.5} ${y - r*.35} q${r*.4} ${-r*.4} ${r*.7} 0 q${-r*.1} ${r*.5} ${-r*.5} ${r*.4} Z M${x - r*.1} ${y + r*.3} q${r*.4} ${-r*.1} ${r*.5} ${r*.2} q${-r*.3} ${r*.4} ${-r*.5} 0 Z" fill="#5E9C5A"/>`;
-function SUNEARTH(tap){ return SPACE() + `<ellipse cx="170" cy="120" rx="112" ry="96" fill="none" stroke="#8FA3BA" stroke-width="2" stroke-dasharray="6 5"/>` + SUN(170, 120, 24) + (tap ? `<path d="M282 120 H352 M282 120 V44 M282 120 H222 M282 120 V198" stroke="#C9D6E6" stroke-width="2" stroke-dasharray="5 4"/>` : '') + EARTH(282, 120, 12) + WT(170, 162, 'Sun') + (tap ? '' : WT(302, 125, 'Earth', 'start') + WT(330, 226, 'not to scale', 'middle', 12)); }
+function SUNEARTH(tap){ return SPACE() + `<ellipse cx="170" cy="120" rx="112" ry="96" fill="none" stroke="#8FA3BA" stroke-width="2" stroke-dasharray="6 5"/>` + (tap ? CCW(170, 120, 132, 112, '#F2C230') : '') + SUN(170, 120, 24) + (tap ? `<path d="M282 120 H352 M282 120 V44 M282 120 H222 M282 120 V198" stroke="#C9D6E6" stroke-width="2" stroke-dasharray="5 4"/>` : '') + EARTH(282, 120, 12) + WT(170, 162, 'Sun') + (tap ? '' : WT(302, 125, 'Earth', 'start') + WT(330, 226, 'not to scale', 'middle', 12)); }
 // velocity and force choices: v and F each point up, left or right
 function ORBV(v, f, alt){ const D = { up:[0, -1], left:[-1, 0], right:[1, 0] }, X = 98, Y = 72, one = (d, s, c) => { const [a, b] = D[d], x = X + a*(d === 'left' ? 24 : 38), y = Y + b*42; return ARW(X, Y, x, y, c) + `<text x="${X + a*(d === 'left' ? 16 : 46) + (b ? 11 : 0)}" y="${b ? y + 8 : Y - 8}" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="${c}">${s}</text>`; };
   return `<svg class="fg mini" viewBox="0 0 170 124" role="img" aria-label="${alt}"><rect x="0" y="0" width="170" height="124" fill="#F6F8F5"/><circle cx="54" cy="72" r="44" fill="none" stroke="#7C8488" stroke-width="2" stroke-dasharray="4 4"/><circle cx="54" cy="72" r="13" fill="#F2B530"/><text x="54" y="76" text-anchor="middle" font-size="10" fill="#22302B">Sun</text>${one(v, 'v', '#1F5FB4')}${one(f, 'F', '#B8322A')}<circle cx="${X}" cy="${Y}" r="5" fill="#22302B"/></svg>`; }
@@ -1379,7 +1383,7 @@ const PROBS = [
 /* ---------- Cluster 2: Spinning Rotor Ride (the skill’s example) ---------- */
 {
   id:'rotor', title:'Spinning Rotor Ride', type:'Circular motion and gravity', picAlt:'A rider with her back against the inside of a spinning wall, seen from the side',
-  pic:() => BGD('ngym') + WALL(240) + personAt(192, 184, 1) + `<path class="nguide" d="M340 10 V230"/>` + TX(340, 232, 'center of the ride', 'middle', 'nlmv') + mvA(236, 120, 306, 120, 'toward the center', 272, 108),
+  pic:() => BGD('ngym') + WALL(240) + personAt(192, 184, 1) + `<path class="nguide" d="M340 10 V214"/>` + TX(340, 232, 'center of the ride', 'middle', 'nlmv') + mvA(236, 120, 306, 120, 'toward the center', 272, 108),
   same:{ FN:{ Fnet:'The wall’s push is the only force that isn’t balanced, so the normal force <i>F</i><sub>N</sub> is the net force on the rider. Your equation below calls it <i>F</i><sub>N</sub>.' } },
   vars:{ mu:['μ', 's', 'smallest coefficient of static friction', 'coef. of friction', '', 'F'] },
   forms:{ cent:1, circ:1, wt:1, nsl:[['', { a:'ac' }]], fric:1, ke:1 },
@@ -1387,9 +1391,9 @@ const PROBS = [
     { h:'Question 1: Forces on the rider',
       story:['In a Rotor ride, riders stand with their backs against the wall of a large cylinder. After the cylinder reaches full speed, the floor drops away and the riders stay up on the wall.', 'A [60 kg rider|m=60] is on a Rotor with a [radius of 5.0 m|r=5]. The wall moves at a [constant speed of 10 m/s|v=10]. Use [g = 10 m/s²|g=10].'],
       steps:[
-        { do:'tap', title:'Look at the ride from above', q:'From above, the ride turns counterclockwise. The rider is at the dot on the right, against the inside of the wall.', pic:() => BGD('ngym') + RIM() + `<circle cx="282" cy="120" r="8" class="chdot"/><path class="nguide" d="M282 120 V40 M282 120 H368 M282 120 H232"/>`, pts:[{ id:'A', x:282, y:28 }, { id:'B', x:376, y:120 }, { id:'C', x:222, y:120 }, { id:'D', x:282, y:210 }],
+        { do:'tap', title:'Look at the ride from above', q:'From above, the ride turns counterclockwise. The rider is at the dot on the right, against the inside of the wall.', pic:() => BGD('ngym') + RIM(), pts:[{ id:'A', x:224, y:22 }, { id:'B', x:332, y:120 }, { id:'C', x:188, y:120 }, { id:'D', x:224, y:218 }],
           qs:[{ q:'Which way is the rider moving right now?', ok:'A', why:'The velocity is tangent to the circle, in the direction the ride turns.', no:{ D:'That’s tangent to the circle, but which way does the ride turn?' } }, { q:'Which way does the rider accelerate?', ok:'C', why:'The direction of the motion keeps bending toward the center.', no:{ A:'The speed is constant, so nothing speeds the rider up along the path.', B:'Riders feel pressed back against the wall, but their path bends the other way.' } }] },
-        { do:'forces', obj:'the rider', when:'after the floor drops away', pic:() => BGD('ngym', 300) + WALL(300) + personAt(200, 216, 1) + mvA(316, 60, 376, 60, 'to the center', 340, 48),
+        { do:'forces', obj:'the rider', when:'after the floor drops away', pic:() => BGD('ngym', 300) + WALL(300, 181) + personAt(200, 216, 1) + mvA(316, 60, 376, 60, 'to the center', 340, 48),
           F:{ g:['down', 3, 'Earth pulls the rider straight down.'], f:['up', 3, 'The wall rubs against the rider’s back and keeps her from sliding down.'], n:['right', 6, 'The wall pushes on the rider, away from its surface and toward the center.'] },
           no:{ a:'It may feel like something pushes the rider outward, but no object does that. What is actually touching her?', t:'No rope or cable holds the rider.' }, sz:[['g=f', 'The rider doesn’t slide up or down. What does that tell you about friction and gravity?']], hint:'Only two objects act on the rider: Earth and the wall. The wall does two jobs.' },
         { do:'equations', x:{ name:'Toward the center', dir:'right', plus:'toward the center', rhs:'mac', why:'The rider keeps turning, so she accelerates toward the center.' }, y:{ rhs:'0', why:'She doesn’t slide up or down, so the forces add up to 0.' } },
