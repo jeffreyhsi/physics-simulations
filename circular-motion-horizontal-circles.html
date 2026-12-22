@@ -305,6 +305,12 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
 .eqmenu li{font:700 16px var(--font-mono);padding:6px 12px;border-radius:6px;cursor:pointer;color:var(--ink)}
 .eqmenu li:hover,.eqmenu li:focus{background:var(--accent-soft);outline:none}
 .eqmenu li[aria-selected="true"]{color:var(--accent)}
+.axgrid{display:grid;gap:12px}
+.axbox{border:1px solid var(--rule);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--surface)}
+.axbox h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.q3none{align-self:flex-start;font:500 13px var(--font-body);color:var(--ink);background:var(--surface-2);border:1px dashed var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer}
+.q3none:hover{border-color:var(--accent)}
+.q3none[aria-pressed="true"]{border-style:solid;border-color:var(--accent);background:var(--accent-soft);font-weight:600}
 @media (max-width:1080px){
   .masthead{grid-template-columns:minmax(0,1fr);gap:12px}
   .intro-grid{grid-template-columns:minmax(0,1fr)}
@@ -356,7 +362,7 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
     <ol class="procedure">
       <li><span><b>Watch.</b> Each object moves around a circle, or part of one. The dot marks the moment to analyze.</span></li>
       <li><span><b>Draw.</b> Drag each real force onto the dot. Aim it, and make it longer for a bigger force.</span></li>
-      <li><span><b>Decide.</b> Which way does the net force point? Which forces point toward or away from the center?</span></li>
+      <li><span><b>Decide.</b> Which way does the net force point? Then write a force equation for the horizontal axis and for the vertical axis.</span></li>
       <li><span><b>Check.</b> You get one check per scenario. Then you see the correct diagram.</span></li>
     </ol>
   </header>
@@ -439,10 +445,9 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
           <p class="hint" id="balHint" hidden>One answer covers both objects.</p>
         </section>
         <section>
-          <div class="step-h"><span class="n">3</span><h2 id="cenH">Which forces point toward or away from the center?</h2></div>
-          <div class="cenrows" id="cenRows" role="group" aria-labelledby="cenH"></div>
-          <p class="cenexpr" id="cenExpr" aria-live="polite"></p>
-          <p class="hint">Mark + if a force, or part of it, points toward the center. Mark − if it points away. Leave the rest blank.</p>
+          <div class="step-h"><span class="n">3</span><h2 id="cenH">Write a force equation for each axis</h2></div>
+          <div class="axgrid" id="axGrid" role="group" aria-labelledby="cenH"></div>
+          <p class="hint" id="q3Hint"></p>
         </section>
         <section>
           <button type="button" class="btn primary big" id="checkBtn" disabled>Check my answer</button>
@@ -465,7 +470,7 @@ figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
     <div><p class="eyebrow">Circular Motion: Horizontal Circles · final score</p><h1 id="resName"></h1></div>
     <div class="scoreline">
       <p class="bigscore"><span id="resScore">0</span><small id="resOf"></small></p>
-      <div class="subs"><p><b id="resPct"></b>overall</p><p><b id="resD"></b>free-body diagrams</p><p><b id="resB"></b>net force direction</p><p><b id="resC"></b>toward and away from the center</p></div>
+      <div class="subs"><p><b id="resPct"></b>overall</p><p><b id="resD"></b>free-body diagrams</p><p><b id="resB"></b>net force direction</p><p><b id="resC"></b>force equations</p></div>
     </div>
     <ol class="grid20" id="resGrid"></ol>
     <div class="redo" id="redoBox" hidden><h3>Redo the ones you missed</h3><p id="redoInfo"></p><div><button type="button" class="btn primary" id="redoBtn">Redo the scenarios I missed</button></div></div>
@@ -1188,7 +1193,8 @@ const pipsEl = $('#pips'), nameIn = $('#nameIn'), nameMsg = $('#nameMsg'), pause
 const objTabs = $('#objTabs'), verdictsEl = $('#verdicts'), notesEl = $('#notes'), sizer = $('#sizer'), sizePips = [...$('#sizePips').children];
 const jumpBtn = $('#jumpBtn'), jumpPanel = $('#jumpPanel'), jumpList = $('#jumpList');
 let drafts = {};   /* unchecked work on each scenario, kept while the student moves around */
-const balBtns = [...document.querySelectorAll('.netpick button')], cenRowsEl = document.querySelector('.cenrows'), viewBtns = [...document.querySelectorAll('#viewWrap button')];
+const axGridEl = document.getElementById('axGrid');
+const balBtns = [...document.querySelectorAll('.netpick button')], viewBtns = [...document.querySelectorAll('#viewWrap button')];
 const stage = new Stage(stageEl, $('#scene')), hero = new Stage($('#heroStage'), $('#heroCanvas'));
 
 function readTheme() { let dark = false; try { dark = getComputedStyle(document.documentElement).getPropertyValue('--theme').trim() === 'dark'; } catch (e) {} C = dark ? PAL.dark : PAL.light; }
@@ -1199,7 +1205,7 @@ try { new MutationObserver(readTheme).observe(document.documentElement, { attrib
 /* Static lists */
 ORDER.filter(k => k !== 'u' && k !== 'm' && k !== 'c').forEach(k => { const li = document.createElement('li'); li.dataset.f = k; li.innerHTML = '<span class="sym">' + symHTML(k) + '</span><span><b></b><span class="d"></span></span>'; li.querySelector('b').textContent = FORCE[k].name; li.querySelector('.d').textContent = FORCE[k].tip; $('#keyList').append(li); });
 for (let i = 0; i < N; i++) pipsEl.append(document.createElement('li'));
-$('#scoringP').innerHTML = '<b>Scoring.</b> Each scenario is worth 3 points: 1 for a correct diagram, 1 for the net force direction and 1 for marking the forces toward and away from the center. ' + N + ' scenarios, ' + MAXP + ' points. The practice round doesn\u2019t count.';
+$('#scoringP').innerHTML = '<b>Scoring.</b> Each scenario is worth 3 points: 1 for a correct diagram, 1 for the net force direction and 1 for writing the force equation for each axis. ' + N + ' scenarios, ' + MAXP + ' points. The practice round doesn\u2019t count.';
 $('#heroCap').textContent = 'A few of the ' + N + ' horizontal circles you will analyze, from a car rounding a curve to a satellite in orbit.';
 pipsEl.setAttribute('aria-label', 'Progress through the ' + N + ' scenarios');
 
@@ -1338,45 +1344,85 @@ const CNAME = { g: 'Gravity', n: 'Normal force', f: 'Friction', a: 'Applied forc
 const CSUB = { g: 'g', n: 'N', f: 'f', a: 'app', t: 'T', d: 'air', dx: 'air,x', dy: 'air,y', tx: 'Tx', ty: 'Ty', nx: 'Nx', ny: 'Ny' };
 const CORD = ['g', 'n', 'nx', 'ny', 'f', 'a', 't', 'tx', 'ty', 'd', 'dx', 'dy'];
 const cpar = k => k.charAt(0), csym = k => 'F<sub>' + CSUB[k] + '</sub>';
-function renderCenRows(sc) {
-  cenRowsEl.innerHTML = (sc.cenKeys || ['g', 'n', 'f', 'a', 't', 'd']).map(k => '<div class="cenrow" data-f="' + cpar(k) + '" data-k="' + k + '"><span class="sym">' + csym(k) + '</span><span class="cn">' + CNAME[k] + '</span><span class="sign" role="group" aria-label="' + CNAME[k] + '"><button type="button" role="checkbox" aria-checked="false" data-k="' + k + '" data-s="1" aria-label="' + CNAME[k] + ' points toward the center">+</button><button type="button" role="checkbox" aria-checked="false" data-k="' + k + '" data-s="-1" aria-label="' + CNAME[k] + ' points away from the center">\u2212</button></span></div>').join('');
+/* ---------- Step 3: a force equation for each axis (horizontal and vertical). + is toward the center on the axis the net force points along. ---------- */
+const axRows = sc => sc.cenKeys || ['g', 'n', 'f', 'a', 't', 'd'];
+const axPart = k => { const m = /^([a-z])(x|y)$/.exec(k); return m ? { f: m[1], p: m[2] } : { f: k, p: null }; };
+const axNet = sc => { let x = 0, y = 0; const S0 = sc.objs[0].S; for (const f in S0) { x += S0[f].mag * Math.cos(S0[f].dir * RAD); y += S0[f].mag * Math.sin(S0[f].dir * RAD); } return { x, y }; };
+const EQC = 'm<i>a</i><sub>c</sub>', EQP = 'm<i>a</i>';
+function axDefs(sc) {
+  const n = axNet(sc), pure = ['up', 'down', 'left', 'right'].indexOf(sc.netKey) >= 0;
+  const xa = n.x < -.02 ? 180 : 0, ya = n.y < -.02 ? 270 : 90;
+  const cen = (v) => pure && Math.abs(v) > .02 ? ', toward the center' : '';
+  return { x: { name: 'Horizontal', ang: xa, plus: (xa === 0 ? 'to the right' : 'to the left') + cen(n.x), lab: pure ? EQC : EQP }, y: { name: 'Vertical', ang: ya, plus: (ya === 90 ? 'up' : 'down') + cen(n.y), lab: pure ? EQC : EQP } };
 }
-/* Step 3 equation: the signed forces, then = and a menu of 0 (balanced) or m<i>a</i><sub>c</sub> (unbalanced). */
-const EQMA = 'm<i>a</i><sub>c</sub>';
-function eqHTML() {
-  const v = S.eq || '', on = S.phase === 'build';
-  return '<span class="eqeq">=</span><span class="eqsel"><button type="button" class="eqbtn' + (v ? '' : ' empty') + '" aria-haspopup="listbox" aria-expanded="false" aria-label="Net force equals zero or m a"' + (on ? '' : ' disabled') + '>' + (v === '0' ? '0' : v === 'ma' ? EQMA : '?') + '</button><ul class="eqmenu" role="listbox" aria-label="Choose" hidden><li role="option" tabindex="-1" data-v="0" aria-selected="' + (v === '0') + '">0</li><li role="option" tabindex="-1" data-v="ma" aria-selected="' + (v === 'ma') + '">' + EQMA + '</li></ul></span>';
+function axCompute(sc, ob) {
+  const ad = axDefs(sc), rows = axRows(sc), W = {};
+  ['x', 'y'].forEach(ax => { const A = ad[ax], m = {}; let net = 0;
+    for (const f in ob.S) net += ob.S[f].mag * Math.cos((ob.S[f].dir - A.ang) * RAD);
+    rows.forEach(k => { const { f, p } = axPart(k), F = ob.S[f]; if (!F || (p && p !== ax)) return; const c = Math.cos((F.dir - A.ang) * RAD); if (Math.abs(c) > .05) m[k] = c > 0 ? 1 : -1; });
+    W[ax] = Object.keys(m).length ? { s: m, rhs: Math.abs(net) < .02 ? '0' : 'ma' } : { s: {}, rhs: 'none' }; });
+  return W;
+}
+const axWants = sc => [axCompute(sc, sc.objs[0])];
+const axTxt = (sc, E, W) => { const e = W || E; if (e.rhs === 'none' || (!W && E.none)) return 'no forces on this axis'; const rows = axRows(sc), ks = axSigned(e, rows); return (ks.length ? ks.map((k, n) => (e.s[k] < 0 ? (n ? ' \u2212 ' : '\u2212') : n ? ' + ' : '') + CENN[k]).join('') : '?') + ' = ' + (e.rhs === 'ma' ? 'ma' : e.rhs || '?'); };
+function axWhy(sc, ax, W) {
+  if (W.rhs === 'none') return 'Nothing points along this axis, so there is no equation for it.';
+  const rows = axRows(sc), pl = rows.filter(k => W.s[k] > 0).map(k => CENN[k]), mi = rows.filter(k => W.s[k] < 0).map(k => CENN[k]), cp = s => s.charAt(0).toUpperCase() + s.slice(1), ve = l => l.length > 1 ? ' point ' : ' points ';
+  const pc = axDefs(sc)[ax].lab === EQC;
+  return (pl.length ? cp(pl.join(' and ')) + ve(pl) + 'the + way: +. ' : '') + (mi.length ? cp(mi.join(' and ')) + ve(mi) + 'the opposite way: \u2212. ' : '') + (W.rhs === 'ma' ? (pc ? 'The net force points along this axis, toward the center, so the forces add up to ma (the centripetal force).' : 'The forces don\u2019t cancel along this axis, so they add up to ma.') : 'The forces cancel along this axis, so they add up to 0.');
+}
+function renderQ3(sc) {
+  const rows = axRows(sc), ad = axDefs(sc);
+  $('#q3Hint').textContent = 'On each axis, mark + on the forces that point the + way and \u2212 on the forces that point the other way. Leave the others blank. Then choose 0 or ma. If nothing points along an axis, tap \u201cNo forces on this axis.\u201d';
+  axGridEl.innerHTML = ['x', 'y'].map(ax => '<div class="axbox" data-ax="' + ax + '"><h3>' + ad[ax].name + '</h3><p class="hint"><b>+</b> means ' + ad[ax].plus + '</p><div class="cenrows">' + rows.map(k => { const nm = CNAME[k]; return '<div class="cenrow" data-k="' + k + '"><span class="sym" data-f="' + cpar(k) + '">' + csym(k) + '</span><span class="cn">' + nm + '</span><span class="sign" role="group" aria-label="' + ad[ax].name + ', ' + nm + '"><button type="button" role="checkbox" aria-checked="false" data-ax="' + ax + '" data-k="' + k + '" data-s="1" aria-label="' + nm + ', plus">+</button><button type="button" role="checkbox" aria-checked="false" data-ax="' + ax + '" data-k="' + k + '" data-s="-1" aria-label="' + nm + ', minus">\u2212</button></span></div>'; }).join('') + '</div><button type="button" class="q3none" data-ax="' + ax + '" aria-pressed="false">No forces on this axis</button><p class="cenexpr" aria-live="polite"></p></div>').join('');
+}
+const axBlank = () => ({ x: { s: {}, none: false, rhs: '' }, y: { s: {}, none: false, rhs: '' } });
+const axLow = s => s.charAt(0).toLowerCase() + s.slice(1);
+const axSigned = (E, rows) => rows.filter(k => E.s[k] > 0).concat(rows.filter(k => E.s[k] < 0));
+function axOne(E, W) { if (W.rhs === 'none') return !!E.none; if (E.none) return false; const ks = Object.keys(E.s).filter(k => E.s[k]), wk = Object.keys(W.s); return ks.length === wk.length && wk.every(k => E.s[k] === W.s[k]) && E.rhs === W.rhs; }
+function axCheck(sc) { let best = null; axWants(sc).forEach(w => { const r = { w, x: axOne(S.ax.x, w.x), y: axOne(S.ax.y, w.y) }; r.n = (r.x ? 1 : 0) + (r.y ? 1 : 0); if (!best || r.n > best.n) best = r; }); best.ok = best.x && best.y; return best; }
+const q3ok = sc => axCheck(sc).ok;
+const axDone = () => ['x', 'y'].every(a => { const E = S.ax[a]; return E.none || (Object.keys(E.s).some(k => E.s[k]) && !!E.rhs); });
+const axTouched = () => !!S.ax && ['x', 'y'].some(a => { const E = S.ax[a]; return E.none || E.rhs || Object.keys(E.s).some(k => E.s[k]); });
+const axEqLine = ax => { const sc = cur(), E = S.ax[ax], rows = axRows(sc), ks = axSigned(E, rows);
+  return E.none ? '<span>no forces on this axis</span>' : (ks.length ? ks.map(k => '<b>' + (E.s[k] > 0 ? '+' : '\u2212') + '</b>' + '<span class="sym" data-f="' + cpar(k) + '">' + csym(k) + '</span>').join('') : '<span>\u03A3F</span>') + eqHTML(ax); };
+function eqHTML(ax) {
+  const v = S.ax[ax].rhs, on = S.phase === 'build';
+  return '<span class="eqeq">=</span><span class="eqsel" data-ax="' + ax + '"><button type="button" class="eqbtn' + (v ? '' : ' empty') + '" aria-haspopup="listbox" aria-expanded="false" aria-label="The forces add up to zero, or to mass times acceleration"' + (on ? '' : ' disabled') + '>' + (v === '0' ? '0' : v === 'ma' ? axDefs(cur())[ax].lab : '?') + '</button><ul class="eqmenu" role="listbox" aria-label="Choose" hidden><li role="option" tabindex="-1" data-v="0" aria-selected="' + (v === '0') + '">0</li><li role="option" tabindex="-1" data-v="ma" aria-selected="' + (v === 'ma') + '">' + axDefs(cur())[ax].lab + '</li></ul></span>';
+}
+function syncQ3() {
+  if (!S.ax) return;
+  ['x', 'y'].forEach(ax => { const box = axGridEl.querySelector('.axbox[data-ax="' + ax + '"]'), E = S.ax[ax]; if (!box) return;
+    box.querySelectorAll('.sign button').forEach(b => b.setAttribute('aria-checked', String(E.s[b.dataset.k] === +b.dataset.s)));
+    box.querySelectorAll('.cenrow').forEach(r => r.classList.toggle('on', !!E.s[r.dataset.k]));
+    box.querySelector('.q3none').setAttribute('aria-pressed', String(E.none)); box.querySelector('.cenexpr').innerHTML = axEqLine(ax); });
 }
 function eqClose() { document.querySelectorAll('.eqmenu').forEach(m => { m.hidden = true; const b = m.parentNode.querySelector('.eqbtn'); if (b) b.setAttribute('aria-expanded', 'false'); }); }
-function eqPick(v) { if (S.phase !== 'build') return; S.eq = v; syncSheet(); const b = document.querySelector('#cenExpr .eqbtn'); if (b) b.focus(); }
+function eqPick(ax, v) { if (S.phase !== 'build') return; S.ax[ax].rhs = v; syncSheet(); const b = document.querySelector('.eqsel[data-ax="' + ax + '"] .eqbtn'); if (b) b.focus(); }
 document.addEventListener('click', ev => { if (!ev.target.closest('.eqsel')) eqClose(); });
-document.querySelector('#cenExpr').addEventListener('click', ev => {
-  const o = ev.target.closest('.eqmenu li'); if (o) { eqPick(o.dataset.v); return; }
-  const b = ev.target.closest('.eqbtn'); if (!b || b.disabled) return;
-  const m = b.parentNode.querySelector('.eqmenu'), open = m.hidden; eqClose(); m.hidden = !open; b.setAttribute('aria-expanded', String(open));
-  if (open) { const sel = m.querySelector('[aria-selected="true"]') || m.firstChild; sel.focus(); }
+axGridEl.addEventListener('click', ev => {
+  const o = ev.target.closest('.eqmenu li'); if (o) { eqPick(o.closest('.eqsel').dataset.ax, o.dataset.v); return; }
+  const bb = ev.target.closest('.eqbtn'); if (bb) { if (bb.disabled) return; const m = bb.parentNode.querySelector('.eqmenu'), open = m.hidden; eqClose(); m.hidden = !open; bb.setAttribute('aria-expanded', String(open)); if (open) { const sel = m.querySelector('[aria-selected="true"]') || m.firstChild; sel.focus(); } return; }
+  if (S.phase !== 'build') return;
+  const sg = ev.target.closest('.sign button'); if (sg) { const E = S.ax[sg.dataset.ax], k = sg.dataset.k, v = +sg.dataset.s; if (E.s[k] === v) delete E.s[k]; else E.s[k] = v; E.none = false; syncSheet(); return; }
+  const nn = ev.target.closest('.q3none'); if (nn) { const E = S.ax[nn.dataset.ax]; E.none = !E.none; if (E.none) { E.s = {}; E.rhs = ''; } syncSheet(); }
 });
-document.querySelector('#cenExpr').addEventListener('keydown', ev => {
-  const o = ev.target.closest('.eqmenu li'), b = ev.target.closest('.eqbtn');
+axGridEl.addEventListener('keydown', ev => {
+  const o = ev.target.closest('.eqmenu li'), bb = ev.target.closest('.eqbtn');
   if (o) {
     if (ev.key === 'ArrowDown' && o.nextElementSibling) { o.nextElementSibling.focus(); ev.preventDefault(); }
     else if (ev.key === 'ArrowUp' && o.previousElementSibling) { o.previousElementSibling.focus(); ev.preventDefault(); }
-    else if (ev.key === 'Enter' || ev.key === ' ') { eqPick(o.dataset.v); ev.preventDefault(); }
-    else if (ev.key === 'Escape') { const bb = o.closest('.eqsel').querySelector('.eqbtn'); eqClose(); bb.focus(); }
-  } else if (b && !b.disabled && ev.key === 'ArrowDown') { b.click(); ev.preventDefault(); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { eqPick(o.closest('.eqsel').dataset.ax, o.dataset.v); ev.preventDefault(); }
+    else if (ev.key === 'Escape') { const b2 = o.closest('.eqsel').querySelector('.eqbtn'); eqClose(); b2.focus(); }
+  } else if (bb && !bb.disabled && ev.key === 'ArrowDown') { bb.click(); ev.preventDefault(); }
 });
-function syncCen() {
-  cenRowsEl.querySelectorAll('.sign button').forEach(b => b.setAttribute('aria-checked', String(S.cen[b.dataset.k] === +b.dataset.s)));
-  cenRowsEl.querySelectorAll('.cenrow').forEach(r => r.classList.toggle('on', !!S.cen[r.dataset.k]));
-  const ks = CORD.filter(k => S.cen[k] > 0).concat(CORD.filter(k => S.cen[k] < 0));
-  $('#cenExpr').innerHTML = (ks.length ? ks.map(k => '<b>' + (S.cen[k] > 0 ? '+' : '\u2212') + '</b><span class="sym" data-f="' + cpar(k) + '">' + csym(k) + '</span>').join('') : '<span>\u03A3F</span>') + eqHTML();
-}
+const axSolved = sc => { const w = axWants(sc)[0], E = axBlank(); ['x', 'y'].forEach(a => { if (w[a].rhs === 'none') E[a].none = true; else { E[a].s = Object.assign({}, w[a].s); E[a].rhs = w[a].rhs; } }); return E; };
 function syncSheet() {
   const sc = cur(), two = sc.objs.length > 1, need = sc.objs.findIndex((ob, o) => !ORDER.some(k => S.placed[o + k] !== undefined));
   ORDER.forEach(k => { const T = TOK[k], c = S.o + k, on = S.placed[c] !== undefined; T.el.classList.toggle('placed', on); T.x.hidden = !on; T.small.textContent = on ? sc.NS[S.placed[c]] : FORCE[k].tip; });
   objTabs.hidden = !two; [...objTabs.children].forEach((b, o) => b.setAttribute('aria-pressed', String(o === S.o)));
   balBtns.forEach(b => b.setAttribute('aria-checked', String(S.choice === b.dataset.v)));
-  syncCen(); checkBtn.disabled = !(need < 0 && S.choice && Object.keys(S.cen).length); checkHint.textContent = need >= 0 ? (two ? 'Place at least one force on ' + sc.objs[need].name + '.' : 'Place at least one force first.') : !S.choice ? 'Now pick the net force direction.' : !Object.keys(S.cen).length ? 'Now mark the forces that point toward or away from the center.' : 'You get one check, so look it over first.';
+  syncQ3(); const q3done = axDone(); checkBtn.disabled = !(need < 0 && S.choice && q3done); checkHint.textContent = need >= 0 ? (two ? 'Place at least one force on ' + sc.objs[need].name + '.' : 'Place at least one force first.') : !S.choice ? 'Now pick the net force direction.' : !q3done ? 'Now finish the equation for each axis in step 3.' : 'You get one check, so look it over first.';
 }
 function syncTop() {
   let pts = 0, max = 0; S.results.forEach((r, i) => { pipsEl.children[i].className = r ? (r.p === r.m && !r.half ? 'full' : r.p ? 'half' : 'zero') : ''; if (r) { pts += r.p * RW(r); max += r.m; } });
@@ -1385,7 +1431,7 @@ function syncTop() {
 }
 /* Scenario menu: students can do the scenarios in any order. Finished ones are checked off and can't be checked again. */
 function nextOpen() { const n = S.seq.length; for (let d = 1; d <= n; d++) { const p = (S.i + d) % n, j = S.seq[p]; if (j > 0 && !S.results[j - 1]) return p; } return -1; }
-function saveDraft() { const j = S.seq[S.i]; if (j === undefined) return; if (S.phase === 'build' && (Object.keys(S.placed).length || S.choice || S.eq || Object.keys(S.cen).length)) drafts[j] = { placed: Object.assign({}, S.placed), size: Object.assign({}, S.size), choice: S.choice, cen: Object.assign({}, S.cen), eq: S.eq, o: S.o }; else delete drafts[j]; }
+function saveDraft() { const j = S.seq[S.i]; if (j === undefined) return; if (S.phase === 'build' && (Object.keys(S.placed).length || S.choice || axTouched())) drafts[j] = { placed: Object.assign({}, S.placed), size: Object.assign({}, S.size), choice: S.choice, ax: JSON.parse(JSON.stringify(S.ax)), o: S.o }; else delete drafts[j]; }
 function goTo(j) { closeJump(); const p = S.seq.indexOf(j); if (p < 0 || p === S.i) return; saveDraft(); load(p); }
 function renderJump() {
   const here = S.seq[S.i]; jumpList.innerHTML = '';
@@ -1411,10 +1457,10 @@ function revisit(sc, rr) {
   layout(); doCheck(true);
 }
 function load(i) {
-  S.i = i; const sc = cur(), two = sc.objs.length > 1; LV = LVF; LV0 = sc.ax ? 1 : 4; S.o = 0; S.placed = {}; S.size = {}; S.choice = null; S.cen = {}; S.eq = ''; S.phase = 'build'; S.grade = null; S.preview = null; S.sel = null; S.drag = null; S.view = 'mine'; held = false; arm(null); closeJump();
-  const dr = drafts[S.seq[i]]; if (dr) { S.placed = Object.assign({}, dr.placed); S.size = Object.assign({}, dr.size); S.choice = dr.choice; S.cen = Object.assign({}, dr.cen || {}); S.eq = dr.eq || ''; S.o = dr.o; }
+  S.i = i; const sc = cur(), two = sc.objs.length > 1; LV = LVF; LV0 = sc.ax ? 1 : 4; S.o = 0; S.placed = {}; S.size = {}; S.choice = null; S.ax = axBlank(); S.phase = 'build'; S.grade = null; S.preview = null; S.sel = null; S.drag = null; S.view = 'mine'; held = false; arm(null); closeJump();
+  const dr = drafts[S.seq[i]]; if (dr) { S.placed = Object.assign({}, dr.placed); S.size = Object.assign({}, dr.size); S.choice = dr.choice; S.ax = dr.ax ? JSON.parse(JSON.stringify(dr.ax)) : axBlank(); S.o = dr.o; }
   $('#scnCount').textContent = sc.practice ? 'Practice' : 'Scenario ' + sc.num + ' of ' + N + (sc.set ? ' (' + sc.set[0] + ', part ' + sc.set[1] + ' of ' + sc.set[2] + ')' : '');
-  $('#scnTitle').textContent = sc.title; $('#speedUnit').textContent = sc.unit || 'm/s'; renderCenRows(sc); $('#scnBlurb').textContent = sc.blurb; $('#scnObj').textContent = 'Draw the forces on ' + sc.objs[0].name + (two ? ' and on ' + sc.objs[1].name : '') + (sc.snap ? ' ' + (sc.where ? sc.where + ', marked by the dot.' : 'at the moment marked by the dot.') : '.');
+  $('#scnTitle').textContent = sc.title; $('#speedUnit').textContent = sc.unit || 'm/s'; renderQ3(sc); $('#scnBlurb').textContent = sc.blurb; $('#scnObj').textContent = 'Draw the forces on ' + sc.objs[0].name + (two ? ' and on ' + sc.objs[1].name : '') + (sc.snap ? ' ' + (sc.where ? sc.where + ', marked by the dot.' : 'at the moment marked by the dot.') : '.');
   $('#scene').setAttribute('aria-label', 'Animation: ' + sc.title + '. The speed gauge shows how fast ' + sc.objs[0].name + ' is moving.');
   FORCE.t = sc.names ? sc.names.t : T0; ORDER.forEach(k => { const T = TOK[k]; T.el.hidden = (k === 'u' && !sc.names) || (k === 'm' && !sc.variants); T.main.querySelector('sub').textContent = FORCE[k].sub; T.main.querySelector('b').textContent = FORCE[k].name; }); SLOTS.forEach(c => { AR[c].h.querySelector('sub').textContent = FORCE[fk(c)].sub; });
   objTabs.innerHTML = ''; sc.objs.forEach((ob, o) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = cap(ob.name.replace(/^the /, '')); b.addEventListener('click', () => setObj(o)); objTabs.append(b); });
@@ -1495,7 +1541,7 @@ function setView(v) {
 }
 function doCheck(rp) {
   const sc = cur(); if (!rp && (checkBtn.disabled || S.phase !== 'build')) return; arm(null); S.preview = null; S.sel = null; const G = S.grade = grade(sc); S.phase = 'review'; syncSizer();
-  const d = G.objs.filter(g => g.fbd).length, dm = G.objs.length, b = G.bal ? 1 : 0, cOk = sameSigns(S.cen, sc.cen), c = cOk ? 1 : 0, pts = d + b + c, max = dm + 2, two = dm > 1;
+  const d = G.objs.filter(g => g.fbd).length, dm = G.objs.length, b = G.bal ? 1 : 0, axr = axCheck(sc), cOk = axr.ok, c = cOk ? 1 : 0, pts = d + b + c, max = dm + 2, two = dm > 1;
   let keptFirst = false;
   if (!rp && !sc.practice) { const pr = S.redo[sc.num - 1];
     if (pr && pts * 0.5 <= pr.p) { S.results[sc.num - 1] = Object.assign({}, pr, { tried: true }); keptFirst = true; }
@@ -1517,7 +1563,8 @@ function doCheck(rp) {
   if (rp) (S.results[sc.num - 1].w ? S.results[sc.num - 1].w.verdicts : []).slice(dm).forEach(v => row(!!v[0], v[1], v[2]));
   else {
   row(G.bal, 'Net force direction', 'You chose ' + NETL[S.choice] + '. ' + (G.bal ? 'Correct: that\u2019s ' + sc.toward + '.' : 'The net force points ' + NETL[sc.netKey] + ', ' + sc.toward + '.' + (S.choice === 'zero' ? ' The speed may be steady, but the direction keeps changing, so the forces can\u2019t be balanced.' : '')));
-  row(cOk, 'Toward or away from the center', 'You marked ' + signText(S.cen) + '. ' + (cOk ? 'Correct. ' : 'It should be ' + signText(sc.cen) + '. ') + sc.cenWhy);
+  const axd = axDefs(sc);
+  ['x', 'y'].forEach(a => row(axr[a], axd[a].name + ' equation', 'You wrote ' + axTxt(sc, S.ax[a]) + '. ' + (axr[a] ? 'Correct. ' : 'It should be ' + axTxt(sc, null, axr.w[a]) + '. ') + axWhy(sc, a, axr.w[a])));
   }
   $('#ruleLine').textContent = sc.rule; $('#whyText').textContent = sc.why;
   const nx = nextOpen(); nextBtn.textContent = nx < 0 ? 'See my final score' : sc.practice ? 'Start scenario ' + SCN[S.seq[nx]].num : 'Next scenario';
@@ -1549,7 +1596,6 @@ $('#startBtn').addEventListener('click', () => start(true));
 $('#skipBtn').addEventListener('click', () => start(false));
 nameIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') start(true); });
 balBtns.forEach(b => b.addEventListener('click', () => { if (S.phase !== 'build') return; S.choice = b.dataset.v; syncSheet(); }));
-cenRowsEl.addEventListener('click', ev => { const b = ev.target.closest('.sign button'); if (!b || S.phase !== 'build') return; const k = b.dataset.k, v = +b.dataset.s; if (S.cen[k] === v) delete S.cen[k]; else S.cen[k] = v; syncSheet(); });
 viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 checkBtn.addEventListener('click', () => doCheck());
 $('#sizeDown').addEventListener('click', () => bump(-1)); $('#sizeUp').addEventListener('click', () => bump(1));
@@ -1971,12 +2017,12 @@ function fbdPic(sc, w) {
 function pdfSpec() {
   let d = 0, b = 0, q = 0; S.results.forEach(r => { if (r) { d += r.d * RW(r); b += r.b * RW(r); q += (r.c || 0) * RW(r); } });
   const title = document.title, done = S.results.filter(Boolean).length, yes = v => v ? 'Correct' : 'Incorrect';
-  const B = [{ t: 'title', text: title, sub: 'Student work: free-body diagrams, net force direction, and forces toward or away from the center' },
+  const B = [{ t: 'title', text: title, sub: 'Student work: free-body diagrams, net force direction, and force equations' },
     { t: 'meta', rows: [['Name', S.name, true], ['Date', new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' }), true],
       ['Score', fmtP(d + b + q) + ' of ' + MAXP + ' points (' + Math.round((d + b + q) / MAXP * 100) + '%)'],
       ['By part', 'diagrams ' + fmtP(d) + ' of ' + MAXD + ',  net force direction ' + fmtP(b) + ' of ' + N + ',  toward or away from the center ' + fmtP(q) + ' of ' + N],
       ['Scenarios finished', done + ' of ' + N]] },
-    { t: 'table', head: ['Scenario', 'Diagram', 'Net force', 'Center', 'Points'], cols: [0.47, 0.16, 0.13, 0.12, 0.12],
+    { t: 'table', head: ['Scenario', 'Diagram', 'Net force', 'Equations', 'Points'], cols: [0.47, 0.16, 0.13, 0.12, 0.12],
       rows: SCN.slice(1).map((sc, i) => { const r = S.results[i]; return r ? [sc.num + '. ' + sc.title, sc.objs.length > 1 ? r.d + ' of ' + r.dm + ' correct' : yes(r.d), yes(r.b), yes(r.c), fmtP(r.p * RW(r)) + ' of ' + r.m + (r.half ? ' (redo, half credit)' : r.tried ? ' (redo, first score kept)' : '')] : [sc.num + '. ' + sc.title, 'Not done', '', '', '']; }) }];
   SCN.slice(1).forEach((sc, i) => {
     const r = S.results[i]; if (!r) return;
@@ -2024,7 +2070,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stage.draw(); hero.draw(); });
-if (location.protocol === 'file:') window.__lab = { pdfSpec, S, SCN, stage, load, layout, syncSheet, doCheck, finish, setView, setObj, MAXP, goTo, drafts: () => drafts, solve() { const sc = cur(); S.placed = {}; S.size = {}; const mags = [...new Set(sc.objs.flatMap(ob => Object.values(ob.S).map(f => f.mag)))].sort((a, b) => a - b); sc.objs.forEach((ob, o) => { for (const k in ob.S) { S.placed[o + k] = ob.S[k].dir; S.size[o + k] = keyN(sc, o, k, ob.S[k]) - 1; } }); S.choice = sc.netKey; S.cen = Object.assign({}, sc.cen); syncSheet(); doCheck(); } };
+if (location.protocol === 'file:') window.__lab = { pdfSpec, S, SCN, stage, load, layout, syncSheet, doCheck, finish, setView, setObj, MAXP, goTo, drafts: () => drafts, solve() { const sc = cur(); S.placed = {}; S.size = {}; const mags = [...new Set(sc.objs.flatMap(ob => Object.values(ob.S).map(f => f.mag)))].sort((a, b) => a - b); sc.objs.forEach((ob, o) => { for (const k in ob.S) { S.placed[o + k] = ob.S[k].dir; S.size[o + k] = keyN(sc, o, k, ob.S[k]) - 1; } }); S.choice = sc.netKey; S.ax = axSolved(sc); syncSheet(); doCheck(); } };
 })();
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
