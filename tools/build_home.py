@@ -38,6 +38,7 @@ TOPICS = [
    ('free-body-diagrams-everyday-forces', 'Everyday Forces', 'Free-body diagrams for situations from daily life.'),
    ('free-body-diagrams-components', 'Components', 'Forces on slopes and at angles, split into parts.'),
    ('free-body-diagrams-pulleys', 'Pulleys', 'Connected objects and pulley systems.'),
+   ('newtons-laws-problem-solving', 'Newton’s Laws Problem Solving', 'Draw the forces, write a force equation for each axis, list givens and unknowns, then solve.'),
  ]),
  ('circular', 'Circular Motion and Gravity', 'What pulls an object toward the center, from spinning hammers to orbiting planets.', [
    ('circular-motion-horizontal-circles', 'Horizontal Circles', 'Circular Motion Challenge, horizontal circles only.'),
