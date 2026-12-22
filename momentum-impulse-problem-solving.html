@@ -1321,29 +1321,37 @@ const lhsHTML = (p, j, m) => { const ks = fcOrder(p.stages[j], m); return ks.len
 const maHTML = p => S(p, 'Fnet');
 const feHTML = (p, j, E) => E.none ? 'no forces on this axis' : `${lhsHTML(p, j, E.s)} = ${E.rhs === 'ma' ? maHTML(p, j) : E.rhs || '?'}`;
 const feTxt = (p, j, ax, E) => plain(feHTML(p, j, E).replace(/<\/i><sub>/g, '</i>_<sub>'));
+/* When the forces on an axis add up to 0, it doesn't matter which way is positive (Hsi), so the student may write every sign the other way around.
+   syncFlip remembers that choice, so that later steps show the equation the student wrote. */
+const neg = w => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, -v]));
+function flipped(g, ax, e){ if (!g.ax || g.ax[ax].rhs !== '0' || !e || !e.s) return false; const w = axWant(g, ax), n = q => Object.keys(w).filter(k => e.s[k] === q*w[k]).length; return n(-1) > n(1); }
+const syncFlip = (p, P) => { p.flip = {}; (p.stages || []).forEach((g, j) => ['x', 'y'].forEach(ax => { if (flipped(g, ax, P.fe && P.fe[j] && P.fe[j][ax])) p.flip[`${ax}:${j}`] = true; })); };
+const OPPO = [[/^up$/, 'down'], [/^down$/, 'up'], [/^to the right$/, 'to the left'], [/^to the left$/, 'to the right'], [/^up the/, 'down the'], [/^down the/, 'up the'], [/^toward/, 'away from'], [/^away from/, 'into'], [/^into/, 'away from']];
+const oppo = s => { s = s.split(',')[0]; const r = OPPO.find(([q]) => q.test(s)); return r ? s.replace(r[0], r[1]) : 'the opposite direction'; };
+const mineE = (p, j, ax) => { const E = wantE(p.stages[j], ax); return p.flip && p.flip[`${ax}:${j}`] ? Object.assign(E, { s:neg(E.s), flip:true }) : E; };
 const wantE = (g, ax) => { const s = axWant(g, ax), r = g.ax[ax].rhs; return r === 'none' ? { s:{}, none:true, rhs:'' } : { s, none:false, rhs:r }; };
 function axBox(p, P, j, ax, lock){ const g = p.stages[j], A = g.ax[ax], E = lock || feOf(P, j)[ax], mk = !lock && feOf(P, j).marks ? feOf(P, j).marks[ax] : '', dis = lock ? ' disabled' : '';
-  return `<div class="axbox" data-mark="${lock ? '' : mk}"><h4>${A.name}</h4><p class="plus"><b>+</b> means ${A.plus}</p>
+  return `<div class="axbox" data-mark="${lock ? '' : mk}"><h4>${A.name}</h4><p class="plus"><b>+</b> means ${lock && lock.flip ? oppo(A.plus) : A.plus}</p>
   <div class="crows">${feRows(g).map(k => { const v = E.s[k] || 0, b = (x, lab, al) => `<button type="button" class="sgn" data-sgn="${j}:${ax}:${k}:${x}" aria-pressed="${v === x}" aria-label="${esc(A.name)}: ${esc(FORCE[k].name)}, ${al}"${dis}>${lab}</button>`; return `<div class="crow">${ftok(k)}<span class="cnm">${FORCE[k].name}</span>${b(1, '+', 'plus')}${b(-1, '−', 'minus')}</div>`; }).join('')}</div>
   <button type="button" class="nonebtn" data-none="${j}:${ax}" aria-pressed="${!!E.none}"${dis}>No forces on this axis</button>
   <p class="axeq">${E.none ? 'No equation needed' : `<span>${lhsHTML(p, j, E.s)} =</span> <select data-rhs="${j}:${ax}" aria-label="${esc(A.name)}: the forces add up to"${dis}><option value=""${E.rhs ? '' : ' selected'}>choose</option><option value="0"${E.rhs === '0' ? ' selected' : ''}>0</option><option value="ma"${E.rhs === 'ma' ? ' selected' : ''}>F net</option></select>`}</p></div>`; }
 const feHints = g => { const L = ['x', 'y'].map(ax => { const w = axWant(g, ax), n = Object.keys(w).length; return `${g.ax[ax].name}: ${n ? `${NUMW[n]} ${n === 1 ? 'force or part points' : 'forces or parts point'} along this axis` : 'no forces point along this axis'}`; });
-  return [`For each axis, ask which arrows point along it. The + direction gets +, and the opposite direction gets −. Leave the others blank. If the object speeds up or slows down along the axis, there is a net force, <i>F</i><sub>net</sub>. If not, the forces add up to 0.`, L.join('. ') + '.']; };
+  return [`For each axis, ask which arrows point along it. The + direction gets +, and the opposite direction gets −. (If the forces balance, it doesn’t matter which direction you call +.) Leave the others blank. If the object speeds up or slows down along the axis, there is a net force, <i>F</i><sub>net</sub>. If not, the forces add up to 0.`, L.join('. ') + '.']; };
 BODY.e = (p, P, k, t) => { const j = kIdx(k), g = p.stages[j], E = feOf(P, j);
-  return `<div class="eqtop"><figure class="fbfig">${fbdSVG(g, fdOf(P, j).pl)}</figure><p class="instr">Write one force equation for each axis. Mark <b>+</b> or <b>−</b> on the forces that point along that axis, and leave the others blank. Then choose what the forces add up to: 0 or <i>F</i><sub>net</sub>. If nothing points along an axis, tap “No forces on this axis.”</p></div>
+  return `<div class="eqtop"><figure class="fbfig">${fbdSVG(g, fdOf(P, j).pl)}</figure><p class="instr">Write one force equation for each axis. Mark <b>+</b> or <b>−</b> on the forces that point along that axis, and leave the others blank. Then choose what the forces add up to: 0 or <i>F</i><sub>net</sub>. If nothing points along an axis, tap “No forces on this axis.” If the forces on an axis balance, you can call either direction positive.</p></div>
   <div class="axgrid">${axBox(p, P, j, 'x')}${axBox(p, P, j, 'y')}</div>${hintBox(feHints(g), E.hint || 0)}${fbHTML(E.msg)}${actions(k, t, 'Check my equations')}`; };
-SUM.e = (p, P, k) => { const j = kIdx(k), g = p.stages[j]; return ['x', 'y'].map(ax => `${g.ax[ax].name}: ${feHTML(p, j, wantE(g, ax))}`).join('. ') + '.'; };
-DONE.e = (p, P, k) => { const j = kIdx(k), g = p.stages[j]; return `<div class="axgrid">${['x', 'y'].map(ax => axBox(p, P, j, ax, wantE(g, ax))).join('')}</div><ul class="why small">${['x', 'y'].map(ax => g.ax[ax].why ? `<li>${g.ax[ax].name}: ${g.ax[ax].why}</li>` : '').join('')}</ul>`; };
+SUM.e = (p, P, k) => { const j = kIdx(k), g = p.stages[j]; return ['x', 'y'].map(ax => `${g.ax[ax].name}: ${feHTML(p, j, mineE(p, j, ax))}`).join('. ') + '.'; };
+DONE.e = (p, P, k) => { const j = kIdx(k), g = p.stages[j]; return `<div class="axgrid">${['x', 'y'].map(ax => axBox(p, P, j, ax, mineE(p, j, ax))).join('')}</div><ul class="why small">${['x', 'y'].map(ax => { const fl = p.flip && p.flip[`${ax}:${j}`]; return g.ax[ax].why || fl ? `<li>${g.ax[ax].name}: ${g.ax[ax].why || ''}${fl ? ` You called ${oppo(g.ax[ax].plus)} positive. That works, because these forces balance.` : ''}</li>` : ''; }).join('')}</ul>`; };
 function checkFe(j){
   const [p, P] = cur(), g = p.stages[j], E = feOf(P, j), t = stt(P, 'e' + j), items = [], marks = {};
   const un = ['x', 'y'].filter(ax => !E[ax].none && (!Object.values(E[ax].s).some(Boolean) || !E[ax].rhs));
   if (un.length){ E.msg = { tone:'info', items:un.map(ax => `${g.ax[ax].name}: ${Object.values(E[ax].s).some(Boolean) ? 'choose what the forces add up to, 0 or <i>F</i><sub>net</sub>.' : 'mark the forces with + or −, or tap “No forces on this axis.”'}`) }; return render(); }
-  ['x', 'y'].forEach(ax => { const w = axWant(g, ax), A = g.ax[ax], n0 = items.length, none = A.rhs === 'none', e = E[ax];
+  ['x', 'y'].forEach(ax => { const A = g.ax[ax], n0 = items.length, none = A.rhs === 'none', e = E[ax], fl = flipped(g, ax, e), w = fl ? neg(axWant(g, ax)) : axWant(g, ax);
     if (e.none && !none) items.push(`${A.name}: look at your diagram again. At least one force points along this axis.`);
     else if (!e.none && none) items.push(`${A.name}: does any arrow on your diagram point sideways?`);
     else if (!none){
       feRows(g).forEach(k => { const a = w[k] || 0, b = e.s[k] || 0; if (a === b || items.length - n0 > 1) return;
-        items.push(!a ? `${A.name}: ${low(FORCE[k].the)} doesn’t point along this axis, so leave it blank here.` : !b ? `${A.name}: a force is missing. Does ${low(FORCE[k].the)} point along this axis?` : `${A.name}: check the sign of ${low(FORCE[k].the)}. + means ${A.plus}.`); });
+        items.push(!a ? `${A.name}: ${low(FORCE[k].the)} doesn’t point along this axis, so leave it blank here.` : !b ? `${A.name}: a force is missing. Does ${low(FORCE[k].the)} point along this axis?` : `${A.name}: check the sign of ${low(FORCE[k].the)}. ${fl ? `Your other signs make ${oppo(A.plus)} positive.` : `+ means ${A.plus}.`}`); });
       if (e.rhs !== A.rhs) items.push(`${A.name}: ${A.rhs === 'ma' ? 'is the speed changing along this axis? Then can the forces add up to 0?' : 'is anything speeding up or slowing down along this axis?'}`); }
     marks[ax] = items.length > n0 ? 'bad' : 'ok'; });
   E.marks = marks; finish(t, !items.length); E.msg = items.length ? { tone:'bad', head:'Not yet.', items:items.slice(0, 4) } : null; if (!items.length) E.hint = 0; save(); render();
@@ -1524,11 +1532,12 @@ const usesOf = (p, id) => (p.forms && p.forms[id]) || [['', {}]];
 const BASEF = new Set(['p', 'm', 'v', 'KE', 'd', 't', 'vbar', 'vi', 'vf', 'dp', 'pi', 'pf', 'Fnet', 'Fg', 'g', 'Ff', 'mu', 'FN']);
 const VAROF = { g:'Fg', n:'FN', f:'Ff', a:'Fapp', t:'FT' };
 function inst(p, key){
-  p.fc = p.fc || {}; if (p.fc[key]) return p.fc[key];
+  const fl = p.flip && p.flip[key] ? -1 : 1, ck = key + (fl < 0 ? '~' : '');   // ~ is the student's own choice of + on a balanced axis
+  p.fc = p.fc || {}; if (p.fc[ck]) return p.fc[ck];
   const [id, js] = key.split(':'), j = +js || 0;
   let o;
   if (id === 'x' || id === 'y'){   // the student's own force equation: signed forces = ma, or = 0
-    const g = p.stages[j], w = axWant(g, id), ks = fcOrder(g, w), rhs = g.ax[id].rhs, va = 'Fnet', vs = ks.map(k => VAROF[k]);
+    const g = p.stages[j], w = fl < 0 ? neg(axWant(g, id)) : axWant(g, id), ks = fcOrder(g, w), rhs = g.ax[id].rhs, va = 'Fnet', vs = ks.map(k => VAROF[k]);
     const tpl = []; ks.forEach((k, n) => { if (w[k] < 0) tpl.push(n ? ' − ' : '−'); else if (n) tpl.push(' + '); tpl.push([vs[n]]); });
     tpl.push(' = '); if (rhs === 'ma') tpl.push([va]); else tpl.push('0');
     const sg = ks.map(k => w[k]), sum = (o2, not) => vs.reduce((t, v, n) => n === not ? t : t + sg[n]*o2[v], 0), solve = {}, re = {};
@@ -1543,7 +1552,7 @@ function inst(p, key){
     b.v.filter(w => b.solve[w]).forEach(w => { solve[mv(w)] = o2 => { const q = {}; b.v.forEach(z => { q[z] = o2[mv(z)]; }); return b.solve[w](q); }; re[mv(w)] = b.re[w].replace(/\{(\w+)\}/g, (m, z) => `{${mv(z)}}`); });
     o = { key, id, j, tpl:b.tpl.map(mt), v, solve, re };
   }
-  return p.fc[key] = o;
+  return p.fc[ck] = o;
 }
 const tplHTML = (tpl, slot) => tpl.map(t => typeof t === 'string' ? `<span class="tk">${t}</span>` : t.grp ? `<span class="tgrp">${tplHTML(t.grp, slot)}</span>` : t.fr ? fr(tplHTML(t.fr[0], slot), tplHTML(t.fr[1], slot)) : t[0] === '2' ? '2' : slot(t[0])).join('');
 const tplTxt = (tpl, slot) => tpl.map(t => typeof t === 'string' ? plain(t) : t.grp ? tplTxt(t.grp, slot) : t.fr ? `(${tplTxt(t.fr[0], slot)}) ÷ ${tplTxt(t.fr[1], slot)}` : t[0] === '2' ? '2' : slot(t[0])).join('');
@@ -1632,6 +1641,7 @@ function fOf(p, P, j, key){ let K = known(p, P, j), f = inst(p, key); if (f.id =
 /* ---------- page ---------- */
 const FOLD = {}, PANEL = { ref:false };
 function render(){
+  PROBS.forEach((p, i) => syncFlip(p, ST.P[i]));
   autoDone(); renderPicker(); renderStory(); renderSteps();
   $('ptsNow').textContent = fmtP(totalPts()); $('ptsMax').textContent = MAX;
   $('prevBtn').disabled = ST.cur === 0; $('nextBtn').disabled = ST.cur === PROBS.length - 1;

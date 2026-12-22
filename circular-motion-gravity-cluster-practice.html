@@ -1766,7 +1766,8 @@ function buildEqs(s, p){
     const vs = ks.map(k => EQV[k]), X = vs[0], tpl = ks.flatMap((k, n) => [...(w[k] < 0 ? [n ? ' − ' : '−'] : n ? [' + '] : []), [EQV[k]]]);
     if (rhs === 'mac') F[ax + s.id] = { eq:X, txt:`${ST_(X)} = mac`, vars:[X, 'm', 'ac'], tpl:[...tpl, ' = ', ['m'], ['ac']],
       solve:{ [X]:o => o.m*o.ac, m:o => o[X]/o.ac, ac:o => o[X]/o.m }, re:{ [X]:`{${X}} = {m} × {ac}`, m:`{m} = {${X}} ÷ {ac}`, ac:`{ac} = {${X}} ÷ {m}` } };
-    else { const Y = vs[1]; F[ax + s.id] = { txt:`${ST_(X)} − ${ST_(Y)} = 0`, vars:[X, Y], tpl:[...tpl, ' = 0'], solve:{ [X]:o => o[Y], [Y]:o => o[X] }, re:{ [X]:`{${X}} = {${Y}}`, [Y]:`{${Y}} = {${X}}` } }; }
+    else { const Y = vs[1]; F[ax + s.id] = { txt:`${ST_(X)} − ${ST_(Y)} = 0`, vars:[X, Y], tpl:[...tpl, ' = 0'], solve:{ [X]:o => o[Y], [Y]:o => o[X] }, re:{ [X]:`{${X}} = {${Y}}`, [Y]:`{${Y}} = {${X}}` } };
+      if (vs.length === 2) E[ax].tpls = [{ txt:`${ST_(X)} − ${ST_(Y)} = 0`, tpl:F[ax + s.id].tpl }, { txt:`${ST_(Y)} − ${ST_(X)} = 0`, tpl:[[Y], ' − ', [X], ' = 0'] }]; }   // the second one is for students who call the other direction positive
   });
   s.eqs = E;
   // a calculation that used Fnet = ma now uses the student's equation toward the center; Fnet = ma still works
@@ -1959,6 +1960,7 @@ function seedCarry(){
   });
 }
 function render(){
+  SETS.forEach((s, i) => syncFlip(s, ST.P[i]));
   seedCarry(); renderPicker(); renderStory(); renderSteps();
   $('ptsNow').textContent = fmtP(totalPts()); $('ptsMax').textContent = MAX;
   $('prevBtn').disabled = ST.cur === 0; $('nextBtn').disabled = ST.cur === SETS.length - 1;
@@ -3068,35 +3070,42 @@ function fdPlace(P, k, d, n){ const D = fdOf(P); D.pl[k] = { d, n:isDiag(d) ? 5 
 /* ---- step b: a force equation for each axis (as in Newton's Laws Problem Solving) ---- */
 const fcAx = (P, ax) => { const C = fcOf(P); return C[ax] || (C[ax] = { s:{}, none:false, rhs:'' }); };
 const fcWantAx = (s, ax) => { const A = s.eqs[ax]; return { s:A.rhs === 'none' ? {} : A.w, none:A.rhs === 'none', rhs:A.rhs === 'none' ? '' : A.rhs }; };
+/* When the forces on an axis add up to 0, it doesn't matter which way is positive (Hsi), so the student may write every sign the other way around.
+   syncFlip remembers that choice, so that later steps show the equation the student wrote. */
+const neg = w => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, -v]));
+function flipped(s, ax, e){ const A = s.eqs[ax]; if (A.rhs !== '0' || !e || !e.s) return false; const n = q => A.ks.filter(k => e.s[k] === q*A.w[k]).length; return n(-1) > n(1); }
+const syncFlip = (s, P) => { if (!s.eqs) return; s.eqs.flip = {}; ['x', 'y'].forEach(ax => { const A = s.eqs[ax], fl = flipped(s, ax, P.fc && P.fc[ax]); if (fl) s.eqs.flip[ax] = true; if (A.tpls) Object.assign(F[A.f], A.tpls[fl ? 1 : 0]); }); };
+const mineAx = (s, ax) => { const E = fcWantAx(s, ax); return s.eqs.flip && s.eqs.flip[ax] ? Object.assign(E, { s:neg(E.s), flip:true }) : E; };
+const OPPD = { left:'right', right:'left', up:'down', down:'up' };
 const DIRW = { left:'to the left', right:'to the right', up:'up', down:'down' };
 const plusTxt = (s, ax) => ax === s.eqs.rad ? `toward the center (${DIRW[s.eqs[ax].plus]})` : DIRW[s.eqs[ax].plus];
 const lhs = (s, m) => { const ks = [...s.eqs.rows.filter(k => m[k] > 0), ...s.eqs.rows.filter(k => m[k] < 0)]; return ks.length ? ks.map((k, n) => (m[k] < 0 ? (n ? ' − ' : '−') : n ? ' + ' : '') + FSYM(k)).join('') : '?'; };
 const axEq = (s, e) => e.none ? 'no forces on this axis' : `${lhs(s, e.s)} = ${e.rhs === 'mac' ? MAC : e.rhs || '?'}`;
 const axEqTxt = (s, e) => plain(axEq(s, e).replace(/<sub>/g, '_<sub>'));
 function axBox(s, P, ax, lock){ const A = s.eqs[ax], e = lock || fcAx(P, ax), mk = !lock && fcOf(P).marks ? fcOf(P).marks[ax] || '' : '', dis = lock ? ' disabled' : '';
-  return `<div class="axbox" data-mark="${mk}"><h4>${A.name}</h4><p class="plus"><b>+</b> means ${plusTxt(s, ax)}</p>
+  return `<div class="axbox" data-mark="${mk}"><h4>${A.name}</h4><p class="plus"><b>+</b> means ${lock && lock.flip ? DIRW[OPPD[A.plus]] : plusTxt(s, ax)}</p>
   <div class="crows">${s.eqs.rows.map(k => { const v = e.s[k] || 0, b = (x, lab, al) => `<button type="button" class="sgn" data-sgn="${ax}:${k}:${x}" aria-pressed="${v === x}" aria-label="${A.name}: ${esc(FORCE[k].name)}, ${al}"${dis}>${lab}</button>`; return `<div class="crow">${ftok(k)}<span class="cnm">${FORCE[k].name}</span>${b(1, '+', 'plus')}${b(-1, '−', 'minus')}</div>`; }).join('')}</div>
   <button type="button" class="nonebtn" data-none="${ax}" aria-pressed="${!!e.none}"${dis}>No forces on this axis</button>
   <p class="axeq">${e.none ? 'No equation needed' : `<span>${lhs(s, e.s)} =</span>${[['0', '0', 'zero'], ['mac', MAC, 'm a c']].map(([v, h, al]) => `<button type="button" class="rhsb" data-rhs="${ax}:${v}" aria-pressed="${e.rhs === v}" aria-label="${A.name}: the forces add up to ${al}"${dis}>${h}</button>`).join('')}`}</p></div>`; }
 const fcHints = (s, p) => [`The object moves in a circle, so it accelerates toward the center, which is ${p.ctrTxt}. On that axis, the forces add up to ${MAC}. On the other axis, nothing speeds up or slows down, so the forces add up to 0.`,
   ['x', 'y'].map(ax => { const n = s.eqs[ax].ks.length; return `${s.eqs[ax].name}: ${n ? `${NUMW[n]} ${n === 1 ? 'force, or part of a force, points' : 'forces, or parts of forces, point'} along this axis` : 'no force points along this axis'}`; }).join('. ') + '.'];
 BODY.fc = (s, P, p, k, t) => { const C = fcOf(P);
-  return `<div class="eqtop"><figure class="fbfig">${fbdSVG(p, fdOf(P).pl, {})}</figure><div><p class="qtext"><b>${s.qn.fc}.</b> Write a force equation for each axis for ${p.obj}.</p><p class="instr">Mark <b>+</b> or <b>−</b> on the forces that point along that axis, and leave the others blank. Then choose what the forces add up to: 0 or ${MAC}. If nothing points along an axis, tap “No forces on this axis.”</p></div></div>
+  return `<div class="eqtop"><figure class="fbfig">${fbdSVG(p, fdOf(P).pl, {})}</figure><div><p class="qtext"><b>${s.qn.fc}.</b> Write a force equation for each axis for ${p.obj}.</p><p class="instr">Mark <b>+</b> or <b>−</b> on the forces that point along that axis, and leave the others blank. Then choose what the forces add up to: 0 or ${MAC}. If nothing points along an axis, tap “No forces on this axis.” If the forces on an axis balance, you can call either direction positive.</p></div></div>
   <div class="axgrid">${axBox(s, P, 'x')}${axBox(s, P, 'y')}</div>${hintBox(fcHints(s, p), C.hint || 0)}${fbHTML(C.msg)}${actions(k, t, 'Check my equations')}`; };
-SUM.fc = s => ['x', 'y'].map(ax => `${s.eqs[ax].name}: ${axEq(s, fcWantAx(s, ax))}`).join('. ') + '.';
-const fcWhy = (s, p) => ['x', 'y'].map(ax => { const A = s.eqs[ax]; return `<li>${A.name}: ${A.rhs === 'mac' ? `${low1(FORCE[A.ks[0]].the)} points toward the center, so it acts as ${MAC}.` : A.rhs === '0' ? `${p.obj} doesn’t speed up or slow down along this axis, so the forces add up to 0.` : 'no force points along this axis.'}</li>`; }).join('');
+SUM.fc = s => ['x', 'y'].map(ax => `${s.eqs[ax].name}: ${axEq(s, mineAx(s, ax))}`).join('. ') + '.';
+const fcWhy = (s, p) => ['x', 'y'].map(ax => { const A = s.eqs[ax]; return `<li>${A.name}: ${A.rhs === 'mac' ? `${low1(FORCE[A.ks[0]].the)} points toward the center, so it acts as ${MAC}.` : A.rhs === '0' ? `${p.obj} doesn’t speed up or slow down along this axis, so the forces add up to 0.${s.eqs.flip && s.eqs.flip[ax] ? ` You called ${DIRW[OPPD[A.plus]]} positive. That works, because these forces balance.` : ''}` : 'no force points along this axis.'}</li>`; }).join('');
 const low1 = x => x.charAt(0).toLowerCase() + x.slice(1);
-DONE.fc = (s, P, p) => `<div class="axgrid">${axBox(s, P, 'x', fcWantAx(s, 'x'))}${axBox(s, P, 'y', fcWantAx(s, 'y'))}</div><ul class="why small">${fcWhy(s, p)}</ul>`;
+DONE.fc = (s, P, p) => `<div class="axgrid">${axBox(s, P, 'x', mineAx(s, 'x'))}${axBox(s, P, 'y', mineAx(s, 'y'))}</div><ul class="why small">${fcWhy(s, p)}</ul>`;
 function checkFc(){
   const [s, P] = cur(), p = fbdPart(s), C = fcOf(P), t = stt(P, 'fc'), items = [], marks = {}, any = e => Object.values(e.s).some(Boolean);
   const un = ['x', 'y'].filter(ax => { const e = fcAx(P, ax); return !e.none && (!any(e) || !e.rhs); });
   if (un.length){ C.msg = { tone:'info', items:un.map(ax => `${s.eqs[ax].name}: ${any(fcAx(P, ax)) ? `choose what the forces add up to, 0 or ${MAC}.` : 'mark the forces with + or −, or tap “No forces on this axis.”'}`) }; return render(); }
-  ['x', 'y'].forEach(ax => { const A = s.eqs[ax], e = fcAx(P, ax), n0 = items.length;
+  ['x', 'y'].forEach(ax => { const A = s.eqs[ax], e = fcAx(P, ax), n0 = items.length, fl = flipped(s, ax, e), w = fl ? neg(A.w) : A.w;
     if (e.none && A.rhs !== 'none') items.push(`${A.name}: look at your diagram again. At least one force points along this axis.`);
     else if (!e.none && A.rhs === 'none') items.push(`${A.name}: does any arrow on your diagram point ${ax === 'x' ? 'sideways' : 'up or down'}?`);
     else if (!e.none){
-      s.eqs.rows.forEach(k => { const a = A.w[k] || 0, b = e.s[k] || 0, nm = low1(FORCE[k].the); if (a === b || items.length - n0 > 1) return;
-        items.push(!a ? `${A.name}: ${nm} doesn’t point along this axis, so leave it blank here.` : !b ? `${A.name}: a force is missing. Does ${nm} point along this axis?` : `${A.name}: check the sign of ${nm}. + means ${plusTxt(s, ax)}.`); });
+      s.eqs.rows.forEach(k => { const a = w[k] || 0, b = e.s[k] || 0, nm = low1(FORCE[k].the); if (a === b || items.length - n0 > 1) return;
+        items.push(!a ? `${A.name}: ${nm} doesn’t point along this axis, so leave it blank here.` : !b ? `${A.name}: a force is missing. Does ${nm} point along this axis?` : `${A.name}: check the sign of ${nm}. ${fl ? `Your other signs make ${DIRW[OPPD[A.plus]]} positive.` : `+ means ${plusTxt(s, ax)}.`}`); });
       if (e.rhs !== A.rhs) items.push(`${A.name}: ${A.rhs === 'mac' ? 'where is the center of the circle? The object accelerates toward it, so can the forces on this axis add up to 0?' : 'does the center of the circle lie along this axis? Is there any acceleration along it?'}`); }
     marks[ax] = items.length > n0 ? 'bad' : 'ok'; });
   C.marks = marks; finish(t, !items.length); C.msg = items.length ? { tone:'bad', head:'Not yet.', items:items.slice(0, 4) } : null;
