@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Regents Projectile Problem Solving</title>
-<meta name="claude:search" content="A step-by-step projectile motion practice set of ten Regents physics word problems: four launched horizontally and six launched at an angle that land at the same height. Students pick the positive direction on the x- and y-axis, read a 2-D motion map to label where each axis starts and stops (TB, BT, BTB), tap words to fill an x | y T-chart of givens and unknowns, then solve with the reference-table kinematics formulas, vector components, the Pythagorean theorem and the time link between the axes, with feedback and points for each step.">
+<meta name="claude:search" content="A step-by-step projectile motion practice set of ten Regents physics word problems in two tabs: four horizontally launched, and six angle launched that land at the same height. Students pick the positive direction on the x- and y-axis, read a 2-D motion map to label where each axis starts and stops (TB, BT, BTB), tap words to fill an x | y T-chart of givens and unknowns, then solve with the reference-table kinematics formulas, vector components, the Pythagorean theorem and the time link between the axes, with feedback and points for each step.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
@@ -63,6 +63,14 @@ header{ padding-top:28px; }
 
 /* problem picker */
 .picker{ margin-top:20px; }
+.wtabs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:20px; }
+.wtab{ font:inherit; color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:10px 8px 9px; min-height:58px; cursor:pointer; display:grid; gap:2px; align-content:center; justify-items:center; text-align:center; }
+.wtab b{ line-height:1.2; }
+.wtab span{ font-size:.82rem; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.wtab[aria-selected="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.wtab[aria-selected="true"] span{ color:var(--accent-ink); }
+.wtab:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.wtabs + .picker{ margin-top:14px; }
 .picker h2{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); margin:0 0 8px; }
 .pgrid{ display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:6px; }
 .pbtn.gap{ margin-left:10px; }
@@ -423,9 +431,11 @@ textarea.ans-list{ display:block; width:100%; min-height:160px; resize:vertical;
     </div>
   </header>
 
-  <nav class="picker" aria-labelledby="pickH">
+  <div class="wtabs" id="wtabs" role="tablist" aria-label="Kind of launch"></div>
+
+  <nav class="picker" id="probPicker" role="tabpanel" aria-labelledby="pickH">
     <h2 id="pickH">Problems</h2>
-    <p class="pick-key">1–4: launched horizontally · 5–10: launched at an angle, landing at the same height</p>
+    <p class="pick-key" id="pickKey"></p>
     <div class="pgrid" id="pick" role="group" aria-labelledby="pickH"></div>
   </nav>
 
@@ -869,6 +879,11 @@ PROBS.forEach((p, i) => {
     ? { ay:'Gravity pulls down, and down is +, so <i>a</i><sub>y</sub> = +10 m/s².', dy:'It falls down, the + direction on y, so <i>d</i><sub>y</sub> is positive.', vfy:'It falls down, the + direction on y, so <i>v</i><sub>fy</sub> is positive.' }
     : { ay:'Gravity pulls down, and up is +, so <i>a</i><sub>y</sub> = −10 m/s².', viy:'It is launched upward, the + direction on y, so <i>v</i><sub>iy</sub> is positive.', dy:'It rises to the top, the + direction on y, so <i>d</i><sub>y</sub> is positive.' };
 });
+/* ---------- the two tabs (saved work is stored by a problem's place in PROBS, so never reorder PROBS; new ones go at the end) ---------- */
+const TABS = [{ id:'horizontally-launched', name:'Horizontally Launched', kind:'h', note:'' }, { id:'angle-launched', name:'Angle Launched', kind:'a', note:'All of these land at the same height they were launched from.' }];
+TABS.forEach(t => { t.idx = PROBS.map((p, i) => i).filter(i => PROBS[i].kind === t.kind); t.idx.forEach((i, n) => { PROBS[i].num = n + 1; PROBS[i].tab = t; }); });
+const PORDER = TABS.flatMap(t => t.idx);   // the order students see
+const tabPts = t => t.idx.reduce((n, i) => n + probPts(i), 0), tabMax = t => t.idx.reduce((n, i) => n + PROBS[i].keys.length, 0);
 const MAX = PROBS.reduce((s, p) => s + p.keys.length, 0);
 const DIRS = {
   x:[{ k:'r', ar:'→', lab:'Right is +' }, { k:'l', ar:'←', lab:'Left is +' }],
@@ -893,6 +908,10 @@ let ST = (() => {
 })();
 PROBS.forEach((p, i) => { ST.P[i] = Object.assign(blank(), ST.P[i] || {}); });
 if (!(ST.cur >= 0 && ST.cur < PROBS.length)) ST.cur = 0;
+if (!ST.last || typeof ST.last !== 'object') ST.last = {};   // the problem last open in each tab
+const lastIn = t => t.idx.includes(ST.last[t.id]) ? ST.last[t.id] : t.idx[0];
+const openHash = () => { const t = TABS.find(t => '#' + t.id === location.hash); if (t && PROBS[ST.cur].tab !== t) ST.cur = lastIn(t); return !!t; };
+openHash();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e){} }
 const stt = (P, k) => P.st[k] || (P.st[k] = { done:null, checks:0, hints:0, at:0 });
 const ptsOf = t => t && t.done === 'correct' ? (t.half ? 0.5 : 1) : 0;
@@ -1037,18 +1056,27 @@ function render(){
   prefillLaunch(...cur());
   renderPicker(); renderProblem(); renderBoard(); renderSteps();
   $('ptsNow').textContent = fmtP(totalPts()); $('ptsMax').textContent = MAX;
-  $('prevBtn').disabled = ST.cur === 0; $('nextBtn').disabled = ST.cur === PROBS.length - 1;
+  const at = PORDER.indexOf(ST.cur), prev = PROBS[PORDER[at - 1]], next = PROBS[PORDER[at + 1]], here = PROBS[ST.cur].tab;
+  $('prevBtn').disabled = !prev; $('nextBtn').disabled = !next;
+  $('prevBtn').textContent = prev && prev.tab !== here ? `← ${prev.tab.name}` : '← Previous problem';
+  $('nextBtn').textContent = next && next.tab !== here ? `${next.tab.name} →` : 'Next problem →';
   if (window.HSI_REDO) HSI_REDO.refresh();
 }
 function renderPicker(){
-  $('pick').innerHTML = PROBS.map((p, i) => {
+  const T = PROBS[ST.cur].tab;
+  if (ST.last[T.id] !== ST.cur){ ST.last[T.id] = ST.cur; save(); }
+  const foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.wtab : null;
+  $('wtabs').innerHTML = TABS.map(t => `<button type="button" class="wtab" role="tab" id="wt-${t.id}" data-wtab="${t.id}" aria-controls="probPicker" aria-selected="${t === T}" tabindex="${t === T ? 0 : -1}"><b>${t.name}</b><span>${fmtP(tabPts(t))} of ${tabMax(t)} points</span></button>`).join('');
+  if (foc && $('wt-' + foc)) $('wt-' + foc).focus({ preventScroll:true });
+  $('pickKey').textContent = T.note; $('pickKey').hidden = !T.note;
+  $('pick').innerHTML = T.idx.map(i => { const p = PROBS[i];
     const P = ST.P[i], waiting = p.keys.some(k => isWaiting(P.st[k]));
     const started = P.dir || P.giv.length || p.keys.some(k => P.st[k] && (P.st[k].done || P.st[k].checks));
     let state = '', lbl = '';
     if (waiting){ state = 'part'; lbl = '↻ redo'; }
     else if (probDone(i)){ state = 'done'; lbl = `${fmtP(probPts(i))}/${p.keys.length}`; }
     else if (started){ state = 'part'; lbl = 'started'; }
-    return `<button type="button" class="pbtn${i === 4 ? ' gap' : ''}" data-i="${i}" data-state="${state}" aria-current="${i === ST.cur}" aria-label="Problem ${i + 1}, ${p.kind === 'h' ? 'launched horizontally' : 'launched at an angle'}${lbl ? ', ' + lbl : ''}"><span class="pn">${i + 1}</span><span class="ps">${lbl}</span></button>`;
+    return `<button type="button" class="pbtn" data-i="${i}" data-state="${state}" aria-current="${i === ST.cur}" aria-label="Problem ${p.num}, ${p.kind === 'h' ? 'launched horizontally' : 'launched at an angle'}${lbl ? ', ' + lbl : ''}"><span class="pn">${p.num}</span><span class="ps">${lbl}</span></button>`;
   }).join('');
 }
 function chipHTML(c, P, live){
@@ -1058,7 +1086,7 @@ function chipHTML(c, P, live){
 const segHTML = (segs, P, live) => segs.map(s => s.c ? chipHTML(s.c, P, live) : esc(s.s)).join('');
 function renderProblem(){
   const [p, P] = cur(), live = false;
-  $('probEyebrow').textContent = `Problem ${ST.cur + 1} of ${PROBS.length} · ${p.kind === 'h' ? 'Launched horizontally' : 'Launched at an angle'} · ${p.title}`;
+  $('probEyebrow').textContent = `${p.tab.name} · Problem ${p.num} of ${p.tab.idx.length} · ${p.title}`;
   $('probText').className = 'prob-text ' + (live ? 'live' : 'static');
   $('probText').innerHTML = segHTML(p.segs, P, live);
   $('probQs').className = 'qlist ' + (live ? 'live' : 'static');
@@ -1187,7 +1215,7 @@ function renderSteps(){
   const sDone = s.solve === 'done';
   const sum5 = p.targets.map(v => { const t = stt(P, 'T:' + v), L = P.lines.find(x => x.u === v); return `${t.done ? ptsTag(t) : ''}${qlab(p, v) ? qlab(p, v) + ' ' : ''}${S(v)} = ${L ? uH(v, esc(sx(num(L.ans)))) : '?'}${t.done === 'shown' ? ' <span class="muted">(shown)</span>' : ''}`; }).join('<br>');
   card.solve = (stepCard(N.solve, 'solve', 'Choose formulas and solve', s.solve,
-    sum5 + (sDone ? `<p class="done-note" style="margin:8px 0 0">Problem ${ST.cur + 1} done: ${fmtP(probPts(ST.cur))} of ${p.keys.length} points.${ST.cur < PROBS.length - 1 ? ' <button type="button" class="btn" data-act="next" style="margin-left:8px">Next problem →</button>' : ''}</p>` : ''),
+    sum5 + (sDone ? `<p class="done-note" style="margin:8px 0 0">Problem ${p.num} done: ${fmtP(probPts(ST.cur))} of ${p.keys.length} points.${PORDER.indexOf(ST.cur) < PORDER.length - 1 ? ` <button type="button" class="btn" data-act="next" style="margin-left:8px">${PROBS[PORDER[PORDER.indexOf(ST.cur) + 1]].tab !== p.tab ? PROBS[PORDER[PORDER.indexOf(ST.cur) + 1]].tab.name : 'Next problem'} →</button>` : ''}</p>` : ''),
     solveBody(p, P, sDone),
     s.solve === 'open' ? `${p.targets.filter(v => stt(P, 'T:' + v).done).length} of ${p.targets.length} found` : ''));
   $('steps').innerHTML = p.steps.map(k => card[k]).join('');
@@ -1720,9 +1748,16 @@ function popAdd(){
 
 /* ---------- events ---------- */
 $('pick').addEventListener('click', e => { const b = e.target.closest('.pbtn'); if (b) go(+b.dataset.i); });
-function go(i){ if (i < 0 || i >= PROBS.length) return; closePop(); ST.cur = i; PICK = { dir:{}, map:{} }; save(); render(); window.scrollTo({ top:$('pick').getBoundingClientRect().top + window.scrollY - 10 }); }
-$('prevBtn').addEventListener('click', () => go(ST.cur - 1));
-$('nextBtn').addEventListener('click', () => go(ST.cur + 1));
+function goTab(id){ const t = TABS.find(t => t.id === id); if (!t || PROBS[ST.cur].tab === t) return;
+  closePop(); ST.cur = lastIn(t); PICK = { dir:{}, map:{} }; save(); try { history.replaceState(null, '', '#' + id); } catch (e){} render(); }
+$('wtabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b){ b.focus({ preventScroll:true }); goTab(b.dataset.wtab); } });
+$('wtabs').addEventListener('keydown', e => { const d = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!d) return; e.preventDefault();
+  const t = TABS[(TABS.indexOf(PROBS[ST.cur].tab) + d + TABS.length) % TABS.length]; goTab(t.id); $('wt-' + t.id).focus({ preventScroll:true }); });
+addEventListener('hashchange', () => { const was = ST.cur; if (openHash() && ST.cur !== was){ closePop(); PICK = { dir:{}, map:{} }; save(); render(); } });
+const step1 = d => go(PORDER[PORDER.indexOf(ST.cur) + d]);
+function go(i){ if (!PROBS[i]) return; closePop(); ST.cur = i; PICK = { dir:{}, map:{} }; save(); render(); window.scrollTo({ top:$('pick').getBoundingClientRect().top + window.scrollY - 10 }); }
+$('prevBtn').addEventListener('click', () => step1(-1));
+$('nextBtn').addEventListener('click', () => step1(1));
 function chipEvent(e){
   const c = e.target.closest('.chip[role="button"]');
   if (!c) return;
@@ -1779,7 +1814,7 @@ $('steps').addEventListener('click', e => {
   else if (act === 'lineHint'){ if (P.open){ P.open.hint = Math.min(2, (P.open.hint || 0) + 1); const tg = isCompOpen(p, P) ? 'comp' : p.targets.find(v => !stt(P, 'T:' + v).done); if (tg) stt(P, tg === 'comp' ? 'comp' : 'T:' + tg).hints++; save(); renderSteps(); } }
   else if (act === 'clearLine'){ P.open = null; save(); renderSteps(); }
   else if (act === 'solveShow') showSolve();
-  else if (act === 'next') go(ST.cur + 1);
+  else if (act === 'next') step1(1);
 });
 function checkThink(j){
   const [p, P] = cur(), q = p.think[j], inp = document.querySelector(`.tin[data-tin="${j}"]`);
@@ -1829,7 +1864,7 @@ function answersText(){
   const name = $('nameIn').value.trim(), out = [TITLE, `Name: ${name || '(no name)'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ''];
   PROBS.forEach((p, i) => {
     const P = ST.P[i];
-    out.push(`Problem ${i + 1}: ${p.title} (${fmtP(probPts(i))} of ${p.keys.length} points)`);
+    out.push(`${p.tab.name}, Problem ${p.num}: ${p.title} (${fmtP(probPts(i))} of ${p.keys.length} points)`);
     out.push(`  + directions: ${P.dir ? `x ${dirLab('x', P.dir.x)}, y ${dirLab('y', P.dir.y)}` + (P.dir.x === p.dir.x && P.dir.y === p.dir.y ? '' : ` (right answer: x ${dirLab('x', p.dir.x)}, y ${dirLab('y', p.dir.y)})`) : '(not done)'}`);
     out.push(`  Start and stop: ${P.map ? `x (${P.map.x}), y (${P.map.y})` + (P.map.x === p.mapAns.x && P.map.y === p.mapAns.y ? '' : ` (right answer: x (${p.mapAns.x}), y (${p.mapAns.y}))`) : '(not done)'}`);
     if (p.compVars.length){ const K = knownMap(P, p); out.push(`  Components: ${p.compVars.map(v => uT(v, `${VN[v].t} = ${K[v] ? K[v].disp.replace('−', '-') : '?'}`)).join(', ')}${stt(P, 'comp').done === 'shown' ? ' (shown)' : ''}`); }
@@ -1861,15 +1896,15 @@ async function buildPdfSpec(){
   B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true],
     ['Points', `${fmtP(totalPts())} of ${MAX}` + (redone ? ` (includes ${redone} redone for half credit)` : '')],
     ['Problems finished', `${PROBS.filter((p, i) => probDone(i)).length} of ${PROBS.length}`]] });
-  B.push({ t:'table', head:['#', 'Problem', 'Answers', 'Points'], cols:[0.07, 0.3, 0.45, 0.18], rows:PROBS.map((p, i) => {
+  B.push({ t:'table', head:['Tab', '#', 'Problem', 'Answers', 'Points'], cols:[0.16, 0.05, 0.24, 0.4, 0.15], rows:TABS.flatMap(tb => [...tb.idx.map(i => { const p = PROBS[i];
     const P = ST.P[i];
     const K = knownMap(P, p), comps = p.compVars.map(v => `${VN[v].t} = ${K[v] ? uT(v, K[v].disp) : '?'}`);
-    return [String(i + 1), p.title, comps.concat(p.targets.map(v => { const L = P.lines.find(x => x.u === v); return `${VN[v].t} = ${L ? uT(v, sx(num(L.ans))) + (L.state === 'shown' ? ' (shown)' : '') : '?'}`; })).join('; '),
+    return [p.tab.name, String(p.num), p.title, comps.concat(p.targets.map(v => { const L = P.lines.find(x => x.u === v); return `${VN[v].t} = ${L ? uT(v, sx(num(L.ans))) + (L.state === 'shown' ? ' (shown)' : '') : '?'}`; })).join('; '),
       `${fmtP(probPts(i))} of ${p.keys.length}`];
-  }) });
+  }), [tb.name, '', 'Tab total', '', `${fmtP(tabPts(tb))} of ${tabMax(tb)}`]]) });
   for (let i = 0; i < PROBS.length; i++){
     const p = PROBS[i], P = ST.P[i];
-    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Problem ${i + 1} of ${PROBS.length} · ${p.kind === 'h' ? 'Launched horizontally' : 'Launched at an angle'}`, text:p.title });
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`${p.tab.name} · Problem ${p.num} of ${p.tab.idx.length}`, text:p.title });
     B.push({ t:'p', text:p.plain, bold:true, after:2 });
     p.qplain.forEach((q, j) => B.push({ t:'p', text:(p.qs.length > 1 ? ROM[j] + ' ' : '') + q, after:2 }));
     B.push({ t:'gap', h:6 });
@@ -2268,7 +2303,7 @@ HSI_REDO.wire({
 
 render();
 SAVEBADGE.init();
-window.__pps = { PROBS, F, get ST(){ return ST; }, render, go, num, close, fmtN, solveAll, findPath, knownMap, inst, checkGivens, checkUnknowns, checkLine, checkDir, checkMap, showSolve, showGivens, showUnknowns,
+window.__pps = { PROBS, TABS, PORDER, goTab, F, get ST(){ return ST; }, render, go, num, close, fmtN, solveAll, findPath, knownMap, inst, checkGivens, checkUnknowns, checkLine, checkDir, checkMap, showSolve, showGivens, showUnknowns,
   pickFormula, openPop, popPick, popAdd, buildPdfSpec, answersText, totalPts, MAX, missedList, sceneSVG, mapSVG };
 }
 </script>
