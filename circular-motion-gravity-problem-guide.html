@@ -1329,6 +1329,10 @@ function CANNON(tap){ const H = tap ? 300 : 260, dy = tap ? 0 : -26; return SPAC
   (tap ? '<path d="M270 165 H322 M270 165 H222 M270 165 V226" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>' : '') + '<circle cx="270" cy="165" r="6" fill="#fff"/>' + WT(tap ? 284 : 286, tap ? 152 : 170, 'X', 'start', 15) + WT(150, 172, 'Earth') + WT(118, 56, 'cannon') + '</g>'; }
 const SHUTTLE = `<path d="M150 150 L176 122 H232 L250 134 Q256 142 248 150 Z" fill="#E9EDF1" stroke="#6E7A86" stroke-width="2"/><path d="M160 122 L150 98 L166 98 L186 122 Z" fill="#C6CED6" stroke="#6E7A86" stroke-width="2"/>`;
 
+// a rider seen from the side, with their back flat on a wall at the left: x is the wall's edge, y is where standing feet would be
+const riderSide = (x, y) => `<g transform="translate(${x} ${y})"><ellipse class="nshoe" cx="6" cy="-9" rx="5.5" ry="12"/>` + limb('M12 -57 L38 -42 L13 -14', 'pants') + limb('M11 -94 L11 -60', 'torso') + limb('M13 -88 L10 -68 L25 -56', 'skinl')
+  + `<path class="nskin" d="M23.5 -119 Q29.5 -114 28 -112 Q26 -110.5 23 -111 Z"/><circle class="nskin" cx="13" cy="-116" r="12"/><path class="nhair" d="M24.6 -119 A12 12 0 1 0 6 -106.3 L8 -115 Q14 -120 24.6 -119 Z"/><circle cx="19.5" cy="-115.5" r="1.5" fill="#2A1E16"/></g>`;
+
 /* Circular Motion & Gravity: all eight cluster questions from Hsi's scaffolded document, one tab for each cluster.
    Cluster 2 is the rotor-ride example from the skill. Edit a.js, b.js and c2.js, then run join.py. */
 const META = { title:'Problem Guide: Circular Motion & Gravity', slug:'guide-circular-gravity', word:'Cluster', letters:true, sub:'Eight Regents-style clusters, one tab each', desc:'Guided Regents-style clusters on circular motion and gravity: highway ramps, a Rotor ride, a spinning space station, the hammer throw, roller coaster loops, Earth’s orbit, the Moon’s orbit and the space shuttle.' };
@@ -1395,7 +1399,7 @@ const PROBS = [
 /* ---------- Cluster 2: Spinning Rotor Ride (the skill’s example) ---------- */
 {
   id:'rotor', title:'Spinning Rotor Ride', type:'Circular motion and gravity', picAlt:'A rider with her back against the inside of a spinning wall, seen from the side',
-  pic:() => BGD('ngym') + WALL(240) + personAt(192, 184, 1) + `<path class="nguide" d="M340 10 V214"/>` + TX(340, 232, 'center of the ride', 'middle', 'nlmv') + mvA(236, 120, 306, 120, 'toward the center', 272, 108),
+  pic:() => BGD('ngym') + WALL(240) + riderSide(172, 184) + `<path class="nguide" d="M340 10 V214"/>` + TX(340, 232, 'center of the ride', 'middle', 'nlmv') + mvA(236, 120, 306, 120, 'toward the center', 272, 108),
   same:{ FN:{ Fnet:'The wall’s push is the only force that isn’t balanced, so the normal force <i>F</i><sub>N</sub> is the net force on the rider. Your equation below calls it <i>F</i><sub>N</sub>.' } },
   vars:{ mu:['μ', 's', 'smallest coefficient of static friction', 'coef. of friction', '', 'F'] },
   forms:{ cent:1, circ:1, wt:1, nsl:[['', { a:'ac' }]], fric:1, ke:1 },
@@ -1405,7 +1409,7 @@ const PROBS = [
       steps:[
         { do:'tap', title:'Look at the ride from above', q:'From above, the ride turns counterclockwise. The rider is at the dot on the right, against the inside of the wall.', pic:() => BGD('ngym') + RIM(), pts:[{ id:'A', x:224, y:22 }, { id:'B', x:332, y:120 }, { id:'C', x:188, y:120 }, { id:'D', x:224, y:218 }],
           qs:[{ q:'Which way is the rider moving right now?', ok:'A', why:'The velocity is tangent to the circle, in the direction the ride turns.', no:{ D:'That’s tangent to the circle, but which way does the ride turn?' } }, { q:'Which way does the rider accelerate?', ok:'C', why:'The direction of the motion keeps bending toward the center.', no:{ A:'The speed is constant, so nothing speeds the rider up along the path.', B:'Riders feel pressed back against the wall, but their path bends the other way.' } }] },
-        { do:'forces', obj:'the rider', when:'after the floor drops away', pic:() => BGD('ngym', 300) + WALL(300, 181) + personAt(200, 216, 1) + mvA(316, 60, 376, 60, 'to the center', 340, 48),
+        { do:'forces', obj:'the rider', when:'after the floor drops away', pic:() => BGD('ngym', 300) + WALL(300, 189) + riderSide(189, 216) + mvA(316, 60, 376, 60, 'to the center', 340, 48),
           F:{ g:['down', 3, 'Earth pulls the rider straight down.'], f:['up', 3, 'The wall rubs against the rider’s back and keeps her from sliding down.'], n:['right', 6, 'The wall pushes on the rider, away from its surface and toward the center.'] },
           no:{ a:'It may feel like something pushes the rider outward, but no object does that. What is actually touching her?', t:'No rope or cable holds the rider.' }, sz:[['g=f', 'The rider doesn’t slide up or down. What does that tell you about friction and gravity?']], hint:'Only two objects act on the rider: Earth and the wall. The wall does two jobs.' },
         { do:'equations', x:{ name:'Toward the center', dir:'right', plus:'toward the center', rhs:'mac', why:'The rider keeps turning, so she accelerates toward the center.' }, y:{ rhs:'0', why:'She doesn’t slide up or down, so the forces add up to 0.' } },
