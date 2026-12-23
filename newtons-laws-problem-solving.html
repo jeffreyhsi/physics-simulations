@@ -809,6 +809,8 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
 .fbtn.mine .ftag{ display:block; font-size:.78rem; color:var(--ink-2); margin-top:2px; }
 .known button{ font:inherit; padding:6px 11px; min-height:36px; border-radius:999px; background:var(--panel-2); border:1px solid var(--line); color:var(--ink); cursor:pointer; font-variant-numeric:tabular-nums; }
 .known button.new{ border-color:var(--accent); background:var(--ok-soft); }
+.knowbox{ max-width:720px; padding:10px 12px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--panel); } .knowbox[data-on]{ border-color:var(--accent); background:var(--accent-soft); }
+.know-h{ margin:0 0 8px; font-size:.95rem; } .know-h span{ color:var(--ink-2); margin-left:6px; } .knowbox .known button{ min-height:40px; background:var(--panel); } .knowbox .known button.new{ background:var(--ok-soft); }
 .lines{ display:grid; gap:8px; }
 .dline{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:8px 12px; border-radius:10px; border:1px solid var(--accent); background:var(--ok-soft); overflow-x:auto; }
 .dline.shown{ border-style:dashed; background:var(--panel-2); }
@@ -1708,8 +1710,8 @@ const qLines = (P, j) => P.lines.filter(L => L.q === j);
 const qText = (p, j) => `<p class="qtext"><b>${LET[j]}.</b> ${p.asks[j][0].replace(/\[([^\]|]+)\|[^\]]+\]/g, '<b>$1</b>')}</p>`;
 BODY.q = (p, P, k, t) => { const j = kIdx(k), C = C_(P);
   return `${qText(p, j)}<p class="instr">Pick one of your force equations or a formula. Type the numbers you know (or tap them below), then solve for the ?. You may need more than one line to reach ${S(p, p.asks[j][1])}.</p>
-  <div><p class="muted small" style="margin:0 0 6px">What you know so far</p>${knownList(p, P, j)}</div>${qLines(P, j).length ? `<div class="lines">${qLines(P, j).map(L => lineHTML(p, L)).join('')}</div>` : ''}
-  ${sheetHTML(p, P)}${workHTML(p, P, j)}${hintBox(qHints(p, P, j), C.hint || 0)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
+  ${qLines(P, j).length ? `<div class="lines">${qLines(P, j).map(L => lineHTML(p, L)).join('')}</div>` : ''}
+  ${sheetHTML(p, P)}<div class="knowbox"${C.key ? ' data-on' : ''}><p class="know-h"><b>What you know so far</b>${C.key ? ' <span>Tap a number to put it in a box.</span>' : ''}</p>${knownList(p, P, j)}</div>${workHTML(p, P, j)}${hintBox(qHints(p, P, j), C.hint || 0)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
 SUM.q = (p, P, k) => { const j = kIdx(k), v = p.asks[j][1], L = P.lines.find(L => L.u === v); return `${qLines(P, j).length ? '' : 'You already found it. '}${S(p, v)} = <b>${L ? withU(p, v, L.x) : ''}</b>`; };
 DONE.q = (p, P, k) => `${qText(p, kIdx(k))}<div class="lines">${(qLines(P, kIdx(k)).length ? qLines(P, kIdx(k)) : P.lines.filter(L => L.u === p.asks[kIdx(k)][1])).map(L => lineHTML(p, L)).join('')}</div>`;
 function checkQ(k){

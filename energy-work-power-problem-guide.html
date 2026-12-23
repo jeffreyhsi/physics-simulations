@@ -946,6 +946,8 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
 .tc-col .blist{ grid-template-columns:minmax(0, 1fr); }
 @media (max-width:560px){ .tc-col .blist li{ flex-wrap:wrap; gap:2px 6px; } .tc-col .blist .gtx{ display:contents; } .tc-col .blist li:has(.src, .rm) :is(.gtx > .eq, .trk, .eq){ flex:1 0 100%; } .tc-col .blist .src{ flex:1 1 0; } .axpick > span{ flex:1 0 100%; } }
 .gwork .story:empty{ display:none; }
+.knowbox{ max-width:720px; padding:10px 12px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--panel); } .knowbox[data-on]{ border-color:var(--accent); background:var(--accent-soft); } .know-h{ margin:0 0 8px; font-size:.95rem; } .know-h span{ color:var(--ink-2); margin-left:6px; } .knowbox .known button{ min-height:40px; background:var(--panel); } .knowbox .known button.new{ background:var(--ok-soft); } .knowbox .known button:hover{ border-color:var(--accent); }
+.vec-tri .vt-lh{ fill:var(--ink); }
 
 </style>
 </head>
@@ -2392,7 +2394,7 @@ const flNeed = ['vix', 'viy'], flKn = (p, P, k) => known(p, P, flJ(k));
 BODY.l = (p, P, k, t) => { const f = flPart(p, k), K = flKn(p, P, k), j = flJ(k), C = C_(P), ls = qLines(P, j);
   return `<p class="instr">The ${f.obj} is launched at an angle: <i>v</i><sub>i</sub> = ${withU(p, 'vl', K.vl)} at <i>θ</i> = ${withU(p, 'th', K.th)}. That starting velocity has an x part and a y part. Break <i>v</i><sub>i</sub> into <i>v</i><sub>ix</sub> and <i>v</i><sub>iy</sub> first. They go on your T-chart as the starting velocity on each axis.</p>
   <div class="comp-row">${flTri(p, P, f, K)}${flVecBox(p, P, f)}</div><p class="instr">Pick a Vectors formula and type the numbers you know. The quantity you’re solving for is marked <b>?</b>.</p>
-  ${ls.length ? `<div class="lines">${ls.map(L => lineHTML(p, L)).join('')}</div>` : ''}${workHTML(p, P, j)}${hints(p, P, k)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
+  ${ls.length ? `<div class="lines">${ls.map(L => lineHTML(p, L)).join('')}</div>` : ''}${knowBox(P, `<div class="known" role="group" aria-label="What you know">${[...FLR_.L, ...flNeed].filter(v => K[v] != null).map(v => `<button type="button" class="${flNeed.includes(v) ? 'new' : ''}" data-kn="${v}">${S(p, v)} = ${withU(p, v, K[v])}</button>`).join('')}</div>`)}${workHTML(p, P, j)}${hints(p, P, k)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
 SUM.l = (p, P, k) => flNeed.map(v => { const L = P.lines.find(L => L.u === v); return L ? `${flQ(p, v) ? `${flQ(p, v)}. ` : ''}${S(p, v)} = <b>${withU(p, v, L.x)}</b>` : ''; }).filter(Boolean).join(', ');
 DONE.l = (p, P, k) => `<div class="comp-row">${flTri(p, P, flPart(p, k), flKn(p, P, k))}</div><div class="lines">${qLines(P, flJ(k)).map(L => lineHTML(p, L)).join('')}</div>`;
 LINES.l = (p, P, k) => qLines(P, flJ(k)).map(L => lineTxt(p, L));
@@ -2849,6 +2851,8 @@ const inTrig = (f, v) => v === 'th' && /^f(cos|sin|tan)$/.test(f.id);   // cos(3
 const lineHTML = (p, L0) => { const f = inst(p, L0.key), L = lineB(p, f, L0); return `<div class="dline${L.shown ? ' shown' : ''}"><span class="tpl">${tplHTML(f.tpl, v => v === L.u ? `<span class="bin2">${S(p, v)}</span>` : `<span class="bin2">${inTrig(f, v) ? nf(L.b[v]) : `(${nf(L.b[v])})`}</span>`)}</span><span class="res">${S(p, L.u)} = ${withU(p, L.u, L.x)}</span></div>`; };
 function knownList(p, P, j){ const K = known(p, P, j), W = fromWork(p, P, j), solved = new Set([...P.lines.filter(L => L.q <= j).map(L => L.u), ...Object.keys(W)]);
   return `<div class="known" role="group" aria-label="What you know">${Object.keys(K).map(v => `<button type="button" class="${solved.has(v) ? 'new' : ''}" data-kn="${v}">${S(p, v)} = ${withU(p, v, K[v])}</button>`).join('')}</div>${['arrows', 'bar graph', 'table'].map(s => { const L = Object.keys(W).filter(v => W[v].from === s && W[v].part === p.asks[j].part); return L.length ? `<p class="small" style="margin:6px 0 0">${listTxt(L.map(v => S(p, v)))} came from your ${s}.</p>` : ''; }).join('')}`; }
+// what the student knows sits right under the formulas and above the open boxes, so that they can tap a number into a box
+const knowBox = (P, list) => `<div class="knowbox"${C_(P).key ? ' data-on' : ''}><p class="know-h"><b>What you know so far</b>${C_(P).key ? ' <span>Tap a number to put it in a box.</span>' : ''}</p>${list}</div>`;
 function sheetHTML(p, P, j, only){
   const C = C_(P), on = id => !!C.key && C.key.split(':')[0] === id, L = allF(p, j), mine = [];
   L.filter(k => /^[xy]:/.test(k)).forEach(k => { const g = p.stages[+k.split(':')[1]]; mine.push([k, `${g.ax[k[0]].name}${p.stages.length > 1 && g.when ? `, ${g.when}` : ''}`]); }); L.filter(k => k[0] === 'n' && k[1] === ':').forEach(k => mine.push([k, p.sums[+k.slice(2)].name || 'your equation']));
@@ -2866,7 +2870,7 @@ function workHTML(p, P, j){
     body = `${f.id === 'X' ? '<p class="muted small" style="margin:0 0 6px">Δ<i>p</i> is the final momentum minus the initial momentum. Type in each part.</p>' : ''}<div class="tpl">${tplHTML(f.tpl, v => { if (v === u) return `<span class="bx"><span class="bl">${S(p, v)}</span><span class="bunk">?</span></span>`; const again = seen[v]; seen[v] = 1; const val = C.sub[v] == null ? '' : C.sub[v];
       return again ? `<span class="bx"><span class="bl">${S(p, v)}</span><input class="bin" type="text" data-mir="${v}" value="${esc(val)}" disabled aria-hidden="true"></span>` : `<span class="bx"><span class="bl">${S(p, v)}</span><input class="bin" type="text" inputmode="decimal" data-slot="${v}" value="${esc(val)}" aria-label="${esc(vinfo(p, v).name)}"${C.bad && C.bad[v] ? ' data-bad="1"' : ''}></span>`; })}</div>
       <div class="solvefor"><label for="ansIn">${S(p, u)} =</label><input class="ans" id="ansIn" type="text" inputmode="decimal" value="${esc(C.ans || '')}"${C.bad && C.bad._a ? ' data-bad="1"' : ''}><span>${vinfo(p, u).u}</span></div>`; }
-  return `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b>${fu && fu[3] && fu[0] ? `<span class="axtag">${fu[0]}</span>` : ''}</div>${pick}${body}${fl && j >= 0 ? `<div class="tchart mini" role="group" aria-label="Your T-chart">${flChart(p, P, fl, 'mini', j)}</div>` : ''}</div>`;
+  return `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b>${fu && fu[3] && fu[0] ? `<span class="axtag">${fu[0]}</span>` : ''}</div>${fl && j >= 0 ? `<div class="tchart mini" role="group" aria-label="Your T-chart">${flChart(p, P, fl, 'mini', j)}</div>` : ''}${pick}${body}</div>`;
 }
 HINT.q = (p, P, k) => { const j = kIdx(k), K = known(p, P, j), T = p.asks[j].v, path = pathTo(p, K, T, j) || []; if (!path.length) return ['Check your work.'];
   const last = inst(p, path[path.length - 1].key), n = path[0], f = inst(p, n.key), miss = [...new Set(last.v)].filter(v => v !== T && K[v] == null && p.hidden[v] == null), fu = (p.forms[f.id] || [])[f.j], us = f.eq || /^[nX]$/.test(f.id) || (fu && fu[3]) ? [] : usesAt(p, f.id, p.asks[j].part), kt = fu && fu[3] ? (fu[0] ? ` on the ${fu[0]}` : '') : us.length > 1 ? ` for “${usesOf(p, f.id)[f.j][0]}”` : '';
@@ -2876,8 +2880,8 @@ const qLines = (P, j) => P.lines.filter(L => L.q === j);
 const qText = (p, j) => `<p class="qtext"><b>${askLab(p, j)}.</b> ${p.asks[j].html.replace(/\[([^\]|]+)\|[^\]]+\]/g, '<b>$1</b>')}</p>`;
 BODY.q = (p, P, k, t) => { const j = kIdx(k), C = C_(P); if (flPart(p, k)) return flSolveBody(p, P, k, t, flPart(p, k));
   return `${planStrip(p, P, k)}${qText(p, j)}<p class="instr">Pick a formula${allF(p, j).some(k => /^[xyn]:/.test(k)) ? ' or one of your own equations' : ''}. Type the numbers you know (or tap them below), then solve for the ?. You may need more than one line to reach ${S(p, p.asks[j].v)}.</p>
-  <div><p class="muted small" style="margin:0 0 6px">What you know so far</p>${knownList(p, P, j)}</div>${qLines(P, j).length ? `<div class="lines">${qLines(P, j).map(L => lineHTML(p, L)).join('')}</div>` : ''}
-  ${sheetHTML(p, P, j)}${workHTML(p, P, j)}${hints(p, P, k)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
+  ${qLines(P, j).length ? `<div class="lines">${qLines(P, j).map(L => lineHTML(p, L)).join('')}</div>` : ''}
+  ${sheetHTML(p, P, j)}${knowBox(P, knownList(p, P, j))}${workHTML(p, P, j)}${hints(p, P, k)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
 SUM.q = (p, P, k) => { const j = kIdx(k), v = p.asks[j].v, L = P.lines.find(L => L.u === v); return `${qLines(P, j).length ? '' : 'You already found it. '}${S(p, v)} = <b>${L ? withU(p, v, L.x) : ''}</b>${p.step[k].after ? ` <span class="muted">${p.step[k].after}</span>` : ''}`; };
 DONE.q = (p, P, k) => { const j = kIdx(k); return `${qText(p, j)}<div class="lines">${(qLines(P, j).length ? qLines(P, j) : P.lines.filter(L => L.u === p.asks[j].v)).map(L => lineHTML(p, L)).join('')}</div>`; };
 const lineTxt = (p, L0) => { const f = inst(p, L0.key), L = lineB(p, f, L0), T = v => vinfo(p, v).t; return `${tplTxt(f.tpl, T)}:  ${tplTxt(f.tpl, v => v === L.u ? T(v) : inTrig(f, v) ? nfT(L.b[v]) : `(${nfT(L.b[v])})`)}  →  ${T(L.u)} = ${plain(withU(p, L.u, L.x))}${L.shown ? '  (shown)' : ''}`; };
@@ -2960,7 +2964,7 @@ document.addEventListener('click', e => {
   if (D.rm || D.rmu){ if (D.rm) P.giv = P.giv.filter(e => e.id !== D.rm); else P.unk = P.unk.filter(e => e.id !== D.rmu); clearG(P, actG()); save(); return render(); }
   if (D.f){ const C = C_(P); if (!sameF(C.key, D.f)) P.cur = { key:D.f, sub:{}, hint:C.hint }; save(); return render(); }
   if (D.stg){ const C = C_(P); P.cur = { key:C.key.split(':')[0] + ':' + D.stg, sub:{}, hint:C.hint }; save(); return render(); }
-  if (D.kn){ const C = C_(P), k = activeKey(p, P); if (!C.key || !k || k[0] !== 'q') return; const [f, K2] = fOf(p, P, kIdx(k), C.key), K = known(p, P, kIdx(k)), un = [...new Set(f.v)].filter(v => K2[v] == null); if (un.length !== 1) return; C.sub = C.sub || {};
+  if (D.kn){ const C = C_(P), k = activeKey(p, P); if (!C.key || !k || !/[ql]/.test(k[0])) return; const kj = k[0] === 'l' ? flJ(k) : kIdx(k), [f, K2] = fOf(p, P, kj, C.key), K = known(p, P, kj), un = [...new Set(f.v)].filter(v => K2[v] == null); if (un.length !== 1) return; C.sub = C.sub || {};
     const slots = [...new Set(f.v)].filter(v => v !== un[0]), s = LASTBIN && slots.includes(LASTBIN) ? LASTBIN : slots.find(v => !String(C.sub[v] || '').trim()); if (!s) return;
     C.sub[s] = numKey(K[D.kn]); C.bad = null; C.msg = null; LASTBIN = null; save(); render(); const nx = slots.find(v => !String(C.sub[v] || '').trim()), el = nx ? document.querySelector(`.bin[data-slot="${nx}"]`) : $('ansIn'); if (el && matchMedia('(hover:hover)').matches) el.focus({ preventScroll:true }); return; }
   if (flClick(b, p, P)) return;
