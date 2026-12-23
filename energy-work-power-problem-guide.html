@@ -945,6 +945,7 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
 .tchart.mini{ display:grid; width:auto; height:auto; } .sg-chart{ min-width:0; } .bin2{ display:inline-block; white-space:nowrap; }
 .tc-col .blist{ grid-template-columns:minmax(0, 1fr); }
 @media (max-width:560px){ .tc-col .blist li{ flex-wrap:wrap; gap:2px 6px; } .tc-col .blist .gtx{ display:contents; } .tc-col .blist li:has(.src, .rm) :is(.gtx > .eq, .trk, .eq){ flex:1 0 100%; } .tc-col .blist .src{ flex:1 1 0; } .axpick > span{ flex:1 0 100%; } }
+.gwork .story:empty{ display:none; }
 
 </style>
 </head>
@@ -1310,7 +1311,7 @@ const PROBS = [
   id:'vault', title:'Pole Vault', type:'Energy, work and power', picAlt:'A pole vaulter at three positions: running, riding the bent pole, and passing over the bar',
   pic:() => BGD('nsky') + FLR(204, 'ngrass') + personAt(60, 204, 1, { run:true }) + `<path d="M34 128 L132 112" class="nrope"/><path d="M168 204 Q136 150 186 104" fill="none" stroke="#8A6430" stroke-width="4"/><g transform="translate(196 92) rotate(120)">${head(0, -46, 10)}${limb('M0 -32 L0 -8', 'torso') + limb('M0 -8 L14 14', 'pants')}</g><path class="npost" d="M282 60 V204 M382 60 V204"/><path d="M282 72 H382" stroke="#B8322A" stroke-width="4"/><g transform="translate(334 52) rotate(82)">${head(0, -40, 10)}${limb('M0 -26 L0 0', 'torso') + limb('M0 0 L8 26', 'pants')}</g><rect class="nbag" x="292" y="176" width="82" height="28" rx="6"/>` + TX(60, 228, 'A', 'middle', 'nldk') + TX(182, 228, 'B', 'middle', 'nldk') + TX(332, 228, 'C', 'middle', 'nldk'),
   vars:{ vA:['v', 'A', 'speed at Position A', 'speed, A', 'm/s', 'M'], vB:['v', 'B', 'speed at Position B', 'speed, B', 'm/s', 'M'], vC:['v', 'C', 'speed at Position C', 'speed, C', 'm/s', 'M'], hB:['h', 'B', 'height gained at Position B', 'height, B', 'm', 'E'], hC:['h', 'C', 'height gained at Position C', 'height, C', 'm', 'E'],
-    KA:['KE', 'A', 'kinetic energy at A', 'kinetic, A', 'J', 'E'], KB:['KE', 'B', 'kinetic energy at B', 'kinetic, B', 'J', 'E'], GB2:['PE', 'g,B', 'gravitational potential energy at B', 'gravitational, B', 'J', 'E'], SB:['PE', 's,B', 'elastic potential energy at B', 'elastic, B', 'J', 'E'], GM2:['PE', 'g,max', 'gravitational potential energy if all of KE changed form', 'gravitational, most', 'J', 'E'], hM:['h', 'max', 'height gained if all of KE changed form', 'height, most', 'm', 'E'], KC:['KE', 'C', 'kinetic energy at C', 'kinetic, C', 'J', 'E'], GC:['PE', 'g,C', 'gravitational potential energy at C', 'gravitational, C', 'J', 'E'], EC:['E', 'C', 'total mechanical energy at C', 'total energy, C', 'J', 'E'] },
+    KA:['KE', 'A', 'kinetic energy at A', 'kinetic, A', 'J', 'E'], KB:['KE', 'B', 'kinetic energy at B', 'kinetic, B', 'J', 'E'], GB2:['PE', 'g,B', 'gravitational potential energy at B', 'gravitational, B', 'J', 'E'], SB:['PE', 's,B', 'elastic potential energy at B', 'elastic, B', 'J', 'E'], GM2:['PE', 'g', 'gravitational potential energy', 'gravitational', 'J', 'E'], hM:['h', '', 'height gained', 'height', 'm', 'E'], KC:['KE', 'C', 'kinetic energy at C', 'kinetic, C', 'J', 'E'], GC:['PE', 'g,C', 'gravitational potential energy at C', 'gravitational, C', 'J', 'E'], EC:['E', 'C', 'total mechanical energy at C', 'total energy, C', 'J', 'E'] },
   fx:{ all:sumEq(['KA'], ['GM2'], { note:'all of it changes form' }), totC:sumEq(['KC', 'GC'], ['EC'], { note:'total at C' }) },
   forms:{ ke:[['A', { KE:'KA', v:'vA' }], ['B', { KE:'KB', v:'vB' }]], peg:[['B', { PE:'GB2', h:'hB' }]], pow:1, wt:1 },
   parts:[
@@ -1326,7 +1327,7 @@ const PROBS = [
         { do:'solve', label:'1 (PE)', ask:'Determine the [gravitational potential energy at Position B|?GB2].', answer:1200 },
         { do:'energy', title:'Question 1: the exact graph', q:'Now draw it with real numbers. Position A is drawn for you. Draw the energy bars for the system at Position B.', per:200, hi:25, give:{ s:'SB' }, groups:[{ name:'Position A', cols:[{ k:'a', lab:'KE', v:20, c:'K', given:true }, { k:'b', lab:'PE_g', v:0, c:'G', given:true }, { k:'c', lab:'PE_s', v:0, c:'S', given:true }] }, { name:'Position B', cols:[{ k:'k', lab:'KE', v:5, c:'K', tip:'Use the kinetic energy you just found.' }, { k:'g', lab:'PE_g', v:6, c:'G', tip:'Use the gravitational potential energy you just found.' }, { k:'s', lab:'PE_s', v:9, c:'S', tip:'Add up the first two bars. How much more does it take to match Position A?' }] }], why:'1,000 J + 1,200 J is only 2,200 J. The missing 1,800 J is stored in the bent pole.', coach:'What should all of the bars at B add up to?' },
       ] },
-    { h:'Question 2: The highest possible vault?', ask:'Suppose all of the vaulter’s kinetic energy at Position A became gravitational potential energy.', story:[], forms:{ all:1, peg:[['the most possible', { PE:'GM2', h:'hM' }]] },
+    { h:'Question 2: The highest possible vault?', ask:'Suppose all of the vaulter’s kinetic energy at Position A became gravitational potential energy.', story:[], forms:{ all:1, peg:[['all of the energy', { PE:'GM2', h:'hM' }]] },
       steps:[
         { do:'solve', label:'2a', ask:'How much [gravitational potential energy|?GM2] would the system have?', answer:4000, coach:'If every joule changes form, how many joules are there afterward?' },
         { do:'solve', label:'2b', ask:'Determine the [height the vaulter would gain|?hM].', answer:5 },
@@ -1362,7 +1363,7 @@ const PROBS = [
 {
   id:'sky', title:'Skydiving', type:'Energy, work and power', picAlt:'A skydiver under an open parachute, close to the ground',
   pic:() => BGD('nsky') + cloud(40, 50) + cloud(300, 36) + FLR(214, 'ngrass') + `<path d="M120 86 Q200 0 280 86 Q240 72 200 76 Q160 72 120 86 Z" fill="#E0703A" stroke="#9A4A22" stroke-width="2"/><path class="nrope" d="M124 84 L192 134 M276 84 L208 134 M164 76 L196 134 M236 76 L204 134"/>` + personAt(200, 190, .9) + mvA(320, 120, 320, 180, 'motion', 340, 196),
-  vars:{ h:['h', '', 'height above the ground at 1.5 m', 'height, 1.5 m', 'm', 'E'], PE2:['PE', 'g,1.5', 'gravitational potential energy 1.5 m above the ground', 'gravitational, 1.5 m', 'J', 'E'], Wg:['W', 'g', 'work done by gravity each second', 'work by gravity', 'J', 'E'] },
+  vars:{ h:['h', '', 'height above the ground at 1.5 m', 'height, 1.5 m', 'm', 'E'], PE2:['PE', 'g', 'gravitational potential energy 1.5 m above the ground', 'gravitational, 1.5 m', 'J', 'E'], Wg:['W', 'g', 'work done by gravity each second', 'work by gravity', 'J', 'E'] },
   forms:{ ke:[['', { v:'vbar' }]], peg:[['1.5 m up', { PE:'PE2' }]], wt:1 },
   parts:[
     { h:'Question 1: Energy close to the ground',
@@ -1421,10 +1422,10 @@ const PROBS = [
 
 /* ---------- Cluster 3: Olympic Archery ---------- */
 {
-  id:'archery', ver:2, title:'Olympic Archery', type:'Energy, work and power', picAlt:'An archer at full draw, aiming at a target far away',
+  id:'archery', ver:3, title:'Olympic Archery', type:'Energy, work and power', picAlt:'An archer at full draw, aiming at a target far away',
   pic:() => BGD('nsky') + FLR(204, 'ngrass') + personAt(80, 204, 1) + `<path d="M118 70 Q150 118 118 166" fill="none" stroke="#7A4E1E" stroke-width="5"/><path class="nrope" d="M118 70 L88 118 L118 166"/><path d="M88 118 H170" stroke="#444" stroke-width="2.5"/><path d="M170 118 l-8 -4 v8 Z" fill="#444"/><circle cx="350" cy="140" r="40" fill="#fff" stroke="#B8322A" stroke-width="8"/><circle cx="350" cy="140" r="22" fill="#F2C230" stroke="#B8322A" stroke-width="6"/><circle cx="350" cy="140" r="6" fill="#B8322A"/><path class="npost" d="M350 180 V204"/>` + TX(104, 228, 'full draw: 0.50 m', 'middle', 'nldk'),
   same:{ sl:{ k:'You called it <i>k</i>. The slope of this graph and the spring constant are the same number, which Question 2b asks about.' } },
-  vars:{ v:['v', '', 'speed of the arrow leaving the bow', 'speed, arrow', 'm/s', 'M'], x:['x', '', 'full draw distance', 'full draw', 'm', 'E'], sl:['slope', '', 'slope of the force–draw distance graph', 'slope', 'N/m', 'O'], x2:['x', '2', 'the smaller draw distance', 'draw, 0.25 m', 'm', 'E'], Fs2:['F', 's', 'force needed to hold the string', 'holding force', 'N', 'F'] },
+  vars:{ v:['v', '', 'speed of the arrow leaving the bow', 'speed, arrow', 'm/s', 'M'], x:['x', '', 'draw distance', 'draw distance', 'm', 'E'], sl:['slope', '', 'slope of the force–draw distance graph', 'slope', 'N/m', 'O'], Fs2:['F', 's', 'force needed to hold the string', 'holding force', 'N', 'F'] },
   forms:{ ke:1, pes:1, peg:1 },
   parts:[
     { h:'Question 1: Energy as the arrow leaves',
@@ -1439,7 +1440,7 @@ const PROBS = [
         { do:'energy', title:'Question 1: the exact graph', q:'On Graph 2, draw the energy bars for the bow-arrow system just as the arrow leaves the bow and the bow is no longer bent. The KE bar is for the arrow. Graph 1 (full draw) is drawn for you.', per:2, hi:27, groups:[{ name:'Graph 1: Full draw', cols:[{ k:'a', lab:'PE_s', v:25, c:'S', given:true }, { k:'b', lab:'KE', v:0, c:'K', given:true }, { k:'c', lab:'E_other', v:0, c:'H', given:true }] }, { name:'Graph 2: Arrow leaving', cols:[{ k:'s', lab:'PE_s', v:0, c:'S', tip:'Is the bow still bent?' }, { k:'k', lab:'KE', v:18, c:'K', tip:'Use the kinetic energy you just found.' }, { k:'o', lab:'E_other', v:7, c:'H', tip:'How much of the 50 J didn’t go to the arrow?' }] }], why:'50 J − 36 J = 14 J goes into the moving, vibrating limbs and string.', coach:'What should all of the bars in Graph 2 add up to?' },
       ] },
     { h:'Question 2: Reading the force graph', story:[{ fig:() => gph({ x:'Draw distance (m)', y:'Force (N)', xmax:.6, xstep:.1, ymax:250, ystep:50, lines:[{ pts:[[0, 0], [.5, 200]] }], dots:[[.1, 40], [.2, 80], [.3, 120], [.4, 160], [.5, 200]], alt:'Graph 3: force against draw distance, a straight line from (0, 0) to (0.50 m, 200 N)' }), cap:'Graph 3 shows the force needed to hold the string at different draw distances.' }],
-      forms:{ slope:1, hooke:[['', { k:'sl', Fs:'Fs2', x:'x2' }]] },
+      forms:{ slope:1 },
       steps:[
         { do:'table', think:true, title:'Read two points', move:0, q:'Use the start of the line and the last dot. Read the rise and the run.', head:['Quantity', 'Value'], rows:[['Rise: the change in force, from 0 to the last dot', { num:200, unit:'N', give:'rise', tip:'Read the force at the last dot, at 0.50 m.' }], ['Run: the change in draw distance', { num:.5, unit:'m', give:'run', tip:'How far is the last dot from 0 along the bottom axis?' }]], sum:'Rise = 200 N, run = 0.50 m.', coach:'Pick two points that sit exactly on grid lines.' },
         { do:'givens' },
@@ -1447,6 +1448,10 @@ const PROBS = [
         { do:'choice', fmt:'mc', title:'Question 2b', q:'What property of the bow does the slope represent?', ok:2, opts:['How much energy the bow stores at full draw', 'How fast the arrow will leave the bow', 'How stiff the bow is: its spring constant, <i>k</i>', 'How far the archer can pull the string back'],
           pre:{ q:'The slope is rise ÷ run. What are its units here?', opts:['N·m', 'N/m', 'm/N'], ok:1, why:['That would be force times distance. The slope divides.', 'Right. Which quantity in your formulas is measured in N/m?', 'Rise is on top. The rise here is a force.'] },
           why:['Energy is in joules. The slope is in N/m.', 'The arrow’s speed isn’t on this graph at all.', 'Like a spring, <i>F</i> = <i>kx</i>. The slope is force per meter of draw, so it is <i>k</i>.', 'The draw distance is on the bottom axis. The slope compares force with distance.'] },
+      ] },
+    { h:'Question 2, part c: Half the draw', story:[], again:{ x:'x2', PS:'PS2' }, alias:{ k:'sl' }, note:'The slope you found is the spring constant, <i>k</i>. The draw distance is different now, so <i>x</i> starts over.', forms:{ hooke:[['', { Fs:'Fs2', x:'x2' }]] },
+      steps:[
+        { do:'givens' },
         { do:'solve', label:'2c', ask:'How much [force|?Fs2] is needed to hold the string at [0.25 m|x2=0.25]?', answer:100, coach:'You can read it from the graph, or use your slope.' },
       ] },
     { h:'Question 3: Energy and draw distance', story:[],
@@ -1489,7 +1494,7 @@ const PROBS = [
 {
   id:'slide', title:'Sliding Into Second Base', type:'Energy, work and power', picAlt:'A baseball runner sliding feet first on dirt toward a base, with the start of the slide, Position P and the stopping point marked',
   pic:() => BGD('nsky') + FLR(176, 'ngrass') + `<rect x="0" y="176" width="400" height="64" fill="#B9875A"/><rect x="352" y="166" width="26" height="12" fill="#fff" stroke="#999"/>` + `<g transform="rotate(-72 120 172)">${personAt(120, 172, .9)}</g>` + mvA(160, 120, 240, 120, 'motion', 200, 108) + `<path class="nguide" d="M60 182 V214 M285 182 V214 M345 182 V214"/>` + TX(60, 230, 'start', 'middle', 'nldk') + TX(285, 230, 'P (3.0 m)', 'middle', 'nldk') + TX(355, 230, 'stop (4.0 m)', 'middle', 'nldk'),
-  vars:{ m:['m', '', 'mass of the runner', 'mass, runner', 'kg', 'F'], mg:['m', 'dirt', 'mass of the dirt, in grams', 'mass, dirt', 'g', 'E'], vi:['v', 'i', 'starting speed of the 8.0 m/s runner', 'starting speed', 'm/s', 'M'], KEi:['KE', 'i', 'starting kinetic energy of the 8.0 m/s runner', 'starting kinetic', 'J', 'E'], d:['d', '', 'stopping distance of the 8.0 m/s runner', 'stopping distance', 'm', 'M'], Wf:['W', 'f', 'work friction does to stop him', 'work by friction', 'J', 'E'], d2:['d', '2', 'distance slid so far', 'distance, 2.0 m', 'm', 'M'], Q2:['Q', '2', 'energy friction has taken in the first 2.0 m', 'thermal, 2.0 m', 'J', 'E'], K2:['KE', '2', 'kinetic energy after 2.0 m', 'kinetic, 2.0 m', 'J', 'E'], v2:['v', '2', 'speed after 2.0 m', 'speed, 2.0 m', 'm/s', 'M'], v5:['v', 'fast', 'starting speed of the faster runner', 'speed, fast runner', 'm/s', 'M'], K5:['KE', 'fast', 'kinetic energy of the faster runner', 'kinetic, fast runner', 'J', 'E'], d5:['d', 'fast', 'how far the faster runner slides', 'distance, fast runner', 'm', 'M'] },
+  vars:{ m:['m', '', 'mass of the runner', 'mass, runner', 'kg', 'F'], mg:['m', 'dirt', 'mass of the dirt, in grams', 'mass, dirt', 'g', 'E'], vi:['v', 'i', 'starting speed of the runner', 'starting speed', 'm/s', 'M'], KEi:['KE', 'i', 'starting kinetic energy of the runner', 'starting kinetic', 'J', 'E'], d:['d', '', 'stopping distance', 'stopping distance', 'm', 'M'], Wf:['W', 'f', 'work friction does to stop him', 'work by friction', 'J', 'E'], d2:['d', '2', 'distance slid so far', 'distance, 2.0 m', 'm', 'M'], Q2:['Q', '2', 'energy friction has taken in the first 2.0 m', 'thermal, 2.0 m', 'J', 'E'], K2:['KE', '2', 'kinetic energy after 2.0 m', 'kinetic, 2.0 m', 'J', 'E'], v2:['v', '2', 'speed after 2.0 m', 'speed, 2.0 m', 'm/s', 'M'] },
   fx:{ stop:sumEq(['KEi'], ['Wf'], { note:'friction takes away all of the kinetic energy' }), after2:sumEq(['KEi'], ['K2', 'Q2'], { note:'energy after 2.0 m' }) },
   forms:{ ke:[['start', { KE:'KEi', v:'vi' }]], work:[['friction', { W:'Wf', F:'Ff' }]], wt:1, fric:1, stop:1 },
   parts:[
@@ -1523,7 +1528,7 @@ const PROBS = [
         { do:'givens' },
         { do:'solve', label:'4', ask:'What is the runner’s [speed|?v2] after he has slid [2.0 m|d2=2]?', answer:5.66, after:'That’s choice (b), 5.7 m/s.' },
       ] },
-    { h:'Question 5: Twice as fast, twice as far?', ask:'Answer the following about a runner who starts at 16 m/s.', story:['A coach says: “If you start the slide [twice as fast|#twice], you will slide twice as far.” The friction force is the same. The faster runner starts at [16 m/s|v5=16].'], forms:{ ke:[['faster runner', { KE:'K5', v:'v5' }]], work:[['faster runner', { W:'K5', F:'Ff', d:'d5' }]] },
+    { h:'Question 5: Twice as fast, twice as far?', ask:'Answer the following about a runner who starts at 16 m/s.', story:['A coach says: “If you start the slide [twice as fast|#twice], you will slide twice as far.” The friction force is the same. The faster runner starts at [16 m/s|v5=16].'], again:{ vi:'v5', KEi:'K5', d:'d5', Wf:'W5', K2:'K25', v2:'v25' }, once:true, note:'This is a new runner, so <i>v</i><sub>i</sub>, <i>KE</i><sub>i</sub>, <i>W</i><sub>f</sub> and <i>d</i> start over. The mass and the friction are the same.',
       steps:[
         { do:'givens' },
         { do:'solve', label:'5a', ask:'Determine this runner’s [kinetic energy|?K5].', answer:10240 },
@@ -1536,7 +1541,7 @@ const PROBS = [
           pre:{ clues:['#water'], q:'What changed about the infield? Tap the words that tell you.', clue:'That’s what happened, not what changed. What did the crew do?' },
           why:['Water on the ground doesn’t change how fast the runners arrive.', 'Smaller friction is right. But the work needed equals the kinetic energy, which hasn’t changed.', 'Water doesn’t change anyone’s weight, and gravity doesn’t slow a runner on level ground.', 'Friction still has to do work equal to the same kinetic energy. A smaller force needs a longer distance.'] },
       ] },
-    { h:'Question 7: Warming the dirt', story:['Suppose all of the 80 kg runner’s starting kinetic energy warms [640 g of dirt|mg=640] with a specific heat capacity of [0.80 J/g·°C|cp=0.8].'], forms:{ heat:[['', { Q:'KEi' }]] },
+    { h:'Question 7: Warming the dirt', note:'This is the first runner again, the one who started at 8.0 m/s.', story:['Suppose all of the 80 kg runner’s starting kinetic energy warms [640 g of dirt|mg=640] with a specific heat capacity of [0.80 J/g·°C|cp=0.8].'], forms:{ heat:[['', { Q:'KEi' }]] },
       steps:[
         { do:'givens' },
         { do:'solve', label:'7', ask:'Determine the [temperature change|?dT] of the dirt.', answer:5, coach:'How many joules go into the dirt?' },
@@ -2490,19 +2495,37 @@ const withU = (p, v, x) => nf(x) + uSp(p, v);
 const GTX = [[9.8, 'Acceleration due to gravity near Earth’s surface<br><b>9.8 m/s<sup>2</sup></b>'], [10, '<i>g</i>, rounded (class value)<br><b>10 m/s<sup>2</sup></b>']];
 const refOf = r => typeof r !== 'string' ? { v:r.v, list:[9.8, 10, -9.8, -10].map(x => [x, `Free fall<br><b>${x > 0 ? '+' : '−'}${Math.abs(x)} m/s<sup>2</sup></b>`, Math.sign(x) === (r.dir || 1)]) } : r === 'G' ? { v:'G', list:[[6.67e-11, 'Universal gravitational constant<br><b>6.67 × 10<sup>−11</sup> N·m<sup>2</sup>/kg<sup>2</sup></b>', true]] } : { v:r, list:GTX.map(([x, t]) => [x, t, true]) };
 
+/* ---------- a new situation: the same symbols with new values ----------
+   again:{ v:'v4', Ff:'Ff4' } on a part: from here on, v and F_f mean this situation's speed and friction. Students see plain v and F_f,
+   the earlier values leave their lists, and every formula and every equation of their own works with the new ones.
+   once:true goes back to the old values after this part. hide and drop take variables and formulas away. alias:{ k:'sl' } renames a value they found. */
+const agMap = (p, part) => (p.ag && p.ag[part]) || null, retired = (p, part) => new Set(((agMap(p, part) || {}).old) || []);
+function agSetup(p, fm){
+  let cur = null; p.vars = Object.assign({}, p.vars); p.alias = {}; const none = () => ({ map:{}, old:[], al:{}, part:-1 });
+  p.ag = p.parts.map((pt, i) => { if (!pt.again && !pt.hide && !pt.drop && !pt.alias) return cur;
+    const was = cur || none(), org = v => Object.keys(was.map).find(k => was.map[k] === v) || v, ag = pt.again || {}, map = Object.assign({}, was.map, ag), live = u => !u[3] && u[4] == null && u[6] == null && (u[2] || 0) <= i;
+    Object.entries(ag).forEach(([v, w]) => { const o = was.map[v] || v; if (!p.vars[w]) p.vars[w] = vraw(p, o); if (p.same && p.same[o] && !p.same[w]) p.same = Object.assign({}, p.same, { [w]:p.same[o] }); });
+    const end = u => { if (pt.once) (u[5] = u[5] || []).push(i); else u[4] = i; };
+    (pt.drop || []).forEach(d => { const [id, n] = d.split(':'); (fm[id] || []).forEach((u, m) => { if (live(u) && (u[2] || 0) < i && (n == null || +n === m)) end(u); }); });
+    Object.keys(fm).forEach(id => fm[id].slice().forEach(u => { if (!live(u) || (u[5] || []).includes(i)) return; const mp = Object.assign({}, u[1]); let hit = false; FDEF(p, id).v.forEach(w => { const c = mp[w] || w, n = ag[org(c)]; if (n && n !== c){ mp[w] = n; hit = true; } }); if (hit){ end(u); const x = [u[0], mp, i]; if (pt.once) x[6] = i; fm[id].push(x); } }));
+    Object.assign(p.alias, pt.alias || {});
+    const now = { map, old:[...was.old, ...Object.keys(ag).map(v => was.map[v] || v), ...(pt.hide || []), ...Object.values(pt.alias || {})], al:Object.assign({}, was.al, pt.alias || {}), part:i, note:pt.note };
+    cur = pt.once ? { map:was.map, old:[...was.old, ...Object.values(ag)], al:was.al, part:was.part } : now; return now; });
+}
+
 /* ---------- formulas, made ready for one problem ---------- */
 const FDEF = (p, id) => (p.fx && p.fx[id]) || F[id];
 const usesOf = (p, id) => p.forms[id] || [['', {}, 0]];   // each use: [label, which of this problem's variables go in the boxes, the part it first shows in]
-const usesAt = (p, id, part) => usesOf(p, id).map((u, n) => [n, u]).filter(([n, u]) => (u[2] || 0) <= part && !u[3]);
+const usesAt = (p, id, part) => usesOf(p, id).map((u, n) => [n, u]).filter(([n, u]) => (u[2] || 0) <= part && !u[3] && (part === Infinity || ((u[4] == null || u[4] > part) && !(u[5] || []).includes(part) && (u[6] == null || u[6] === part))));
 const VAROF = { g:'Fg', n:'FN', f:'Ff', a:'Fapp', t:'FT', d:'Fair', s:'Fs', l:'FL', gpa:'gpa', gpe:'gpe', tx:'FTx', ty:'FTy', ax:'Fax', ay:'Fay', nx:'FNx', ny:'FNy' };
 const mvar = (g, k) => (g.map && g.map[k]) || VAROF[k] || k;
 const netOf = (g, rhs) => { const m = g.map || {}; return rhs === 'ma' ? [m.m || 'm', m.a_ || 'a'] : rhs === 'mac' ? [m.m || 'm', m.ac || 'ac'] : [m.net || 'Fnet']; };
 function inst(p, key){
-  const fl = p.flip && p.flip[key] ? -1 : 1, ck = key + (fl < 0 ? '~' : '');   // ~ is the student's own choice of + on a balanced axis
+  const rg = /^[xy]:\d+:\d+$/.test(key) ? p.ag[+key.split(':')[2]].map : null, now = v => (rg && rg[v]) || v, fl = p.flip && p.flip[key.split(':').slice(0, 2).join(':')] ? -1 : 1, ck = key + (fl < 0 ? '~' : '');   // ~ is the student's own choice of + on a balanced axis
   p.fc = p.fc || {}; if (p.fc[ck]) return p.fc[ck];
   const [id, js] = key.split(':'), j = +js || 0; let o;
   if (id === 'x' || id === 'y'){   // the student's own force equation: signed forces = ma, F net or 0
-    const g = p.stages[j], w = fl < 0 ? neg(axWant(g, id)) : axWant(g, id), ks = fcOrder(g, w), rhs = g.ax[id].rhs, zero = rhs === '0', N = zero ? [] : netOf(g, rhs), vs = ks.map(k => mvar(g, k));
+    const g = p.stages[j], w = fl < 0 ? neg(axWant(g, id)) : axWant(g, id), ks = fcOrder(g, w), rhs = g.ax[id].rhs, zero = rhs === '0', N = zero ? [] : netOf(g, rhs).map(now), vs = ks.map(k => now(mvar(g, k)));
     const tpl = []; ks.forEach((k, n) => { if (w[k] < 0) tpl.push(n ? ' − ' : '−'); else if (n) tpl.push(' + '); tpl.push([vs[n]]); });
     tpl.push(' = '); if (zero) tpl.push('0'); else N.forEach(v => tpl.push([v]));
     const sg = ks.map(k => w[k]), sum = (q, not) => vs.reduce((t, v, n) => n === not ? t : t + sg[n]*q[v], 0), net = q => zero ? 0 : N.reduce((a, v) => a*q[v], 1), solve = {}, re = {};
@@ -2531,7 +2554,7 @@ const tryF = (f, u, K) => { if (!f.solve[u]) return null; const x = f.solve[u](K
 function allF(p, j){
   const fl = j != null && flAsk(p, j); if (fl) return flKeys(p, fl, j);
   const at = j == null ? Infinity : p.keys.indexOf('q' + j), out = [], has = k => { const i = p.keys.indexOf(k); return i >= 0 && i < at; };
-  p.stages.forEach((g, n) => { if (g.ax && has('e' + n) && !(p.step['e' + n].only && j != null && p.asks[j].part !== p.partOf['e' + n])) ['x', 'y'].forEach(a => { if (g.ax[a].rhs !== 'none') out.push(`${a}:${n}`); }); });
+  p.stages.forEach((g, n) => { if (g.ax && has('e' + n) && !(p.step['e' + n].only && j != null && p.asks[j].part !== p.partOf['e' + n])) ['x', 'y'].forEach(a => { if (g.ax[a].rhs === 'none') return; const key = `${a}:${n}`, on = m => inst(p, key).v.some(v => m.map[v]), A = j == null ? [...new Set(p.ag.filter(Boolean))] : [agMap(p, p.asks[j].part)].filter(Boolean), hit = A.filter(m => p.partOf['e' + n] < m.part && on(m)); if (j == null || !hit.length) out.push(key); hit.forEach(m => out.push(`${key}:${m.part}`)); }); });
   p.sums.forEach((s, n) => { if (has('n' + n)) out.push('n:' + n); });
   const part = j == null ? Infinity : p.asks[j].part;
   Object.keys(p.forms).forEach(id => usesAt(p, id, part).forEach(([n]) => out.push(`${id}:${n}`)));
@@ -2573,7 +2596,7 @@ PROBS.forEach((p, i) => {
   p.num = i + 1; p.chips = {}; p.nchip = 0; p.forms = p.forms || {}; p.fx = p.fx || {}; p.type = p.type || '';
   Object.assign(p, { stages:[], charts:[], mis:[], asks:[], gs:[], sums:[], xf:[], hidden:p.hidden || {}, step:{}, keys:[], partOf:{}, qn:{}, G:{} });
   if (!p.parts) p.parts = [{ story:p.story, steps:p.steps, flight:p.flight }];
-  const fm = {}; [p, ...p.parts].forEach((src, n) => { if (src.forms) Object.entries(src.forms).forEach(([id, u]) => { (Array.isArray(u) ? u : [['', {}]]).forEach(([lab, mp]) => (fm[id] = fm[id] || []).push([lab, mp || {}, Math.max(0, n - 1)])); }); }); flSetup(p, fm); p.forms = fm;
+  const fm = {}; [p, ...p.parts].forEach((src, n) => { if (src.forms) Object.entries(src.forms).forEach(([id, u]) => { (Array.isArray(u) ? u : [['', {}]]).forEach(([lab, mp]) => (fm[id] = fm[id] || []).push([lab, mp || {}, Math.max(0, n - 1)])); }); }); agSetup(p, fm); flSetup(p, fm); p.forms = fm;
   const cnt = {}; let num = 0;
   p.secs = p.parts.map((pt, i) => {
     const sec = { h:pt.h || '', ask:pt.ask || '', items:(pt.story || []).map(t => storyItem(t, p, i)), asks:[], keys:[] };
@@ -2605,12 +2628,12 @@ PROBS.forEach((p, i) => {
     if (p.forms.dpf) usesOf(p, 'dpf').forEach(([l, q]) => { q = q || {}; if ((q.dp || 'dp') === dp) two(q.pf || 'pf', q.pi || 'pi'); });
     if (p.forms.mdv) usesOf(p, 'mdv').forEach(([l, q]) => { q = q || {}; if ((q.dp || 'dp') === dp){ const m = q.m || 'm', a = q.vf || 'vf', b = q.vi || 'vi'; add([[m], { grp:['(', [a], ' − ', [b], ')'] }], [m, a, b], o => o[m]*(o[a] - o[b]), `{${m}} × ({${a}} − {${b}})`); } }); });
   const base = Object.assign({}, p.gives, p.G), rv = g => { const o = {}; p.refs.forEach((r, v) => { const ok = r.list.filter(x => x[2]); o[v] = (ok.find(x => near(Math.abs(x[0]), g, 0.05)) || ok[0])[0]; }); return Object.assign(o, base); };
-  p.V98 = closure(p, rv(9.8)).K; p.V10 = closure(p, rv(10)).K; flReady(p);
+  const full = g => { const b = rv(g), K = closure(p, b).K; Object.entries(p.alias).forEach(([n, o]) => { b[n] = K[o]; }); return closure(p, b).K; }; p.V98 = full(9.8); p.V10 = full(10); flReady(p);
   p.gs.forEach(g => { g.groups = p.fl[g.part] ? flGroups(p.fl[g.part]) : p.groups || autoGroups(p, g.part); });
 });
 // the variable picker: everything in the problem's formulas and questions, sorted by kind, plus any extra wrong turns
 function autoGroups(p, part){
-  const seen = new Set(), G = {}, add = v => { if (seen.has(v)) return; seen.add(v); const g = vraw(p, v)[5] || (BV[v] && BV[v][5]) || 'O'; (G[g] = G[g] || []).push(v); }, last = Math.max(-1, ...p.asks.map((a, j) => a.part <= part ? j : -1));
+  const seen = new Set(), G = {}, gone = retired(p, part), add = v => { if (seen.has(v) || gone.has(v)) return; seen.add(v); const g = vraw(p, v)[5] || (BV[v] && BV[v][5]) || 'O'; (G[g] = G[g] || []).push(v); }, last = Math.max(-1, ...p.asks.map((a, j) => a.part <= part ? j : -1));
   Object.values(p.chips).filter(c => c.part <= part).forEach(c => { if (c.g) add(c.g.v); if (c.ask) add(c.ask); }); (last < 0 ? [] : allF(p, last)).filter(k => k[0] !== 'X').forEach(k => inst(p, k).v.forEach(add)); (p.extra || []).forEach(add);
   return ['M', 'F', 'P', 'E', 'O'].filter(g => G[g]).map(g => [GNAME[g], G[g]]);
 }
@@ -2645,7 +2668,7 @@ function finish(t, ok){ t.checks++; if (ok){ t.done = 'correct'; t.half = !!t.re
 const gVal = P => P.giv.some(e => !e.chip && near(Math.abs(parseNum(e.raw)), 10, 0.05)) ? 10 : 9.8;
 const TRUE = (p, P) => gVal(P) === 10 ? p.V10 : p.V98;
 // what the student knows when working on question j: givens, finished lines, and values their graphs and tables already show
-function known(p, P, j){ const K = {}; P.giv.forEach(e => { const x = parseNum(e.raw); if (isFinite(x)) K[e.v] = x; }); P.lines.forEach(L => { if (L.q <= j) K[L.u] = L.x; }); const G = fromWork(p, P, j); for (const v in G) if (K[v] == null) K[v] = G[v].x; return K; }
+function known(p, P, j){ const K = {}; P.giv.forEach(e => { const x = parseNum(e.raw); if (isFinite(x)) K[e.v] = x; }); P.lines.forEach(L => { if (L.q <= j) K[L.u] = L.x; }); const G = fromWork(p, P, j); for (const v in G) if (K[v] == null) K[v] = G[v].x; if (j >= 0){ const A = agMap(p, p.asks[j].part); if (A){ Object.entries(A.al).forEach(([n, o]) => { if (K[n] == null && K[o] != null) K[n] = K[o]; }); A.old.forEach(v => delete K[v]); } } return K; }
 function fromWork(p, P, j){ const G = {}, at = p.keys.indexOf('q' + j), ok = k => p.keys.indexOf(k) < at && P.st[k] && P.st[k].done;
   p.charts.forEach((c, n) => { if (c.give && ok('r' + n)) c.groups.forEach(g => g.cols.forEach(q => { if (c.give[q.k]) G[c.give[q.k]] = { x:q.v*c.per, from:c.view === 'arrows' ? 'arrows' : 'bar graph', part:p.partOf['r' + n] }; })); });
   p.keys.filter(k => k[0] === 't' && ok(k)).forEach(k => (p.step[k].rows || []).forEach(r => r.forEach(c => { if (c && c.give) G[c.give] = { x:c.num, from:'table', part:p.partOf[k] }; }))); return G; }
@@ -2738,8 +2761,8 @@ const srcOf = (p, e) => e.chip && p.chips[e.chip] ? `“${p.chips[e.chip].text}�
 const givLi = (p, e, mk, rm) => `<li data-mark="${mk || ''}"><span class="gtx"><span class="eq">${S(p, e.v)} = ${esc(e.raw)}${uSp(p, e.v)}</span><span class="src">${srcOf(p, e)}</span></span>${rm ? `<button type="button" class="rm" data-rm="${e.id}" aria-label="Remove ${esc(vinfo(p, e.v).name)}">✕</button>` : ''}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`;
 const unkLi = (p, e, mk, rm) => `<li data-mark="${mk || ''}"><span class="gtx"><span class="eq">${S(p, e.v)} = ?</span><span class="src">${vinfo(p, e.v).name}</span></span>${rm ? `<button type="button" class="rm" data-rmu="${e.id}" aria-label="Remove ${esc(vinfo(p, e.v).name)}">✕</button>` : ''}${mk ? `<span class="mk">${mk === 'ok' ? '✓' : '✗'}</span>` : ''}</li>`;
 const mineG = (P, j) => P.giv.filter(e => (e.gi || 0) === j), mineU = (P, j) => P.unk.filter(e => (e.gi || 0) === j);
-function givCols(p, P, j, live){ const G = mineG(P, j), U = mineU(P, j), M = live ? GM(P, j) : {}, old = P.giv.filter(e => (e.gi || 0) < j), gl = e => givLi(p, e, M.gm && M.gm[e.id], live), ul = e => unkLi(p, e, M.um && M.um[e.id], live), add = live && p.gs[j].ref.length ? `<button type="button" class="addhid" data-act="refadd">+ ${p.gs[j].ref.some(r => r.list.length > 2) ? 'A given that isn’t written as a number' : 'A value from the reference table'}</button>` : '';
-  const carry = old.length ? `<p class="small muted carry">You already know: ${old.map(e => `${S(p, e.v)} = ${esc(e.raw)}${uSp(p, e.v)}`).join(', ')}${P.lines.length ? ', ' + P.lines.map(L => `${S(p, L.u)} = ${withU(p, L.u, L.x)}`).join(', ') : ''}</p>` : '';
+function givCols(p, P, j, live){ const G = mineG(P, j), U = mineU(P, j), M = live ? GM(P, j) : {}, A = agMap(p, p.gs[j].part), gone = retired(p, p.gs[j].part), old = P.giv.filter(e => (e.gi || 0) < j && !gone.has(e.v)), mine = A && A.part === p.gs[j].part && Object.values(p.parts[A.part].again || {}).filter(v => [...p.gs[j].chips.map(c => c.g.v), ...p.gs[j].asks.map(a => p.asks[a].v), ...allF(p, p.gs[j].asks[0]).flatMap(k => inst(p, k).v)].includes(v)), note = p.parts[p.gs[j].part].note, fresh = note || (mine && mine.length) ? `<p class="small muted carry">${note || `This is a new situation, so ${listTxt(mine.map(v => S(p, v)).filter((x, n, L) => L.indexOf(x) === n))} start${mine.length === 1 ? 's' : ''} over with new values.`}</p>` : '', ali = u => A && Object.keys(A.al).find(n => A.al[n] === u), solvedL = P.lines.filter(L => !gone.has(L.u) || ali(L.u)), gl = e => givLi(p, e, M.gm && M.gm[e.id], live), ul = e => unkLi(p, e, M.um && M.um[e.id], live), add = live && p.gs[j].ref.length ? `<button type="button" class="addhid" data-act="refadd">+ ${p.gs[j].ref.some(r => r.list.length > 2) ? 'A given that isn’t written as a number' : 'A value from the reference table'}</button>` : '';
+  const carry = fresh + (old.length ? `<p class="small muted carry">You already know: ${old.map(e => `${S(p, e.v)} = ${esc(e.raw)}${uSp(p, e.v)}`).join(', ')}${solvedL.length ? ', ' + solvedL.map(L => `${S(p, ali(L.u) || L.u)} = ${withU(p, L.u, L.x)}`).join(', ') : ''}</p>` : '');
   if (p.cols && [...p.gs[j].chips.map(c => c.g.v), ...p.gs[j].asks.map(a => p.asks[a].v)].some(v => p.cols.some(c => c.v.includes(v)))){ const inC = v => p.cols.findIndex(c => c.v.includes(v)), box = (h, i) => { const a = G.filter(e => inC(e.v) === i), b = U.filter(e => inC(e.v) === i); return a.length + b.length || i >= 0 ? `<div class="tcol"><h4>${h}</h4><ul class="blist">${a.map(gl).join('')}${b.map(ul).join('')}${a.length + b.length ? '' : '<li class="empty">Nothing here yet.</li>'}</ul></div>` : ''; };
     return `${carry}${box('Both', -1)}<div class="twocol">${p.cols.map((c, i) => box(c.h, i)).join('')}</div>${add}`; }
   return `${carry}<div class="mini2"><div><h4 class="gh">Givens</h4><ul class="blist">${G.length ? G.map(gl).join('') : '<li class="empty">Tap words in the story to add givens.</li>'}</ul>${add}</div>${p.gs[j].asks.length ? `<div><h4 class="uh">Unknowns</h4><ul class="blist">${U.length ? U.map(ul).join('') : '<li class="empty">Tap the question words to mark unknowns.</li>'}</ul></div>` : ''}</div>`; }
@@ -2820,14 +2843,16 @@ function popAdd(){
 const C_ = P => P.cur || (P.cur = {});
 // a question the student already answered on the way to an earlier one is finished by itself
 function autoDone(){ PROBS.forEach((p, i) => { const P = ST.P[i]; p.asks.forEach((a, j) => { const k = 'q' + j; if (keyState(p, P, k) !== 'open') return; const L = P.lines.find(L => L.u === a.v && L.q < j); if (L){ const t = stt(P, k); t.done = L.shown ? 'shown' : 'correct'; t.half = !!t.redone && !L.shown; P.cur = {}; save(); } }); }); }
+// a line saved before one of its variables was renamed still shows its numbers
+const lineB = (p, f, L) => Object.assign({}, L, { b:Object.fromEntries([...new Set(f.v)].map(v => [v, L.b[v] != null ? L.b[v] : p.V10[v]])) });
 const inTrig = (f, v) => v === 'th' && /^f(cos|sin|tan)$/.test(f.id);   // cos(37), not cos((37))
-const lineHTML = (p, L) => { const f = inst(p, L.key); return `<div class="dline${L.shown ? ' shown' : ''}"><span class="tpl">${tplHTML(f.tpl, v => v === L.u ? `<span class="bin2">${S(p, v)}</span>` : `<span class="bin2">${inTrig(f, v) ? nf(L.b[v]) : `(${nf(L.b[v])})`}</span>`)}</span><span class="res">${S(p, L.u)} = ${withU(p, L.u, L.x)}</span></div>`; };
+const lineHTML = (p, L0) => { const f = inst(p, L0.key), L = lineB(p, f, L0); return `<div class="dline${L.shown ? ' shown' : ''}"><span class="tpl">${tplHTML(f.tpl, v => v === L.u ? `<span class="bin2">${S(p, v)}</span>` : `<span class="bin2">${inTrig(f, v) ? nf(L.b[v]) : `(${nf(L.b[v])})`}</span>`)}</span><span class="res">${S(p, L.u)} = ${withU(p, L.u, L.x)}</span></div>`; };
 function knownList(p, P, j){ const K = known(p, P, j), W = fromWork(p, P, j), solved = new Set([...P.lines.filter(L => L.q <= j).map(L => L.u), ...Object.keys(W)]);
   return `<div class="known" role="group" aria-label="What you know">${Object.keys(K).map(v => `<button type="button" class="${solved.has(v) ? 'new' : ''}" data-kn="${v}">${S(p, v)} = ${withU(p, v, K[v])}</button>`).join('')}</div>${['arrows', 'bar graph', 'table'].map(s => { const L = Object.keys(W).filter(v => W[v].from === s && W[v].part === p.asks[j].part); return L.length ? `<p class="small" style="margin:6px 0 0">${listTxt(L.map(v => S(p, v)))} came from your ${s}.</p>` : ''; }).join('')}`; }
 function sheetHTML(p, P, j, only){
   const C = C_(P), on = id => !!C.key && C.key.split(':')[0] === id, L = allF(p, j), mine = [];
   L.filter(k => /^[xy]:/.test(k)).forEach(k => { const g = p.stages[+k.split(':')[1]]; mine.push([k, `${g.ax[k[0]].name}${p.stages.length > 1 && g.when ? `, ${g.when}` : ''}`]); }); L.filter(k => k[0] === 'n' && k[1] === ':').forEach(k => mine.push([k, p.sums[+k.slice(2)].name || 'your equation']));
-  const part = p.asks[j].part, b = id => { const U = usesAt(p, id, part), many = U.length > 1, n0 = U.length ? U[0][0] : 0, D = FDEF(p, id); return `<button type="button" class="fbtn" data-f="${id}:${n0}" aria-pressed="${on(id)}"><span class="fx">${D.show || (many ? tplHTML(D.tpl, v => S(B0, v)) : fHTML(p, inst(p, `${id}:${n0}`)))}</span>${D.note ? `<span class="ftag">${D.note}</span>` : ''}</button>`; };
+  const part = p.asks[j].part, b = id => { const U = usesAt(p, id, part), many = U.length > 1, n0 = U.length ? U[0][0] : 0, D = FDEF(p, id), nv = !many && id === 'nsl' && U[0][1][1].Fnet, net = nv && !/^net/.test(vraw(p, nv)[1]) ? nv : ''; return `<button type="button" class="fbtn" data-f="${id}:${n0}" aria-pressed="${on(id)}"><span class="fx">${D.show || (many || net ? tplHTML(D.tpl, v => S(B0, v)) : fHTML(p, inst(p, `${id}:${n0}`)))}</span>${D.note || net ? `<span class="ftag">${net ? `here, <i>F</i><sub>net</sub> is ${S(p, net)}` : D.note}</span>` : ''}</button>`; };
   return `<div class="ref">${mine.length ? `<p class="ref-h">Your equations</p><div class="fwrap">${mine.map(([k, t]) => `<button type="button" class="fbtn mine" data-f="${k}" aria-pressed="${C.key === k}"><span class="fx">${fHTML(p, inst(p, k))}</span><span class="ftag">${t}</span></button>`).join('')}</div>` : ''}<p class="ref-h"${mine.length ? ' style="margin-top:12px"' : ''}>Formulas</p><div class="fwrap">${Object.keys(p.forms).filter(id => (!only || only.includes(id)) && usesAt(p, id, part).length).map(b).join('')}</div>${p.forms.fric ? `<p class="fnote small">${NOTE_FR}</p>` : ''}</div>`;
 }
 const sameF = (a, b) => !!a && (a === b || (!/^[xyn]:/.test(b) && a.split(':')[0] === b.split(':')[0]));
@@ -2855,7 +2880,7 @@ BODY.q = (p, P, k, t) => { const j = kIdx(k), C = C_(P); if (flPart(p, k)) retur
   ${sheetHTML(p, P, j)}${workHTML(p, P, j)}${hints(p, P, k)}${fbHTML(C.msg)}${actions(k, t, 'Check this line')}`; };
 SUM.q = (p, P, k) => { const j = kIdx(k), v = p.asks[j].v, L = P.lines.find(L => L.u === v); return `${qLines(P, j).length ? '' : 'You already found it. '}${S(p, v)} = <b>${L ? withU(p, v, L.x) : ''}</b>${p.step[k].after ? ` <span class="muted">${p.step[k].after}</span>` : ''}`; };
 DONE.q = (p, P, k) => { const j = kIdx(k); return `${qText(p, j)}<div class="lines">${(qLines(P, j).length ? qLines(P, j) : P.lines.filter(L => L.u === p.asks[j].v)).map(L => lineHTML(p, L)).join('')}</div>`; };
-const lineTxt = (p, L) => { const f = inst(p, L.key), T = v => vinfo(p, v).t; return `${tplTxt(f.tpl, T)}:  ${tplTxt(f.tpl, v => v === L.u ? T(v) : inTrig(f, v) ? nfT(L.b[v]) : `(${nfT(L.b[v])})`)}  →  ${T(L.u)} = ${plain(withU(p, L.u, L.x))}${L.shown ? '  (shown)' : ''}`; };
+const lineTxt = (p, L0) => { const f = inst(p, L0.key), L = lineB(p, f, L0), T = v => vinfo(p, v).t; return `${tplTxt(f.tpl, T)}:  ${tplTxt(f.tpl, v => v === L.u ? T(v) : inTrig(f, v) ? nfT(L.b[v]) : `(${nfT(L.b[v])})`)}  →  ${T(L.u)} = ${plain(withU(p, L.u, L.x))}${L.shown ? '  (shown)' : ''}`; };
 LINES.q = (p, P, k, t) => { const ls = qLines(P, kIdx(k)); return ls.length ? ls.map(x => lineTxt(p, x)) : t && t.done ? ['Found in an earlier question.'] : []; };
 // name the slip behind a wrong answer when the numbers in the boxes are right
 function slipMsg(p, f, u, y, want, b){ const hit = x => isFinite(x) && Math.abs(x) > 1e-12 && near(y, x, Math.abs(x)*0.02);
