@@ -1750,7 +1750,7 @@ const PROBS = [
       steps:[
         { do:'choice', fmt:'tf', who:'Casey', title:'Check the claim', q:'“If he keeps his arms stiff and doesn’t push, the force on him is smaller than the force on her.”', yes:false, ok:0, opts:['Forces come in equal and opposite pairs, no matter who “does” the pushing.', 'He doesn’t push, so the only force is hers on him.', 'A stiff arm pushes back harder than a moving arm does.'], why:['Newton’s third law doesn’t care who is trying.', 'If she pushes on him, he pushes on her. That’s how a push works.', 'The pair is equal either way, stiff arms or not.'] },
         { do:'explain', keep:true, title:'Question 7', q:'Explain how the force on the 80 kg skater compares with the force on the 50 kg skater during this push.', starter:'The forces are …', ideas:['The forces are equal in size.', 'They point in opposite directions (Newton’s third law).', 'It doesn’t matter which skater “does the pushing.”'], model:'The forces are equal in size and opposite in direction (Newton’s third law). It does not matter which skater “does the pushing.”' },
-        { do:'reflect', q:'Equal momentum, different energy. How would you explain that to a friend in one sentence?', starter:'They have the same momentum, but …' },
+        { do:'reflect', q:'Equal momentum, different energy. How would you explain that to a friend?', starter:'They have the same momentum, but …' },
       ] },
   ],
 },
@@ -2228,12 +2228,12 @@ TITLES.x = (p, k) => p.step[k].title || (p.step[k].do === 'reflect' ? 'Look back
 const verdHTML = (s, A, k, lock) => !s.verdict ? '' : `<p class="dlab">${s.verdict.length > 2 ? 'Choose one:' : 'Which side are you on?'}</p><div data-k="${k}">${pickRow('data-vd', s.verdict, A.vd, lock, s.yes)}</div>`;
 BODY.x = (p, P, k, t) => { const s = p.step[k], A = Wk(P, k), cmp = s.model && A.cmp, ev = s.clues ? evidenceHTML(p, P, k, s, A.seen) : '';
   if (s.clues && !A.seen) return `<p class="qtext">${s.q}</p>${ev}${hints(p, P, k)}`;
-  return `<p class="qtext">${s.q}</p>${ev}${verdHTML(s, A, k, cmp)}<div class="wbox"><label for="tx-${k}">In your own words</label><textarea id="tx-${k}" class="think" data-txt="${k}" rows="4" placeholder="${esc(s.starter || 'One or two sentences is enough.')}">${esc(A.txt || '')}</textarea></div>
+  return `<p class="qtext">${s.q}</p>${ev}${verdHTML(s, A, k, cmp)}<div class="wbox"><label for="tx-${k}">In your own words <span class="muted small">(a few words are fine)</span></label><textarea id="tx-${k}" class="think" data-txt="${k}" rows="3" placeholder="${esc(s.starter || 'Type your answer')}">${esc(A.txt || '')}</textarea></div>
   ${cmp ? `<div class="model"><p><b>A sample answer:</b> ${s.model}</p>${s.ideas ? `<p class="dlab">Which of these ideas are in <u>your</u> answer? You can change your answer first.</p><div class="ticks">${s.ideas.map((d, n) => `<label><input type="checkbox" data-tick="${n}" data-k="${k}"${A.ticks && A.ticks[n] ? ' checked' : ''}> <span>${d}</span></label>`).join('')}</div>` : ''}</div>` : ''}${hints(p, P, k)}${fbHTML(A.msg)}
   <div class="actions"><button type="button" class="btn primary" data-act="check" data-k="${k}">${s.model && !cmp ? 'Compare with a sample answer' : 'I’m done'}</button>${s.coach || s.hint ? `<button type="button" class="btn" data-act="hint" data-k="${k}">Help me start</button>` : ''}<span class="muted worth">Worth ${worth(t)}</span></div>`; };
 HINT.x = (p, P, k) => p.step[k].hint ? [p.step[k].hint] : [];
-CHECK.x = k => { const [p, P] = cur(), s = p.step[k], A = Wk(P, k), t = stt(P, k), txt = (A.txt || '').trim(), words = txt.split(/\s+/).filter(Boolean).length;
-  if (words < (s.min || 6)){ A.msg = { tone:'info', items:['Write at least one full sentence first. It doesn’t have to be perfect.'] }; return render(); }
+CHECK.x = k => { const [p, P] = cur(), s = p.step[k], A = Wk(P, k), t = stt(P, k), txt = (A.txt || '').trim();   // any answer counts, even a word or two
+  if (!/[\p{L}\d]/u.test(txt)){ A.msg = { tone:'info', items:['Type your answer first. A few words are fine.'] }; return render(); }
   if (s.verdict && A.vd == null){ A.msg = { tone:'info', items:['Choose a side first.'] }; return render(); }
   if (s.verdict && A.vd !== s.yes && !A.cmp){ t.checks++; (A.vlog = A.vlog || []).push(s.verdict[A.vd]); A.msg = { tone:'bad', head:'Think about your choice again.', items:[s.vtip || 'Does your own reason really support it? Test it with the numbers or the picture from the steps above.'] }; save(); return render(); }
   if (s.model && !A.cmp){ A.cmp = true; A.first = txt; A.msg = null; save(); return render(); }
