@@ -115,6 +115,8 @@ header p{ margin:0; color:var(--ink-2); max-width:76ch; }
 .pal .sw{ width:18px; height:18px; border-radius:5px; border:2px solid; flex:none; display:grid; place-items:center; font-size:12px; font-weight:700; line-height:1; }
 .pal .sw.ke{ background:var(--ke); border-color:var(--ke-s); } .pal .sw.gpe{ background:var(--gpe); border-color:var(--gpe-s); }
 .pal .sw.epe{ background:var(--epe); border-color:var(--epe-s); } .pal .sw.du{ background:var(--du); border-color:var(--du-s); }
+.pal[hidden]{ display:none; }
+.pal .sw.strp{ background-image:repeating-linear-gradient(135deg, transparent 0 4px, rgba(255,255,255,.6) 4px 6px); }
 .pal[aria-pressed="true"]{ border-color:var(--ink); background:var(--panel); font-weight:700; }
 .pal[aria-pressed="true"] .sw::after{ content:"✓"; color:var(--ink); }
 .pal .nm{ white-space:nowrap; }
@@ -135,6 +137,7 @@ header p{ margin:0; color:var(--ink-2); max-width:76ch; }
 .lol .blk{ stroke-width:1.5; }
 .lol .blk.ke{ fill:var(--ke); stroke:var(--ke-s); } .lol .blk.gpe{ fill:var(--gpe); stroke:var(--gpe-s); }
 .lol .blk.epe{ fill:var(--epe); stroke:var(--epe-s); } .lol .blk.du{ fill:var(--du); stroke:var(--du-s); }
+.lol .strp{ stroke:#FFFFFF; stroke-width:2; opacity:.6; }
 .lol .blk.w{ fill:var(--work); stroke:var(--work-s); }
 .lol .ah{ fill:var(--work); stroke:var(--work-s); stroke-width:1.5; stroke-linejoin:round; }
 .lol .vl{ fill:var(--ink); font-family:var(--font); font-weight:700; font-size:13px; text-anchor:middle; }
@@ -214,6 +217,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
 
 @media (max-width:1100px){ .stage{ grid-template-columns:minmax(0, 1fr); } .lower{ grid-template-columns:minmax(0, 1fr); } }
 @media (max-width:620px){
+  header{ padding-top:28px; }
   .score{ margin-left:0; }
   .scene-card, .chart-card{ padding:10px; }
   .pill{ font-size:1rem; padding:9px 42px 9px 16px; }
@@ -273,7 +277,9 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
       </div>
       <div class="palette" id="palette" role="group" aria-label="Kinds of energy">
         <button type="button" class="pal" data-type="k" aria-pressed="false"><span class="sw ke"></span><span class="nm">KE<span class="long"> · kinetic</span></span></button>
+        <button type="button" class="pal" data-type="K" aria-pressed="false" hidden><span class="sw ke strp"></span><span class="nm">KE of B<span class="long"> · kinetic</span></span></button>
         <button type="button" class="pal" data-type="g" aria-pressed="false"><span class="sw gpe"></span><span class="nm">GPE<span class="long"> · gravitational</span></span></button>
+        <button type="button" class="pal" data-type="G" aria-pressed="false" hidden><span class="sw gpe strp"></span><span class="nm">GPE of B<span class="long"> · gravitational</span></span></button>
         <button type="button" class="pal" data-type="s" aria-pressed="false"><span class="sw epe"></span><span class="nm">EPE<span class="long"> · elastic</span></span></button>
         <button type="button" class="pal" data-type="u" aria-pressed="false"><span class="sw du"></span><span class="nm">ΔU<sub>int</sub><span class="long"> · internal (final only)</span></span></button>
       </div>
@@ -314,7 +320,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
         <div class="bigeq">KE<sub>i</sub> + GPE<sub>i</sub> + EPE<sub>i</sub> + W = KE<sub>f</sub> + GPE<sub>f</sub> + EPE<sub>f</sub> + ΔU<sub>int</sub></div>
         <div class="key">
           <span class="sw ke"></span><p><b>KE, kinetic energy:</b> an object in the system is moving.</p>
-          <span class="sw gpe"></span><p><b>GPE, gravitational potential energy:</b> an object is above the dashed GPE = 0 line (or, for the satellite, farther from Earth than the GPE = 0 point) <i>and</i> Earth is in the system.</p>
+          <span class="sw gpe"></span><p><b>GPE, gravitational potential energy:</b> an object is above the dashed GPE = 0 line (or, for the satellite, farther from Earth than the GPE = 0 point) <i>and</i> Earth is in the system. When an event has two moving blocks, each bar is labeled A or B for the block it belongs to (B’s bars are striped).</p>
           <span class="sw epe"></span><p><b>EPE, elastic potential energy:</b> something stretched or squashed (spring, cord, bow, pole, trampoline) is in the system.</p>
           <span class="sw du"></span><p><b>ΔU<sub>int</sub>, internal energy change</b> (final side only): positive when objects in the system warm up from rubbing, scraping or squashing (both rubbing objects must be inside). Negative when the system uses up chemical energy (fuel, or food in muscles).</p>
           <span class="sw w"></span><p><b>W, work:</b> energy carried into or out of the system by an outside object pushing or pulling while something moves.</p>
@@ -416,10 +422,29 @@ function rec(dt){
       for (const key in a) o[key] = (typeof a[key] === 'number' && typeof b[key] === 'number') ? a[key] + (b[key] - a[key])*f : a[key]; return o; } };
 }
 
-/* ================= the 20 animated events =================
+/* ================= the 21 animated events =================
    Each returns { T, ti, tf, st(t), bg(c), fg(c, s, ghost), track(s), zero:{ y, text, right } }.
    Canvas units: 640 x 360. ghost = true draws only the moving object, for the faint i and f snapshots. */
 const SCF = {
+atwood(){
+  // Block A (2m) falls while block B (m) rises: a = g/3. A lands at tf; B then coasts up a little on a slack string.
+  const px = 320, py = 54, r = 32, floor = 318, H = 140, aw = 60, ah = 52, bw = 40, bh = 39, rel = 0.5, tf = rel + 1.5, acc = 2*H/2.25, g = 3*acc, v = acc*1.5;
+  const st = t => { const q = clamp(t - rel, 0, 1.5), d = 0.5*acc*q*q, u = Math.max(0, t - tf); return { d, up:d + Math.max(0, v*u - 0.5*g*u*u) }; };
+  const xA = px - r, xB = px + r, block = (c, x, bot, w, h, col, nm, m) => { c.fillStyle = col; rr(c, x - w/2, bot - h, w, h, 5); c.fill(); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.2; c.stroke();
+    txt(c, nm, x, bot - h/2 - 1, { size:18, bold:true, col:'#FFFFFF', align:'center' }); txt(c, m, x, bot - h/2 + 14, { size:13, bold:true, col:'#FFFFFF', align:'center' }); };
+  return { T:tf + v/g, ti:0.3, tf, st,
+    bg(c){ wallFill(c); c.fillStyle = C.wood; c.fillRect(0, floor, 640, 360 - floor); rr(c, 210, 0, 220, 12, 2); c.fill(); },
+    fg(c, s, ghost){ const yA = floor - H + s.d, yB = floor - s.up;
+      if (!ghost){ const slack = s.up - s.d, top = yB - bh;
+        seg(c, xA, py, xA, yA - ah, C.ink2, 2.4);
+        c.strokeStyle = C.ink2; c.lineWidth = 2.4; c.beginPath(); c.moveTo(xB, py); if (slack > 0.5) c.quadraticCurveTo(xB + Math.min(46, 1.4*Math.sqrt(slack*Math.max(20, top - py))), (py + top)/2 + slack/3, xB, top); else c.lineTo(xB, top); c.stroke();
+        disc(c, px, py, r, C.metal); disc(c, px, py, r - 7, C.rail);
+        const th = -s.d/r; for (let k = 0; k < 3; k++){ const a = th + k*Math.PI/3; seg(c, px - (r - 7)*Math.cos(a), py - (r - 7)*Math.sin(a), px + (r - 7)*Math.cos(a), py + (r - 7)*Math.sin(a), C.metal, 4); }
+        seg(c, px, 10, px, py, C.ink, 5); disc(c, px, py, 5, C.ink); }
+      block(c, xA, yA, aw, ah, C.cart, 'A', '2m'); block(c, xB, yB, bw, bh, '#9A5B2E', 'B', 'm'); },
+    track:s => [xA, floor - H + s.d - ah/2], tags:[[s => [xA, floor - H + s.d - ah/2], [-46, 0]], [s => [xB, floor - s.up - bh/2], [36, 0]]],
+    zero:{ y:floor, text:'GPE = 0 (floor)', right:false } };
+},
 hill(){
   const x0 = 70, x1 = 410, yT = 112, yB = 292, g = 330;
   const yAt = x => x <= x0 ? yT : x >= x1 ? yB : yT + (yB - yT)*(1 - Math.cos(Math.PI*(x - x0)/(x1 - x0)))/2;
@@ -1193,10 +1218,33 @@ const EVENTS = [
     { inside:['sat'], ans:{ ki:4, w:-3, kf:1 }, by:'earth', rel:[['kf', '<', 'ki', 'The satellite moves much more slowly at its farthest point, so the final KE should be smaller than the initial KE.']],
       tips:{ kf:'The satellite is still moving at its farthest point (it is slowest there, but it is not stopped), so there is some KE at f.' },
       hints:['Earth is outside the system, so there is no GPE. As the satellite moves away from Earth, how does Earth’s pull compare with the way the satellite is moving?', 'Earth’s pull has a part pointing against the satellite’s motion as it moves outward: negative work. That work is the decrease in KE.'],
-      why:'With Earth outside, its pull does negative work as the satellite moves away, taking energy out of the system, so the satellite slows down. It still has some KE at the farthest point.' } ] }
+      why:'With Earth outside, its pull does negative work as the satellite moves away, taking energy out of the system, so the satellite slows down. It still has some KE at the farthest point.' } ] },
+{ id:'atwood', scene:'atwood', two:true, title:'Two blocks on a pulley (Atwood machine)',
+  desc:'Two blocks hang from a string over a pulley. Block A has twice the mass of block B. They are released from rest, so A goes down while B goes up. <b>Initial:</b> just before they move, with B on the floor. <b>Final:</b> just before A lands on the floor, still moving.',
+  assume:['The string doesn’t stretch, so the blocks always move at the same speed and cover the same distance.', 'Ignore air resistance, friction, and the mass of the string and the pulley.', 'GPE = 0 at floor level, measured to the bottom of each block. Each bar belongs to one block, A or B.'],
+  objects:{ blockA:'Block A', blockB:'Block B', string:'String', pulley:'Pulley', earth:'Earth' },
+  byTips:{ pulley:'The pulley holds the string up, but it doesn’t pull on this block directly. What is tied to the block?', blockA:'Block A doesn’t touch block B. What is tied to block B and pulls on it?', blockB:'Block B doesn’t touch block A. What is tied to block A and pulls on it?' },
+  systems:[
+    { inside:['blockA', 'blockB', 'string', 'pulley', 'earth'], ans:{ gi:6, Gf:3, kf:2, Kf:1 },
+      rel:[['gi', '*', 'Gf', 'Compare the two GPE bars. A starts as high as B ends up, but A has twice the mass, so A’s initial GPE should be 2 times B’s final GPE.', 2], ['kf', '*', 'Kf', 'Compare the two final KE bars. The blocks move at the same speed, but A has twice the mass, so A’s KE should be 2 times B’s KE.', 2]],
+      tips:{ ki:'Look at block A at i. Is it moving yet?', Ki:'Look at block B at i. Is it moving yet?', gi:'Look at block A at i. Where is it compared with the GPE = 0 line?', Gi:'Look at block B at i. Where is it compared with the GPE = 0 line?',
+        kf:'Look at block A at f, just before it lands. Is it moving?', Kf:'Look at block B at f. Is it moving?', gf:'Look at block A at f. Where is it compared with the GPE = 0 line?', Gf:'Look at block B at f. Where is it compared with the GPE = 0 line?' },
+      hints:['Take one block at a time. For each block at i and at f, ask: is it moving? Is it above the floor?', 'A’s GPE goes down, but not all of it turns into KE. Part of it lifts B. Both blocks are moving at f, so both have KE.', 'A has twice the mass of B. Same speed means A’s KE is twice B’s. Same height means A’s GPE at the start is twice B’s GPE at the end. Start with the smallest bar as 1 block.'],
+      why:'Block A loses GPE. Half of it becomes block B’s GPE, and the rest becomes KE shared by the two blocks. A has twice the mass at the same speed, so it gets twice the KE. Everything is in the system, so no work crosses the boundary.' },
+    { inside:['blockA', 'earth'], ans:{ gi:6, w:-4, kf:2 }, by:'string',
+      tips:{ ki:'Look at block A at i. Is it moving yet?', gi:'Look at block A at i. Where is it compared with the GPE = 0 line?', kf:'Look at block A at f, just before it lands. Is it moving?', gf:'Look at block A at f. Where is it compared with the GPE = 0 line?',
+        Ki:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', Gi:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', Kf:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', Gf:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.' },
+      hints:['Only block A and Earth are inside. The string is outside. Which way does the string pull on A, and which way does A move?', 'The string pulls up while A moves down, so it takes energy out of the system: negative work. Whatever GPE is left over becomes A’s KE.'],
+      why:'The string pulls up on block A while A moves down, so it does negative work and takes energy out of the system. That is why A’s KE is less than the GPE it lost. The energy the string takes out goes to block B.' },
+    { inside:['blockB', 'earth'], ans:{ w:4, Gf:3, Kf:1 }, by:'string',
+      tips:{ Ki:'Look at block B at i. Is it moving yet?', Gi:'Look at block B at i. Where is it compared with the GPE = 0 line?', Kf:'Look at block B at f. Is it moving?', Gf:'Look at block B at f. Where is it compared with the GPE = 0 line?',
+        ki:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', gi:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', kf:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', gf:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.' },
+      hints:['Block B starts at rest on the floor. Does this system have any KE or GPE at i?', 'The string pulls up while B moves up, so it brings energy into the system: positive work. At f, B is above the floor and still moving.'],
+      why:'Block B starts with no KE and no GPE. The string pulls up on it while it moves up, so it does positive work. That energy becomes B’s GPE and KE. It is the same amount of energy the string takes from block A.' } ] }
 ];
-const VKEYS = ['ki', 'gi', 'si', 'kf', 'gf', 'sf', 'du'];
-const PROPER = new Set(['earth', 'tarzan']);
+const VKEYS = ['ki', 'Ki', 'gi', 'Gi', 'si', 'kf', 'Kf', 'gf', 'Gf', 'sf', 'du'];   // capital K and G: block B's own KE and GPE, used only by events with two:true (there k and g belong to block A)
+const sumI = v => v.ki + v.Ki + v.gi + v.Gi + v.si, sumF = v => v.kf + v.Kf + v.gf + v.Gf + v.sf + v.du;
+const PROPER = new Set(['earth', 'tarzan', 'blockA', 'blockB']);
 const lowerName = (ev, id) => PROPER.has(id) ? ev.objects[id] : ev.objects[id].toLowerCase();
 const theName = (ev, id) => PROPER.has(id) ? ev.objects[id] : 'the ' + ev.objects[id].toLowerCase();
 function listNames(ev, ids){ const n = ids.map((id, i) => i === 0 ? ev.objects[id] : lowerName(ev, id)); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }
@@ -1246,7 +1294,7 @@ function evaluate(ev, sys, st){
     else if (st.by !== sys.by) issues.push({ key:'by', msg:(ev.byTips && ev.byTips[st.by]) || `${theName(ev, st.by).replace(/^t/, 'T')} isn’t the outside object doing the work here. Which outside object pushes or pulls on the system while it moves?` });
   }
   for (const [a, op, b, msg, k] of sys.rel || []){ const A = v[a], B = v[b], ok = op === '<' ? A < B : op === '>' ? A > B : op === '*' ? A === k*B : A === B; if (!ok) issues.push({ key:a, msg }); }
-  const L = v.ki + v.gi + v.si, R = v.kf + v.gf + v.sf + v.du;
+  const L = sumI(v), R = sumF(v);
   if (L + v.w !== R) issues.push({ key:'bal', msg:v.w ? `Count the blocks. Initial (${L}) + work (${fmtN(v.w)}) should equal final (${R}). Right now ${L} + ${par(v.w)} = ${L + v.w}, not ${R}.` : `Count the blocks. With no work, the initial total (${L}) should equal the final total (${R}).` });
   return issues;
 }
@@ -1258,7 +1306,7 @@ const STORE = 'hsi-energy-bar-charts-v1';
 let S = { ev:0, sys:{}, charts:{}, status:{}, name:'' };
 try { const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && typeof j === 'object' && j.charts) S = Object.assign(S, j); } catch (e){}
 function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e){} }
-const blank = () => ({ cols:{ k:false, g:false, s:false, u:false }, v:{ ki:0, gi:0, si:0, kf:0, gf:0, sf:0, du:0 }, w:0, by:'' });
+const blank = () => ({ cols:{ k:false, K:false, g:false, G:false, s:false, u:false }, v:{ ki:0, Ki:0, gi:0, Gi:0, si:0, kf:0, Kf:0, gf:0, Gf:0, sf:0, du:0 }, w:0, by:'' });
 const keyOf = (e, s) => EVENTS[e].id + ':' + s;
 function chartOf(e, s){ const k = keyOf(e, s); if (!S.charts[k]) S.charts[k] = blank(); return S.charts[k]; }
 function statusOf(e, s){ const k = keyOf(e, s); if (!S.status[k]) S.status[k] = { done:null, checks:0, hints:0, at:0, redone:false, half:false, first:'' }; return S.status[k]; }
@@ -1275,12 +1323,12 @@ function answerChart(sys){ const st = blank(); for (const k of VKEYS){ const v =
 /* ================= chart (LOL diagram) ================= */
 const NS = 'http://www.w3.org/2000/svg', VBW = 640, VBH = 356, BK = 22, NUP = 6, NDN = 6, YT = 58, Y0 = YT + NUP*BK, YB = Y0 + NDN*BK;
 const PNL = { i:{ x:4, w:230 }, m:{ x:240, w:160 }, f:{ x:406, w:230 } }, CW = 42, CG = 12, MX = 320, CIR = { y:86, r:46 }, CHY = 286;
-const TYPE = { k:{ s:'KE', cls:'ke', name:'kinetic energy' }, g:{ s:'GPE', cls:'gpe', name:'gravitational potential energy' }, s:{ s:'EPE', cls:'epe', name:'elastic potential energy' }, u:{ s:'ΔU', cls:'du', name:'internal energy change' } };
+const TYPE = { k:{ s:'KE', cls:'ke', name:'kinetic energy' }, K:{ s:'KE', cls:'ke', name:'kinetic energy', b:true }, g:{ s:'GPE', cls:'gpe', name:'gravitational potential energy' }, G:{ s:'GPE', cls:'gpe', name:'gravitational potential energy', b:true }, s:{ s:'EPE', cls:'epe', name:'elastic potential energy' }, u:{ s:'ΔU', cls:'du', name:'internal energy change' } };
 const vKey = (t, side) => t === 'u' ? 'du' : t + side;
 const rangeOf = key => (key === 'du' || key === 'w') ? [-NDN, NUP] : [0, NUP];
 function el(tag, attrs, parent, text){ const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
 function layoutCols(st){
-  const L = ['k', 'g', 's'].filter(t => st.cols[t]), R = ['k', 'g', 's', 'u'].filter(t => st.cols[t]);
+  const L = ['k', 'K', 'g', 'G', 's'].filter(t => st.cols[t]), R = ['k', 'K', 'g', 'G', 's', 'u'].filter(t => st.cols[t]);
   const place = (list, P, side) => { const n = list.length, w = n*CW + (n - 1)*CG, x0 = P.x + (P.w - w)/2; return list.map((t, i) => ({ t, side, key:vKey(t, side), x:x0 + i*(CW + CG) })); };
   return [...place(L, PNL.i, 'i'), ...place(R, PNL.f, 'f')];
 }
@@ -1296,15 +1344,16 @@ function renderChart(svg, st, ev, sys, o){
   const cols = layoutCols(st);
   if (!cols.length) el('text', { x:PNL.i.x + PNL.i.w/2, y:Y0 - 40, class:'empty' }, svg, 'Add a kind of energy');
   for (const col of cols){
-    const T = TYPE[col.t], v = st.v[col.key] || 0, [mn, mx] = rangeOf(col.key);
+    const T = TYPE[col.t], v = st.v[col.key] || 0, [mn, mx] = rangeOf(col.key), who = ev.two ? (T.b ? 'B' : 'A') : '';
     const g = el('g', { class:'col', 'data-key':col.key }, svg);
-    if (o.interactive){ g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', `${col.side === 'i' ? 'Initial' : 'Final'} ${T.name}, in blocks`); g.setAttribute('aria-valuemin', mn); g.setAttribute('aria-valuemax', mx); g.setAttribute('aria-valuenow', v); }
+    if (o.interactive){ g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', `${col.side === 'i' ? 'Initial' : 'Final'} ${T.name}${who ? ' of block ' + who : ''}, in blocks`); g.setAttribute('aria-valuemin', mn); g.setAttribute('aria-valuemax', mx); g.setAttribute('aria-valuenow', v); }
     const laneTop = YT - 4, laneBot = col.t === 'u' ? YB + 4 : Y0;
     el('rect', { x:col.x, y:laneTop, width:CW, height:laneBot - laneTop, rx:5, class:'lane' + (o.hl === col.key ? ' hl' : '') }, g);
     const h = el('text', { x:col.x + CW/2, y:46, class:'ch ' + T.cls }, g, T.s);
-    if (col.t === 'u') el('tspan', { dy:'3', 'font-size':'10' }, h, 'int'); else el('tspan', { dy:'3', 'font-size':'10' }, h, col.side);
-    for (let i = 0; i < Math.abs(v); i++){ const y = v > 0 ? Y0 - (i + 1)*BK + 1.5 : Y0 + i*BK + 1.5; el('rect', { x:col.x + 4, y, width:CW - 8, height:BK - 3, rx:3, class:'blk ' + T.cls }, g); }
-    el('text', { x:col.x + CW/2, y:v > 0 ? Y0 - v*BK - 6 : v < 0 ? Y0 + Math.abs(v)*BK + 16 : Y0 - 6, class:'vl' }, g, v < 0 ? '−' + Math.abs(v) : String(v));
+    if (col.t === 'u') el('tspan', { dy:'3', 'font-size':'10' }, h, 'int'); else el('tspan', { dy:'3', 'font-size':'10' }, h, who ? who + ',' + col.side : col.side);
+    for (let i = 0; i < Math.abs(v); i++){ const y = v > 0 ? Y0 - (i + 1)*BK + 1.5 : Y0 + i*BK + 1.5; el('rect', { x:col.x + 4, y, width:CW - 8, height:BK - 3, rx:3, class:'blk ' + T.cls }, g);
+      if (T.b) for (const sx of [9, 18, 27]) el('line', { x1:col.x + 4 + sx - 6, y1:y + BK - 5, x2:col.x + 4 + sx + 4, y2:y + 2, class:'strp' }, g); }
+    el('text', { x:col.x + CW/2, y:v >= NUP ? Y0 - v*BK + 16 : v > 0 ? Y0 - v*BK - 6 : v < 0 ? Y0 + Math.abs(v)*BK + 16 : Y0 - 6, class:'vl' }, g, v < 0 ? '−' + Math.abs(v) : String(v));
     el('rect', { x:col.x - 4, y:laneTop - 18, width:CW + 8, height:laneBot - laneTop + 36, class:'hit' }, g);
   }
   for (const side of ['i', 'f']){ const P = PNL[side]; el('line', { x1:P.x + 6, x2:P.x + P.w - 6, y1:Y0, y2:Y0, class:'zl' }, svg); }
@@ -1349,8 +1398,8 @@ function paintScene(c, sc, t, w, scale, opts){
     txt(c, sc.zero.text, sc.zero.right ? 632 : 8, sc.zero.y - 6, { size:12, bold:true, col:C.ink2, halo:C.panel, align:sc.zero.right ? 'right' : 'left' }); }
   if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ const s = sc.st(tt); c.save(); c.globalAlpha = 0.28; sc.fg(c, s, true); c.restore(); } }
   sc.fg(c, sc.st(t), false);
-  if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ const p = sc.track(sc.st(tt)), off = sc.tagOff || [-20, -30], x = clamp(p[0] + off[0], 12, 628), y = clamp(p[1] + off[1], 12, 348);
-    disc(c, x, y, 10, C.panel); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 10, 0, TAU); c.stroke(); txt(c, L, x, y + 4.5, { size:13, bold:true, align:'center' }); } }
+  if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ for (const [trk, off] of sc.tags || [[sc.track, sc.tagOff || [-20, -30]]]){ const p = trk(sc.st(tt)), x = clamp(p[0] + off[0], 12, 628), y = clamp(p[1] + off[1], 12, 348);
+    disc(c, x, y, 10, C.panel); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 10, 0, TAU); c.stroke(); txt(c, L, x, y + 4.5, { size:13, bold:true, align:'center' }); } } }
   let chipTxt = '';
   if (Math.abs(t - sc.ti) < 0.02) chipTxt = 'Initial moment (i)'; else if (Math.abs(t - sc.tf) < 0.02) chipTxt = 'Final moment (f)'; else if (sc.slow) chipTxt = 'Slow motion';
   if (chipTxt){ c.font = `700 12px ${FONT}`; const w2 = c.measureText(chipTxt).width + 18; c.fillStyle = C.panel; rr(c, 640 - w2 - 8, 8, w2, 22, 11); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1; c.stroke(); txt(c, chipTxt, 640 - w2/2 - 8, 23, { size:12, bold:true, align:'center' }); }
@@ -1384,16 +1433,16 @@ function selectEvent(i, auto){
 }
 function selectSystem(j){ SI = clamp(j, 0, ev().systems.length - 1); S.sys[ev().id] = SI; hl = null; save(); fillSystemSelect(); renderAll(); }
 
-function eqParts(st){
-  const v = vals(st), Ls = [], Ln = [], Rs = [], Rn = [];
-  for (const [k, s] of [['ki', 'KE<sub>i</sub>'], ['gi', 'GPE<sub>i</sub>'], ['si', 'EPE<sub>i</sub>']]) if (v[k]){ Ls.push(s); Ln.push(v[k]); }
+function eqParts(st, E){
+  const A = E && E.two ? 'A,' : '', v = vals(st), Ls = [], Ln = [], Rs = [], Rn = [];
+  for (const [k, s] of [['ki', `KE<sub>${A}i</sub>`], ['Ki', 'KE<sub>B,i</sub>'], ['gi', `GPE<sub>${A}i</sub>`], ['Gi', 'GPE<sub>B,i</sub>'], ['si', 'EPE<sub>i</sub>']]) if (v[k]){ Ls.push(s); Ln.push(v[k]); }
   if (v.w){ Ls.push('W'); Ln.push(v.w); }
-  for (const [k, s] of [['kf', 'KE<sub>f</sub>'], ['gf', 'GPE<sub>f</sub>'], ['sf', 'EPE<sub>f</sub>'], ['du', 'ΔU<sub>int</sub>']]) if (v[k]){ Rs.push(s); Rn.push(v[k]); }
-  const L = v.ki + v.gi + v.si + v.w, R = v.kf + v.gf + v.sf + v.du;
+  for (const [k, s] of [['kf', `KE<sub>${A}f</sub>`], ['Kf', 'KE<sub>B,f</sub>'], ['gf', `GPE<sub>${A}f</sub>`], ['Gf', 'GPE<sub>B,f</sub>'], ['sf', 'EPE<sub>f</sub>'], ['du', 'ΔU<sub>int</sub>']]) if (v[k]){ Rs.push(s); Rn.push(v[k]); }
+  const L = sumI(v) + v.w, R = sumF(v);
   return { Ls, Ln, Rs, Rn, L, R };
 }
 function renderEq(){
-  const p = eqParts(chart()), num = a => a.length ? a.map((n, i) => i ? par(n) : (n < 0 ? '−' + Math.abs(n) : n)).join(' + ') : '0';
+  const p = eqParts(chart(), ev()), num = a => a.length ? a.map((n, i) => i ? par(n) : (n < 0 ? '−' + Math.abs(n) : n)).join(' + ') : '0';
   const ok = p.L === p.R, any = p.Ls.length || p.Rs.length;
   if (!any){ $('eq').innerHTML = '<div class="bal no">Your energy equation appears here as you build the chart.</div>'; return; }
   $('eq').innerHTML = `<div class="sym">${p.Ls.length ? p.Ls.join(' + ') : '0'} = ${p.Rs.length ? p.Rs.join(' + ') : '0'}</div>` +
@@ -1433,7 +1482,9 @@ function renderTallies(){
     : 'Nothing to redo right now. Systems you haven’t tried yet are still worth a full point.';
   $('redoBtn').disabled = !miss.length; if (!redoArmed) $('redoBtn').textContent = 'Redo the ones I missed';
 }
-function renderPalette(){ const st = chart(); document.querySelectorAll('.pal').forEach(b => b.setAttribute('aria-pressed', st.cols[b.dataset.type] ? 'true' : 'false')); }
+function renderPalette(){ const st = chart(), two = !!ev().two;
+  document.querySelectorAll('.pal').forEach(b => { const t = b.dataset.type; b.setAttribute('aria-pressed', st.cols[t] ? 'true' : 'false'); b.hidden = 'KG'.includes(t) ? !two : 'su'.includes(t) ? two : false;
+    if (t === 'k' || t === 'g') b.querySelector('.nm').firstChild.nodeValue = TYPE[t].s + (two ? ' of A' : ''); }); }
 function renderAll(){
   const st = chart();
   renderChart(svg, st, ev(), sys(), { interactive:true, hl });
@@ -1507,6 +1558,72 @@ function retheme(){ readColors(); drawScene(); }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme); } catch (e){}
 new MutationObserver(retheme).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
 let rq = 0; new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; sizeCanvas(); }); }).observe(cv);
+
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+SAVEBADGE.init();
 
 /* ================= PDF export (shared by the H·S·I simulations) =================
    "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
@@ -1800,7 +1917,7 @@ async function chartPic(e, s){
   try { renderChart(sv, chartOf(e, s), EVENTS[e], EVENTS[e].systems[s], {}); return await PDFX.svgPic(sv, { width:VBW, height:VBH }); }
   finally { box.remove(); }
 }
-function eqText(st){ const p = eqParts(st), strip = a => a.map(s => s.replace(/<sub>(.*?)<\/sub>/g, '$1')), num = a => a.length ? a.map((n, i) => i ? par(n) : n).join(' + ') : '0';
+function eqText(st, E){ const p = eqParts(st, E), strip = a => a.map(s => s.replace(/<sub>(.*?)<\/sub>/g, '$1')), num = a => a.length ? a.map((n, i) => i ? par(n) : n).join(' + ') : '0';
   return `${p.Ls.length ? strip(p.Ls).join(' + ') : '0'} = ${p.Rs.length ? strip(p.Rs).join(' + ') : '0'}     (${num(p.Ln)} = ${num(p.Rn)})`; }
 function started(e, s){ const st = S.charts[keyOf(e, s)], stt = S.status[keyOf(e, s)]; return !!((stt && (stt.checks || stt.done || stt.hints)) || (st && (st.w || Object.values(st.cols).some(Boolean)))); }
 function resultText(e, s){ const stt = statusOf(e, s); if (stt.done === 'correct') return stt.half ? `Correct on redo, half credit (check ${stt.at})` : `Correct (check ${stt.at})`; if (stt.done === 'shown') return stt.redone ? 'Answer shown again on redo' : 'Answer shown'; if (stt.redone && !stt.checks) return `Reset for redo (was: ${stt.first})`; if (stt.checks) return `Not yet correct`; return started(e, s) ? 'Started, not checked' : 'Not started'; }
@@ -1824,7 +1941,7 @@ async function buildPdfSpec(){
       if (!started(i, j)){ B.push({ t:'p', text:'(blank)', color:'ink2', after:8 }); continue; }
       const cp = await chartPic(i, j), st = chartOf(i, j);
       B.push({ t:'img', url:cp.url, w:600, h:600*cp.h/cp.w, label:'Student chart', note:resultText(i, j) });
-      B.push({ t:'p', text:'Equation: ' + eqText(st) + (st.w ? `   Work done by: ${st.by ? e.objects[st.by] : '(not chosen)'}` : ''), size:9.5, after:10 });
+      B.push({ t:'p', text:'Equation: ' + eqText(st, e) + (st.w ? `   Work done by: ${st.by ? e.objects[st.by] : '(not chosen)'}` : ''), size:9.5, after:10 });
     }
   }
   return { footer:`Energy Bar Graph Challenge  ·  ${name}`, blocks:B };
@@ -1841,72 +1958,4 @@ readColors(); sizeCanvas(); selectEvent(EI, true);
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
 
-<script>
-/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
-   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
-   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
-   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
-   the sim makes, so a failed save turns it red at once. */
-const SAVEBADGE = (() => {
-  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
-  const rawSet = store ? Storage.prototype.setItem : null;
-  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
-  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
-  function probe(){
-    if (!store) return false;
-    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
-    catch (e){ return false; }
-  }
-  function paint(){
-    if (!built) return;
-    const good = persists && !bad;
-    node.dataset.state = good ? 'ok' : 'bad';
-    txt.textContent = good ? 'Saved in browser' : 'Not saved';
-    const why = good
-      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
-      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
-      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
-    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
-  }
-  function check(){ if (persists) bad = !probe(); paint(); }
-  function css(){
-    const s = document.createElement('style');
-    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
-      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
-      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
-      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
-      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
-      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
-      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
-      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
-      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
-      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
-      '@media print{.hsi-save{display:none}}';
-    document.head.appendChild(s);
-  }
-  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
-  function init(opts){
-    opts = opts || {}; if (opts.persists === false) persists = false;
-    if (!built){
-      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
-      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
-    }
-    if (store && !Storage.prototype.__hsiWatched){
-      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
-      Storage.prototype.__hsiWatched = true;
-      Storage.prototype.setItem = function(k, v){
-        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
-        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
-      };
-    }
-    check(); clearInterval(timer); timer = setInterval(check, 5000);
-    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
-    return api;
-  }
-  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
-  return api;
-})();
-
-SAVEBADGE.init();
-</script>
 </body></html>
