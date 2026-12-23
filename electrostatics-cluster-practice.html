@@ -1961,16 +1961,19 @@ function sheetHTML(p, P, k){
     <p class="fnote small">Rows like <i>P</i> = <i>W</i>/<i>t</i> = <i>Fd</i>/<i>t</i> = <i>Fv̄</i> are one line on the reference table. Pick the part you need. Efficiency is typed as a decimal (80.% is 0.80), so it is written here as output/input; the reference table’s % efficiency = output/input × 100 gives the same value as a percent.</p></div>`;
 }
 // the student's own Givens/Unknowns chart (everything listed or carried, minus anything marked wrong): it doesn't give the formula away
-function knownChips(p, C){ const list = ((C && C.giv) || []).filter(e => !(C.gmarks && C.gmarks[e.id] === 'bad'));
-  return `<div class="known">${list.map(e => `<span>${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}</span>`).join('')}<span class="unk">${S((C && C.unk) || p.unk)} = ?</span></div>`; }
+function knownChips(p, C, live){ const list = ((C && C.giv) || []).filter(e => !(C.gmarks && C.gmarks[e.id] === 'bad')), u = (C && C.unk) || (p.merge ? null : p.unk);
+  return `<div class="known">${list.map(e => { const x = `${S(e.v)} = ${esc(e.raw)}${uSp(e.v)}`; return live ? `<button type="button" class="hsi-fill" data-fill="${esc(e.raw)}">${x}</button>` : `<span>${x}</span>`; }).join('')}${u ? `<span class="unk">${S(u)} = ?</span>` : ''}</div>`; }
+// under the formulas: the student's own givens. Once a formula is picked, tapping one puts its number in a box
+const knowBox = (p, C) => !C.f && p.merge ? '' : `<div class="hsi-know"${C.f ? ' data-on' : ''}><p class="hsi-know-h"><b>What you know</b>${C.f && C.giv.length ? ' <span>Tap a number to put it in a box.</span>' : ''}</p>${knownChips(p, C, !!C.f)}</div>`;
 const routeFor = (p, C) => { const r0 = p.routes[C.rt || 0] || p.routes[0]; return !C.f || r0.f.includes(C.f) ? r0 : p.routes.find(r => r.f.includes(C.f)) || r0; };
 function subHints(p){ const f = p.f[0], others = F[f].vars.filter(v => v !== SL(p));
   const box = v => v === 'dT' && p.tt ? `Δ<i>T</i> = the change from ${withU('Ti', p.tt.Ti)} to ${withU('Tf', p.tt.Tf)} (work it out in your head)` : `${S(v)} = ${withU(v, p.vals[v])}`;
   return [`Look for a formula that has ${S(SL(p))} in it${p.via ? ` (the formula finds ${S(p.via)}, and ${S(p.via)} leads to ${S(p.unk)})` : ''}, along with ${others.map(S).join(' and ')}.`, `Use ${fHTML(f)}. Put each given into its box: ${others.map(box).join(', ')}.`]; }
 BODY.s = (s, P, p, k, t) => { const C = P.c[p.i];
-  return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(routeFor(p, C), C)}
-  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then type the given numbers into its boxes. Leave the unknown as ?.</p>
+  return `${qText({ qn:p.qn, q:qClean(p.q) })}
+  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Then tap a given to put its number in a box, or type it. Leave the unknown as ?.</p>
   ${sheetHTML(p, P, k)}
+  ${knowBox(p, C)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(routeFor(p, C), P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p></div>` : ''}
   ${hintBox(subHints(routeFor(p, C)), C.shint)}${fbHTML(C.smsg)}${actions(k, t, 'Check my substitution')}`; };
 // the same substitution as plain text (for the answers list and the PDF): fractions become ÷
@@ -1988,9 +1991,10 @@ const viaTail = (p, nums) => !p.via ? '' : `. Then ${S('Tf')} = ${S('Ti')} ${p.a
 function ansHints(p){ const f = p.f[0]; return [`Rearrange to get ${S(SL(p))} by itself: ${reSyms(p, f)}.`, `Now use your numbers: ${reNums(p, f)}. Use the EE (or ×10<sup>x</sup>) key for powers of ten.`]; }
 // one step: pick the formula, put the givens in its boxes, and calculate the unknown (Hsi: one step instead of two)
 const answerBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
-  return `${qText({ qn:p.qn, q:qClean(p.q) })}${knownChips(q, C)}
-  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
+  return `${qText({ qn:p.qn, q:qClean(p.q) })}
+  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Tap a given to put its number in a box, or type it (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
+  ${knowBox(p, C)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
   ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
@@ -2004,8 +2008,9 @@ const mergedBody = (s, P, p, k, t) => { const C = P.c[p.i], q = routeFor(p, C);
   <button type="button" class="addhid" data-act="refadd" data-ci="${p.i}">+ A value from the reference table</button></div>
   <div><h4 class="uh">Unknown</h4><ul class="blist">${C.unk ? `<li data-mark="${C.gmarks ? C.gmarks._u || '' : ''}"><span class="gtx"><span class="eq">${S(C.unk)} = ?</span><span class="src">${VN[C.unk].name}</span></span></li>` : '<li class="empty">Tap the question words to mark it.</li>'}</ul></div></div></div>
   ${C.gx ? `<p class="xnote">${C.gx}</p>` : ''}${fbHTML(C.gmsg)}
-  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Type the given numbers into its boxes (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
+  <p class="instr">Pick the formula from the reference table that connects your givens to ${S(p.unk)}. Tap a given to put its number in a box, or type it (leave the unknown as ?), then calculate ${S(p.unk)}.</p>
   ${sheetHTML(p, P, k)}
+  ${knowBox(p, C)}
   ${C.f ? `<div class="wline" data-state="open"><div class="wl-h"><b>Your formula with numbers</b></div><div class="tpl">${tplHTML(F[C.f].tpl, v => slotHTML(q, P, v, false))}</div><p class="muted small">Type numbers like 3700, 3.7e3 or 3.7 × 10^3.</p>
   ${p.via ? `<p class="muted small">The ? box is ${S(p.via)}. Work it out, then use it to find ${S(p.unk)}.</p>` : ''}
   <div class="solvefor"><label for="ans${p.i}">${S(p.unk)} =</label><input class="ans" id="ans${p.i}" type="text" inputmode="decimal" data-ans="${p.i}" value="${esc(C.ans)}" placeholder="?"${C.amsg && C.amsg.tone === 'bad' && C.amsg.ans ? ' data-bad="1"' : ''}><span>${VN[p.unk].u === '°' ? 'degrees' : VN[p.unk].u}</span><span class="muted" id="ansPrev${p.i}">${isFinite(parseNum(C.ans)) && /[eEx×^]/.test(C.ans) ? '= ' + sci(parseNum(C.ans)) : ''}</span></div>
@@ -2941,6 +2946,42 @@ window.__ess = { SETS, F, VN, FIGS, ENT, barVal, setBar, get ST(){ return ST; },
 
 }
 </script>
+<!-- hsi-tapfill start -->
+<!-- ================= Tap a given to fill a box (shared by the H·S·I problem sets) =================
+     Any [data-fill] button puts its number in the box the student tapped last, or else in the next empty box of the open
+     formula, by typing it (a normal input event, so the sim saves it). Same behavior as the Problem Guides. -->
+<style>
+.hsi-fill{ font:inherit; font-variant-numeric:tabular-nums; color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:999px; min-height:40px; padding:5px 13px; cursor:pointer; text-align:center; touch-action:manipulation; }
+.hsi-fill:hover{ border-color:var(--accent); background:var(--accent-soft); }
+.hsi-fill.new{ border-color:var(--accent); background:var(--ok-soft); }
+.hsi-fill:focus-visible{ outline:3px solid var(--focus); outline-offset:1px; }
+.hsi-know{ max-width:720px; padding:10px 12px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--panel); }
+.hsi-know[data-on]{ border-color:var(--accent); background:var(--accent-soft); }
+.hsi-know[data-on] .known > span{ align-self:center; }
+.hsi-know[data-on] .hsi-fill:hover{ background:var(--panel-2); }
+.hsi-know-h{ margin:0 0 8px; font-size:.95rem; } .hsi-know-h span, .hsi-tip{ color:var(--ink-2); }
+.hsi-tip{ margin:0 0 6px; font-size:.95rem; }
+.solvegrid > .sg-chart{ align-self:stretch; } /* lets the chart follow the student down the page, beside the open formula */
+</style>
+<script>
+(() => {
+  let last = null;
+  const usable = e => e && e.isConnected && !e.disabled && e.offsetParent !== null && !e.matches('[data-mir]');
+  document.addEventListener('focusin', e => { if (e.target.matches('.bin')) last = e.target; else if (!e.target.closest('[data-fill]')) last = null; });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fill]'); if (!b) return;
+    const step = b.closest('.step') || document, line = step.querySelector('.wline[data-state="open"]') || step, seen = new Set();
+    const boxes = [...line.querySelectorAll('.bin')].filter(x => { const k = x.dataset.slot || x.dataset.v; if (!usable(x) || seen.has(k)) return false; seen.add(k); return true; });
+    const empty = () => boxes.find(x => !x.value.trim());
+    const box = usable(last) && line.contains(last) ? last : empty(); if (!box) return;
+    last = null; box.value = b.dataset.fill; box.dispatchEvent(new Event('input', { bubbles:true }));
+    if (box.animate) box.animate([{ boxShadow:'0 0 0 6px rgba(209,143,0,.5)' }, { boxShadow:'0 0 0 0 rgba(209,143,0,0)' }], 450);
+    const next = empty() || [...step.querySelectorAll('.ans')].find(usable);
+    if (next && matchMedia('(hover:hover)').matches){ next.focus({ preventScroll:true }); }
+  });
+})();
+</script>
+<!-- hsi-tapfill end -->
 <!-- hsi-calc start -->
 <!-- ================= Pop-up scientific calculator (shared by the H·S·I simulations) =================
      A Calculator button in the bottom-right corner opens a floating calculator. The student taps an answer box, does the
