@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Regents Waves Cluster Practice</title>
-<meta name="claude:search" content="Waves practice in the new Regents Physical Science: Physics cluster format. Fifteen story-based sets (bats, ocean waves, a Slinky, a guitar, noise-canceling headphones, a shattering glass, an ambulance siren, a redshifted galaxy, a laser in glass, spearfishing, a harbor breakwater, microwave hot spots, UV sunburn, a laser double slit, radio and 5G). In each set students tap the words that point to a wave phenomenon and name it, tap parts of a diagram, answer Regents multiple choice, substitute numbers into a reference-table formula and solve, and support or refute a misconception claim. Includes the 2025 reference-table electromagnetic spectrum.">
+<meta name="claude:search" content="Waves practice in the new Regents Physical Science: Physics cluster format. Seventeen story-based sets in three tabs: mechanical waves, refraction, and electromagnetic (E-M) waves. In each set students name the wave phenomena in a story, tap parts of a diagram, answer Regents multiple choice, solve with reference-table formulas, and judge a misconception claim. Scored, with redo for half credit, a pop-up calculator and a PDF download.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
@@ -65,6 +65,14 @@ header{ padding-top:28px; }
 
 /* problem picker */
 .picker{ margin-top:20px; }
+.wtabs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:20px; }
+.wtab{ font:inherit; color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:10px 8px 9px; min-height:58px; cursor:pointer; display:grid; gap:2px; align-content:center; justify-items:center; text-align:center; }
+.wtab b{ line-height:1.2; }
+.wtab span{ font-size:.82rem; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.wtab[aria-selected="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.wtab[aria-selected="true"] span{ color:var(--accent-ink); }
+.wtab:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.wtabs + .picker{ margin-top:14px; }
 .picker h2{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); margin:0 0 8px; }
 .pgrid{ display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:6px; }
 .pbtn.gap{ margin-left:10px; }
@@ -604,7 +612,9 @@ table.mct{ max-width:100%; }
     </div>
   </header>
 
-  <nav class="picker" aria-labelledby="pickH">
+  <div class="wtabs" id="wtabs" role="tablist" aria-label="Wave topics"></div>
+
+  <nav class="picker" id="setPicker" role="tabpanel" aria-labelledby="pickH">
     <h2 id="pickH">Sets</h2>
     <div class="pgrid" id="pick" role="group" aria-labelledby="pickH"></div>
   </nav>
@@ -633,7 +643,7 @@ table.mct{ max-width:100%; }
 
     <section class="card answers" aria-labelledby="ansHead">
       <h2 id="ansHead">Your answers</h2>
-      <p class="muted">When you’re done, download your work as a PDF and turn it in. It has every set you started: your phenomena, your taps on the diagrams, your choices, your formulas with numbers, and your answers.</p>
+      <p class="muted">When you’re done, download your work as a PDF and turn it in. It has every set you started, from all three tabs: your phenomena, your taps on the diagrams, your choices, your formulas with numbers, and your answers.</p>
       <div class="redo" id="redoBox">
         <b id="redoScore"></b>
         <p class="muted" id="redoInfo"></p>
@@ -1793,6 +1803,17 @@ SETS.forEach((s, si) => {
 const partOf = (s, k) => s.parts.find(p => p.keys.includes(k));
 const MAX = SETS.reduce((n, s) => n + s.keys.length, 0);
 
+/* ---------- the three tabs ----------
+   Saved work is stored by a set's place in SETS, so never reorder SETS: new sets go at its end, and their id goes in a tab here. */
+const TABS = [
+  { id:'mechanical-waves', name:'Mechanical Waves', sets:['bat', 'slinky', 'guitar', 'headphones', 'glass', 'siren', 'harbor'] },
+  { id:'refraction', name:'Refraction', sets:['pier', 'block', 'fish', 'pool'] },
+  { id:'em-waves', name:'E-M Waves', sets:['galaxy', 'oven', 'uv', 'laser', 'radio', 'grow'] },
+];
+TABS.forEach(t => { t.idx = t.sets.map(id => SETS.findIndex(s => s.id === id)); t.idx.forEach((i, n) => { SETS[i].num = n + 1; SETS[i].tab = t; }); });
+const ORDER = TABS.flatMap(t => t.idx);   // the order students see
+const tabPts = t => t.idx.reduce((n, i) => n + setPts(i), 0), tabMax = t => t.idx.reduce((n, i) => n + SETS[i].keys.length, 0);
+
 /* ---------- saved state ---------- */
 const blankC = () => ({ giv:[], unk:null, gmarks:null, gmsg:null, ghint:0, gx:null, f:null, sub:{}, smarks:null, smsg:null, shint:0, ans:'', amsg:null, ahint:0 });
 const blank = () => ({ ph:{}, phmsg:null, phhint:0, dg:{}, dgi:0, dgmarks:null, dgmsg:null, dghint:0, m:{}, c:{}, cl:{}, seq:0, st:{} });
@@ -1801,7 +1822,10 @@ let ST = (() => {
   return { cur:0, P:[] };
 })();
 SETS.forEach((s, i) => { ST.P[i] = Object.assign(blank(), ST.P[i] || {}); s.calcs.forEach(p => { ST.P[i].c[p.i] = Object.assign(blankC(), ST.P[i].c[p.i] || {}); }); });
-if (!(ST.cur >= 0 && ST.cur < SETS.length)) ST.cur = 0;
+if (!(ST.cur >= 0 && ST.cur < SETS.length)) ST.cur = ORDER[0];
+if (!ST.last || typeof ST.last !== 'object') ST.last = {};   // the set last open in each tab
+const openHash = () => { const t = TABS.find(t => '#' + t.id === location.hash); if (t && SETS[ST.cur].tab !== t) ST.cur = t.idx.includes(ST.last[t.id]) ? ST.last[t.id] : t.idx[0]; return !!t; };
+openHash();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e){} }
 const stt = (P, k) => P.st[k] || (P.st[k] = { done:null, checks:0, hints:0, at:0 });
 const ptsOf = t => t && t.done === 'correct' ? (t.half ? 0.5 : 1) : 0;
@@ -1924,15 +1948,23 @@ function seedCarry(){
 function render(){
   seedCarry(); renderPicker(); renderStory(); renderSteps();
   $('ptsNow').textContent = fmtP(totalPts()); $('ptsMax').textContent = MAX;
-  $('prevBtn').disabled = ST.cur === 0; $('nextBtn').disabled = ST.cur === SETS.length - 1;
+  const at = ORDER.indexOf(ST.cur), prev = SETS[ORDER[at - 1]], next = SETS[ORDER[at + 1]], here = SETS[ST.cur].tab;
+  $('prevBtn').disabled = !prev; $('nextBtn').disabled = !next;
+  $('prevBtn').textContent = prev && prev.tab !== here ? `← ${prev.tab.name}` : '← Previous set';
+  $('nextBtn').textContent = next && next.tab !== here ? `${next.tab.name} →` : 'Next set →';
   if (window.HSI_REDO) HSI_REDO.refresh();
 }
 function renderPicker(){
-  $('pick').innerHTML = SETS.map((s, i) => {
+  const T = SETS[ST.cur].tab;
+  if (ST.last[T.id] !== ST.cur){ ST.last[T.id] = ST.cur; save(); }
+  const foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.wtab : null;
+  $('wtabs').innerHTML = TABS.map(t => `<button type="button" class="wtab" role="tab" id="wt-${t.id}" data-wtab="${t.id}" aria-controls="setPicker" aria-selected="${t === T}" tabindex="${t === T ? 0 : -1}"><b>${t.name}</b><span>${fmtP(tabPts(t))} of ${tabMax(t)} points</span></button>`).join('');
+  if (foc && $('wt-' + foc)) $('wt-' + foc).focus({ preventScroll:true });
+  $('pick').innerHTML = T.idx.map(i => { const s = SETS[i];
     const pts = setPts(i), done = setDone(i), started = s.keys.some(k => ST.P[i].st[k] && ST.P[i].st[k].done);
     const st = done ? 'done' : started ? 'part' : '';
     const redo = s.keys.some(k => isWaiting(ST.P[i].st[k]));
-    return `<button type="button" class="pbtn" data-pick="${i}" data-state="${st}" aria-current="${i === ST.cur}" title="${esc(s.title)}"><span class="pn">${i + 1}</span><span class="ps">${redo ? '↻ redo' : started || done ? fmtP(pts) + '/' + s.keys.length : ''}</span></button>`;
+    return `<button type="button" class="pbtn" data-pick="${i}" data-state="${st}" aria-current="${i === ST.cur}" title="${esc(s.title)}"><span class="pn">${s.num}</span><span class="ps">${redo ? '↻ redo' : started || done ? fmtP(pts) + '/' + s.keys.length : ''}</span></button>`;
   }).join('');
 }
 function chipHTML(c, P, mode, ci){
@@ -1958,7 +1990,7 @@ function tableHTML(t){
 }
 function renderStory(){
   const [s, P] = cur(), nq = s.parts.length;
-  $('setEyebrow').textContent = `Set ${s.num} of ${SETS.length}` + (setDone(ST.cur) ? ` · ${s.tags.join(' · ')}` : '');
+  $('setEyebrow').textContent = `${s.tab.name} · Set ${s.num} of ${s.tab.idx.length}` + (setDone(ST.cur) ? ` · ${s.tags.join(' · ')}` : '');
   $('setTitle').textContent = s.title;
   $('setStory').innerHTML = storyHTML(s, P, 'static');
   $('setTable').innerHTML = tableHTML(s.table);
@@ -2492,7 +2524,13 @@ function checkAns(p){
 function showAns(p){ const [s, P] = cur(), C = P.c[p.i]; C.f = p.f[0]; F[C.f].vars.forEach(v => { if (v !== p.unk) C.sub[v] = sciT(p.vals[v]); }); C.smarks = null; C.ans = sciT(p.ans); C.amsg = null; stt(P, 'a' + p.i).done = 'shown'; save(); render(); }
 
 /* ---------- events ---------- */
-function go(i){ if (i < 0 || i >= SETS.length) return; ST.cur = i; save(); closePopIf(); render(); window.scrollTo({ top:$('setCard').offsetTop - 10, behavior:'smooth' }); }
+function goTab(id){ const t = TABS.find(t => t.id === id); if (!t || SETS[ST.cur].tab === t) return;
+  ST.cur = t.idx.includes(ST.last[id]) ? ST.last[id] : t.idx[0]; save(); closePopIf(); try { history.replaceState(null, '', '#' + id); } catch (e){} render(); }
+$('wtabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b){ b.focus({ preventScroll:true }); goTab(b.dataset.wtab); } });
+$('wtabs').addEventListener('keydown', e => { const d = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!d) return; e.preventDefault();
+  const t = TABS[(TABS.indexOf(SETS[ST.cur].tab) + d + TABS.length) % TABS.length]; goTab(t.id); $('wt-' + t.id).focus({ preventScroll:true }); });
+addEventListener('hashchange', () => { const was = ST.cur; if (openHash() && ST.cur !== was){ save(); closePopIf(); render(); } });
+function go(i){ if (!SETS[i]) return; ST.cur = i; save(); closePopIf(); render(); window.scrollTo({ top:$('setCard').offsetTop - 10, behavior:'smooth' }); }
 const closePopIf = () => { if (POP) closePop(); };
 function act(name, k, el){
   const [s, P] = cur(), p = k ? partOf(s, k) : null, ty = k ? kType(k) : '';
@@ -2562,8 +2600,8 @@ document.addEventListener('input', e => {
   if (t.matches('.bin')){ const C = P.c[+t.dataset.ci]; C.sub[t.dataset.slot] = t.value; t.removeAttribute('data-bad'); save(); }
   else if (t.matches('.ans')){ const i = +t.dataset.ans; P.c[i].ans = t.value; const x = parseNum(t.value), pv = $('ansPrev' + i); if (pv) pv.innerHTML = isFinite(x) && /[eEx×^]/.test(t.value) ? '= ' + sci(x) : ''; save(); }
 });
-$('prevBtn').addEventListener('click', () => go(ST.cur - 1));
-$('nextBtn').addEventListener('click', () => go(ST.cur + 1));
+$('prevBtn').addEventListener('click', () => go(ORDER[ORDER.indexOf(ST.cur) - 1]));
+$('nextBtn').addEventListener('click', () => go(ORDER[ORDER.indexOf(ST.cur) + 1]));
 $('emBtn').addEventListener('click', () => { PANEL.em = !PANEL.em; renderStory(); });
 $('refBtn').addEventListener('click', () => { PANEL.ref = !PANEL.ref; renderStory(); });
 window.addEventListener('resize', () => { if (POP) placePop(); });
@@ -2599,8 +2637,8 @@ function partLines(s, P, p){
 const mcOptTxt = (p, j) => Array.isArray(p.opts[j]) ? p.opts[j].map(plain).join(' / ') : plain(p.opts[j]);
 function answersText(){
   const name = $('nameIn').value.trim(), out = [TITLE, `Name: ${name || '________'}`, `Date: ${new Date().toLocaleDateString()}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ''];
-  SETS.forEach((s, i) => { const P = ST.P[i]; if (!s.keys.some(k => P.st[k] && (P.st[k].done || P.st[k].checks))) return;
-    out.push(`Set ${s.num}: ${s.title}  (${fmtP(setPts(i))} of ${s.keys.length} points)`);
+  ORDER.forEach(i => { const s = SETS[i], P = ST.P[i]; if (!s.keys.some(k => P.st[k] && (P.st[k].done || P.st[k].checks))) return;
+    out.push(`${s.tab.name}, Set ${s.num}: ${s.title}  (${fmtP(setPts(i))} of ${s.keys.length} points)`);
     s.parts.forEach(p => partLines(s, P, p).forEach(x => out.push(x)));
     out.push(''); });
   return out.join('\n');
@@ -2626,11 +2664,11 @@ async function buildPdfSpec(){
   B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true],
     ['Points', `${fmtP(totalPts())} of ${MAX}` + (redone ? ` (includes ${redone} redone for half credit)` : '')],
     ['Sets finished', `${SETS.filter((s, i) => setDone(i)).length} of ${SETS.length}`]] });
-  B.push({ t:'table', head:['Set', 'Title', 'Points'], cols:[0.12, 0.6, 0.28], rows:SETS.map((s, i) => [String(s.num), s.title, `${fmtP(setPts(i))} of ${s.keys.length}`]) });
-  for (let i = 0; i < SETS.length; i++){
+  B.push({ t:'table', head:['Tab', 'Set', 'Title', 'Points'], cols:[0.24, 0.08, 0.48, 0.2], rows:TABS.flatMap(t => [...t.idx.map(i => [t.name, String(SETS[i].num), SETS[i].title, `${fmtP(setPts(i))} of ${SETS[i].keys.length}`]), [t.name, '', 'Tab total', `${fmtP(tabPts(t))} of ${tabMax(t)}`]]) });
+  for (const i of ORDER){
     const s = SETS[i], P = ST.P[i];
     if (!s.keys.some(k => P.st[k] && (P.st[k].done || P.st[k].checks))) continue;
-    B.push({ t:'newpage' }, { t:'h2', eyebrow:pdfT(`Set ${s.num} of ${SETS.length} · ${s.tags.join(' · ')}`), text:pdfT(s.title) });
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:pdfT(`${s.tab.name} · Set ${s.num} of ${s.tab.idx.length} · ${s.tags.join(' · ')}`), text:pdfT(s.title) });
     s.story.forEach(par => B.push({ t:'p', text:pdfT(par.replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1')), after:3 }));
     if (s.table) B.push({ t:'table', head:s.table.head.map(pdfT), cols:s.table.head.map(() => 1/s.table.head.length), rows:s.table.rows.map(r => r.map(pdfT)) });
     if (s.fig){ const pic = await picFor(figHTML(s.fig.id, 'static', null, s.fig.title)); B.push({ t:'keep', h:pic.h*0.75 + 30 }, { t:'img', url:pic.url, w:pic.w, h:pic.h, label:pdfT(s.fig.title) }); }
@@ -2995,7 +3033,7 @@ PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:TITLE, key:KEY, getName
   fallback:'Use “Show all my answers” and copy them instead.', make:buildPdfSpec });
 
 /* redo for half credit: steps that were wrong or shown */
-function missedList(){ const out = []; SETS.forEach((s, i) => s.keys.forEach(k => { if (isMissed(ST.P[i].st[k])) out.push({ i, k }); })); return out; }
+function missedList(){ const out = []; SETS.forEach((s, i) => s.keys.forEach(k => { if (isMissed(ST.P[i].st[k])) out.push({ i, k }); })); return out.sort((a, b) => ORDER.indexOf(a.i) - ORDER.indexOf(b.i)); }
 function wipe(P, k, s){
   const ty = kType(k), p = partOf(s, k);
   if (ty === 'uk' || (ty === 'g' && p && p.ukAll)){ s.calcs.forEach(c => { P.c[c.i].unk = null; }); P.ukmarks = null; P.ukmsg = null; P.ukhint = 0; }
@@ -3026,7 +3064,7 @@ HSI_REDO.wire({
 
 render();
 SAVEBADGE.init();
-window.__wvs = { SETS, F, VN, FIGS, get ST(){ return ST; }, render, go, act, parseNum, sci, numFromText, openPop, popAdd, popPickVar, closePop,
+window.__wvs = { SETS, TABS, ORDER, goTab, F, VN, FIGS, get ST(){ return ST; }, render, go, act, parseNum, sci, numFromText, openPop, popAdd, popPickVar, closePop,
   checkPh, checkDg, checkGiv, subEval, checkAns, answersText, buildPdfSpec, totalPts, MAX, missedList, figHTML, activeKey, keyState, cur };
 
 }
