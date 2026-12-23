@@ -3421,6 +3421,232 @@ window.__guide = { META, PROBS, get ST(){ return ST; }, F, BV, render, go, act, 
 
 }
 </script>
+<!-- hsi-calc start -->
+<!-- ================= Pop-up scientific calculator (shared by the H·S·I simulations) =================
+     A Calculator button in the bottom-right corner opens a floating calculator. The student taps an answer box, does the
+     math, and "Use this answer" types the rounded number into that box (a normal input event, so the sim saves it).
+     It follows a handheld calculator's rules on purpose: −20² = −400, no missing parentheses are added inside an expression.
+     window.HSI_CALC_OPTIONS (set before this block) can change: targets = boxes a number may go in, answer = the boxes it picks by
+     itself, rad:true = a DEG/RAD switch. ?calculator=off hides it. In a written-answer box the number goes in at the cursor. -->
+<style>
+.hsi-calc-btn,.hsi-calc{ --cp:var(--panel,var(--surface,#fff)); --cp2:var(--panel-2,var(--surface-2,#eef3f0)); --ci:var(--ink,#1b2925); --ci2:var(--ink-2,var(--muted,#53625d)); --cl:var(--line,var(--rule,#c5d3c9)); --ca:var(--accent,#1b7a70); --cai:var(--accent-ink,#fff); --cas:var(--accent-soft,color-mix(in srgb,var(--ca) 20%,var(--cp))); --cw:var(--warn,color-mix(in srgb,#c06a10 60%,var(--ci))); --cf:var(--focus,#d18f00); }
+.hsi-calc-btn{ position:fixed; right:calc(14px + env(safe-area-inset-right,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:900; display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:8px 16px 8px 13px; font:inherit; font-weight:700; color:var(--cai); background:var(--ca); border:0; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer; }
+.hsi-calc-btn[hidden],.hsi-calc[hidden]{ display:none !important; }
+.hsi-calc{ position:fixed; z-index:901; width:320px; max-width:calc(100vw - 12px); background:var(--cp); color:var(--ci); border:1.5px solid var(--ca); border-radius:16px; box-shadow:0 14px 40px rgba(0,0,0,.3); overflow:hidden; font-size:16px; line-height:1.3; outline:none; -webkit-user-select:none; user-select:none; }
+.hsi-calc-bar{ display:flex; align-items:center; gap:8px; padding:4px 4px 4px 14px; background:var(--cas); cursor:move; touch-action:none; }
+.hsi-calc-bar b{ flex:1; }
+.hsi-calc-mode{ font:inherit; font-size:.8rem; font-weight:700; color:var(--ci); background:none; border:1.5px solid var(--ci2); border-radius:7px; padding:1px 7px; }
+.hsi-calc-x{ font:inherit; font-size:1.15rem; width:40px; height:36px; border:0; border-radius:10px; background:none; color:var(--ci); cursor:pointer; }
+.hsi-calc-scr{ margin:8px 10px 0; padding:8px 12px; background:var(--cp2); border:1.5px solid var(--cl); border-radius:10px; font-variant-numeric:tabular-nums; }
+.hsi-calc-ex{ display:block; min-height:1.6em; font-size:1.1rem; line-height:1.6; white-space:nowrap; overflow-x:auto; scrollbar-width:none; cursor:text; }
+.hsi-calc-ex::-webkit-scrollbar{ display:none; }
+.hsi-calc-ex span{ padding:0 .5px; }
+.hsi-calc-ex .hck-op{ padding:0 4px; }
+.hsi-calc-ex sup{ font-size:.7em; line-height:0; }
+.hsi-calc-cur{ display:inline-block; width:2px; height:1.15em; padding:0 !important; vertical-align:-.2em; background:var(--ca); animation:hsiCalcBlink 1.1s steps(1) infinite; }
+@keyframes hsiCalcBlink{ 50%{ opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .hsi-calc-cur{ animation:none; } }
+.hsi-calc-out{ display:flex; align-items:flex-end; justify-content:flex-end; min-height:38px; font-size:1.6rem; font-weight:700; text-align:right; }
+.hsi-calc-out[data-err]{ font-size:.92rem; font-weight:400; color:var(--cw); text-align:left; justify-content:flex-start; align-items:center; }
+.hsi-calc-keys{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:8px 10px; }
+.hsi-calc-keys button{ margin:0; font:inherit; font-size:1.02rem; min-width:0; height:40px; padding:0; color:var(--ci); background:var(--cp2); border:1px solid var(--cl); border-radius:9px; cursor:pointer; touch-action:manipulation; }
+.hsi-calc-keys button.hck-d{ background:var(--cp); font-size:1.18rem; font-weight:700; }
+.hsi-calc-keys button.hck-o{ background:var(--cas); font-size:1.18rem; font-weight:700; }
+.hsi-calc-keys button.hck-eq{ background:var(--ca); color:var(--cai); border-color:var(--ca); font-size:1.25rem; font-weight:700; }
+.hsi-calc-keys button.hck-w{ color:var(--cw); font-weight:700; font-size:.92rem; }
+.hsi-calc-keys sup{ font-size:.68em; line-height:0; }
+.hsi-calc-keys button:active{ transform:scale(.95); }
+.hsi-calc-foot{ padding:0 10px 10px; }
+.hsi-calc-to{ margin:0 2px 6px; font-size:.9rem; color:var(--ci2); min-height:1.5em; }
+.hsi-calc-to b{ color:var(--ci); }
+.hsi-calc-use{ font:inherit; font-weight:700; width:100%; min-height:44px; border-radius:11px; border:1.5px solid var(--ca); background:var(--ca); color:var(--cai); cursor:pointer; }
+.hsi-calc-use:disabled{ background:none; color:var(--ci2); border-color:var(--cl); cursor:default; }
+.hsi-calc button:focus-visible,.hsi-calc-btn:focus-visible{ outline:3px solid var(--cf); outline-offset:1px; }
+[data-calc-target]{ outline:3px solid var(--focus,#d18f00) !important; outline-offset:2px; }
+@media (max-width:560px),(max-height:620px){ .hsi-calc-keys{ gap:4px; padding:6px 8px; } .hsi-calc-keys button{ height:35px; } .hsi-calc-scr{ margin-top:6px; padding:3px 12px; } .hsi-calc-out{ min-height:32px; font-size:1.4rem; } .hsi-calc-bar{ padding-block:0; } .hsi-calc-to{ margin-bottom:3px; } .hsi-calc-foot{ padding:0 8px 8px; } }
+@media print{ .hsi-calc,.hsi-calc-btn{ display:none !important; } }
+</style>
+<script>
+window.HSI_CALC = (() => {
+  const O = Object.assign({ targets:'.ans, .tin, .cin, .bin:not([data-mir])', answer:'.ans, .tin', rad:false }, window.HSI_CALC_OPTIONS || {});
+  if (/[?&]calculator=off\b/.test(location.search)) return null;
+
+  /* ----- math: the expression is a list of key names, read the way a handheld reads it ----- */
+  const FN = { sin:'sin', cos:'cos', tan:'tan', asin:'sin<sup>−1</sup>', acos:'cos<sup>−1</sup>', atan:'tan<sup>−1</sup>', sqrt:'√' };
+  const SHOW = { '+':'+', '-':'−', '*':'×', '/':'÷', neg:'<sup>−</sup>', '^':'^', sq:'<sup>2</sup>', EE:'ᴇ', pi:'π', ans:'Ans' };
+  const DIG = /^[0-9.]$/, err = m => { throw new Error(m); };
+  const MSG = { syn:'Check what you typed. Something is missing or out of place.', neg:'For a negative number, use the (−) key, not the − key.', sub:'To subtract, use the − key, not the (−) key.', par:'Check your parentheses. One doesn’t have a partner.' };
+  let mode = 'deg';
+  function evaluate(T, ans){
+    let i = 0;
+    const tidy = x => Math.abs(x) < 1e-14 ? 0 : x, need = () => T[i] === '-' ? err(MSG.neg) : err(MSG.syn);
+    const start = k => k != null && (DIG.test(k) || k === '(' || FN[k] || k === 'pi' || k === 'ans');
+    function number(){
+      let s = ''; while (i < T.length && DIG.test(T[i])) s += T[i++];
+      if ((s.match(/\./g) || []).length > 1 || s === '.') err('Check the decimal point.');
+      let x = s;
+      if (T[i] === 'EE'){ i++; let e = ''; if (T[i] === 'neg'){ e = '-'; i++; } else if (T[i] === '-') err(MSG.neg); let d = ''; while (i < T.length && /^\d$/.test(T[i])) d += T[i++]; if (!d) err('Type the power of ten after EE.'); x += 'e' + e + d; }
+      return parseFloat(x);
+    }
+    function primary(){
+      const k = T[i];
+      if (k != null && DIG.test(k)) return number();
+      if (k === 'pi'){ i++; return Math.PI; }
+      if (k === 'ans'){ i++; return ans == null ? err('There’s no last answer yet.') : ans; }
+      if (k === '(' || FN[k]){ i++; const x = sum(); if (i < T.length) { if (T[i] !== ')') T[i] === 'neg' ? err(MSG.sub) : need(); i++; } return FN[k] ? apply(k, x) : x; }
+      return need();
+    }
+    function apply(k, x){
+      const r = mode === 'deg' ? Math.PI/180 : 1;
+      if (k === 'sqrt') return x < 0 ? err('You can’t take the square root of a negative number.') : Math.sqrt(x);
+      if (k === 'sin') return tidy(Math.sin(x*r)); if (k === 'cos') return tidy(Math.cos(x*r));
+      if (k === 'tan') return tidy(Math.cos(x*r)) === 0 ? err('The tangent of that angle is undefined.') : tidy(Math.tan(x*r));
+      if (k === 'atan') return Math.atan(x)/r;
+      if (Math.abs(x) > 1) err('Sine and cosine are never bigger than 1. Check your ratio.');
+      return (k === 'asin' ? Math.asin(x) : Math.acos(x))/r;
+    }
+    const expo = () => { if (T[i] === 'neg'){ i++; return -expo(); } return primary(); };
+    function power(){ let x = primary(); while (T[i] === 'sq' || T[i] === '^'){ if (T[i++] === 'sq') x = x*x; else x = Math.pow(x, expo()); } return x; }
+    function signed(){ if (T[i] === 'neg'){ i++; return -signed(); } return power(); }
+    function term(){ let x = signed();
+      for (;;){ const k = T[i]; if (k === '*'){ i++; x *= signed(); } else if (k === '/'){ i++; const y = signed(); if (y === 0) err('You can’t divide by 0.'); x /= y; } else if (start(k)) x *= power(); else return x; } }
+    function sum(){ let x = term(); for (;;){ if (T[i] === '+'){ i++; x += term(); } else if (T[i] === '-'){ i++; x -= term(); } else return x; } }
+    const x = sum();
+    if (i < T.length) err(T[i] === ')' ? MSG.par : T[i] === 'neg' ? MSG.sub : MSG.syn);
+    if (!isFinite(x)) err('That number is too big, or it isn’t a real number.');
+    return +x.toPrecision(13);
+  }
+  const sciParts = s => { const [m, e] = s.split('e'); return [m.replace(/\.?0+$/, m.includes('.') ? '' : '$&'), +e]; };
+  const minus = s => String(s).replace('-', '−');
+  function show(x){ // the screen: up to 10 digits
+    const a = Math.abs(x); if (a !== 0 && (a >= 1e10 || a < 1e-3)){ const [m, e] = sciParts(x.toExponential(8)); return `${minus(m)} × 10<sup>${minus(e)}</sup>`; }
+    return minus(+x.toPrecision(10)); }
+  function round(x){ // what gets typed: 2 decimal places, or 3 digits when the number is smaller than 1
+    const a = Math.abs(x); if (a !== 0 && (a >= 1e6 || a < 1e-3)){ const [m, e] = sciParts(x.toExponential(2)); return `${m}x10^${e}`; }
+    return String(a >= 1 || a === 0 ? +x.toFixed(2) : +x.toPrecision(3)); }
+  const pretty = s => minus(s).replace(/x10\^(-?\d+)/, (_, e) => ` × 10<sup>${minus(e)}</sup>`);
+
+  /* ----- the window ----- */
+  const KEYS = [['sin','sin'],['cos','cos'],['tan','tan'],['(','('],[')',')'],
+    ['asin',FN.asin,'','inverse sine'],['acos',FN.acos,'','inverse cosine'],['atan',FN.atan,'','inverse tangent'],['sqrt','√','','square root'],['sq','<i>x</i><sup>2</sup>','','squared'],
+    ['^','^','','to the power of'],['EE','EE','','times ten to the power of'],['pi','π','','pi'],['left','◀','','move left'],['right','▶','','move right'],
+    ['7','7','d'],['8','8','d'],['9','9','d'],['del','DEL','w','delete'],['clear','CLEAR','w'],
+    ['4','4','d'],['5','5','d'],['6','6','d'],['*','×','o','times'],['/','÷','o','divided by'],
+    ['1','1','d'],['2','2','d'],['3','3','d'],['+','+','o','plus'],['-','−','o','minus'],
+    ['0','0','d'],['.','.','d','decimal point'],['neg','(−)','d','negative sign'],['ans','Ans','','last answer'],['=','=','eq','equals']];
+  let T = [], cur = 0, ans = null, res = null, bad = '', target = null, typed = null, pos = null, seen = false;
+  const btn = document.createElement('button'), box = document.createElement('div');
+  btn.type = 'button'; btn.className = 'hsi-calc-btn'; btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="19" rx="3"/><path d="M5.5 6.5h9" stroke-linecap="round"/><path d="M6 11.5h.01M10 11.5h.01M14 11.5h.01M6 16h.01M10 16h.01M14 16h.01" stroke-width="2.6" stroke-linecap="round"/></svg>Calculator';
+  box.className = 'hsi-calc'; box.hidden = true; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Scientific calculator');
+  box.innerHTML = `<div class="hsi-calc-bar"><b>Calculator</b>${O.rad ? '<button type="button" class="hsi-calc-mode" data-c="mode" aria-label="Angle unit">DEG</button>' : '<span class="hsi-calc-mode" title="Angles are in degrees">DEG</span>'}<button type="button" class="hsi-calc-x" data-c="close" aria-label="Close the calculator">✕</button></div>
+    <div class="hsi-calc-scr"><div class="hsi-calc-ex"></div><div class="hsi-calc-out" role="status"></div></div>
+    <div class="hsi-calc-keys">${KEYS.map(([k, t, c, l]) => `<button type="button" data-c="${k}"${c ? ` class="hck-${c}"` : ''}${l ? ` aria-label="${l}"` : ''}>${t}</button>`).join('')}</div>
+    <div class="hsi-calc-foot"><p class="hsi-calc-to"></p><button type="button" class="hsi-calc-use" data-c="use">Use this answer</button></div>`;
+  const q = s => box.querySelector(s), ex = q('.hsi-calc-ex'), out = q('.hsi-calc-out'), to = q('.hsi-calc-to'), use = q('.hsi-calc-use');
+  const isOpen = () => !box.hidden, usable = e => !!e && e.isConnected && !e.disabled && e.offsetParent !== null;
+  // the answer box it picks by itself: the same one as before, else the one in the same problem or line, else the one nearest on screen
+  let last = null;
+  const mainBox = () => { const L = O.answer ? [...document.querySelectorAll(O.answer)].filter(usable) : []; if (L.length < 2) return L[0] || null;
+    if (last){ const same = L.find(e => (last.id && e.id === last.id) || (last.ci != null && e.dataset.ans === last.ci)); if (same) return same;
+      if (usable(last.el)) for (let n = last.el.parentElement; n; n = n.parentElement){ const e = L.find(e => n.contains(e)); if (e) return e; } }
+    const d = e => { const r = e.getBoundingClientRect(); return Math.abs(r.top + r.height/2 - innerHeight/2); }; return L.reduce((a, b) => d(b) < d(a) ? b : a); };
+  const pick = e => { target = e; if (e) last = { el:e, id:e.id, ci:e.dataset.ci != null ? e.dataset.ci : e.dataset.ans }; };
+  const isText = e => !!e && e.tagName === 'TEXTAREA';
+  const labelOf = e => { if (isText(e)) return 'your written answer'; const l = e.id && document.querySelector(`label[for="${e.id}"]`), b = e.closest('.bx') && e.closest('.bx').querySelector('.bl'); return l ? l.innerHTML.replace(/\s*=\s*$/, '') : b ? b.innerHTML : (e.getAttribute('aria-label') || '').replace(/^your answer( for |$)/i, '').replace(/[&<>]/g, ''); };
+
+  function draw(){
+    const cu = '<span class="hsi-calc-cur"></span>', done = res != null;
+    ex.innerHTML = T.map((k, i) => (i === cur && !done ? cu : '') + `<span data-i="${i}"${/^[-+*/]$/.test(k) ? ' class="hck-op"' : ''}>${FN[k] ? FN[k] + '(' : SHOW[k] || k}</span>`).join('') + (cur === T.length && !done ? cu : '');
+    if (bad) out.dataset.err = ''; else delete out.dataset.err;
+    out.innerHTML = bad || (done ? show(res) : '');
+    const c = q('.hsi-calc-cur'); if (cur === T.length) ex.scrollLeft = 1e5; else if (c) ex.scrollLeft = Math.max(0, c.offsetLeft - ex.offsetLeft - ex.clientWidth/2);
+    foot();
+  }
+  function foot(){
+    if (!usable(target)) pick(mainBox());
+    document.querySelectorAll('[data-calc-target]').forEach(e => { if (e !== target || !isOpen()) e.removeAttribute('data-calc-target'); });
+    if (!isOpen()) return;
+    if (target && !target.hasAttribute('data-calc-target')) target.setAttribute('data-calc-target', '');
+    to.innerHTML = target ? isText(target) ? 'Goes in <b>your written answer</b>, at the cursor' : labelOf(target) ? `Goes in the box for <b>${labelOf(target)}</b>` : 'Goes in the <b>outlined box</b>' : 'Tap an answer box to send your answer there.';
+    use.innerHTML = res != null ? `Use this answer: ${pretty(round(res))}` : 'Use this answer'; use.disabled = !target || !T.length;
+  }
+  function run(){ if (!T.length) return false; bad = ''; try { res = evaluate(T, ans); ans = res; cur = T.length; return true; } catch (e){ res = null; bad = e.message; return false; } }
+  function put(...k){ T.splice(cur, 0, ...k); cur += k.length; }
+  const operandNext = () => { const k = T[cur - 1]; return k == null || FN[k] || ['(', '+', '-', '*', '/', '^', 'EE', 'neg'].includes(k); };
+  function press(k, kb){
+    if (k === 'close') return close();
+    if (k === 'use') return send();
+    if (k === 'mode'){ mode = mode === 'deg' ? 'rad' : 'deg'; q('.hsi-calc-mode').textContent = mode.toUpperCase(); res = null; return draw(); }
+    // a box the student just typed a number into by hand is finished, so the answer goes in the answer box
+    if (typed && typed === target){ const m = mainBox(); if (m && m !== target && !m.value.trim()) pick(m); } typed = null;
+    if (k === '='){ run(); return draw(); }
+    if (k === 'clear'){ T = []; cur = 0; res = null; bad = ''; return draw(); }
+    const was = res != null; res = null; bad = '';
+    if (k === 'left' || k === 'right'){ if (was) cur = k === 'left' ? T.length : 0; else cur = Math.max(0, Math.min(T.length, cur + (k === 'left' ? -1 : 1))); return draw(); }
+    if (k === 'del'){ if (cur > 0) T.splice(--cur, 1); return draw(); }
+    const op = ['+', '-', '*', '/', '^', 'sq'].includes(k);
+    if (was){ T = []; cur = 0; }
+    if (was && op) put('ans'); // keep going from the last answer
+    if (k === '-' && kb && operandNext()) k = 'neg'; // a keyboard has only one minus key
+    put(k); draw();
+  }
+  function send(){
+    if (res == null && !run()) return draw();
+    draw(); if (!target) return;
+    const el = target, n = round(res);
+    if (isText(el)){ const v = el.value, a = el.selectionStart, b = el.selectionEnd, t = (a && !/\s$/.test(v.slice(0, a)) ? ' ' : '') + n; el.value = v.slice(0, a) + t + v.slice(b); el.selectionStart = el.selectionEnd = a + t.length; }
+    else el.value = n; el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); typed = null;
+    if (el.animate) el.animate([{ boxShadow:'0 0 0 8px rgba(209,143,0,.55)' }, { boxShadow:'0 0 0 0 rgba(209,143,0,0)' }], 600);
+    reveal(); if (el.isConnected) to.innerHTML = isText(el) ? '✓ Put in <b>your written answer</b>' : labelOf(el) ? `✓ Put in the box for <b>${labelOf(el)}</b>` : '✓ Put in the <b>outlined box</b>';
+  }
+
+  /* ----- place, drag, open and close ----- */
+  const small = () => innerWidth <= 560;
+  function place(){
+    if (!isOpen()) return; const w = box.offsetWidth, h = box.offsetHeight, vw = document.documentElement.clientWidth, vh = innerHeight;
+    if (!pos) pos = small() ? { x:(vw - w)/2, y:vh - h - 6 } : { x:vw - w - 16, y:vh - h - 16 };
+    pos.x = Math.max(4, Math.min(pos.x, vw - w - 4)); pos.y = Math.max(4, Math.min(pos.y, vh - Math.min(h, vh - 8) - 4));
+    box.style.left = pos.x + 'px'; box.style.top = pos.y + 'px';
+  }
+  function reveal(){ // when the calculator covers the chosen box, step aside (wide screens) or scroll the page
+    if (!isOpen() || !usable(target)) return; const r = target.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const over = r.right > b.left && r.left < b.right && r.bottom + 10 > b.top && r.top < b.bottom; if (!over && r.top >= 0 && r.bottom <= innerHeight) return;
+    if (over && !small()){ const w = b.width, vw = document.documentElement.clientWidth, x = r.left - w - 16 >= 4 ? r.left - w - 16 : r.right + 16 + w <= vw - 4 ? r.right + 16 : null; if (x != null){ pos.x = x; place(); return; } }
+    const room = b.top > 90 ? b.top : innerHeight; if (over && b.top <= 90) return; scrollBy({ top:r.bottom - room + 24, behavior:'smooth' });
+  }
+  const PAD = document.body.style.paddingBottom, touchInputs = on => document.querySelectorAll(O.targets).forEach(e => { if (on){ if (e.dataset.im == null) e.dataset.im = e.getAttribute('inputmode') || ''; e.setAttribute('inputmode', 'none'); } else if (e.dataset.im != null){ e.setAttribute('inputmode', e.dataset.im || 'text'); delete e.dataset.im; } });
+  function open(){
+    box.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true');
+    const m = mainBox(); if (!usable(target) || (m && target !== m && !isText(target) && target.value.trim() && !m.value.trim())) pick(m);
+    if (small()){ pos = null; document.body.style.paddingBottom = box.offsetHeight + 'px'; }
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    draw(); place(); box.focus({ preventScroll:true }); if (target) reveal();
+  }
+  function close(){ box.hidden = true; btn.hidden = false; btn.setAttribute('aria-expanded', 'false'); document.body.style.paddingBottom = PAD; touchInputs(false); foot(); btn.focus({ preventScroll:true }); }
+  btn.addEventListener('click', e => { e.stopPropagation(); open(); });
+  // nothing that happens inside the calculator reaches the simulation's own handlers
+  ['click', 'pointerdown', 'mousedown', 'touchstart', 'focusin', 'keydown', 'keyup', 'input', 'change'].forEach(t => box.addEventListener(t, e => e.stopPropagation(), { passive:true }));
+  box.addEventListener('mousedown', e => { e.preventDefault(); box.focus({ preventScroll:true }); });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) return press(b.dataset.c);
+    if (e.target.closest('.hsi-calc-ex')){ res = null; bad = ''; const s = e.target.closest('[data-i]'); if (s){ const r = s.getBoundingClientRect(); cur = +s.dataset.i + (e.clientX > r.left + r.width/2 ? 1 : 0); } else cur = T.length; draw(); } });
+  const KB = { '*':'*', x:'*', '/':'/', '+':'+', '-':'-', '^':'^', '(':'(', ')':')', '.':'.', '=':'=', Enter:'=', Backspace:'del', Delete:'clear', ArrowLeft:'left', ArrowRight:'right', Escape:'close', e:'EE', E:'EE', p:'pi', s:'sin', c:'cos', t:'tan', r:'sqrt' };
+  box.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const onKey = e.target !== box && (e.key === 'Enter' || e.key === ' '); if (onKey) return;
+    const k = /^\d$/.test(e.key) ? e.key : KB[e.key]; if (k){ e.preventDefault(); press(k, true); } });
+  const bar = q('.hsi-calc-bar'); let drag = null;
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x:e.clientX - pos.x, y:e.clientY - pos.y }; try { bar.setPointerCapture(e.pointerId); } catch (er){} });
+  bar.addEventListener('pointermove', e => { if (!drag) return; pos = { x:e.clientX - drag.x, y:e.clientY - drag.y }; place(); });
+  ['pointerup', 'pointercancel'].forEach(t => bar.addEventListener(t, () => { drag = null; }));
+  document.addEventListener('pointerdown', e => { if (isOpen() && e.pointerType === 'touch' && e.target.matches && e.target.matches(O.targets)) touchInputs(true); }, true); // keep the phone's keyboard down while the calculator is up
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(O.targets)){ pick(e.target); typed = null; foot(); if (isOpen()) setTimeout(reveal, 60); } }, true);
+  document.addEventListener('input', e => { if (e.isTrusted && e.target === target) typed = target; }, true);
+  addEventListener('resize', () => { if (small()) pos = null; place(); });
+  let wait = 0; new MutationObserver(L => { if (wait || L.every(m => box.contains(m.target) || btn.contains(m.target))) return; wait = requestAnimationFrame(() => { wait = 0; if (isOpen() && !usable(target)) foot(); }); }).observe(document.body, { childList:true, subtree:true });
+  document.body.append(btn, box);
+  return { evaluate, round, show, press, open, close, get target(){ return target; } };
+})();
+</script>
+<!-- hsi-calc end -->
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
 </body>
 </html>
