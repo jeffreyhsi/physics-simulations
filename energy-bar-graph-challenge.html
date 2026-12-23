@@ -64,6 +64,14 @@ header p{ margin:0; color:var(--ink-2); max-width:76ch; }
 :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
 .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
+/* tabs */
+.tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-top:16px; border-bottom:1.5px solid var(--line); }
+.tabs button{ font:inherit; font-weight:700; font-size:1.06rem; padding:10px 16px 9px; min-height:44px; border:0; background:transparent; color:var(--ink-2); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1.5px; border-radius:8px 8px 0 0; display:inline-flex; align-items:baseline; gap:8px; }
+.tabs button:hover{ color:var(--ink); }
+.tabs button[aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+.tabs button:focus-visible{ outline-offset:-3px; }
+.tabs .tc{ font-size:.85rem; font-weight:400; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+
 /* picker bar */
 .bar{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 26px; margin-top:16px; }
 .pick{ display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
@@ -232,6 +240,12 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
     <p>Pick an event and a system. Watch the motion, then build the energy bar graph for the initial (i) and final (f) moments. Press Check when you’re ready.</p>
   </header>
 
+  <div class="tabs" role="tablist" aria-label="Difficulty">
+    <button type="button" role="tab" id="tab-basics" data-tab="basics" aria-controls="panel" aria-selected="true">Basics <span class="tc" id="tc-basics"></span></button>
+    <button type="button" role="tab" id="tab-challenge" data-tab="challenge" aria-controls="panel" aria-selected="false" tabindex="-1">Challenge <span class="tc" id="tc-challenge"></span></button>
+  </div>
+
+  <div id="panel" role="tabpanel" aria-labelledby="tab-basics">
   <div class="bar">
     <div class="pick">
       <label class="sr-only" for="evSel">Event</label>
@@ -249,7 +263,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
         <span id="sysTally">0 / 2</span>
       </span>
     </div>
-    <div class="score" aria-live="polite">Points <b id="points">0</b> <span>/ <span id="pointsMax">0</span></span></div>
+    <div class="score" aria-live="polite" title="Both tabs together">Total points <b id="points">0</b> <span>/ <span id="pointsMax">0</span></span></div>
   </div>
 
   <div class="stage">
@@ -304,6 +318,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
       </div>
       <div class="feedback" id="feedback" role="status"></div>
     </section>
+  </div>
   </div>
 
   <div class="lower">
@@ -1252,6 +1267,11 @@ function sysLabel(ev, sys){ const all = Object.keys(ev.objects); if (sys.inside.
   return sys.inside.length === 1 ? ev.objects[sys.inside[0]] + ' only' : listNames(ev, sys.inside); }
 function pattern(sys){ const p = {}; for (const k of [...VKEYS, 'w']){ const v = sys.ans[k] || 0; p[k] = v > 0 ? '+' : v < 0 ? '-' : '0'; } return p; }
 const TOTAL = EVENTS.reduce((n, e) => n + e.systems.length, 0);
+/* The two tabs (teacher's choice: by difficulty). EVENTS keeps its original order so saved work still matches; each tab lists its events by id, numbered from 1. */
+const TABS = { basics:{ name:'Basics', ids:['hill', 'tarzan', 'loop', 'bumper', 'tramp', 'bungee', 'arrow', 'sling', 'baseball', 'playslide', 'gel'] },
+  challenge:{ name:'Challenge', ids:['vspring', 'moto', 'vault', 'diver', 'bounce', 'car', 'lift', 'turn', 'orbit', 'atwood'] } };
+for (const t in TABS){ TABS[t].ev = TABS[t].ids.map(id => EVENTS.findIndex(e => e.id === id)); TABS[t].max = TABS[t].ev.reduce((n, i) => n + EVENTS[i].systems.length, 0); }
+const tabOf = i => TABS.basics.ev.includes(i) ? 'basics' : 'challenge', numOf = i => TABS[tabOf(i)].ev.indexOf(i) + 1;
 
 /* ================= checking ================= */
 function vals(st){ const v = {}; for (const k of VKEYS){ const t = k === 'du' ? 'u' : k[0]; v[k] = st.cols[t] ? (st.v[k] || 0) : 0; } v.w = st.w || 0; return v; }
@@ -1317,7 +1337,8 @@ let redoArmed = 0;
 const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 const ptsOf = stt => stt.done === 'correct' ? (stt.half ? 0.5 : 1) : 0;
 const isMissed = stt => stt.done !== 'correct' && !stt.redone && (stt.done === 'shown' || stt.checks > 0);
-function missedList(){ const out = []; EVENTS.forEach((e, i) => e.systems.forEach((_, j) => { if (isMissed(statusOf(i, j))) out.push([i, j]); })); return out; }
+function missedList(tab){ const out = []; for (const i of TABS[tab].ev) EVENTS[i].systems.forEach((_, j) => { if (isMissed(statusOf(i, j))) out.push([i, j]); }); return out; }   // redo works on one tab at a time
+function tabScore(tab){ let pts = 0, stars = 0; for (const i of TABS[tab].ev){ let all = true; EVENTS[i].systems.forEach((_, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done !== 'correct') all = false; }); if (all) stars++; } return { pts, stars, max:TABS[tab].max, n:TABS[tab].ev.length }; }
 function answerChart(sys){ const st = blank(); for (const k of VKEYS){ const v = sys.ans[k] || 0; if (v){ st.v[k] = v; st.cols[k === 'du' ? 'u' : k[0]] = true; } } st.w = sys.ans.w || 0; st.by = st.w ? sys.by : ''; return st; }
 
 /* ================= chart (LOL diagram) ================= */
@@ -1414,8 +1435,8 @@ function tick(ts){ if (!playing) return; if (lastTs) tNow += Math.min(0.05, (ts 
 
 function fillEventSelect(){
   const sel = $('evSel'); sel.innerHTML = '';
-  EVENTS.forEach((e, i) => { const done = e.systems.filter((_, j) => statusOf(i, j).done === 'correct').length, n = e.systems.length;
-    const o = document.createElement('option'); o.value = i; o.textContent = `${i + 1}. ${e.title}${done === n ? '  ★' : done ? `  (${done}/${n})` : ''}`; sel.appendChild(o); });
+  TABS[tabOf(EI)].ev.forEach(i => { const e = EVENTS[i], done = e.systems.filter((_, j) => statusOf(i, j).done === 'correct').length, n = e.systems.length;
+    const o = document.createElement('option'); o.value = i; o.textContent = `${numOf(i)}. ${e.title}${done === n ? '  ★' : done ? `  (${done}/${n})` : ''}`; sel.appendChild(o); });
   sel.value = EI;
 }
 function fillSystemSelect(){
@@ -1424,11 +1445,12 @@ function fillSystemSelect(){
   sel.value = SI;
 }
 function selectEvent(i, auto){
-  EI = clamp(i, 0, EVENTS.length - 1); S.ev = EI; SI = clamp(S.sys[ev().id] | 0, 0, ev().systems.length - 1); hl = null; save();
+  EI = clamp(i, 0, EVENTS.length - 1); S.ev = EI; (S.last = S.last || {})[tabOf(EI)] = EI; SI = clamp(S.sys[ev().id] | 0, 0, ev().systems.length - 1); hl = null; save();
   SC = sceneOf(ev().scene); pause();
-  $('evDesc').innerHTML = `<b>${EI + 1}.</b> ${ev().desc}`; cv.setAttribute('aria-label', 'Animation: ' + ev().desc.replace(/<[^>]+>/g, ''));
+  $('evDesc').innerHTML = `<b>${numOf(EI)}.</b> ${ev().desc}`; cv.setAttribute('aria-label', 'Animation: ' + ev().desc.replace(/<[^>]+>/g, ''));
   $('assume').innerHTML = ev().assume.map(a => `<li>${a}</li>`).join('');
-  fillEventSelect(); fillSystemSelect(); placeMarks(); setTime(0); renderAll();
+  for (const t in TABS){ const on = t === tabOf(EI), b = $('tab-' + t); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on) $('panel').setAttribute('aria-labelledby', b.id); }
+  redoArmed = 0; fillEventSelect(); fillSystemSelect(); placeMarks(); setTime(0); renderAll();
   if (auto && !REDUCE) play(); else setTime(SC.ti);
 }
 function selectSystem(j){ SI = clamp(j, 0, ev().systems.length - 1); S.sys[ev().id] = SI; hl = null; save(); fillSystemSelect(); renderAll(); }
@@ -1472,14 +1494,15 @@ function renderButtons(){
   $('showBtn').title = stt.done === 'correct' ? 'You already got this one' : stt.checks >= 3 ? 'Show one correct chart (no point)' : `Available after 3 checks (${stt.checks} so far)`;
 }
 function renderTallies(){
-  let pts = 0, stars = 0; EVENTS.forEach((e, i) => { let all = true; e.systems.forEach((_, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done !== 'correct') all = false; }); if (all) stars++; });
-  $('points').textContent = fmtPts(pts); $('pointsMax').textContent = TOTAL; $('evTally').textContent = `${stars} / ${EVENTS.length}`;
+  const tab = tabOf(EI), T = TABS[tab], me = tabScore(tab); let sum = 0;
+  for (const t in TABS){ const x = tabScore(t); sum += x.pts; $('tc-' + t).textContent = `${fmtPts(x.pts)} / ${x.max}`; }
+  $('points').textContent = fmtPts(sum); $('pointsMax').textContent = TOTAL; $('evTally').textContent = `${me.stars} / ${me.n}`;
   const here = ev().systems.filter((_, j) => statusOf(EI, j).done === 'correct').length; $('sysTally').textContent = `${here} / ${ev().systems.length}`;
-  const miss = missedList(), redoing = [].concat(...EVENTS.map((e, i) => e.systems.map((_, j) => statusOf(i, j)))).filter(x => x.redone && x.done !== 'correct' && x.done !== 'shown').length;
-  $('redoScore').textContent = `Your score: ${fmtPts(pts)} of ${TOTAL} points`;
-  $('redoInfo').textContent = miss.length ? `You checked ${miss.length} system${miss.length === 1 ? '' : 's'} but didn’t get ${miss.length === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${miss.length === 1 ? 'it' : 'them'} from a clean chart and earn half a point for each one you get right. You can redo each system once.`
+  const miss = missedList(tab), redoing = [].concat(...T.ev.map(i => EVENTS[i].systems.map((_, j) => statusOf(i, j)))).filter(x => x.redone && x.done !== 'correct' && x.done !== 'shown').length;
+  $('redoScore').textContent = `Your ${T.name} score: ${fmtPts(me.pts)} of ${me.max} points`;
+  $('redoInfo').textContent = miss.length ? `In ${T.name}, you checked ${miss.length} system${miss.length === 1 ? '' : 's'} but didn’t get ${miss.length === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${miss.length === 1 ? 'it' : 'them'} from a clean chart and earn half a point for each one you get right. You can redo each system once.`
     : redoing ? `${redoing} system${redoing === 1 ? ' is' : 's are'} waiting for your redo. Pick ${redoing === 1 ? 'it' : 'one'} from the lists at the top (marked ↻ redo). Each correct redo is worth half a point.`
-    : 'Nothing to redo right now. Systems you haven’t tried yet are still worth a full point.';
+    : 'Nothing to redo in this tab right now. Systems you haven’t tried yet are still worth a full point.';
   $('redoBtn').disabled = !miss.length; if (!redoArmed) $('redoBtn').textContent = 'Redo the ones I missed';
 }
 function renderPalette(){ const st = chart(), two = !!ev().two;
@@ -1529,6 +1552,10 @@ $('hintBtn').addEventListener('click', () => { const stt = status(), hs = sys().
 $('showBtn').addEventListener('click', () => { const stt = status(); if (stt.done !== 'correct') stt.done = 'shown'; S.charts[keyOf(EI, SI)] = answerChart(sys());
   fbMem[keyOf(EI, SI)] = { kind:'hint', html:`<p><strong>Here is one correct chart.</strong> ${sys().why}</p><p class="more">Other block sizes can also be right, as long as the same bars are there and the totals match.</p>` }; hl = null; save(); fillEventSelect(); fillSystemSelect(); renderAll(); });
 
+/* tabs: each one remembers the event the student was on */
+function showTab(t){ if (t !== tabOf(EI)){ const L = (S.last || {})[t]; selectEvent(TABS[t].ev.includes(L) ? L : TABS[t].ev[0], true); } }
+document.querySelectorAll('.tabs [role=tab]').forEach(b => { b.addEventListener('click', () => showTab(b.dataset.tab));
+  b.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); const o = b.dataset.tab === 'basics' ? 'challenge' : 'basics'; showTab(o); $('tab-' + o).focus(); }); });
 $('evSel').addEventListener('change', e => selectEvent(+e.target.value, true));
 $('sysSel').addEventListener('change', e => selectSystem(+e.target.value));
 $('playBtn').addEventListener('click', () => playing ? pause() : play());
@@ -1538,7 +1565,7 @@ $('markF').addEventListener('click', () => { pause(); setTime(SC.tf); });
 $('ghostChk').addEventListener('change', drawScene);
 
 /* redo the missed ones */
-$('redoBtn').addEventListener('click', () => { const b = $('redoBtn'), miss = missedList(); if (!miss.length) return;
+$('redoBtn').addEventListener('click', () => { const b = $('redoBtn'), miss = missedList(tabOf(EI)); if (!miss.length) return;
   if (!redoArmed){ redoArmed = 1; b.textContent = `Click again to reset ${miss.length} system${miss.length === 1 ? '' : 's'}`; setTimeout(() => { redoArmed = 0; renderTallies(); }, 5000); return; }
   redoArmed = 0;
   for (const [i, j] of miss){ const k = keyOf(i, j), old = S.status[k]; S.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' }; S.charts[k] = blank(); delete fbMem[k]; }
@@ -1550,8 +1577,8 @@ const nameIn = $('nameIn'); nameIn.value = S.name || '';
 nameIn.addEventListener('input', () => { S.name = nameIn.value; save(); });
 let resetArmed = 0;
 $('resetBtn').addEventListener('click', () => { const b = $('resetBtn');
-  if (Date.now() - resetArmed > 4000){ resetArmed = Date.now(); b.textContent = 'Click again to erase everything'; setTimeout(() => { if (Date.now() - resetArmed >= 3900) b.textContent = 'Start over'; }, 4000); return; }
-  resetArmed = 0; b.textContent = 'Start over'; S.charts = {}; S.status = {}; S.sys = {}; for (const k in fbMem) delete fbMem[k]; save(); PDFX.newSession(STORE); fillEventSelect(); selectEvent(EI, false); $('pdfNote').textContent = 'All charts erased.'; });
+  if (Date.now() - resetArmed > 4000){ resetArmed = Date.now(); b.textContent = 'Click again to erase both tabs'; setTimeout(() => { if (Date.now() - resetArmed >= 3900) b.textContent = 'Start over'; }, 4000); return; }
+  resetArmed = 0; b.textContent = 'Start over'; S.charts = {}; S.status = {}; S.sys = {}; S.last = {}; for (const k in fbMem) delete fbMem[k]; save(); PDFX.newSession(STORE); fillEventSelect(); selectEvent(EI, false); $('pdfNote').textContent = 'All charts erased.'; });
 
 /* theme changes */
 function retheme(){ readColors(); drawScene(); }
@@ -1923,18 +1950,19 @@ function started(e, s){ const st = S.charts[keyOf(e, s)], stt = S.status[keyOf(e
 function resultText(e, s){ const stt = statusOf(e, s); if (stt.done === 'correct') return stt.half ? `Correct on redo, half credit (check ${stt.at})` : `Correct (check ${stt.at})`; if (stt.done === 'shown') return stt.redone ? 'Answer shown again on redo' : 'Answer shown'; if (stt.redone && !stt.checks) return `Reset for redo (was: ${stt.first})`; if (stt.checks) return `Not yet correct`; return started(e, s) ? 'Started, not checked' : 'Not started'; }
 async function buildPdfSpec(){
   const name = nameIn.value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
-  let pts = 0, stars = 0, shown = 0, hints = 0, checks = 0, redone = 0; const rows = [];
-  EVENTS.forEach((e, i) => { let all = true; e.systems.forEach((sy, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done === 'correct') { if (stt.half) redone++; } else all = false; if (stt.done === 'shown') shown++; hints += stt.hints; checks += stt.checks;
-    rows.push([`${i + 1}. ${e.title}`, sysLabel(e, sy), resultText(i, j), String(stt.checks), String(stt.hints)]); }); if (all) stars++; });
+  let pts = 0, stars = 0, shown = 0, hints = 0, checks = 0, redone = 0; const rows = [], ORDER = [...TABS.basics.ev, ...TABS.challenge.ev], label = i => `${TABS[tabOf(i)].name} ${numOf(i)}`;
+  ORDER.forEach(i => { const e = EVENTS[i]; let all = true; e.systems.forEach((sy, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done === 'correct') { if (stt.half) redone++; } else all = false; if (stt.done === 'shown') shown++; hints += stt.hints; checks += stt.checks;
+    rows.push([`${label(i)}. ${e.title}`, sysLabel(e, sy), resultText(i, j), String(stt.checks), String(stt.hints)]); }); if (all) stars++; });
   const B = [];
   B.push({ t:'title', text:'Energy Bar Graph Challenge', sub:`Energy bar graphs (LOL diagrams) for ${EVENTS.length} events and their systems` });
-  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true], ['Points', `${fmtPts(pts)} of ${TOTAL}` + (redone ? ` (includes ${redone} redone for half credit)` : '')], ['Events finished', `${stars} of ${EVENTS.length} (every system correct)`],
+  B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true], ['Points', `${fmtPts(pts)} of ${TOTAL}` + (redone ? ` (includes ${redone} redone for half credit)` : '')],
+    ...Object.keys(TABS).map(t => { const x = tabScore(t); return [TABS[t].name, `${fmtPts(x.pts)} of ${x.max} points, ${x.stars} of ${x.n} events finished`]; }), ['Events finished', `${stars} of ${EVENTS.length} (every system correct)`],
     ['Answers shown', String(shown)], ['Hints used', String(hints)], ['Checks', String(checks)]] });
   B.push({ t:'table', head:['Event', 'System', 'Result', 'Checks', 'Hints'], cols:[0.3, 0.34, 0.2, 0.08, 0.08], rows });
   B.push({ t:'p', text:'Each event the student worked on follows on its own page, with the event picture (faint i and f snapshots) and the student’s chart for each system.', size:9.5, color:'ink2' });
-  for (let i = 0; i < EVENTS.length; i++){
+  for (const i of ORDER){
     const e = EVENTS[i]; if (!e.systems.some((_, j) => started(i, j))) continue;
-    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Event ${i + 1} of ${EVENTS.length}`, text:e.title }, { t:'p', text:e.desc.replace(/<[^>]+>/g, ''), bold:true, after:3 }, { t:'p', text:e.assume.join(' '), size:9.5, color:'ink2', after:6 });
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`${TABS[tabOf(i)].name}, event ${numOf(i)} of ${TABS[tabOf(i)].ev.length}`, text:e.title }, { t:'p', text:e.desc.replace(/<[^>]+>/g, ''), bold:true, after:3 }, { t:'p', text:e.assume.join(' '), size:9.5, color:'ink2', after:6 });
     const sp = scenePic(i); B.push({ t:'img', url:sp.url, w:420, h:420*sp.h/sp.w, label:'The event', note:'faint copies show the i and f moments' });
     for (let j = 0; j < e.systems.length; j++){
       const sy = e.systems[j]; B.push({ t:'keep', h:250 }, { t:'p', text:`System ${j + 1}: ${sysLabel(e, sy)}`, bold:true, after:2 });
@@ -1949,7 +1977,7 @@ async function buildPdfSpec(){
 PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Energy Bar Graph Challenge', key:STORE, getName:() => nameIn.value, nameField:nameIn,
   nameMsg:'Type your name in the box above first, so your teacher knows whose work this is.', fallback:'Try again in a moment.', make:buildPdfSpec });
 
-window.__lab = { EVENTS, evaluate, answerChart, sysLabel, buildPdfSpec, sceneOf, TOTAL,
+window.__lab = { TABS, tabScore, showTab, EVENTS, evaluate, answerChart, sysLabel, buildPdfSpec, sceneOf, TOTAL,
   setChart(e, s, st){ S.charts[keyOf(e, s)] = JSON.parse(JSON.stringify(st)); save(); if (e === EI && s === SI) renderAll(); },
   go(e, s){ selectEvent(e, false); if (s != null) selectSystem(s); }, check(){ $('checkBtn').click(); }, state:() => S };
 
