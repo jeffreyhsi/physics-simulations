@@ -38,6 +38,7 @@ select{border-color:var(--line);max-width:100%}
 .tools button[aria-pressed=true]{border-color:var(--sel);background:var(--row)}
 .tools button.used{opacity:.55}
 .tools svg{width:38px;height:22px;overflow:visible}
+.tools.eight{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.tools.eight button{font-size:13px}
 #board{position:relative;touch-action:manipulation}
 #board.draw{touch-action:none}
 #board svg{display:block;overflow:visible;width:100%;user-select:none;-webkit-user-select:none}
@@ -87,7 +88,7 @@ h3{font-size:17px;margin:0}
 @keyframes flick{from{transform:scale(1.05,.9) skewX(-2deg)}to{transform:scale(.96,1.07) skewX(2deg)}}
 .smoke{transform-box:fill-box;transform-origin:50% 50%}
 @media(prefers-reduced-motion:reduce){.heat,.burn,.flame,.smoke{animation:none}.smoke{opacity:.3}}
-@media(max-width:600px){.wrap{padding:30px 10px 100px;gap:12px}.card{padding:12px 10px;border-radius:14px;gap:11px}h1{font-size:25px}.top{gap:9px}.top h1{flex:1 1 100%}.seg{flex:1 1 auto}.seg button{padding:0 8px;font-size:14.5px}.t{font-size:17px}.t thead th{font-size:14px}.bdg{width:18px;height:18px;font-size:11px;line-height:14px}#msg{font-size:17px}.t tbody th{font-size:16px}.tools{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px}.tools.eight{grid-template-columns:repeat(4,1fr)}.tools button{font-size:12.5px;min-height:56px}.tools svg{width:32px}#exBar{flex-wrap:nowrap}#exBar .btn{padding:0 9px;white-space:nowrap;font-size:14.5px}#exBar select{flex:1 1 90px;padding:0 6px}}
+@media(max-width:600px){.wrap{padding:30px 10px 100px;gap:12px}.card{padding:12px 10px;border-radius:14px;gap:11px}h1{font-size:25px}.top{gap:9px}.top h1{flex:1 1 100%}.seg{flex:1 1 auto}.seg button{padding:0 8px;font-size:14.5px}.t{font-size:17px}.t thead th{font-size:14px}.bdg{width:18px;height:18px;font-size:11px;line-height:14px}#msg{font-size:17px}.t tbody th{font-size:16px}.tools{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px}.tools.eight{grid-template-columns:repeat(var(--cols,4),1fr)}.tools button{font-size:12.5px;min-height:56px}.tools svg{width:32px}#exBar{flex-wrap:nowrap}#exBar .btn{padding:0 9px;white-space:nowrap;font-size:14.5px}#exBar select{flex:1 1 90px;padding:0 6px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 </head>
@@ -517,7 +518,7 @@ const PDFX = (() => {
 /* ================= Circuit engine =================
    A board is a grid of COLS x ROWS points. Each part sits on an edge between two neighboring points:
    key 'h,c,r' joins (c,r) to (c+1,r); key 'v,c,r' joins (c,r) to (c,r+1).
-   Parts: { t:'w' } wire, { t:'a' } ammeter, { t:'s', V, flip } battery (+ at the first point unless flip),
+   Parts: { t:'w' } wire, { t:'a' } ammeter, { t:'k', open } switch, { t:'s', V, flip } battery (+ at the first point unless flip),
           { t:'r'|'b', n, R, off } resistor or bulb number n (off = bulb unscrewed). */
 const COLS = 5, ROWS = 4, NODES = COLS*ROWS;
 const nodeId = (c, r) => r*COLS + c;
@@ -552,7 +553,8 @@ function solve(board, offs){
   const loads = [], wires = [], bats = [];
   for (const k in board){
     const p = board[k], e = EDGE[k];
-    if (p.t === 'w' || p.t === 'a'){ wires.push(e); up[find(e.a)] = find(e.b); }
+    if (p.t === 'k' && p.open) continue;                    // an open switch is a gap
+    if (p.t === 'w' || p.t === 'a' || p.t === 'k'){ wires.push(e); up[find(e.a)] = find(e.b); }
     else if (p.t === 's') bats.push({ k, e, V:p.V, plus:p.flip ? e.b : e.a, minus:p.flip ? e.a : e.b, I:0 });
     else loads.push({ e, p, k, off:offs ? !!offs[p.n] : !!p.off });
   }
@@ -780,6 +782,8 @@ const zig = h => { const s = h/6; let p = `M ${-h} 0 L ${-5*s} 0`; for (let i = 
 const FULL = 6, WMAX = 60;
 const lightOf = (P, R0) => { const x = Math.min(P, WMAX)/FULL; return x <= 1 ? { o:Math.sqrt(x), r:R0*Math.pow(x, .25) } : { o:1, r:R0*Math.sqrt(x) }; };
 const glow = (P, x, y, R0, id) => { if (!(P > 1e-6)) return ''; const l = lightOf(P, R0); return `<circle data-glow="${P.toFixed(3)}" cx="${x}" cy="${y}" r="${l.r.toFixed(2)}" style="fill:url(#${id || 'gl'});opacity:${l.o.toFixed(3)}"/>`; };
+// a switch between two terminals: the arm lies flat when closed and swings up when open
+const switchArt = (h, open, k) => `<rect x="${-h}" y="-${15*k}" width="${2*h}" height="${30*k}" style="fill:var(--panel)"/><path d="M ${-h} 0 L ${open ? (-h + 2*h*.82).toFixed(1) : h} ${open ? (-2*h*.52).toFixed(1) : 0}" style="stroke:var(--ink);stroke-width:${6*k};stroke-linecap:round"/>` + [-h, h].map(x => `<circle cx="${x}" cy="0" r="${7*k}" style="fill:${open ? 'var(--panel)' : 'var(--accent)'};stroke:var(--ink);stroke-width:${3*k}"/>`).join('');
 const bulbBase = r => `<circle r="${r}" style="fill:var(--panel)"/>`;
 const bulbArt = (r, un) => `<circle r="${r}" style="fill:none;stroke:var(--ink);stroke-width:2.2"/>` +
   (un ? `<path d="M ${-r*.5} ${-r*.5} L ${r*.5} ${r*.5} M ${r*.5} ${-r*.5} L ${-r*.5} ${r*.5}" style="stroke:var(--warn);stroke-width:3;stroke-linecap:round"/>`
@@ -869,7 +873,8 @@ function boardSVG(b, W, o){
       const d = g.pw/2 + (isSel ? 7 : 0);
       if (e.h) labels.push(txt(cx, cy + d + g.fs + 3, `${nm} ${v}`, {}));
       else labels.push(txt(cx + d + 6, cy + (v ? -2 : 5), nm, { a:'start' }), v ? txt(cx + d + 6, cy + g.fs - 1, v, { a:'start', w:400 }) : '');
-    } else if (p.t === 'a'){
+    } else if (p.t === 'k') put(`<g transform="translate(${cx} ${cy}) rotate(${rot})">${switchArt(g.h*.8, p.open, g.small ? .75 : 1)}</g>`);
+    else if (p.t === 'a'){
       const I = on ? Math.abs(s.cur[e.k]) : 0;
       put(`<circle cx="${cx}" cy="${cy}" r="${g.r}" style="fill:var(--panel);stroke:var(--accent);stroke-width:4"/>` + txt(cx, cy + g.r*.4, 'A', { s:g.r*1.15 }));
       if (o.live) { const t = s.state === 'short' && s.cur[e.k] ? 'too high!' : fmt(I) + ' A'; labels.push(e.h ? txt(cx, cy + g.r + g.fs + 3, t, {}) : txt(cx + g.r + 6, cy + 6, t, { a:'start' })); }
@@ -967,14 +972,14 @@ function makeHits(){
   EDGES.forEach(e => { const x = document.createElement('button'); x.type = 'button'; x.dataset.k = e.k; hits[e.k] = x; $('hits').append(x); });
   for (let n = 0; n < NODES; n++){ const x = document.createElement('button'); x.type = 'button'; x.className = 'nd'; x.dataset.n = n; x.setAttribute('aria-label', `Point ${n % COLS + 1} across, ${Math.floor(n/COLS) + 1} down`); dots.push(x); $('hits').append(x); }
 }
-const WORD = { w:'wire', r:'resistor', b:'bulb', s:'battery', a:'ammeter' };
+const WORD = { w:'wire', r:'resistor', b:'bulb', s:'battery', a:'ammeter', k:'switch' };
 function placeHits(g){
   const b = cur().b, volt = tool === 'volt', L = S.tab === 'crack' && LEVELS[S.c.i], spots = L && L.spots ? spotsOf(S.c.i) : null;
   const long = g.u*.74, wide = Math.min(g.u*.7, 56);
   EDGES.forEach(e => { const x = hits[e.k], w = e.h ? long : wide, h = e.h ? wide : long, cx = (nx(g, e.a) + nx(g, e.b))/2, cy = (ny(g, e.a) + ny(g, e.b))/2, p = b[e.k];
     x.style.cssText = `left:${cx - w/2}px;top:${cy - h/2}px;width:${w}px;height:${h}px`;
     x.hidden = volt || (!p && (S.tab === 'measure' || (spots && !spots.includes(e.k))));
-    x.setAttribute('aria-label', (p ? (isLoad(p) ? nameOf(p.n, bulbLevel()) + ' ' : '') + WORD[p.t] : 'Empty spot') + `, ${e.h ? 'across' : 'down'} from column ${e.c + 1}, row ${e.r + 1}`); });
+    x.setAttribute('aria-label', (p ? (isLoad(p) ? nameOf(p.n, bulbLevel()) + ' ' : p.t === 'k' ? (p.open ? 'Open ' : 'Closed ') : '') + WORD[p.t] : 'Empty spot') + `, ${e.h ? 'across' : 'down'} from column ${e.c + 1}, row ${e.r + 1}`); });
   dots.forEach((x, n) => { x.hidden = !volt; x.style.cssText = `left:${nx(g, n) - 23}px;top:${ny(g, n) - 23}px;width:46px;height:46px`; });
   $('board').classList.toggle('draw', tool === 'wire' || tool === 'erase');
 }
@@ -984,6 +989,7 @@ const ICON = {
   r:`<g transform="translate(19 11) scale(.62)"><path d="${zig(30)}" style="fill:none;stroke:var(--ink);stroke-width:4"/></g>`,
   b:'<g transform="translate(19 11)"><path d="M -19 0 L 19 0" style="stroke:var(--ink);stroke-width:2.5"/>' + '<circle r="10" style="fill:var(--glow)"/>' + bulbArt(10) + '</g>',
   s:'<g transform="translate(19 11)"><path d="M -18 0 L -4 0 M 4 0 L 18 0 M 4 -11 L 4 11" style="stroke:var(--ink);stroke-width:2.8"/><path d="M -4 -6 L -4 6" style="stroke:var(--ink);stroke-width:5"/></g>',
+  k:'<g transform="translate(19 13)"><path d="M -18 0 L -10 0 M 10 0 L 18 0 M -10 0 L 7 -11" style="stroke:var(--ink);stroke-width:3;stroke-linecap:round"/><circle cx="-10" r="3" style="fill:var(--ink)"/><circle cx="10" r="3" style="fill:var(--ink)"/></g>',
   erase:'<path d="M 11 3 L 27 19 M 27 3 L 11 19" style="stroke:var(--warn);stroke-width:4;stroke-linecap:round"/>',
   a:'<g transform="translate(19 11)"><path d="M -18 0 L 18 0" style="stroke:var(--ink);stroke-width:2.5"/><circle r="10" style="fill:var(--panel);stroke:var(--accent);stroke-width:3"/><text y="5" style="font:700 13px sans-serif;text-anchor:middle;fill:var(--ink)">A</text></g>',
   volt:'<g transform="translate(19 10)"><path d="M -9 3 L -16 11 M 9 3 L 16 11" style="stroke:var(--volt);stroke-width:3;stroke-linecap:round"/><circle r="10" style="fill:var(--panel);stroke:var(--volt);stroke-width:3"/><text y="5" style="font:700 13px sans-serif;text-anchor:middle;fill:var(--ink)">V</text></g>'
@@ -991,20 +997,21 @@ const ICON = {
 function drawTools(){
   const box = $('tools'); box.hidden = S.tab === 'measure'; if (box.hidden) return;
   let list;
-  if (S.tab === 'explore') list = S.real ? [['pick', 'Edit', 'erase'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['s', 'Battery', 's'], ['a', 'Ammeter', 'a'], ['volt', 'Voltmeter', 'volt'], ['erase', 'Erase', 'erase']]
-    : [['measure', 'Measure', 'measure'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['s', 'Battery', 's'], ['erase', 'Erase', 'erase']];
+  if (S.tab === 'explore') list = S.real ? [['pick', 'Edit', 'erase'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['a', 'Ammeter', 'a'], ['volt', 'Voltmeter', 'volt'], ['erase', 'Erase', 'erase']]
+    : [['measure', 'Measure', 'measure'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['erase', 'Erase', 'erase']];
   else { const L = LEVELS[S.c.i], sb = L.sol(), ps = Object.values(sb).filter(isLoad).sort((p, q) => p.n - q.n);
     list = [['measure', 'Measure', 'measure'], ...(L.spots ? [] : [['wire', 'Wire', 'wire']]), ...ps.map(p => ['n' + p.n, L.kind === 'bulbs' ? 'Bulb ' + nameOf(p.n, true) : `${nameOf(p.n)} ${fmt(p.R)} Ω`, p.t]), ['erase', 'Erase', 'erase']]; }
   const used = new Set(Object.values(cur().b).filter(isLoad).map(p => 'n' + p.n));
   if (!list.some(x => x[0] === tool)) tool = list[0][0];
-  box.classList.toggle('eight', list.length > 6); box.innerHTML = list.map(([id, t, ic]) => `<button type="button" data-tool="${id}" aria-pressed="${tool === id}" class="${S.tab === 'crack' && used.has(id) ? 'used' : ''}"><svg viewBox="0 0 38 22" aria-hidden="true">${id === 'pick' ? '<path d="M 14 2 L 14 19 L 18.5 15 L 22 21 L 25 19.500 L 21.500 13.500 L 27 13 Z" style="fill:var(--ink)"/>' : ICON[ic]}</svg><span>${t}</span></button>`).join('');
+  box.classList.toggle('eight', list.length > 6); box.style.setProperty('--cols', list.length > 8 ? 5 : 4); box.innerHTML = list.map(([id, t, ic]) => `<button type="button" data-tool="${id}" aria-pressed="${tool === id}" class="${S.tab === 'crack' && used.has(id) ? 'used' : ''}"><svg viewBox="0 0 38 22" aria-hidden="true">${id === 'pick' ? '<path d="M 14 2 L 14 19 L 18.5 15 L 22 21 L 25 19.500 L 21.500 13.500 L 27 13 Z" style="fill:var(--ink)"/>' : ICON[ic]}</svg><span>${t}</span></button>`).join('');
 }
 function message(){
   const C = cur(), s = last.s, R = last.R; let t = note, k = '';
   if (!t && S.tab === 'explore'){
     if (s.state === 'none') t = 'Add a battery to start.';
     else if (s.state === 'short'){ t = 'Short circuit! With no resistor or bulb in its path, the current is far too high and the battery overheats.'; k = 'warn'; }
-    else if (s.state === 'open') t = 'There is a gap, so no current flows.';
+    else if (s.state === 'open'){ const shut = clone(C.b); Object.values(shut).forEach(p => { if (p.t === 'k') p.open = false; });
+      t = Object.values(C.b).some(p => p.t === 'k' && p.open) && solve(shut).state !== 'open' ? 'The switch is open, so no current flows. Tap it to close it.' : 'There is a gap, so no current flows.'; }
     else if (s.state === 'cancel') t = 'The batteries push equally in opposite directions, so no current flows.';
     else if (s.V == null) t = 'These batteries are on different branches, so the Total row can only show P.';
     else { const z = Object.keys(s.parts).filter(n => s.parts[n].same); if (z.length) t = `Wire joins both sides of ${z.map(n => nameOf(+n)).join(' and ')}, so no current goes through it.`;
@@ -1120,6 +1127,7 @@ function place(k, fromSwipe){
   if (tool === 'wire'){ if (p && fromSwipe) return; if (p && p.t === 'w') return choose(k); if (!ex && p && p.t === 's') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'w' }; }); }
   else if (tool === 'erase'){ if (!p || (fromSwipe && p.t !== 'w') || (!ex && p.t === 's') || (L && L.spots && p.t === 'w')) return; if (sel && sel.k === k) sel = null; edit(x => { delete x[k]; }); }
   else if (tool === 's'){ if (p && p.t === 's') return choose(k); if (Object.values(b).filter(q => q.t === 's').length >= MAXB){ note = 'Four batteries is the limit. Replace or erase one first.'; return draw(); } edit(x => { x[k] = aim(x, k); }); sel = { k, q:'v' }; }
+  else if (tool === 'k'){ if (p && p.t === 'k') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'k', open:true }; }); }
   else if (tool === 'a'){ if (p && p.t === 'a') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'a' }; }); }
   else if (tool === 'r' || tool === 'b'){
     if (p && isLoad(p)){ if (p.t === tool) return choose(k); edit(x => { x[k].t = tool; delete x[k].off; }); }
@@ -1136,6 +1144,7 @@ function place(k, fromSwipe){
 function choose(k){
   const C = cur(), p = C.b[k]; note = ''; hint = null;
   if (!p){ if (S.tab !== 'measure') note = 'Pick a part above, then tap here.'; sel = null; return draw(); }
+  if (p.t === 'k'){ edit(b => { b[k].open = !b[k].open; }); return draw(); }      // a tap opens or closes a switch
   if (S.tab === 'crack' && !C.live){ note = 'Test the circuit first, then measure it.'; return draw(); }
   const q = p.t === 'w' || p.t === 'a' ? 'i' : 'v';
   sel = sel && sel.k === k && sel.q === q ? null : { k, q };
@@ -1195,7 +1204,7 @@ $('preset').innerHTML = '<option value="">Start from…</option><option value="b
 document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; note = ''; draw(); }));
 document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { S.dir = b.dataset.dir; draw(); }));
-$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
+$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
 // wires and erasing follow the finger; everything else is a plain tap
 let swipe = null;
 $('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
