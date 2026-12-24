@@ -100,7 +100,8 @@ h3{font-size:17px;margin:0}
 </header>
 <div class="cols">
 <section class="card" id="boardCard" aria-label="Circuit">
-<div class="row" style="justify-content:space-between">
+<div class="seg" role="group" aria-label="Show the circuit as" style="justify-self:start"><button type="button" data-look="diagram">Diagram</button><button type="button" data-look="real">Real life</button></div>
+<div class="row" id="dotBar" style="justify-content:space-between">
 <div class="seg" role="group" aria-label="Show current as"><button type="button" data-view="loops">Loops</button><button type="button" data-view="total">Total</button></div>
 <div class="seg" role="group" aria-label="Current direction"><button type="button" data-dir="conv">Conventional</button><button type="button" data-dir="elec">Electrons</button></div>
 </div>
@@ -925,6 +926,127 @@ function ampText(s, k, on, loops){
   return fmt(I) + ' A';
 }
 
+/* ================= Real-life view =================
+   Draws the circuit on the grid as lab equipment on a table. Each part stays where it is in the diagram. Instead of following
+   every grid line, wires become leads that run from one terminal to the next, the way students would really connect them.
+   Parts are drawn at the size of a 128-px grid square, then scaled. */
+const BANDS = ['#1B1B1B', '#7A4419', '#C8281E', '#EE7F1A', '#F2D21B', '#2E8B3D', '#2458B8', '#7B3FA0', '#8A8A8A', '#F7F7F7'];
+function bandsOf(R){ // resistor color code: two digits, a multiplier, and a gold tolerance band
+  let e = Math.floor(Math.log10(R)) - 1, d = Math.round(R/Math.pow(10, e)); if (d > 99){ d = 10; e++; }
+  return [BANDS[Math.floor(d/10)], BANDS[d % 10], e >= 0 ? BANDS[e] : e === -1 ? '#C9A227' : '#C4C9CC', '#C9A227'];
+}
+const REAL_DEFS = `<defs>
+<linearGradient id="r-can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20406F"/><stop offset=".3" stop-color="#5E8FD0"/><stop offset=".6" stop-color="#2D5A9B"/><stop offset="1" stop-color="#142B4D"/></linearGradient>
+<linearGradient id="r-cop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A1E"/><stop offset=".3" stop-color="#F6CF86"/><stop offset=".6" stop-color="#D79A3E"/><stop offset="1" stop-color="#6E4312"/></linearGradient>
+<linearGradient id="r-met" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#70777B"/><stop offset=".3" stop-color="#F1F4F5"/><stop offset=".6" stop-color="#A9B1B5"/><stop offset="1" stop-color="#5B6266"/></linearGradient>
+<linearGradient id="r-metv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C9498"/><stop offset=".35" stop-color="#F1F4F5"/><stop offset="1" stop-color="#6A7276"/></linearGradient>
+<linearGradient id="r-res" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B99762"/><stop offset=".3" stop-color="#F3DDB2"/><stop offset=".65" stop-color="#DDBE86"/><stop offset="1" stop-color="#94733F"/></linearGradient>
+<linearGradient id="r-brs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9DE92"/><stop offset=".5" stop-color="#D9A93B"/><stop offset="1" stop-color="#8F6618"/></linearGradient>
+<linearGradient id="r-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9764A"/><stop offset="1" stop-color="#7C4F2B"/></linearGradient>
+<linearGradient id="r-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A565C"/><stop offset="1" stop-color="#242C30"/></linearGradient>
+<radialGradient id="r-off" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".6" stop-color="#DDE8EC" stop-opacity=".8"/><stop offset="1" stop-color="#9FB2BA" stop-opacity=".9"/></radialGradient>
+<radialGradient id="r-hot" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#FFFDEB"/><stop offset=".55" stop-color="#FFE56B"/><stop offset="1" stop-color="#FFC21A"/></radialGradient>
+<radialGradient id="r-gl"><stop offset="0" stop-color="#FFC21A" stop-opacity=".95"/><stop offset=".4" stop-color="#FFCB3A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD75E" stop-opacity="0"/></radialGradient>
+<radialGradient id="ht"><stop offset="0" stop-color="#FF3B1F" stop-opacity=".95"/><stop offset=".5" stop-color="#FF5A1F" stop-opacity=".55"/><stop offset="1" stop-color="#FF5A1F" stop-opacity="0"/></radialGradient></defs>`;
+const post = (x, y, c) => `<circle cx="${x}" cy="${y}" r="7" fill="url(#r-met)" stroke="#4B5357"/><circle cx="${x}" cy="${y}" r="4.200" fill="${c}"/>`;
+const shade = (rx, ry, y) => `<ellipse cx="3" cy="${y}" rx="${rx}" ry="${ry}" fill="#3A2A18" opacity=".18"/>`;
+/* Each drawer returns { base, top }: the wires are drawn between the two. (0, 0) is the middle of the part. */
+const REAL = {
+  battery:() => ({ base:shade(46, 9, 22), top:`<rect x="-42" y="-19" width="84" height="38" rx="5" fill="url(#r-can)"/><rect x="10" y="-19" width="27" height="38" fill="url(#r-cop)"/><rect x="36" y="-19" width="6" height="38" rx="3" fill="url(#r-metv)"/><rect x="-42" y="-19" width="6" height="38" rx="3" fill="url(#r-metv)"/><rect x="42" y="-7" width="6" height="14" rx="2" fill="url(#r-metv)"/><path d="M 19 0 L 29 0 M 24 -5 L 24 5" stroke="#3B2608" stroke-width="3" stroke-linecap="round"/><path d="M -31 -5 L -31 5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>` }),
+  supply:(v, plusRight) => ({ base:shade(50, 9, 38), top:`<rect x="-48" y="-34" width="96" height="72" rx="7" fill="url(#r-box)" stroke="#171C1F"/><rect x="-37" y="-26" width="74" height="28" rx="3" fill="#0F1A12"/><text x="0" y="-5" text-anchor="middle" style="font:700 19px monospace;fill:#7CFF8A">${v}</text><text x="${plusRight ? 24 : -24}" y="35" text-anchor="middle" style="font:700 17px sans-serif;fill:#FFFFFF">+</text><text x="${plusRight ? -24 : 24}" y="34" text-anchor="middle" style="font:700 17px sans-serif;fill:#FFFFFF">−</text>` }),
+  resistor:(R) => ({ base:shade(34, 6, 17), top:`<path d="M -46 0 L 46 0" stroke="url(#r-metv)" stroke-width="4"/><path d="M -46 0 L 46 0" stroke="#A8B0B4" stroke-width="3.500"/><path d="M -34 -9 Q -34 -14 -28 -14 Q -20 -14 -17 -11 L 17 -11 Q 20 -14 28 -14 Q 34 -14 34 -9 L 34 9 Q 34 14 28 14 Q 20 14 17 11 L -17 11 Q -20 14 -28 14 Q -34 14 -34 9 Z" fill="url(#r-res)" stroke="#7E6236" stroke-width=".8"/>` +
+    (R ? bandsOf(R).map((c, i) => { const x = [-28, -12, 0, 23][i], h = i % 3 ? 22 : 27; return `<rect x="${x}" y="${-h/2}" width="6" height="${h}" fill="${c}" opacity=".93"/>`; }).join('') : '<text x="0" y="6" text-anchor="middle" style="font:700 17px sans-serif;fill:#5A431C">?</text>') }),
+  bulb:(P, un) => { const lit = P > 1e-6 ? lightOf(P, 1).o : 0, gl = P > 1e-6 ? lightOf(P, 40) : null, glass = 'M -9 13 C -10 3 -24 -5 -24 -23 A 24 24 0 1 1 24 -23 C 24 -5 10 3 9 13 Z';
+    const lamp = `<path d="${glass}" fill="url(#r-off)" stroke="#8FA1A9"/>${lit ? `<path d="${glass}" fill="url(#r-hot)" opacity="${lit.toFixed(2)}"/>` : ''}<path d="M -5 12 L -8 -16 M 5 12 L 8 -16" stroke="#6C777C" stroke-width="1.500" fill="none"/><path d="M -8 -16 L -5 -23 L -2 -16 L 2 -23 L 5 -16 L 8 -22" fill="none" stroke="${lit ? '#E2560B' : '#5A6469'}" stroke-width="2" stroke-linejoin="round"/><path d="M -14 -36 Q -19 -30 -19 -22" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/><rect x="-10" y="12" width="20" height="9" rx="2" fill="url(#r-met)"/>`;
+    return { base:shade(56, 9, 42) + '<path d="M -50 26 L 50 26 L 54 38 L -54 38 Z" fill="url(#r-plate)"/><path d="M -54 38 L 54 38 L 54 43 L -54 43 Z" fill="#5E3A1D"/>',
+      top:(gl ? `<circle data-glow="${P.toFixed(3)}" cx="0" cy="-22" r="${gl.r.toFixed(1)}" fill="url(#r-gl)" opacity="${gl.o.toFixed(3)}"/>` : '') + `<path d="M -15 18 L 15 18 L 19 33 L -19 33 Z" fill="url(#r-met)" stroke="#5B6266" stroke-width=".8"/>` + (un ? `<ellipse cx="0" cy="18" rx="12" ry="3.500" fill="#2A2F31"/><g transform="translate(12 -14) rotate(24)">${lamp}</g>` : lamp) }; },
+  toggle:(open) => ({ base:shade(54, 8, 21) + '<rect x="-54" y="-15" width="108" height="32" rx="4" fill="url(#r-plate)"/>', top:'<rect x="-32" y="-7" width="10" height="14" rx="2" fill="url(#r-brs)" stroke="#7A5714" stroke-width=".8"/><rect x="21" y="-9" width="11" height="18" rx="2" fill="url(#r-brs)" stroke="#7A5714" stroke-width=".8"/><path d="M -46 0 L -30 0 M 30 0 L 46 0" stroke="#D9A93B" stroke-width="4"/>' +
+    `<g transform="translate(-27 0) rotate(${open ? -48 : 0})"><rect x="-3" y="-3.500" width="58" height="7" rx="2" fill="url(#r-brs)" stroke="#7A5714" stroke-width=".8"/><rect x="50" y="-6" width="25" height="12" rx="6" fill="#23282B"/></g><circle cx="-27" cy="0" r="4" fill="#8F6618"/>` }),
+  meter:(text, unit, plusRight) => ({ base:shade(40, 8, 47), top:`<rect x="-35" y="-46" width="70" height="92" rx="10" fill="${unit === 'V' ? '#6B3FA0' : '#1F7A72'}"/><rect x="-30" y="-41" width="60" height="82" rx="6" fill="#2A3236"/><rect x="-26" y="-36" width="52" height="25" rx="3" fill="#C9D8BE"/><text x="0" y="-18" text-anchor="middle" style="font:700 ${text.length > 8 ? 11 : text.length > 6 ? 13 : 16}px 'Atkinson Hyperlegible',Verdana,sans-serif;fill:#17201A">${text}</text><circle cx="0" cy="8" r="13" fill="#4A565C" stroke="#12171A"/><path d="M 0 8 L 0 -3" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><text x="0" y="38" text-anchor="middle" style="font:700 14px 'Atkinson Hyperlegible',Verdana,sans-serif;fill:#FFFFFF">${unit}</text><text x="${plusRight ? 20 : -20}" y="20" text-anchor="middle" style="font:700 13px sans-serif;fill:#FF8A78">+</text><text x="${plusRight ? -20 : 20}" y="19" text-anchor="middle" style="font:700 13px sans-serif;fill:#FFFFFF">−</text>` })
+};
+// a soft curve through a list of points
+function drape(p){
+  let d = `M ${p[0].map(x => x.toFixed(1)).join(' ')}`;
+  for (let i = 0; i < p.length - 1; i++){ const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)], L = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const h = (u, v, w) => { const x = w[0] - u[0], y = w[1] - u[1], m = Math.hypot(x, y) || 1, f = Math.min(L*.42, m*.24); return [x/m*f, y/m*f]; }, t1 = h(a, b, c), t2 = h(b, c, e);
+    d += ` C ${(b[0] + t1[0]).toFixed(1)} ${(b[1] + t1[1]).toFixed(1)} ${(c[0] - t2[0]).toFixed(1)} ${(c[1] - t2[1]).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; }
+  return d;
+}
+
+/* o: the same options as boardSVG */
+function realSVG(b0, W, o){
+  const g = geom(W), k = g.u/128, b = clone(b0), sl = o.sel && !o.real && b[o.sel.k] ? o.sel : null;
+  // the easy ammeter becomes a real one, wired into the line
+  if (sl && sl.q === 'i' && b[sl.k].t === 'w') b[sl.k] = { t:'a' };
+  const s = solve(b0, o.off), on = o.live && s.state === 'on', X = n => nx(g, n), Y = n => ny(g, n), out = [], put = x => out.push(x);
+  const upright = p => p.t === 'b' || p.t === 'a' || (p.t === 's' && p.V > 24);
+  // terminals: every end of every part
+  const T = [], items = [];
+  EDGES.forEach(e => { const p = b[e.k]; if (!p || p.t === 'w') return;
+    const cx = (X(e.a) + X(e.b))/2, cy = (Y(e.a) + Y(e.b))/2, up = upright(p), px = p.t === 'a' ? 20 : p.t === 's' ? 40 : 44, py = p.t === 'a' ? 27 : p.t === 's' ? 22 : 31;
+    const at = f => up ? [cx + f*px*k, cy + py*k] : e.h ? [cx + f*46*k, cy] : [cx, cy + f*46*k];
+    const ends = [-1, 1].map(f => { const t = { k:e.k, n:f < 0 ? e.a : e.b, xy:at(f), f, way:!up || e.h ? null : f < 0 ? [cx - 58*k, cy - 26*k] : [cx + (p.t === 'a' ? 34 : 50)*k, cy + 54*k], c:null }; T.push(t); return t; });
+    if (p.t === 's'){ ends[p.flip ? 1 : 0].c = '#C62A1B'; ends[p.flip ? 0 : 1].c = '#22282B'; }
+    items.push({ e, p, cx, cy, up, ends }); });
+  // which points are joined by plain wire
+  const nb = {}; EDGES.forEach(e => { if (b[e.k] && b[e.k].t === 'w'){ (nb[e.a] = nb[e.a] || []).push(e.b); (nb[e.b] = nb[e.b] || []).push(e.a); } });
+  Object.keys(nb).map(Number).forEach(n => { if (nb[n].length === 1 && !T.some(t => t.n === n)) T.push({ loose:true, n, xy:[X(n), Y(n)], way:null }); });   // a wire that goes nowhere
+  const reach = n0 => { const from = { [n0]:null }, q = [n0]; while (q.length){ const n = q.shift(); (nb[n] || []).forEach(m => { if (!(m in from)){ from[m] = n; q.push(m); } }); } return from; };
+  // leads: join the terminals of each wired-together group, always adding the nearest one next
+  const leads = [], done = new Set();
+  [...T.filter(t => t.c), ...T].forEach(t0 => { if (done.has(t0)) return; const R0 = reach(t0.n), group = T.filter(t => t.n in R0), tree = [t0]; done.add(t0);
+    const col = (group.find(t => t.c) || {}).c || ['#2458B8', '#2E8B3D', '#D07A12', '#7B3FA0'][leads.filter(l => l.first && !l.pole).length % 4], pole = group.some(t => t.c); let first = true;
+    while (tree.length < group.length){ let best = null;
+      tree.forEach(a => { const from = reach(a.n); group.forEach(z => { if (done.has(z)) return; const path = [z.n]; while (from[path[0]] != null) path.unshift(from[path[0]]); if (!best || path.length < best.path.length) best = { a, z, path }; }); });
+      done.add(best.z); tree.push(best.z); leads.push({ ...best, col, first, pole }); first = false; } });
+  // leads that run beside each other get their own lane
+  leads.forEach((l, i) => { const seg = l.path.slice(1).map((n, j) => [Math.min(n, l.path[j]), Math.max(n, l.path[j])].join()); l.seg = new Set(seg.length ? seg : ['p' + l.path[0]]);
+    const taken = leads.slice(0, i).filter(m => [...l.seg].some(x => m.seg.has(x))).map(m => m.lane); l.lane = [0, 1, -1, 2, -2, 3].find(x => !taken.includes(x)) || 0; });
+  put(`<svg viewBox="0 0 ${g.W} ${g.H.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Picture of the circuit built with real parts">${REAL_DEFS}<rect x="0" y="0" width="${g.W}" height="${g.H.toFixed(1)}" rx="12" fill="#F1E7D6"/>`);
+  [.21, .43, .64, .86].forEach(f => put(`<path d="M 0 ${(g.H*f).toFixed(1)} L ${g.W} ${(g.H*f).toFixed(1)}" stroke="#E2D3BA" stroke-width="1.500"/>`));
+  const rot = it => it.up ? '' : it.p.t === 's' ? ` rotate(${(it.e.h ? 0 : 90) + (it.p.flip ? 0 : 180)})` : ` rotate(${it.e.h ? 0 : 90})`;
+  items.forEach(it => { const { e, p } = it, q = p.n && s.parts[p.n]; let d;
+    if (p.t === 's') d = p.V > 24 ? REAL.supply(fmt(p.V) + ' V', !!p.flip) : REAL.battery();
+    else if (p.t === 'r') d = REAL.resistor(o.hideR && o.hideR.has(p.n) ? 0 : p.R);
+    else if (p.t === 'b') d = REAL.bulb(on ? q.P : 0, o.off ? o.off[p.n] : p.off);
+    else if (p.t === 'k') d = REAL.toggle(p.open);
+    else { const I = s.cur[e.k] || 0, hot = o.live && s.state === 'short' && I; d = REAL.meter(!o.live ? '0 A' : o.read && sl ? o.read('i', e.k, s) : hot ? 'too high!' : fmt(on ? Math.abs(I) : 0) + ' A', 'A', I < 0); }
+    it.d = d; it.tf = `translate(${it.cx.toFixed(1)} ${it.cy.toFixed(1)}) scale(${k.toFixed(3)})${rot(it)}`;
+    put(`<g transform="${it.tf}">${d.base}</g>`); });
+  const wire = (pts, col, w) => { const d = drape(pts); return `<path d="${d}" transform="translate(${2*k} ${5*k})" fill="none" stroke="#3A2A18" stroke-opacity=".18" stroke-width="${w + 1}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" transform="translate(${-w*.18} ${-w*.22})" fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="${w*.24}" stroke-linecap="round"/>`; };
+  const ww = Math.max(3.2, 6.5*k);
+  leads.forEach((l, i) => { const sh = l.lane*9*k, mid = []; // corners of the route, with a little slack in the long stretches
+    l.path.forEach((n, j) => { const pr = l.path[j - 1], nxn = l.path[j + 1], turn = pr == null || nxn == null || (nxn - n) !== (n - pr); if (turn) mid.push([X(n) + sh, Y(n) + sh, n]); });
+    const pts = [l.a.xy, ...(l.a.way ? [l.a.way] : []), ...mid.map(m => [m[0], m[1]]), ...(l.z.way ? [l.z.way] : []), l.z.xy], full = [];
+    pts.forEach((p, j) => { full.push(p); const q = pts[j + 1]; if (q){ const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L > g.u*.8){ const sag = ((i + j) % 2 ? 1 : -1)*7*k, flat = Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]); full.push([(p[0] + q[0])/2 + (flat ? 0 : sag), (p[1] + q[1])/2 + (flat ? Math.abs(sag)*1.3 : 0)]); } } });
+    put(wire(full, l.col, ww)); });
+  T.filter(t => t.loose).forEach(t => put(`<circle cx="${t.xy[0]}" cy="${t.xy[1]}" r="${5*k + 1}" fill="#D98A3D" stroke="#8A4B12"/>`));
+  items.sort((p, q) => p.cy - q.cy).forEach(it => put(`<g transform="${it.tf}">${it.d.top}</g>`));
+  T.filter(t => !t.loose).forEach(t => { const l = leads.find(m => m.a === t || m.z === t); put(`<g transform="translate(${t.xy[0].toFixed(1)} ${t.xy[1].toFixed(1)}) scale(${k.toFixed(3)})">${post(0, 0, l ? l.col : '#8A9296')}</g>`); });
+  // names and values
+  const tag = (x, y, t, a) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" style="font:700 ${g.small ? 12.5 : 16}px 'Atkinson Hyperlegible',Verdana,sans-serif;fill:#1F2A28;stroke:#F1E7D6;stroke-width:4;stroke-linejoin:round;paint-order:stroke">${t}</text>`;
+  items.forEach(({ e, p, cx, cy, up }) => {
+    if (p.t === 's' && p.V <= 24) put(`<text x="${(cx + (e.h ? (p.flip ? -6 : 6)*k : 0)).toFixed(1)}" y="${(cy + (e.h ? 6*k : (p.flip ? -6 : 12)*k)).toFixed(1)}" text-anchor="middle" style="font:700 ${(16*k + (g.small ? 2 : 0)).toFixed(1)}px 'Atkinson Hyperlegible',Verdana,sans-serif;fill:#FFFFFF">${fmt(p.V)} V</text>`);
+    if (!isLoad(p)) return; const nm = nameOf(p.n, o.letters), v = o.letters ? '' : (o.hideR && o.hideR.has(p.n) ? '?' : fmt(p.R)) + ' Ω', gap = (up ? 31 : 24)*k;
+    if (e.h) put(tag(cx, cy + (up ? 48 : 20)*k + (g.small ? 13 : 16), `${nm} ${v}`, 'middle'));
+    else put(tag(cx + gap, cy - (up && g.small ? 3 : 2), nm, 'start') + (v ? tag(cx + gap, cy + (up && g.small ? 10 : g.small ? 11 : 16), v, 'start') : '')); });
+  // a voltmeter: the easy one on a part, or the two probes of the real one
+  let ends = null, text = '';
+  if (sl && sl.q === 'v'){ const it = items.find(i => i.e.k === sl.k), far = farEnd(b0, s, sl.k) || 1; if (it){ ends = [it.ends[far > 0 ? 1 : 0].xy, it.ends[far > 0 ? 0 : 1].xy]; text = o.read ? o.read('v', sl.k, s) : signed(changeAt(b0, s, sl.k)) + ' V'; } }
+  else if (o.real && o.probes && o.probes.length === 2){ const [r, z] = o.probes, near2 = n => { const R1 = reach(n), c = T.filter(t => t.n in R1 && !t.loose).sort((p, q) => Math.hypot(p.xy[0] - X(n), p.xy[1] - Y(n)) - Math.hypot(q.xy[0] - X(n), q.xy[1] - Y(n)))[0]; return c ? c.xy : [X(n), Y(n)]; };
+    ends = [near2(r), near2(z)]; text = (o.live && r in s.pot && z in s.pot && s.grp[r] === s.grp[z] ? fmt(s.pot[r] - s.pot[z]).replace('-', '−') : '0') + ' V'; }
+  if (ends){ let best = null; const m = [(ends[0][0] + ends[1][0])/2, (ends[0][1] + ends[1][1])/2];
+    for (let r = 0; r < ROWS - 1; r++) for (let c = 0; c < COLS - 1; c++){ const x = X(0) + (c + .5)*g.u, y = Y(0) + (r + .5)*g.u; let cost = Math.hypot(x - m[0], y - m[1])/g.u;
+      items.forEach(i => { const dx = Math.abs(i.cx - x), dy = Math.abs(i.cy - y); if (dx < g.u*.55 && dy < g.u*.55) cost += i.up ? .45 : .12; }); if (!best || cost < best.cost) best = { cost, x, y }; }
+    const right = ends[0][0] > ends[1][0] || (ends[0][0] === ends[1][0] && best.x < m[0]), jack = f => [best.x + f*20*k, best.y + 27*k], M = REAL.meter(text, 'V', right), fr = right ? 1 : -1;
+    const cable = (f, z, c) => { const j = jack(f); // out of the bottom of the meter, around its side, then up or down to the part
+      return wire([[j[0], j[1] + 10*k], [j[0] + f*9*k, j[1] + 33*k], [best.x + f*47*k, best.y + 38*k], ...(z[1] < best.y - 20*k ? [[best.x + f*50*k, best.y - 12*k]] : []), z], c, ww*.7); };
+    put(`<g transform="translate(${best.x.toFixed(1)} ${best.y.toFixed(1)}) scale(${k.toFixed(3)})">${M.base}</g>` + cable(fr, ends[0], '#C62A1B') + cable(-fr, ends[1], '#22282B') + `<g transform="translate(${best.x.toFixed(1)} ${best.y.toFixed(1)}) scale(${k.toFixed(3)})">${M.top}</g>` + [[fr, '#C62A1B'], [-fr, '#22282B']].map(([f, c]) => `<circle cx="${jack(f)[0].toFixed(1)}" cy="${jack(f)[1].toFixed(1)}" r="${(6*k).toFixed(1)}" fill="${c}" stroke="#D5DCDD" stroke-width="1"/>`).join('') + ends.map((z, i) => `<circle cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="${(4.5*k + 1).toFixed(1)}" fill="${i ? '#22282B' : '#C62A1B'}" stroke="#FFFFFF" stroke-width="1"/>`).join('')); }
+  if (o.live && s.state === 'short') s.hot.forEach(h => { const it = items.find(i => i.e.k === h); if (it) put(fire(it.cx, it.cy, k, o.heat || 0)); });
+  put('</svg>');
+  return out.join('');
+}
+
 /* ================= Chart ================= */
 // chart boxes measured by an ammeter at edge k: every part in line with it, plus the total for the main wire
 function ampCells(b, R, k){ const g = R.sig[k]; if (g == null) return []; const out = []; for (const j in b) if (isLoad(b[j]) && R.sig[j] === g) out.push('i' + b[j].n); out.sort(); if (g === R.batSig) out.push('it'); return out; }
@@ -947,6 +1069,7 @@ function tableHTML(rows, cell, dots){
 }
 
 /* ================= Rendering ================= */
+let real = false; // the real-life picture is showing instead of the diagram
 let last = null, chartHTML = '', heatT0 = 0;
 function readFn(b){
   if (S.tab !== 'measure') return null;
@@ -960,9 +1083,10 @@ function readFn(b){
 function drawBoard(){
   const C = cur(), W = Math.max(280, Math.round($('board').clientWidth)), L = S.tab === 'crack' ? LEVELS[S.c.i] : null;
   const hideR = new Set(); if (S.tab === 'measure') MEASURE[S.m.i].type.forEach(c => { if (c[0] === 'r' && c !== 'rt' && !(S.m.status[S.m.i + '.' + c] || {}).done) hideR.add(+c[1]); });
-  const real = S.tab === 'explore' && S.real;
+  const rm = S.tab === 'explore' && S.real;
   const shorted = C.live && solve(C.b, C.off).state === 'short'; if (!shorted) heatT0 = 0; else if (!heatT0) heatT0 = performance.now();
-  last = boardSVG(C.b, W, { live:C.live, heat:shorted ? (performance.now() - heatT0)/1000 : 0, sel:C.live ? sel : null, hint, off:C.off, letters:bulbLevel(), hideR, read:readFn(C.b), real, probes:real ? probes : null, edit:S.tab !== 'measure' && !(L && L.spots), spots:L && L.spots ? spotsOf(S.c.i) : null });
+  const opt = { live:C.live, heat:shorted ? (performance.now() - heatT0)/1000 : 0, sel:C.live ? sel : null, hint, off:C.off, letters:bulbLevel(), hideR, read:readFn(C.b), real:rm, probes:rm ? probes : null, edit:S.tab !== 'measure' && !(L && L.spots), spots:L && L.spots ? spotsOf(S.c.i) : null };
+  last = boardSVG(C.b, W, opt); if (real) last.svg = realSVG(C.b, W, opt);
   $('pic').innerHTML = last.svg; $('board').style.height = last.g.H + 'px';
   placeHits(last.g);
 }
@@ -975,14 +1099,14 @@ function makeHits(){
 }
 const WORD = { w:'wire', r:'resistor', b:'bulb', s:'battery', a:'ammeter', k:'switch' };
 function placeHits(g){
-  const b = cur().b, volt = tool === 'volt', L = S.tab === 'crack' && LEVELS[S.c.i], spots = L && L.spots ? spotsOf(S.c.i) : null;
+  const b = cur().b, volt = !real && tool === 'volt', L = S.tab === 'crack' && LEVELS[S.c.i], spots = L && L.spots ? spotsOf(S.c.i) : null;
   const long = g.u*.74, wide = Math.min(g.u*.7, 56);
   EDGES.forEach(e => { const x = hits[e.k], w = e.h ? long : wide, h = e.h ? wide : long, cx = (nx(g, e.a) + nx(g, e.b))/2, cy = (ny(g, e.a) + ny(g, e.b))/2, p = b[e.k];
     x.style.cssText = `left:${cx - w/2}px;top:${cy - h/2}px;width:${w}px;height:${h}px`;
-    x.hidden = volt || (!p && (S.tab === 'measure' || (spots && !spots.includes(e.k))));
+    x.hidden = volt || (real && !(p && p.t === 'k')) || (!p && (S.tab === 'measure' || (spots && !spots.includes(e.k))));
     x.setAttribute('aria-label', (p ? (isLoad(p) ? nameOf(p.n, bulbLevel()) + ' ' : p.t === 'k' ? (p.open ? 'Open ' : 'Closed ') : '') + WORD[p.t] : 'Empty spot') + `, ${e.h ? 'across' : 'down'} from column ${e.c + 1}, row ${e.r + 1}`); });
   dots.forEach((x, n) => { x.hidden = !volt; x.style.cssText = `left:${nx(g, n) - 23}px;top:${ny(g, n) - 23}px;width:46px;height:46px`; });
-  $('board').classList.toggle('draw', tool === 'wire' || tool === 'erase');
+  $('board').classList.toggle('draw', !real && (tool === 'wire' || tool === 'erase'));
 }
 const ICON = {
   measure:'<g transform="translate(19 11)"><circle cx="-11" r="9" style="fill:none;stroke:var(--accent);stroke-width:2.5"/><circle cx="11" r="9" style="fill:none;stroke:var(--volt);stroke-width:2.5"/><text x="-11" y="4.5" style="font:700 12px sans-serif;text-anchor:middle;fill:var(--ink)">A</text><text x="11" y="4.5" style="font:700 12px sans-serif;text-anchor:middle;fill:var(--ink)">V</text></g>',
@@ -996,7 +1120,7 @@ const ICON = {
   volt:'<g transform="translate(19 10)"><path d="M -9 3 L -16 11 M 9 3 L 16 11" style="stroke:var(--volt);stroke-width:3;stroke-linecap:round"/><circle r="10" style="fill:var(--panel);stroke:var(--volt);stroke-width:3"/><text y="5" style="font:700 13px sans-serif;text-anchor:middle;fill:var(--ink)">V</text></g>'
 };
 function drawTools(){
-  const box = $('tools'); box.hidden = S.tab === 'measure'; if (box.hidden) return;
+  const box = $('tools'); box.hidden = S.tab === 'measure' || real; if (box.hidden) return;
   let list;
   if (S.tab === 'explore') list = S.real ? [['pick', 'Select', 'pick'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['a', 'Ammeter', 'a'], ['volt', 'Voltmeter', 'volt'], ['erase', 'Erase', 'erase']]
     : [['pick', 'Select', 'pick'], ['measure', 'Measure', 'measure'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['erase', 'Erase', 'erase']];
@@ -1026,6 +1150,7 @@ function message(){
     else t = L.spots ? 'Pick a part, then tap a + spot.' : 'Build it, then test it.';
   }
   if (!t && C.live && s.state === 'on' && S.view === 'loops' && !R.loops) t = 'These loops can’t be split up in just one way, so this shows the total current.';
+  if (!t && real) t = S.tab === 'measure' ? '' : 'Just a picture. Go back to Diagram to change the circuit.';
   $('msg').textContent = t; $('msg').className = k;
 }
 function drawPanel(){
@@ -1035,6 +1160,7 @@ function drawPanel(){
     else { const all = Object.values(C.b).filter(q => q.t === 's'), bt = p && p.t === 's' ? p : all.length === 1 ? all[0] : null;
       h = bt ? `<b>Battery</b><label class="row"><input class="num" id="voltIn" inputmode="decimal" aria-label="Battery voltage in volts" value="${bt.V}">V</label><button type="button" class="btn" data-act="flip">Flip</button>` + (p ? '<button type="button" class="btn" data-act="remove">Remove</button>' : '') : all.length ? '<span class="small">Tap a battery to change its voltage.</span>' : ''; }
   } else if (S.tab === 'crack' && bulbLevel() && lev(S.c.i).tested && p && isLoad(p)) h = `<b>Your bulb ${nameOf(p.n, true)}</b><button type="button" class="btn" data-act="unscrew">${off[p.n] ? 'Screw in' : 'Unscrew'}</button>`;
+  if (real) h = '';
   P.hidden = !h; if (P.innerHTML !== h) P.innerHTML = h;
 }
 function drawSide(){
@@ -1099,6 +1225,8 @@ function draw(){
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.view));
   document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === S.dir));
   const ex = S.tab === 'explore', cr = S.tab === 'crack';
+  document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.look === 'real') === real));
+  $('dotBar').hidden = real; $('meterBtn').hidden = real;
   $('exBar').hidden = !ex; $('acts').hidden = S.tab === 'measure'; $('testBtn').hidden = $('solBtn').hidden = !cr;
   $('meterBtn').setAttribute('aria-pressed', S.real); $('meterBtn').textContent = S.real ? 'Easy meters' : 'Real meters';
   const loads = Object.values(S.ex).filter(isLoad); $('allBtn').textContent = loads.length && loads.every(p => p.t === 'b') ? 'All resistors' : 'All bulbs'; $('allBtn').disabled = !loads.length;
@@ -1155,7 +1283,7 @@ function choose(k){
     ok.forEach(x => { S.m.got[S.m.i + '.' + x] = 1; }); if (c.length && !ok.length && !c.every(x => (S.m.status[S.m.i + '.' + x] || {}).done)) note = 'No meter for this one. Work it out.'; }
   draw();
 }
-const tap = k => (tool === 'measure' || tool === 'pick' || S.tab === 'measure') ? choose(k) : place(k);
+const tap = k => (real || tool === 'measure' || tool === 'pick' || S.tab === 'measure') ? choose(k) : place(k);
 function wrongNote(k, x, s){
   const c = k[0], n = k[1], q = n === 't' ? { R:s.R, V:s.V, I:s.I, P:s.P } : s.parts[n], who = n === 't' ? 'Total' : nameOf(+n), Rs = Object.values(s.parts).map(p => p.R), is = v => near(x, v, .015);
   if (c === 'p') return `${who} P: ` + (is(q.V/q.I) ? 'V ÷ I gives resistance. Power is V × I.' : is(q.I*q.R) && !near(q.V, q.P) ? 'I × R gives voltage. Power is V × I.' : is(q.I*q.R*q.R) || is(q.I*q.R*2) ? 'With I²R, square the current only.' : 'multiply V and I from the same row.');
@@ -1206,11 +1334,12 @@ makeHits();
 $('preset').innerHTML = '<option value="">Start from…</option><option value="blank">Blank grid</option>' + PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('');
 document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; note = ''; draw(); }));
+document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { real = b.dataset.look === 'real'; note = ''; hint = null; if (sel && (sel.q === 'e' || sel.q === 'l')) sel = null; draw(); }));
 document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { S.dir = b.dataset.dir; draw(); }));
 $('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; if (tool !== 'measure' && sel && sel.q !== 'e') sel = null; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : tool === 'pick' ? 'Tap a part to change it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
 // wires and erasing follow the finger; everything else is a plain tap
 let swipe = null;
-$('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
+$('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || real || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
 window.addEventListener('pointermove', e => { if (!swipe) return; const t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest && t.closest('#hits [data-k]'); if (!b || b.dataset.k === swipe.k) return;
   if (!swipe.moved){ place(swipe.k, true); swipe.moved = true; } swipe.k = b.dataset.k; place(b.dataset.k, true); });
 window.addEventListener('pointerup', () => { if (swipe && swipe.moved){ const s = swipe; s.done = Date.now(); $('hits').dataset.skip = s.done; } swipe = null; });
