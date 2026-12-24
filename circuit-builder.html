@@ -740,7 +740,7 @@ try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex &
   if (!j.v){ for (const bag of ['got', 'st', 'status']) for (const k in S.m[bag]) if (k.startsWith('3.')) delete S.m[bag][k]; delete S.c.st.L1; delete S.c.status.L1; } S.v = 2; } } catch (e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e){} };
 // not saved: what is selected right now
-let sel = null, hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
+let sel = null, /* { k: edge, q: 'v' voltmeter | 'i' ammeter | 'e' just picked, no meter } or { q:'l', i: loop } */ hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
 
 /* three significant figures, without trailing zeros */
 const fmt = x => { if (x == null || !isFinite(x)) return ''; if (Math.abs(x) < 1e-9) return '0'; return String(Number(x.toPrecision(3))); };
@@ -856,7 +856,7 @@ function boardSVG(b, W, o){
   const ring = (cx, cy, w, h, dash) => `<rect x="${cx - w/2}" y="${cy - h/2}" width="${w}" height="${h}" rx="11" style="fill:none;stroke:var(--sel);stroke-width:4${dash ? ';stroke-dasharray:7 6' : ''}"/>`;
   const labels = [];
   EDGES.forEach(e => {
-    const p = b[e.k], [cx, cy] = mid(e), rot = e.h ? 0 : 90, isSel = o.sel && o.sel.k === e.k && o.sel.q === 'v', isHint = o.hint === e.k;
+    const p = b[e.k], [cx, cy] = mid(e), rot = e.h ? 0 : 90, isSel = o.sel && o.sel.k === e.k && (o.sel.q === 'v' || o.sel.q === 'e'), isHint = o.hint === e.k;
     const w = 2*g.h + 12, hh = g.pw + 12;
     if (!p){ if (o.spots && o.spots.includes(e.k)) put(`<g transform="translate(${cx} ${cy}) rotate(${rot})"><rect x="${-g.h}" y="${-g.pw/2}" width="${2*g.h}" height="${g.pw}" rx="7" style="fill:var(--panel);stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5"/><path d="M -8 0 L 8 0 M 0 -8 L 0 8" style="stroke:var(--accent);stroke-width:3.5;stroke-linecap:round"/></g>`); return; }
     if (p.t === 's'){
@@ -931,6 +931,7 @@ function ampCells(b, R, k){ const g = R.sig[k]; if (g == null) return []; const 
 function selCells(b, R){
   if (!sel || !b[sel.k]) return { strong:[], rows:[] };
   const p = b[sel.k];
+  if (sel.q === 'e') return { strong:[], rows:[] };
   if (sel.q === 'v') return p.t === 's' ? Object.values(b).filter(q => q.t === 's').length > 1 ? { strong:[], rows:[] } : { strong:['vt'], rows:['t'] } : isLoad(p) ? { strong:['v' + p.n], rows:[String(p.n)] } : { strong:[], rows:[] };
   if (last.s.state === 'short' && last.s.cur[sel.k]) return { strong:['it'], rows:[] };
   const c = ampCells(b, R, sel.k); if (!c.length && isLoad(p)) return { strong:['i' + p.n], rows:[String(p.n)] };
@@ -1126,7 +1127,7 @@ function place(k, fromSwipe){
   // a tap puts the chosen part on top of whatever is there; a swipe only fills empty spots, so it can't wipe out parts on the way
   if (tool === 'wire'){ if (p && fromSwipe) return; if (p && p.t === 'w') return choose(k); if (!ex && p && p.t === 's') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'w' }; }); }
   else if (tool === 'erase'){ if (!p || (fromSwipe && p.t !== 'w') || (!ex && p.t === 's') || (L && L.spots && p.t === 'w')) return; if (sel && sel.k === k) sel = null; edit(x => { delete x[k]; }); }
-  else if (tool === 's'){ if (p && p.t === 's') return choose(k); if (Object.values(b).filter(q => q.t === 's').length >= MAXB){ note = 'Four batteries is the limit. Replace or erase one first.'; return draw(); } edit(x => { x[k] = aim(x, k); }); sel = { k, q:'v' }; }
+  else if (tool === 's'){ if (p && p.t === 's') return choose(k); if (Object.values(b).filter(q => q.t === 's').length >= MAXB){ note = 'Four batteries is the limit. Replace or erase one first.'; return draw(); } edit(x => { x[k] = aim(x, k); }); sel = { k, q:'e' }; }
   else if (tool === 'k'){ if (p && p.t === 'k') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'k', open:true }; }); }
   else if (tool === 'a'){ if (p && p.t === 'a') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'a' }; }); }
   else if (tool === 'r' || tool === 'b'){
@@ -1134,7 +1135,7 @@ function place(k, fromSwipe){
     else {
       const used = Object.values(b).filter(isLoad).map(q => q.n); if (used.length >= MAXP){ note = 'Six parts is the limit. Replace or erase one first.'; return draw(); }
       let n = 1; while (used.includes(n)) n++; edit(x => { x[k] = { t:tool, n, R:NEWR }; }); }
-    sel = { k, q:'v' };
+    sel = { k, q:'e' };
   } else if (/^n\d$/.test(tool)){
     if (p && p.t === 's') return; const n = +tool[1], src = Object.values(L.sol()).find(q => q.n === n);
     edit(x => { for (const j in x) if (isLoad(x[j]) && x[j].n === n) delete x[j]; x[k] = src; });
@@ -1146,7 +1147,9 @@ function choose(k){
   if (!p){ if (S.tab !== 'measure') note = 'Pick a part above, then tap here.'; sel = null; return draw(); }
   if (p.t === 'k'){ edit(b => { b[k].open = !b[k].open; }); return draw(); }      // a tap opens or closes a switch
   if (S.tab === 'crack' && !C.live){ note = 'Test the circuit first, then measure it.'; return draw(); }
-  const q = p.t === 'w' || p.t === 'a' ? 'i' : 'v';
+  // only Measure puts a meter on; with any other tool a tap just picks the part so it can be changed ('e')
+  const line = p.t === 'w' || p.t === 'a', q = S.tab === 'measure' || tool === 'measure' ? (line ? 'i' : 'v') : 'e';
+  if (q === 'e' && line){ sel = null; return draw(); }
   sel = sel && sel.k === k && sel.q === q ? null : { k, q };
   if (S.tab === 'measure' && sel){ const s = solve(C.b), M = MEASURE[S.m.i], c = q === 'v' ? (p.n ? ['v' + p.n] : []) : ampCells(C.b, routes(C.b, s), k), ok = c.filter(x => !M.type.includes(x));
     ok.forEach(x => { S.m.got[S.m.i + '.' + x] = 1; }); if (c.length && !ok.length && !c.every(x => (S.m.status[S.m.i + '.' + x] || {}).done)) note = 'No meter for this one. Work it out.'; }
@@ -1204,7 +1207,7 @@ $('preset').innerHTML = '<option value="">Start from…</option><option value="b
 document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; note = ''; draw(); }));
 document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { S.dir = b.dataset.dir; draw(); }));
-$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
+$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; if (tool !== 'measure' && sel && sel.q !== 'e') sel = null; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
 // wires and erasing follow the finger; everything else is a plain tap
 let swipe = null;
 $('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
