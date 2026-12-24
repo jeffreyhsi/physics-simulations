@@ -72,6 +72,7 @@ TOPICS = [
    ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
  ]),
  ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
+   ('circuit-builder', 'Circuit Builder', 'Build circuits with batteries, resistors and bulbs, watch the current loops, fill in RVIP charts and crack mystery circuits.'),
    ('electrostatics-cluster-practice', 'Regents Electrostatics Cluster Practice', 'Ten Regents-style stories: Coulomb’s law, electric fields, W = qV, electronvolts and conservation of energy.'),
    ('current-electricity-cluster-practice', 'Regents Current Electricity Cluster Practice', 'Ten Regents-style circuit stories: Ohm’s law, power and energy, series and parallel circuits, meters and conservation of energy.'),
    ('magnetism-cluster-practice', 'Regents Magnetism Cluster Practice', 'Five Regents-style magnetism stories: field lines and compasses, currents that make fields, electromagnets and electromagnetic induction, with tap-the-diagram and misconception questions.'),

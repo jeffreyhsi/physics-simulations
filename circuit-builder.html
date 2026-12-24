@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Circuit Builder</title>
+<meta name="claude:search" content="A physics simulation where students build DC circuits on a grid with batteries, resistors and light bulbs. Current shows as separate colored loops or as the total, tap-on meters read volts and amps, and an RVIP chart fills in. Includes measuring practice and build-the-circuit puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--panel-2:var(--accent-soft);--accent-ink:var(--on);--ink-2:var(--ink2);--bg:#E6EEE9;--panel:#FFFFFF;--ink:#1F3A37;--ink2:#4C625D;--accent:#1F7A72;--on:#FFFFFF;--accent-soft:#DCE7E1;--line:#B7C8C0;--tube:#CBD8D2;--grid:#C3D0CA;--volt:#6B3FA0;--sel:#F2B705;--strong:#FFD75E;--row:#FFF6D6;--good:#CDEBD6;--bad:#FBE0D2;--warn:#A33A1B;--l0:#D9730D;--l1:#1F5FBF;--l2:#B5338A;--l3:#5E6B00;--glow:#FFC933;--box:#1F3A37}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1917;--panel:#182624;--ink:#E3ECE5;--ink2:#A9BBB4;--accent:#4FB8AC;--on:#0F1917;--accent-soft:#263A36;--line:#48605A;--tube:#3A504A;--grid:#3A504A;--volt:#C3A2F0;--sel:#F2B705;--strong:#7A5C00;--row:#3A3318;--good:#1F4D33;--bad:#5A2E1E;--warn:#FFB39A;--l0:#FF9D42;--l1:#7DB2FF;--l2:#F08CCB;--l3:#C6D44B;--glow:#FFD75E;--box:#0A1210}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0F1917;--panel:#182624;--ink:#E3ECE5;--ink2:#A9BBB4;--accent:#4FB8AC;--on:#0F1917;--accent-soft:#263A36;--line:#48605A;--tube:#3A504A;--grid:#3A504A;--volt:#C3A2F0;--strong:#7A5C00;--row:#3A3318;--good:#1F4D33;--bad:#5A2E1E;--warn:#FFB39A;--l0:#FF9D42;--l1:#7DB2FF;--l2:#F08CCB;--l3:#C6D44B;--glow:#FFD75E;--box:#0A1210}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 20px 100px;display:grid;gap:16px}
+h1{font-size:30px;line-height:1.1;margin:0}h2{font-size:21px;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--l1);outline-offset:1px}
+.top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.top h1{margin-right:auto}
+.seg{display:flex;background:var(--accent-soft);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:0 15px;font-weight:700;white-space:nowrap;flex:1 1 auto}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--accent);color:var(--on)}
+.cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.card{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:14px}
+#boardCard{flex:999 1 600px}#side{flex:1 1 430px}
+body[data-tab=crack] #side{order:-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.chip,select,.num{min-height:44px;border-radius:11px;border:2px solid var(--accent);background:var(--panel);padding:0 14px;font-weight:700}
+.btn.primary{background:var(--accent);color:var(--on)}
+.chip{padding:0 11px;min-width:44px;border-color:var(--line)}
+.chip[aria-pressed=true]{background:var(--strong);border-color:var(--sel)}
+select{border-color:var(--line);max-width:100%}
+.num{width:86px;border-color:var(--line);text-align:center;font-weight:400;background:var(--panel)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:7px}
+.tools button{min-height:60px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;line-height:1.15}
+.tools button[aria-pressed=true]{border-color:var(--sel);background:var(--row)}
+.tools button.used{opacity:.55}
+.tools svg{width:38px;height:22px;overflow:visible}
+#board{position:relative;touch-action:manipulation}
+#board.draw{touch-action:none}
+#board svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
+#hits button{position:absolute;padding:0;border:0;background:none;border-radius:8px}
+#hits button.nd{border-radius:50%}
+#msg{font-size:18px;font-weight:700;min-height:26px}
+#msg.warn{color:var(--warn)}#msg.won{color:var(--accent)}
+#panel{border-top:1px solid var(--line);padding-top:12px;min-height:58px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:2px solid var(--ink);border-radius:12px;text-align:center;font-variant-numeric:tabular-nums;table-layout:fixed;font-size:19px}
+.t th,.t td{padding:0;height:54px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.t tr>*:last-child{border-right:0}
+.t tbody th{background:var(--accent-soft)}
+.t thead th{background:var(--accent-soft);height:44px;font-size:16px}
+.t tr.tot>*{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+.t thead span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.t tbody th span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.bdg{width:20px;height:20px;border:2px solid;border-radius:50%;font-size:12px;line-height:16px;display:inline-block!important}
+.t td button{width:100%;min-height:52px;border:0;background:none;padding:0;line-height:1.15}
+.t td small{display:block;font-size:13px;font-weight:400}
+.t td input{width:100%;height:52px;border:0;background:none;text-align:center;padding:0}
+.t td input::placeholder{color:var(--ink2);opacity:1;font-size:15px;font-weight:400}
+.t .row1{background:var(--row)}.t .good{background:var(--good)}.t .bad{background:var(--bad)}.t .strong{background:var(--strong)!important}
+#fb{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#fb li{background:var(--bad);border-radius:10px;padding:8px 12px}
+.mbox{background:var(--box);border-radius:14px;padding:16px 8px;display:flex;justify-content:space-around;gap:4px}
+.mbox button{border:0;background:none;color:#FFFFFF;font-weight:700;min-width:64px;padding:4px;display:grid;justify-items:center;gap:2px;border-radius:12px}
+.mbox svg{width:84px;height:92px;max-width:20vw}
+.redo{border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:var(--panel);justify-items:start}
+.small{font-size:15px;color:var(--ink2)}
+#name{flex:1 1 220px;width:auto;text-align:left;padding:0 12px}
+@media(max-width:600px){.wrap{padding:30px 10px 100px;gap:12px}.card{padding:12px 10px;border-radius:14px;gap:11px}h1{font-size:25px}.top{gap:9px}.top h1{flex:1 1 100%}.seg{flex:1 1 auto}.seg button{padding:0 8px;font-size:14.5px}.t{font-size:17px}.t thead th{font-size:14px}.bdg{width:18px;height:18px;font-size:11px;line-height:14px}#msg{font-size:17px}.t tbody th{font-size:16px}.tools{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px}.tools.eight{grid-template-columns:repeat(4,1fr)}.tools button{font-size:12.5px;min-height:56px}.tools svg{width:32px}#exBar{flex-wrap:nowrap}#exBar .btn{padding:0 9px;white-space:nowrap;font-size:14.5px}#exBar select{flex:1 1 90px;padding:0 6px}#panel{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#panel>*{flex:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>Circuit Builder</h1>
+<div class="seg" role="tablist" aria-label="Mode"><button type="button" role="tab" data-tab="explore">Explore</button><button type="button" role="tab" data-tab="measure">Measure It</button><button type="button" role="tab" data-tab="crack">Crack the Chart</button></div>
+</header>
+<div class="cols">
+<section class="card" id="boardCard" aria-label="Circuit">
+<div class="row" style="justify-content:space-between">
+<div class="seg" role="group" aria-label="Show current as"><button type="button" data-view="loops">Loops</button><button type="button" data-view="total">Total</button></div>
+<div class="seg" role="group" aria-label="Current direction"><button type="button" data-dir="conv">Conventional</button><button type="button" data-dir="elec">Electrons</button></div>
+</div>
+<div class="row" id="exBar">
+<select id="preset" aria-label="Start from a circuit"></select>
+<button type="button" class="btn" id="allBtn">All bulbs</button>
+<button type="button" class="btn" id="meterBtn" aria-pressed="false">Real meters</button>
+</div>
+<div class="tools" id="tools" role="group" aria-label="Parts and tools"></div>
+<div id="board"><div id="pic"></div><div id="hits"></div></div>
+<p id="msg" role="status"></p>
+<div class="row" id="acts"><button type="button" class="btn" id="undoBtn">Undo</button><button type="button" class="btn" id="clearBtn">Clear</button><button type="button" class="btn primary" id="testBtn">Test my circuit</button><button type="button" class="btn" id="solBtn">Show a solution</button></div>
+<div class="row" id="panel"></div>
+</section>
+<section class="card" id="side" aria-label="Chart">
+<div class="row" id="pickRow"><button type="button" class="btn" id="prevBtn" aria-label="Previous">‹</button><select id="pick" aria-label="Choose a circuit" style="flex:1 1 180px"></select><button type="button" class="btn" id="nextBtn" aria-label="Next">›</button></div>
+<h2 id="sideT"></h2>
+<div id="chart"></div>
+<div class="row" id="mActs"><button type="button" class="btn primary" id="checkBtn">Check</button><button type="button" class="btn" id="showBtn">Show answers</button></div>
+<ul id="fb" role="status"></ul>
+</section>
+</div>
+<section class="card" aria-label="Your work">
+<h2>Your work</h2>
+<div class="redo" id="redoBox"><b id="redoScore"></b><span id="redoInfo" class="small"></span><button type="button" class="btn" id="redoBtn">Redo the ones I missed</button></div>
+<div class="row"><label for="name"><b>Your name</b></label><input class="num" id="name" placeholder="First and last name" autocomplete="name" maxlength="80"><button type="button" class="btn primary" id="pdfBtn">Download my work (PDF)</button><button type="button" class="btn" id="overBtn">Start over</button></div>
+<span id="pdfNote" role="status" class="small"></span>
+</section>
+</div>
+
+<script>
+window.HSI_REDO = (() => {
+  const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+  const ptsOf = (t, v) => t && t.done === 'correct' ? (t.half ? 0.5 : 1)*(v == null ? 1 : v) : 0;
+  const isMissed = t => !!t && t.done !== 'correct' && !t.redone && (t.done === 'shown' || t.checks > 0);
+  const isWaiting = t => !!t && t.redone && !t.done;
+  const mark = t => !t ? '' : t.done === 'correct' ? (t.half ? '  ✓ (½)' : '  ✓') : t.done === 'shown' ? '  (shown)' : t.redone ? '  ↻ redo' : '';
+  const resText = (t, base) => !t ? base : t.done === 'correct' && t.half ? `Correct on redo, half credit (check ${t.at})` : t.done === 'shown' && t.redone ? 'Answer shown again on redo' : t.redone && !t.checks && !t.done ? `Reset for redo (was: ${t.first})` : base;
+  let cfg = null, armed = 0, timer = 0;
+  const $ = id => document.getElementById(id);
+  const keysOf = (bag, f) => Object.keys(bag.status || {}).filter(k => f(bag.status[k]));
+  const count = f => cfg.bags.reduce((n, b) => n + keysOf(b.bag, f).length, 0);
+  const nMissed = () => cfg.missedCount ? cfg.missedCount() : count(isMissed), nWaiting = () => cfg.waitingCount ? cfg.waitingCount() : count(isWaiting);
+  function refresh(){
+    if (!cfg || !$('redoBox')) return;
+    const m = nMissed(), w = nWaiting(), n = cfg.noun, pl = k => k === 1 ? n : n + 's', pts = cfg.points();
+    $('redoScore').textContent = `Your score: ${fmt(pts)} of ${cfg.max()} points`;
+    $('redoInfo').textContent = m ? `You checked ${m} ${pl(m)} but didn’t get ${m === 1 ? 'it' : 'them'} right (or you used Show answer). Redo ${m === 1 ? 'it' : 'them'} from a clean start and earn half credit for each one you get right. You can redo each ${n} once.`
+      : w ? `${w} ${pl(w)} ${w === 1 ? 'is' : 'are'} waiting for your redo. Find ${w === 1 ? 'it' : 'them'} in the lists at the top (marked ↻ redo). A correct redo earns half credit.`
+      : `Nothing to redo right now. Anything you haven’t tried yet is still worth full credit.`;
+    $('redoBtn').disabled = !m; if (!armed) $('redoBtn').textContent = 'Redo the ones I missed';
+  }
+  function redo(){
+    const done = [];
+    cfg.bags.forEach((b, bi) => keysOf(b.bag, isMissed).forEach(k => { const old = b.bag.status[k];
+      b.bag.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:old.done === 'shown' ? 'Answer shown' : 'Not correct' };
+      delete b.bag[b.data || 'st'][k]; done.push({ bag:bi, key:k }); }));
+    return done;
+  }
+  function wire(c){
+    cfg = c; const b = $('redoBtn'); if (!b) return;
+    b.addEventListener('click', () => { const m = nMissed(); if (!m) return;
+      if (!armed){ armed = 1; b.textContent = `Click again to reset ${m} ${m === 1 ? cfg.noun : cfg.noun + 's'}`; clearTimeout(timer); timer = setTimeout(() => { armed = 0; refresh(); }, 5000); return; }
+      armed = 0; clearTimeout(timer); const list = cfg.doRedo ? cfg.doRedo() : redo(); cfg.onRedo(list); refresh();
+      $('redoInfo').textContent = `${list.length} ${list.length === 1 ? cfg.noun + ' was' : cfg.noun + 's were'} reset. ${list.length === 1 ? 'It is' : 'They are'} marked ↻ redo in the lists at the top.`; });
+    refresh();
+  }
+  return { fmt, ptsOf, isMissed, isWaiting, mark, resText, wire, refresh, redo, count:f => cfg ? count(f) : 0 };
+})();
+</script>
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+/* ================= Circuit engine =================
+   A board is a grid of COLS x ROWS points. Each part sits on an edge between two neighboring points:
+   key 'h,c,r' joins (c,r) to (c+1,r); key 'v,c,r' joins (c,r) to (c,r+1).
+   Parts: { t:'w' } wire, { t:'a' } ammeter, { t:'s', V, flip } battery (+ at the first point unless flip),
+          { t:'r'|'b', n, R, off } resistor or bulb number n (off = bulb unscrewed). */
+const COLS = 5, ROWS = 4, NODES = COLS*ROWS;
+const nodeId = (c, r) => r*COLS + c;
+const EDGES = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
+  if (c < COLS - 1) EDGES.push({ k:`h,${c},${r}`, h:true, c, r, a:nodeId(c, r), b:nodeId(c + 1, r) });
+  if (r < ROWS - 1) EDGES.push({ k:`v,${c},${r}`, h:false, c, r, a:nodeId(c, r), b:nodeId(c, r + 1) });
+}
+const EDGE = Object.fromEntries(EDGES.map(e => [e.k, e]));
+const isLoad = p => p && (p.t === 'r' || p.t === 'b');
+const EPS = 1e-9;
+
+// solves the linear system A x = b (Gaussian elimination with pivoting)
+function gauss(A, b){
+  const n = b.length;
+  for (let i = 0; i < n; i++){
+    let p = i; for (let j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j;
+    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+    for (let j = i + 1; j < n; j++){ const f = A[j][i]/A[i][i]; if (!f) continue; for (let k = i; k < n; k++) A[j][k] -= f*A[i][k]; b[j] -= f*b[i]; }
+  }
+  const x = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--){ let s = b[i]; for (let k = i + 1; k < n; k++) s -= A[i][k]*x[k]; x[i] = s/A[i][i]; }
+  return x;
+}
+
+/* Returns { state:'none'|'short'|'open'|'on', parts:{n:{k,R,V,I,P}}, V, I, R, P, cur:{edge:I from a to b}, pot:{node:volts} } */
+function solve(board, offs){
+  const up = [...Array(NODES).keys()], find = x => { while (up[x] !== x) x = up[x] = up[up[x]]; return x; };
+  const loads = [], wires = []; let bat = null;
+  for (const k in board){
+    const p = board[k], e = EDGE[k];
+    if (p.t === 'w' || p.t === 'a'){ wires.push(e); up[find(e.a)] = find(e.b); }
+    else if (p.t === 's') bat = { e, V:p.V, plus:p.flip ? e.b : e.a, minus:p.flip ? e.a : e.b };
+    else loads.push({ e, p, k, off:offs ? !!offs[p.n] : !!p.off });
+  }
+  const out = { state:'none', parts:{}, V:bat ? bat.V : null, I:0, R:null, P:null, cur:{}, pot:{}, bat };
+  loads.forEach(l => { out.parts[l.p.n] = { k:l.k, R:l.p.R, V:0, I:0, P:0, off:l.off, bulb:l.p.t === 'b', same:find(l.e.a) === find(l.e.b) }; });
+  EDGES.forEach(e => { if (board[e.k]) out.cur[e.k] = 0; });
+  if (!bat) return out;
+  const P = find(bat.plus), M = find(bat.minus);
+  if (P === M){ out.state = 'short'; return out; }
+  const live = loads.filter(l => !l.off).map(l => ({ ...l, x:find(l.e.a), y:find(l.e.b) })).filter(l => l.x !== l.y);
+  // which joined points can be reached from each end of the battery
+  const reach = s => { const seen = new Set([s]); let go = true; while (go){ go = false; live.forEach(l => { if (seen.has(l.x) !== seen.has(l.y)){ seen.add(l.x); seen.add(l.y); go = true; } }); } return seen; };
+  const fromP = reach(P), fromM = reach(M), on = fromP.has(M), v = {};
+  if (!on){ fromP.forEach(x => { v[x] = bat.V; }); fromM.forEach(x => { v[x] = 0; }); }
+  else {
+    v[P] = bat.V; v[M] = 0;
+    const un = [...fromP].filter(x => x !== P && x !== M), ix = new Map(un.map((x, i) => [x, i]));
+    const A = un.map(() => Array(un.length).fill(0)), b = un.map(() => 0);
+    live.forEach(l => { if (!fromP.has(l.x)) return; const g = 1/l.p.R;
+      [[l.x, l.y], [l.y, l.x]].forEach(([s, t]) => { if (!ix.has(s)) return; const i = ix.get(s); A[i][i] += g; if (ix.has(t)) A[i][ix.get(t)] -= g; else b[i] += g*v[t]; }); });
+    gauss(A, b).forEach((x, i) => { v[un[i]] = x; });
+  }
+  for (let n = 0; n < NODES; n++) if (find(n) in v) out.pot[n] = v[find(n)];
+  out.state = on ? 'on' : 'open';
+  const inj = Array(NODES).fill(0); let total = 0;
+  if (on){
+    live.forEach(l => { if (!fromP.has(l.x)) return;
+      let I = (v[l.x] - v[l.y])/l.p.R; if (Math.abs(I) < EPS*bat.V) I = 0;
+      out.cur[l.k] = I; inj[l.e.a] -= I; inj[l.e.b] += I;
+      const q = out.parts[l.p.n]; q.I = Math.abs(I); q.V = q.I*l.p.R; q.P = q.V*q.I;
+      if (l.x === P) total += I; if (l.y === P) total -= I; });
+    inj[bat.plus] += total; inj[bat.minus] -= total;
+    out.cur[bat.e.k] = bat.plus === bat.e.a ? -total : total;
+    // current in each wire: within a joined set of points, treat every wire as the same tiny resistance
+    const pinned = new Set(), idx = new Map(), ns = [];
+    wires.forEach(e => [e.a, e.b].forEach(n => { const f = find(n); if (!pinned.has(f)){ pinned.add(f); idx.set(n, -1); } else if (!idx.has(n)){ idx.set(n, ns.length); ns.push(n); } }));
+    const A = ns.map(() => Array(ns.length).fill(0)), b = ns.map(n => inj[n]);
+    wires.forEach(e => [[e.a, e.b], [e.b, e.a]].forEach(([s, t]) => { const i = idx.get(s); if (i < 0) return; A[i][i] += 1; const j = idx.get(t); if (j >= 0) A[i][j] -= 1; }));
+    const x = gauss(A, b), at = n => { const i = idx.get(n); return i < 0 ? 0 : x[i]; };
+    wires.forEach(e => { const I = at(e.a) - at(e.b); out.cur[e.k] = Math.abs(I) < 1e-7*total ? 0 : I; });
+    out.I = total; out.R = bat.V/total; out.P = bat.V*total;
+  }
+  return out;
+}
+
+/* Every route the current takes from the battery's + end to its − end, as lists of { k, d } (d = 1 for a to b).
+   loops: the routes as separate current loops, only when they can be split up in exactly one way and there are at most four. */
+function routes(board, s){
+  const none = { all:[], loops:null, sig:{}, many:false };
+  if (s.state !== 'on') return none;
+  const next = {}; let over = false;
+  EDGES.forEach(e => { const I = s.cur[e.k]; if (!I || e === s.bat.e) return; const d = I > 0 ? 1 : -1, from = d > 0 ? e.a : e.b, to = d > 0 ? e.b : e.a; (next[from] = next[from] || []).push({ k:e.k, d, to }); });
+  const all = [];
+  (function walk(n, path){ if (all.length > 40){ over = true; return; } if (n === s.bat.minus){ all.push(path); return; } (next[n] || []).forEach(o => walk(o.to, path.concat({ k:o.k, d:o.d }))); })(s.bat.plus, []);
+  const users = {}; all.forEach((p, i) => p.forEach(o => { (users[o.k] = users[o.k] || []).push(i); }));
+  const sig = {}; Object.keys(users).forEach(k => { sig[k] = users[k].join(','); });
+  const batSig = all.map((_, i) => i).join(','); sig[s.bat.e.k] = batSig;
+  let loops = null;
+  if (!over && all.length <= 4){
+    loops = all.map((p, i) => { const own = p.find(o => users[o.k].length === 1); return own ? { i, path:p, I:Math.abs(s.cur[own.k]) } : null; });
+    if (loops.some(l => !l)) loops = null;
+    else if (Object.keys(users).some(k => Math.abs(users[k].reduce((t, i) => t + loops[i].I, 0) - Math.abs(s.cur[k])) > 1e-6*s.I)) loops = null;
+  }
+  // a wire that splits and rejoins with no part on it is not a separate loop worth showing
+  if (loops && new Set(loops.map(l => l.path.filter(o => isLoad(board[o.k])).map(o => o.k).join())).size < loops.length) loops = null;
+  if (loops){
+    const bd = s.bat.plus === s.bat.e.a ? -1 : 1;           // the battery carries current from − to +
+    loops.forEach(l => {
+      l.path = [{ k:s.bat.e.k, d:bd }, ...l.path];
+      l.area = l.path.reduce((t, o) => { const e = EDGE[o.k], x1 = e.c, y1 = e.r, x2 = e.h ? e.c + 1 : e.c, y2 = e.h ? e.r : e.r + 1; return t + o.d*(x1*y2 - x2*y1); }, 0);
+    });
+    loops.sort((p, q) => q.area - p.area);                  // outermost loop first, so the lanes never cross
+  }
+  return { all, loops, sig, batSig, many:!loops };
+}
+
+// 'c,r>c,r c,r>c,r' drawn as straight wires, then parts dropped on top
+function mk(V, bat, lines, parts){
+  const b = {};
+  lines.split(' ').filter(Boolean).forEach(s => { const [p, q] = s.split('>').map(x => x.split(',').map(Number)); let [c, r] = p;
+    while (c !== q[0] || r !== q[1]){ const dc = Math.sign(q[0] - c), dr = Math.sign(q[1] - r); b[dc ? `h,${Math.min(c, c + dc)},${r}` : `v,${c},${Math.min(r, r + dr)}`] = { t:'w' }; c += dc; r += dr; } });
+  b[bat] = { t:'s', V };
+  parts.forEach(([k, R, t], i) => { b[k] = { t:t || 'r', n:i + 1, R }; });
+  return b;
+}
+const RECT = '0,0>4,0 4,0>4,3 4,3>0,3 0,3>0,0';
+
+const B_ = 'v,0,1';
+const PRESETS = [
+  ['One resistor', () => mk(12, B_, RECT, [['v,4,1', 6]])],
+  ['Two in series', () => mk(12, B_, RECT, [['h,1,0', 2], ['v,4,1', 4]])],
+  ['Two in parallel', () => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]])],
+  ['Three in parallel', () => mk(12, B_, RECT + ' 2,0>2,3 3,0>3,3', [['v,2,1', 12], ['v,3,1', 6], ['v,4,1', 4]])],
+  ['Series and parallel', () => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]])],
+  ['Two branches, two parts each', () => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 1], ['v,2,2', 5], ['v,4,0', 2], ['v,4,2', 2]])],
+  ['Three identical bulbs', () => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 6, 'b'], ['v,2,1', 6, 'b'], ['v,4,1', 6, 'b']])]
+];
+/* Measure It. type = the boxes the student works out (each worth 1 point); every other V and I box is filled by tapping a meter.
+   Boxes are named by column and row: r2 = resistance of R2, vt = battery voltage, it = total current. */
+const MEASURE = [
+  { t:'One after another', b:() => mk(12, B_, RECT, [['h,1,0', 2], ['v,4,1', 4]]), type:['p1', 'p2', 'rt', 'pt'] },
+  { t:'Side by side', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]]), type:['p1', 'it', 'rt', 'pt'] },
+  { t:'Mystery resistor', b:() => mk(9, B_, RECT, [['h,1,0', 3], ['v,4,1', 5], ['h,1,3', 10]]), type:['r2', 'v3', 'rt', 'pt'] },
+  { t:'A split in the road', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]]), type:['i3', 'p1', 'p3', 'rt', 'pt'] },
+  { t:'Two on each branch', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 2], ['v,2,2', 4], ['v,4,0', 3], ['v,4,2', 9]]), type:['i2', 'v4', 'p4', 'it', 'rt', 'pt'] },
+  { t:'Three household appliances', b:() => mk(120, B_, RECT + ' 2,0>2,3 3,0>3,3', [['v,2,1', 240, 'b'], ['v,3,1', 12], ['v,4,1', 40]]), type:['p1', 'r2', 'p3', 'it', 'rt', 'pt'] },
+  { t:'Before and after the split', b:() => mk(24, B_, RECT + ' 2,0>2,3', [['h,0,0', 3], ['v,2,1', 6], ['v,4,1', 12], ['h,0,3', 5]]), type:['v2', 'p2', 'r4', 'p4', 'rt', 'pt'] },
+  { t:'Three identical bulbs', b:() => mk(9, B_, RECT + ' 2,0>2,3', [['h,0,0', 6, 'b'], ['v,2,1', 6, 'b'], ['v,4,1', 6, 'b']]), type:['v1', 'i2', 'p1', 'p2', 'p3', 'rt', 'pt'] }
+];
+/* Crack the Chart. sol = one circuit that works (any circuit with the same readings counts). clues are read from sol.
+   start 'spots' = the wires are given and the parts go in the marked spots; otherwise only the battery is placed. 2 points each. */
+const LEVELS = [
+  { t:'Two mystery bulbs', kind:'bulbs', sol:() => mk(12, B_, RECT, [['h,1,0', 6, 'b'], ['v,4,1', 6, 'b']]) },
+  { t:'Which one goes where?', kind:'chart', spots:true, clues:['v1', 'i2', 'p3', 'it'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]]) },
+  { t:'Two resistors, 1 amp', kind:'chart', clues:['v2', 'it'], sol:() => mk(12, B_, RECT, [['h,1,0', 4], ['v,4,1', 8]]) },
+  { t:'Two resistors, 72 watts', kind:'chart', clues:['p2', 'pt'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]]) },
+  { t:'Three mystery bulbs', kind:'bulbs', sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 6, 'b'], ['v,2,1', 6, 'b'], ['v,4,1', 6, 'b']]) },
+  { t:'Three resistors, 4 amps', kind:'chart', clues:['v1', 'i3', 'it'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 4], ['v,2,2', 2], ['v,4,1', 6]]) },
+  { t:'Three more mystery bulbs', kind:'bulbs', sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 6, 'b'], ['v,2,2', 6, 'b'], ['v,4,1', 6, 'b']]) },
+  { t:'Three resistors, 2 amps', kind:'chart', clues:['i2', 'p3', 'it'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 12], ['v,4,1', 4], ['h,0,0', 3]]) },
+  { t:'Four mystery bulbs', kind:'bulbs', sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 6, 'b'], ['v,2,2', 6, 'b'], ['v,4,0', 6, 'b'], ['v,4,2', 6, 'b']]) },
+  { t:'Four resistors', kind:'chart', clues:['v2', 'i3', 'v4', 'it'], sol:() => mk(24, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 3], ['v,4,1', 6], ['h,0,3', 8]]) }
+];
+
+/* ================= Page state ================= */
+const $ = id => document.getElementById(id), KEY = 'hsi-circuit-builder-v1';
+const SUB = '₀₁₂₃₄₅₆₇₈₉', MAXP = 6, VOLTS = [1.5, 3, 4.5, 6, 9, 12, 24, 120], OHMS = [1, 2, 3, 4, 6, 10, 12];
+const clone = o => JSON.parse(JSON.stringify(o));
+const startBoard = () => PRESETS[4][1]();
+const fresh = () => ({ tab:'explore', view:'loops', dir:'conv', real:false, lastR:6, ex:startBoard(), name:'',
+  m:{ i:0, got:{}, st:{}, status:{} }, c:{ i:0, st:{}, status:{} } });
+let S = fresh();
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex && j.m && j.c) S = Object.assign(fresh(), j); } catch (e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e){} };
+// not saved: what is selected right now
+let sel = null, hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
+
+/* three significant figures, without trailing zeros */
+const fmt = x => { if (x == null || !isFinite(x)) return ''; if (Math.abs(x) < 1e-9) return '0'; return String(Number(x.toPrecision(3))); };
+const near = (a, b, tol) => Math.abs(a - b) <= Math.max(Math.abs(b)*(tol || 0.02), 1e-6);
+const bulbLevel = () => S.tab === 'crack' && LEVELS[S.c.i].kind === 'bulbs';
+const nameOf = (n, letters) => letters ? 'ABCDEF'[n - 1] : 'R' + SUB[n];
+const COLU = { r:'R', v:'V', i:'I', p:'P' };
+const cellVal = (s, k) => { const c = k[0], n = k[1]; if (n === 't') return { r:s.R, v:s.V, i:s.state === 'on' ? s.I : null, p:s.P }[c]; const q = s.parts[n]; if (!q) return null; return c === 'r' ? q.R : s.state === 'on' ? { v:q.V, i:q.I, p:q.P }[c] : null; };
+
+function levelStart(i){
+  const L = LEVELS[i], b = L.sol();
+  if (L.spots){ for (const k in b) if (isLoad(b[k])) delete b[k]; return b; }
+  return { [B_]:{ t:'s', V:b[B_].V } };
+}
+const lev = i => S.c.st['L' + i] || (S.c.st['L' + i] = { b:levelStart(i), tested:false, tests:0 });
+// the circuit on screen
+function cur(){
+  if (S.tab === 'explore') return { b:S.ex, live:true };
+  if (S.tab === 'measure') return { b:MEASURE[S.m.i].b(), live:true };
+  const l = lev(S.c.i); return { b:l.b, live:l.tested, off };
+}
+const stOf = (bag, k) => bag.status[k] || (bag.status[k] = { done:null, checks:0, hints:0, at:0 });
+
+/* ================= Drawing ================= */
+function geom(W){
+  const small = W < 480, m = small ? 44 : 66, u = Math.min(128, (W - 2*m)/(COLS - 1)), mx = (W - u*(COLS - 1))/2, my = small ? 42 : 56;
+  return { W, H:u*(ROWS - 1) + 2*my, u, mx, my, small, h:Math.min(u*0.32, 40), pw:small ? 26 : 38, lane:small ? 7.5 : 11, dot:small ? 6.5 : 9, tube:small ? 17 : 23, r:small ? 13 : 18, fs:small ? 14 : 18 };
+}
+const nx = (g, n) => g.mx + (n % COLS)*g.u, ny = (g, n) => g.my + Math.floor(n/COLS)*g.u;
+const zig = h => { const s = h/6; let p = `M ${-h} 0 L ${-5*s} 0`; for (let i = 0; i < 6; i++) p += ` L ${(-4*s + i*1.6*s).toFixed(1)} ${i % 2 ? 9 : -9}`; return p + ` L ${5*s} 0 L ${h} 0`; };
+const bright = P => P > 1e-6 ? Math.max(0.06, Math.min(1, (Math.log10(P) + 0.3)/2.1)) : 0;
+const glow = (b, x, y, r) => b ? `<circle cx="${x}" cy="${y}" r="${(r*(1.3 + 1.7*b)).toFixed(1)}" style="fill:url(#gl);opacity:${(0.25 + 0.75*b).toFixed(2)}"/>` : '';
+const bulbArt = (r, b, un) => `<circle r="${r}" style="fill:var(--panel);stroke:var(--ink);stroke-width:2.2"/>${b ? `<circle r="${r - 1.2}" style="fill:var(--glow);opacity:${Math.pow(b, 1.2).toFixed(2)}"/>` : ''}` +
+  (un ? `<path d="M ${-r*.5} ${-r*.5} L ${r*.5} ${r*.5} M ${r*.5} ${-r*.5} L ${-r*.5} ${r*.5}" style="stroke:var(--warn);stroke-width:3;stroke-linecap:round"/>`
+      : `<path d="M ${-r} 0 L ${-r*.45} 0 C ${-r*.35} ${-r*1.05} ${r*.35} ${-r*1.05} ${r*.45} 0 L ${r} 0" style="fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round"/>`);
+
+/* o: { live, sel, hint, off, letters, hideR:Set, read:{v:fn,i:fn}, spots, edit, real, probes } */
+function boardSVG(b, W, o){
+  const g = geom(W), s = solve(b, o.off), R = routes(b, s), on = o.live && s.state === 'on', loops = S.view === 'loops' ? R.loops : null;
+  const T = [], put = x => T.push(x), dirn = S.dir === 'conv' ? 1 : -1;
+  const mid = e => [(nx(g, e.a) + nx(g, e.b))/2, (ny(g, e.a) + ny(g, e.b))/2];
+  const txt = (x, y, t, o2) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="font:${o2.w || 700} ${o2.s || g.fs}px 'Atkinson Hyperlegible',Verdana,sans-serif;text-anchor:${o2.a || 'middle'};fill:${o2.c || 'var(--ink)'};stroke:var(--panel);stroke-width:4;stroke-linejoin:round;paint-order:stroke">${t}</text>`;
+  put(`<svg viewBox="0 0 ${g.W} ${g.H.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circuit diagram"><defs><radialGradient id="gl"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.95"/><stop offset=".45" style="stop-color:var(--glow);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient></defs>`);
+  if (o.edit){
+    EDGES.forEach(e => { if (!b[e.k]) put(`<path d="M ${nx(g, e.a)} ${ny(g, e.a)} L ${nx(g, e.b)} ${ny(g, e.b)}" style="stroke:var(--grid);stroke-width:1.5;stroke-dasharray:3 6"/>`); });
+    for (let n = 0; n < NODES; n++) put(`<circle cx="${nx(g, n)}" cy="${ny(g, n)}" r="3.5" style="fill:var(--grid)"/>`);
+  }
+  // which loops pass along each edge, outermost first
+  const through = {}; if (on && loops) loops.forEach((l, i) => l.path.forEach(p => (through[p.k] = through[p.k] || []).push(i)));
+  EDGES.forEach(e => { if (b[e.k]) put(`<path d="M ${nx(g, e.a)} ${ny(g, e.a)} L ${nx(g, e.b)} ${ny(g, e.b)}" style="stroke:var(--tube);stroke-width:${Math.max(g.tube, ((through[e.k] || []).length)*g.lane + 6)};stroke-linecap:round"/>`); });
+  // moving dots
+  const k = s.I > 8 ? 4/s.I : s.I < 0.3 ? 1/(s.I || 1) : 1;
+  const flow = (d, I, w, col, dim, id) => { const i = I*k, gap = Math.min(70, Math.max(w + 3, 48/i)); return `<path data-flow="${id}" data-gap="${gap.toFixed(2)}" data-rate="${(dirn*i*gap).toFixed(2)}" d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 ${gap.toFixed(2)};opacity:${dim ? .22 : 1}"/>`; };
+  const unit = p => { const e = EDGE[p.k]; return e.h ? [p.d, 0] : [0, p.d]; }, endOf = p => p.d > 0 ? EDGE[p.k].b : EDGE[p.k].a;
+  const arrows = [], arrow = (p, off2, col, dim) => { const [x, y] = mid(EDGE[p.k]), [dx, dy] = unit(p); arrows.push(`<path d="M -7 -8 L 9 0 L -7 8 Z" transform="translate(${(x + dy*off2).toFixed(1)} ${(y - dx*off2).toFixed(1)}) rotate(${Math.atan2(dy, dx)*180/Math.PI + (dirn < 0 ? 180 : 0)}) scale(${g.small ? .75 : 1})" style="fill:${col};stroke:var(--panel);stroke-width:2;opacity:${dim ? .22 : 1}"/>`); };
+  const pick = o.sel && o.sel.q === 'i' && through[o.sel.k];
+  if (on && loops){
+    loops.forEach((l, i) => {
+      const lane = p => { const t = through[p.k]; return ((t.length - 1)/2 - t.indexOf(i))*g.lane; }, P = l.path, pts = [], at = (x, y) => pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+      const [bx, by] = mid(EDGE[P[0].k]), [ux, uy] = unit(P[0]), l0 = lane(P[0]); at(bx + uy*l0, by - ux*l0);
+      P.forEach((p, j) => { const q = P[(j + 1) % P.length], n = endOf(p), x = nx(g, n), y = ny(g, n), [ax, ay] = unit(p), [cx, cy] = unit(q), la = lane(p), lb = lane(q);
+        if (ax === cx && ay === cy){ if (la === lb) return; at(x + ay*la - ax*5, y - ax*la - ay*5); at(x + cy*lb + cx*5, y - cx*lb + cy*5); }
+        else at(x + ay*la + cy*lb, y - ax*la - cx*lb); });
+      at(bx + uy*l0, by - ux*l0);
+      const dim = pick && !pick.includes(i), col = `var(--l${i})`;
+      put(flow('M ' + pts.join(' L '), l.I, g.dot, col, dim, 'l' + i));
+      const wires = P.filter(p => b[p.k].t === 'w'), midOf = f => { const w = wires.filter(f); return w[Math.floor(w.length/2)]; }, own = midOf(p => through[p.k].length === 1), sh = midOf(p => through[p.k].length > 1);
+      [own, sh].filter(Boolean).forEach(p => arrow(p, lane(p), col, dim));
+    });
+  } else if (on){
+    const seen = new Set(), bd = s.bat.plus === s.bat.e.a ? -1 : 1, runs = [];
+    R.all.forEach(p0 => { const p = [{ k:s.bat.e.k, d:bd }, ...p0]; let run = [];
+      p.forEach((x, j) => { if (run.length && R.sig[run[0].k] !== R.sig[x.k]){ runs.push(run); run = []; } run.push(x); if (j === p.length - 1) runs.push(run); }); });
+    const lines = runs.filter(r => !seen.has(r[0].k) && seen.add(r[0].k));
+    // anything on more routes than were listed still gets its own dots
+    EDGES.forEach(e => { if (s.cur[e.k] && !lines.some(r => r.some(p => p.k === e.k))) lines.push([{ k:e.k, d:s.cur[e.k] > 0 ? 1 : -1 }]); });
+    lines.forEach((r, i) => { const f = EDGE[r[0].k], n0 = r[0].d > 0 ? f.a : f.b, I = Math.abs(s.cur[r[0].k]);
+      put(flow('M ' + [n0, ...r.map(endOf)].map(n => `${nx(g, n)} ${ny(g, n)}`).join(' L '), I, g.dot + 2, 'var(--accent)', false, 't' + i));
+      const w = r.find(p => b[p.k].t === 'w'); if (w) arrow(w, 0, 'var(--accent)'); });
+  }
+  arrows.forEach(put);
+  // parts
+  const ring = (cx, cy, w, h, dash) => `<rect x="${cx - w/2}" y="${cy - h/2}" width="${w}" height="${h}" rx="11" style="fill:none;stroke:var(--sel);stroke-width:4${dash ? ';stroke-dasharray:7 6' : ''}"/>`;
+  const labels = [];
+  EDGES.forEach(e => {
+    const p = b[e.k], [cx, cy] = mid(e), rot = e.h ? 0 : 90, isSel = o.sel && o.sel.k === e.k && o.sel.q === 'v', isHint = o.hint === e.k;
+    const w = 2*g.h + 12, hh = g.pw + 12;
+    if (!p){ if (o.spots && o.spots.includes(e.k)) put(`<g transform="translate(${cx} ${cy}) rotate(${rot})"><rect x="${-g.h}" y="${-g.pw/2}" width="${2*g.h}" height="${g.pw}" rx="7" style="fill:var(--panel);stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5"/><path d="M -8 0 L 8 0 M 0 -8 L 0 8" style="stroke:var(--accent);stroke-width:3.5;stroke-linecap:round"/></g>`); return; }
+    if (p.t === 's'){
+      const L = g.small ? 20 : 27, up = p.flip ? 1 : -1;
+      put(`<g transform="translate(${cx} ${cy}) rotate(${e.h ? -90 : 0})"><rect x="-22" y="-10" width="44" height="20" style="fill:var(--panel)"/><path d="M ${-L} ${up*10} L ${L} ${up*10}" style="stroke:var(--ink);stroke-width:4"/><path d="M ${-L/2} ${-up*10} L ${L/2} ${-up*10}" style="stroke:var(--ink);stroke-width:7"/></g>`);
+      if (e.h) labels.push(txt(cx + up*22, cy - g.pw/2 - 4, '+', { s:g.fs + 3 }), txt(cx, cy + L + g.fs, fmt(p.V) + ' V', {}));
+      else labels.push(txt(cx + L + 7, cy + up*15 + 5, '+', { s:g.fs + 3 }), txt(cx + L - 2, cy + (up < 0 ? 14 : -4) + (up < 0 ? 4 : 0), fmt(p.V) + ' V', { a:'start' }));
+      if (isSel || isHint) put(ring(cx, cy, 2*L + 14, 54, isHint));
+    } else if (isLoad(p)){
+      const q = s.parts[p.n], P = on && q ? q.P : 0, un = o.off ? o.off[p.n] : p.off, nm = nameOf(p.n, o.letters), v = o.letters ? '' : (o.hideR && o.hideR.has(p.n) ? '?' : fmt(p.R)) + ' Ω', r = g.pw*.56;
+      if (p.t === 'b') put(glow(bright(P), cx, cy, r) + `<g transform="translate(${cx} ${cy}) rotate(${rot})">${bulbArt(r, bright(P), un)}</g>`);
+      else put(`<g transform="translate(${cx} ${cy}) rotate(${rot})"><rect x="${-g.h}" y="${-g.pw/2}" width="${2*g.h}" height="${g.pw}" rx="7" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/><path d="${zig(g.h)}" style="fill:none;stroke:var(--ink);stroke-width:${g.small ? 2.3 : 3};stroke-linejoin:round"/></g>`);
+      if (isSel || isHint) put(p.t === 'b' ? ring(cx, cy, 2*r + 14, 2*r + 14, isHint) : e.h ? ring(cx, cy, w, hh, isHint) : ring(cx, cy, hh, w, isHint));
+      const d = g.pw/2 + (isSel ? 7 : 0);
+      if (e.h) labels.push(txt(cx, cy + d + g.fs + 3, `${nm} ${v}`, {}));
+      else labels.push(txt(cx + d + 6, cy + (v ? -2 : 5), nm, { a:'start' }), v ? txt(cx + d + 6, cy + g.fs - 1, v, { a:'start', w:400 }) : '');
+    } else if (p.t === 'a'){
+      const I = on ? Math.abs(s.cur[e.k]) : 0;
+      put(`<circle cx="${cx}" cy="${cy}" r="${g.r}" style="fill:var(--panel);stroke:var(--accent);stroke-width:4"/>` + txt(cx, cy + g.r*.4, 'A', { s:g.r*1.15 }));
+      if (o.live) labels.push(e.h ? txt(cx, cy + g.r + g.fs + 3, fmt(I) + ' A', {}) : txt(cx + g.r + 6, cy + 6, fmt(I) + ' A', { a:'start' }));
+    }
+    if (isHint && p.t === 'w') put(ring(cx, cy, e.h ? g.u*.7 : 40, e.h ? 40 : g.u*.7, true));
+  });
+  labels.forEach(put);
+  // easy meters
+  if (o.sel && !o.real && b[o.sel.k]){
+    const e = EDGE[o.sel.k], p = b[e.k], [cx, cy] = mid(e), r = g.r, VC = 'var(--volt)';
+    if (o.sel.q === 'v' && p.t !== 'w'){
+      const v = o.read ? o.read('v', e.k, s) : fmt(p.t === 's' ? p.V : on && s.parts[p.n] ? s.parts[p.n].V : 0) + ' V';
+      const z = (p.t === 'b' ? g.pw*.56 : p.t === 's' ? (g.small ? 20 : 27) : g.h) + (g.small ? 7 : 10), q = e.h ? [0, -1] : [-1, 0], far = Math.min(g.u/2, g.small ? 31 : 52);
+      const c = [cx + q[0]*far, cy + q[1]*far], t = e.h ? [1, 0] : [0, 1];
+      const pr = f => `M ${c[0] + f*t[0]*r} ${c[1] + f*t[1]*r} L ${c[0] + f*t[0]*z} ${c[1] + f*t[1]*z} L ${cx + f*t[0]*z} ${cy + f*t[1]*z}`;
+      put(`<path d="${pr(1)} ${pr(-1)}" style="fill:none;stroke:${VC};stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"/>` + [1, -1].map(f => `<circle cx="${cx + f*t[0]*z}" cy="${cy + f*t[1]*z}" r="${g.small ? 4 : 5}" style="fill:${VC}"/>`).join('') +
+        `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" style="fill:var(--panel);stroke:${VC};stroke-width:3.5"/>` + txt(c[0], c[1] + r*.4, 'V', { s:r*1.15, c:VC }) +
+        (e.h ? (e.r === 0 ? txt(c[0] + z + 5, c[1] + 5, v, { c:VC, a:'start' }) : txt(c[0], c[1] - r - 5, v, { c:VC })) : txt(c[0], c[1] + z + g.fs + 2, v, { c:VC })));
+    } else if (o.sel.q === 'i'){
+      let x = cx, y = cy; if (p.t !== 'w'){ const gap = (g.u/2 - g.h)/2; if (e.h) x = nx(g, e.a) + gap; else y = ny(g, e.a) + gap; }
+      const th = through[e.k], v = o.read ? o.read('i', e.k, s, th && loops) : ampText(s, e.k, on, th && loops);
+      put(`<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--panel);stroke:${th && th.length === 1 && loops.length > 1 ? `var(--l${th[0]})` : 'var(--accent)'};stroke-width:4"/>` + txt(x, y + r*.4, 'A', { s:r*1.15 }) +
+        (e.h ? txt(x, y + r + g.fs + 3, v, {}) : txt(x + r + 6, y + 6, v, { a:'start' })));
+    }
+  }
+  // the real voltmeter: a red and a black probe touching two points
+  if (o.probes && o.probes.length){
+    const [a, c] = o.probes, pt = n => [nx(g, n), ny(g, n)];
+    if (c != null){
+      const [x1, y1] = pt(a), [x2, y2] = pt(c), L = Math.hypot(x2 - x1, y2 - y1), mxp = (x1 + x2)/2 - (y2 - y1)/L*g.u*.42, myp = (y1 + y2)/2 + (x2 - x1)/L*g.u*.42;
+      const cxp = Math.max(g.r + 3, Math.min(g.W - g.r - 3, mxp)), cyp = Math.max(g.r + 3, Math.min(g.H - g.r - g.fs - 6, myp)), v = o.live && a in s.pot && c in s.pot ? fmt(s.pot[a] - s.pot[c]) + ' V' : '0 V';
+      put(`<path d="M ${x1} ${y1} L ${cxp} ${cyp}" style="stroke:#D33A2C;stroke-width:4;stroke-linecap:round"/><path d="M ${x2} ${y2} L ${cxp} ${cyp}" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/><circle cx="${cxp}" cy="${cyp}" r="${g.r}" style="fill:var(--panel);stroke:var(--volt);stroke-width:3.5"/>` + txt(cxp, cyp + g.r*.4, 'V', { s:g.r*1.15, c:'var(--volt)' }) + txt(cxp, cyp + g.r + g.fs + 1, v, { c:'var(--volt)' }));
+    }
+    o.probes.forEach((n, i) => { const [x, y] = pt(n); put(`<circle cx="${x}" cy="${y}" r="7" style="fill:${i ? 'var(--ink)' : '#D33A2C'};stroke:var(--panel);stroke-width:2"/>`); });
+  }
+  put('</svg>');
+  return { svg:T.join(''), g, s, R, loops:on ? loops : null, through };
+}
+function ampText(s, k, on, loops){
+  const I = on ? Math.abs(s.cur[k] || 0) : 0;
+  if (loops){ const part = loops.filter(l => l.path.some(p => p.k === k)); if (part.length > 1) return part.map(l => fmt(l.I)).join(' + ') + ' = ' + fmt(I) + ' A'; }
+  return fmt(I) + ' A';
+}
+
+/* ================= Chart ================= */
+// chart boxes measured by an ammeter at edge k: every part in line with it, plus the total for the main wire
+function ampCells(b, R, k){ const g = R.sig[k]; if (g == null) return []; const out = []; for (const j in b) if (isLoad(b[j]) && R.sig[j] === g) out.push('i' + b[j].n); out.sort(); if (g === R.batSig) out.push('it'); return out; }
+function selCells(b, R){
+  if (!sel || !b[sel.k]) return { strong:[], rows:[] };
+  const p = b[sel.k];
+  if (sel.q === 'v') return p.t === 's' ? { strong:['vt'], rows:['t'] } : isLoad(p) ? { strong:['v' + p.n], rows:[String(p.n)] } : { strong:[], rows:[] };
+  const c = ampCells(b, R, sel.k); if (!c.length && isLoad(p)) return { strong:['i' + p.n], rows:[String(p.n)] };
+  return { strong:c, rows:c.length === 1 ? [c[0][1]] : [] };
+}
+const partKey = (b, cell) => { const n = cell[1]; if (n === 't') return B_ in b && b[B_].t === 's' ? B_ : Object.keys(b).find(k => b[k].t === 's'); return Object.keys(b).find(k => isLoad(b[k]) && String(b[k].n) === n); };
+// a plain wire to show the ammeter on for a current box, or the part itself
+const ampSpot = (b, R, cell) => { const k = partKey(b, cell), g = R.sig[k]; return (g != null && Object.keys(b).find(j => b[j].t === 'w' && R.sig[j] === g)) || k; };
+function tableHTML(rows, cell, dots){
+  const bd = (t, c) => `<i class="bdg" style="font-style:normal;color:${c};border-color:${c}" aria-hidden="true">${t}</i>`;
+  return `<table class="t"><thead><tr><th scope="col" aria-label="Part"></th><th scope="col">R (Ω)</th><th scope="col"><span>${bd('V', 'var(--volt)')}V (V)</span></th><th scope="col"><span>${bd('A', 'var(--accent)')}I (A)</span></th><th scope="col">P (W)</th></tr></thead><tbody>` +
+    rows.map(n => `<tr${n === 't' ? ' class="tot"' : ''}><th scope="row"><span>${dots[n] != null ? `<i class="dot" style="background:var(--l${dots[n]})"></i>` : ''}${n === 't' ? 'Total' : nameOf(+n)}</span></th>` + ['r', 'v', 'i', 'p'].map(c => `<td data-c="${c + n}">${cell(c + n)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+}
+
+/* ================= Rendering ================= */
+let last = null, chartHTML = '';
+function readFn(b){
+  if (S.tab !== 'measure') return null;
+  const M = MEASURE[S.m.i], known = c => !M.type.includes(c) || (S.m.status[S.m.i + '.' + c] || {}).done;
+  return (q, k, s, loops) => {
+    if (q === 'v'){ const p = b[k]; if (p.t === 's') return fmt(p.V) + ' V'; return known('v' + p.n) ? fmt(s.parts[p.n].V) + ' V' : '?'; }
+    const c = ampCells(b, routes(b, s), k); if (c.length && !c.some(known)) return '?';
+    return loops && c.every(known) ? ampText(s, k, true, loops) : fmt(Math.abs(s.cur[k])) + ' A';
+  };
+}
+function drawBoard(){
+  const C = cur(), W = Math.max(280, Math.round($('board').clientWidth)), L = S.tab === 'crack' ? LEVELS[S.c.i] : null;
+  const hideR = new Set(); if (S.tab === 'measure') MEASURE[S.m.i].type.forEach(c => { if (c[0] === 'r' && c !== 'rt' && !(S.m.status[S.m.i + '.' + c] || {}).done) hideR.add(+c[1]); });
+  const real = S.tab === 'explore' && S.real;
+  last = boardSVG(C.b, W, { live:C.live, sel:C.live ? sel : null, hint, off:C.off, letters:bulbLevel(), hideR, read:readFn(C.b), real, probes:real ? probes : null, edit:S.tab !== 'measure' && !(L && L.spots), spots:L && L.spots ? spotsOf(S.c.i) : null });
+  $('pic').innerHTML = last.svg; $('board').style.height = last.g.H + 'px';
+  placeHits(last.g);
+}
+const spotsOf = i => { const b = LEVELS[i].sol(); return Object.keys(b).filter(k => isLoad(b[k])); };
+// one invisible button per edge (made once, so taps and keyboard focus survive redraws), and one per point for the voltmeter
+const hits = {}, dots = [];
+function makeHits(){
+  EDGES.forEach(e => { const x = document.createElement('button'); x.type = 'button'; x.dataset.k = e.k; hits[e.k] = x; $('hits').append(x); });
+  for (let n = 0; n < NODES; n++){ const x = document.createElement('button'); x.type = 'button'; x.className = 'nd'; x.dataset.n = n; x.setAttribute('aria-label', `Point ${n % COLS + 1} across, ${Math.floor(n/COLS) + 1} down`); dots.push(x); $('hits').append(x); }
+}
+const WORD = { w:'wire', r:'resistor', b:'bulb', s:'battery', a:'ammeter' };
+function placeHits(g){
+  const b = cur().b, volt = tool === 'volt', L = S.tab === 'crack' && LEVELS[S.c.i], spots = L && L.spots ? spotsOf(S.c.i) : null;
+  const long = g.u*.74, wide = Math.min(g.u*.7, 56);
+  EDGES.forEach(e => { const x = hits[e.k], w = e.h ? long : wide, h = e.h ? wide : long, cx = (nx(g, e.a) + nx(g, e.b))/2, cy = (ny(g, e.a) + ny(g, e.b))/2, p = b[e.k];
+    x.style.cssText = `left:${cx - w/2}px;top:${cy - h/2}px;width:${w}px;height:${h}px`;
+    x.hidden = volt || (!p && (S.tab === 'measure' || (spots && !spots.includes(e.k))));
+    x.setAttribute('aria-label', (p ? (isLoad(p) ? nameOf(p.n, bulbLevel()) + ' ' : '') + WORD[p.t] : 'Empty spot') + `, ${e.h ? 'across' : 'down'} from column ${e.c + 1}, row ${e.r + 1}`); });
+  dots.forEach((x, n) => { x.hidden = !volt; x.style.cssText = `left:${nx(g, n) - 23}px;top:${ny(g, n) - 23}px;width:46px;height:46px`; });
+  $('board').classList.toggle('draw', tool === 'wire' || tool === 'erase');
+}
+const ICON = {
+  measure:'<g transform="translate(19 11)"><circle cx="-11" r="9" style="fill:none;stroke:var(--accent);stroke-width:2.5"/><circle cx="11" r="9" style="fill:none;stroke:var(--volt);stroke-width:2.5"/><text x="-11" y="4.5" style="font:700 12px sans-serif;text-anchor:middle;fill:var(--ink)">A</text><text x="11" y="4.5" style="font:700 12px sans-serif;text-anchor:middle;fill:var(--ink)">V</text></g>',
+  wire:'<path d="M 2 11 L 36 11" style="stroke:var(--ink2);stroke-width:7;stroke-linecap:round"/>',
+  r:`<g transform="translate(19 11) scale(.62)"><path d="${zig(30)}" style="fill:none;stroke:var(--ink);stroke-width:4"/></g>`,
+  b:'<g transform="translate(19 11)"><path d="M -19 0 L 19 0" style="stroke:var(--ink);stroke-width:2.5"/>' + bulbArt(10, .7) + '</g>',
+  s:'<g transform="translate(19 11)"><path d="M -18 0 L -4 0 M 4 0 L 18 0 M 4 -11 L 4 11" style="stroke:var(--ink);stroke-width:2.8"/><path d="M -4 -6 L -4 6" style="stroke:var(--ink);stroke-width:5"/></g>',
+  erase:'<path d="M 11 3 L 27 19 M 27 3 L 11 19" style="stroke:var(--warn);stroke-width:4;stroke-linecap:round"/>',
+  a:'<g transform="translate(19 11)"><path d="M -18 0 L 18 0" style="stroke:var(--ink);stroke-width:2.5"/><circle r="10" style="fill:var(--panel);stroke:var(--accent);stroke-width:3"/><text y="5" style="font:700 13px sans-serif;text-anchor:middle;fill:var(--ink)">A</text></g>',
+  volt:'<g transform="translate(19 10)"><path d="M -9 3 L -16 11 M 9 3 L 16 11" style="stroke:var(--volt);stroke-width:3;stroke-linecap:round"/><circle r="10" style="fill:var(--panel);stroke:var(--volt);stroke-width:3"/><text y="5" style="font:700 13px sans-serif;text-anchor:middle;fill:var(--ink)">V</text></g>'
+};
+function drawTools(){
+  const box = $('tools'); box.hidden = S.tab === 'measure'; if (box.hidden) return;
+  let list;
+  if (S.tab === 'explore') list = S.real ? [['pick', 'Edit', 'erase'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['s', 'Battery', 's'], ['a', 'Ammeter', 'a'], ['volt', 'Voltmeter', 'volt'], ['erase', 'Erase', 'erase']]
+    : [['measure', 'Measure', 'measure'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['s', 'Battery', 's'], ['erase', 'Erase', 'erase']];
+  else { const L = LEVELS[S.c.i], sb = L.sol(), ps = Object.values(sb).filter(isLoad).sort((p, q) => p.n - q.n);
+    list = [['measure', 'Measure', 'measure'], ...(L.spots ? [] : [['wire', 'Wire', 'wire']]), ...ps.map(p => ['n' + p.n, L.kind === 'bulbs' ? 'Bulb ' + nameOf(p.n, true) : `${nameOf(p.n)} ${fmt(p.R)} Ω`, p.t]), ['erase', 'Erase', 'erase']]; }
+  const used = new Set(Object.values(cur().b).filter(isLoad).map(p => 'n' + p.n));
+  if (!list.some(x => x[0] === tool)) tool = list[0][0];
+  box.classList.toggle('eight', list.length > 6); box.innerHTML = list.map(([id, t, ic]) => `<button type="button" data-tool="${id}" aria-pressed="${tool === id}" class="${S.tab === 'crack' && used.has(id) ? 'used' : ''}"><svg viewBox="0 0 38 22" aria-hidden="true">${id === 'pick' ? '<path d="M 14 2 L 14 19 L 18.5 15 L 22 21 L 25 19.500 L 21.500 13.500 L 27 13 Z" style="fill:var(--ink)"/>' : ICON[ic]}</svg><span>${t}</span></button>`).join('');
+}
+function message(){
+  const C = cur(), s = last.s, R = last.R; let t = note, k = '';
+  if (!t && S.tab === 'explore'){
+    if (s.state === 'none') t = 'Add a battery to start.';
+    else if (s.state === 'short'){ t = 'Short circuit! Only wire joins the two ends of the battery.'; k = 'warn'; }
+    else if (s.state === 'open') t = 'There is a gap, so no current flows.';
+    else { const z = Object.keys(s.parts).filter(n => s.parts[n].same); if (z.length) t = `Wire joins both sides of ${z.map(n => nameOf(+n)).join(' and ')}, so no current goes through it.`; }
+  }
+  if (!t && S.tab === 'crack'){
+    const L = LEVELS[S.c.i], l = lev(S.c.i);
+    if (l.won && l.tested){ t = 'Cracked it!'; k = 'won'; }
+    else if (l.tested) t = l.say || '';
+    else t = L.spots ? 'Pick a part, then tap a + spot.' : 'Build it, then test it.';
+  }
+  if (!t && C.live && s.state === 'on' && S.view === 'loops' && !R.loops) t = 'These loops can’t be split up in just one way, so this shows the total current.';
+  $('msg').textContent = t; $('msg').className = k;
+}
+function drawPanel(){
+  const P = $('panel'), C = cur(), p = sel && C.b[sel.k]; let h = '';
+  if (S.tab === 'explore'){
+    if (p && isLoad(p)) h = `<b>${nameOf(p.n)}</b>` + OHMS.map(v => `<button type="button" class="chip" data-ohm="${v}" aria-pressed="${p.R === v}">${v}</button>`).join('') + `<label class="row"><input class="num" id="ohmIn" inputmode="decimal" aria-label="Resistance in ohms" value="${p.R}">Ω</label><button type="button" class="btn" data-act="swap">Make it a ${p.t === 'r' ? 'bulb' : 'resistor'}</button>` + (p.t === 'b' ? `<button type="button" class="btn" data-act="unscrew">${p.off ? 'Screw in' : 'Unscrew'}</button>` : '') + '<button type="button" class="btn" data-act="remove">Remove</button>';
+    else { const k = Object.keys(C.b).find(j => C.b[j].t === 's'), bt = k && C.b[k];
+      h = bt ? '<b>Battery</b>' + VOLTS.map(v => `<button type="button" class="chip" data-volt="${v}" aria-pressed="${bt.V === v}">${v}</button>`).join('') + `<label class="row"><input class="num" id="voltIn" inputmode="decimal" aria-label="Battery voltage in volts" value="${bt.V}">V</label><button type="button" class="btn" data-act="flip">Flip</button>` : ''; }
+  } else if (S.tab === 'crack' && bulbLevel() && lev(S.c.i).tested && p && isLoad(p)) h = `<b>Your bulb ${nameOf(p.n, true)}</b><button type="button" class="btn" data-act="unscrew">${off[p.n] ? 'Screw in' : 'Unscrew'}</button>`;
+  P.hidden = !h; if (P.innerHTML !== h) P.innerHTML = h;
+}
+function drawSide(){
+  const C = cur(), s = last.s, rows = Object.keys(s.parts).sort(), dotsOf = {};
+  if (last.loops && last.loops.length > 1) rows.forEach(n => { const t = last.through[s.parts[n].k]; if (t && t.length === 1) dotsOf[n] = t[0]; });
+  const btn = (k, t) => `<button type="button" data-cell="${k}">${t}</button>`;
+  let html = '', title = '';
+  if (S.tab === 'explore'){ title = 'RVIP chart';
+    html = tableHTML([...rows, 't'], k => { const v = fmt(cellVal(s, k)); return btn(k, S.real && k[0] !== 'r' && k !== 'vt' ? '?' : S.real && k === 'rt' ? '?' : v); }, dotsOf);
+  } else if (S.tab === 'measure'){ const M = MEASURE[S.m.i]; title = 'Tap to measure. Then work out the rest.';
+    html = tableHTML([...rows, 't'], k => { const key = S.m.i + '.' + k, st = S.m.status[key], v = fmt(cellVal(s, k));
+      if (M.type.includes(k)) return st && st.done ? btn(k, v + (st.done === 'shown' ? '<small>shown</small>' : `<small>✓${st.half ? ' (½)' : ''}</small>`)) : `<input class="ans" id="a-${k}" data-in="${k}" inputmode="decimal" autocomplete="off" placeholder="${st && st.redone ? '↻' : 'type'}" aria-label="${{ r:'Resistance', v:'Voltage', i:'Current', p:'Power' }[k[0]]} of ${k[1] === 't' ? 'the whole circuit' : nameOf(+k[1])}">`;
+      return btn(k, seen(S.m.i, k) ? v : '?'); }, dotsOf);
+  } else { const L = LEVELS[S.c.i], l = lev(S.c.i), sol = L.sol(), ss = solve(sol);
+    if (L.kind === 'bulbs'){ title = 'Mystery box: unscrew bulbs to test it, then build a match';
+      const bs = solve(sol, boxOff);
+      html = '<div class="mbox">' + Object.keys(ss.parts).map(n => { const b = bright(bs.parts[n].P); return `<button type="button" data-box="${n}" aria-label="Bulb ${nameOf(+n, true)}, ${boxOff[n] ? 'unscrewed' : b ? 'lit' : 'dark'}"><svg viewBox="-42 -46 84 92"><defs><radialGradient id="gb"><stop offset="0" style="stop-color:#FFD75E;stop-opacity:.95"/><stop offset=".45" style="stop-color:#FFD75E;stop-opacity:.45"/><stop offset="1" style="stop-color:#FFD75E;stop-opacity:0"/></radialGradient></defs>${glow(b, 0, 0, 16).replace('#gl', '#gb')}<circle r="16" fill="${b ? '#FFD75E' : '#33504B'}" opacity="${b ? .35 + .65*b : 1}"/><circle r="16" fill="none" stroke="#FFFFFF" stroke-width="2"/>${boxOff[n] ? '<path d="M -7 -7 L 7 7 M 7 -7 L -7 7" stroke="#FFB39A" stroke-width="3.5" stroke-linecap="round"/>' : ''}</svg><span>${nameOf(+n, true)}</span></button>`; }).join('') + '</div>';
+    } else { title = 'Build a circuit that fits these clues';
+      const mine = l.tested && s.state === 'on';
+      html = tableHTML([...Object.keys(ss.parts).sort(), 't'], k => { const goal = cellVal(ss, k);
+        if (L.clues.includes(k)){ const v = cellVal(s, k), ok = mine && v != null && near(v, goal, .01); return btn(k, fmt(goal) + (l.tested ? `<small>${ok ? 'match' : mine && v != null ? 'yours: ' + fmt(v) : ''}</small>` : '')); }
+        return btn(k, (k[0] === 'r' && k !== 'rt') || k === 'vt' ? fmt(goal) : l.won && mine ? fmt(cellVal(s, k)) : '?'); }, dotsOf);
+    } }
+  $('sideT').textContent = title;
+  if (html !== chartHTML){ $('chart').innerHTML = chartHTML = html; $('chart').querySelectorAll('[data-in]').forEach(x => { x.value = S.m.st[S.m.i + '.' + x.dataset.in] || ''; }); }
+  paint(C);
+}
+function paint(C){
+  const h = C.live && !(S.tab === 'explore' && S.real) ? selCells(C.b, last.R) : { strong:[], rows:[] };
+  $('chart').querySelectorAll('td[data-c]').forEach(td => { const k = td.dataset.c; let c = '';
+    if (S.tab === 'measure'){ const st = S.m.status[S.m.i + '.' + k]; if (st && MEASURE[S.m.i].type.includes(k)) c = st.done === 'correct' ? 'good' : !st.done && st.checks && !st.edited ? 'bad' : ''; }
+    if (S.tab === 'crack' && LEVELS[S.c.i].clues && LEVELS[S.c.i].clues.includes(k)){ const l = lev(S.c.i); if (l.tested) c = last.s.state === 'on' && cellVal(last.s, k) != null && near(cellVal(last.s, k), cellVal(solve(LEVELS[S.c.i].sol()), k), .01) ? 'good' : 'bad'; }
+    if (!c && h.rows.includes(k[1])) c = 'row1';
+    td.className = c + (h.strong.includes(k) ? ' strong' : ''); });
+}
+// is this box filled in yet? Powers the student isn't asked for fill in once their V and I are known
+const known = (i, k) => { const t = MEASURE[i].type.includes(k) ? (S.m.status[i + '.' + k] || {}).done : k[0] === 'r' || k === 'vt' || S.m.got[i + '.' + k]; return !!t; };
+const seen = (i, k) => k[0] === 'p' ? known(i, 'v' + k[1]) && known(i, 'i' + k[1]) : known(i, k);
+const mPts = i => MEASURE[i].type.reduce((t, k) => t + HSI_REDO.ptsOf(S.m.status[i + '.' + k]), 0), cPts = i => HSI_REDO.ptsOf(S.c.status['L' + i], 2);
+const points = () => MEASURE.reduce((t, _, i) => t + mPts(i), 0) + LEVELS.reduce((t, _, i) => t + cPts(i), 0);
+const maxPts = () => MEASURE.reduce((t, m) => t + m.type.length, 0) + 2*LEVELS.length;
+function drawPick(){
+  const on = S.tab !== 'explore'; $('pickRow').hidden = !on; $('mActs').hidden = S.tab !== 'measure'; $('fb').hidden = S.tab !== 'measure'; if (!on) return;
+  const m = S.tab === 'measure', list = m ? MEASURE : LEVELS, i = m ? S.m.i : S.c.i;
+  $('pick').innerHTML = list.map((x, j) => `<option value="${j}"${j === i ? ' selected' : ''}>${j + 1}. ${x.t}${m ? `  (${HSI_REDO.fmt(mPts(j))}/${x.type.length})${x.type.some(k => HSI_REDO.isWaiting(S.m.status[j + '.' + k])) ? '  ↻ redo' : ''}` : HSI_REDO.mark(S.c.status['L' + j])}</option>`).join('');
+  $('prevBtn').disabled = i === 0; $('nextBtn').disabled = i === list.length - 1;
+  if (m){ const t = MEASURE[i].type.map(k => S.m.status[i + '.' + k] || {}); $('checkBtn').disabled = t.every(x => x.done); $('showBtn').disabled = !t.some(x => x.checks && !x.done); $('showBtn').textContent = armed.show ? 'Tap again to show' : 'Show answers';
+    $('fb').innerHTML = fb.map(x => `<li>${x}</li>`).join(''); }
+}
+function draw(){
+  document.body.dataset.tab = S.tab;
+  document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.view));
+  document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === S.dir));
+  const ex = S.tab === 'explore', cr = S.tab === 'crack';
+  $('exBar').hidden = !ex; $('acts').hidden = S.tab === 'measure'; $('testBtn').hidden = $('solBtn').hidden = !cr;
+  $('meterBtn').setAttribute('aria-pressed', S.real); $('meterBtn').textContent = S.real ? 'Easy meters' : 'Real meters';
+  const loads = Object.values(S.ex).filter(isLoad); $('allBtn').textContent = loads.length && loads.every(p => p.t === 'b') ? 'All resistors' : 'All bulbs'; $('allBtn').disabled = !loads.length;
+  if (S.tab !== 'measure') $('undoBtn').disabled = !undo[S.tab].length;
+  drawTools(); drawBoard(); message(); drawPanel(); drawSide(); drawPick();
+  if (cr){ const l = lev(S.c.i), st = S.c.status['L' + S.c.i]; $('testBtn').disabled = l.tested; $('solBtn').disabled = !(l.tests >= 2) || !!(st && st.done); $('solBtn').textContent = armed.sol ? 'Tap again to show' : 'Show a solution'; }
+  $('redoScore') && HSI_REDO.refresh(); save();
+}
+
+/* ================= Actions ================= */
+function edit(fn){ // change the board on screen, with undo
+  const w = S.tab, l = w === 'crack' ? lev(S.c.i) : null, before = JSON.stringify(l ? l.b : S.ex), b = JSON.parse(before);
+  fn(b); if (JSON.stringify(b) === before) return false;
+  undo[w].push(before); if (undo[w].length > 60) undo[w].shift();
+  if (l){ l.b = b; l.tested = false; l.won = false; l.say = ''; off = {}; sel = null; } else S.ex = b;
+  return true;
+}
+function place(k, fromSwipe){
+  const b = cur().b, p = b[k], ex = S.tab === 'explore', L = ex ? null : LEVELS[S.c.i]; note = '';
+  if (tool === 'wire'){ if (p && (fromSwipe || p.t !== 'a')){ if (!fromSwipe) return choose(k); return; } edit(x => { x[k] = { t:'w' }; }); }
+  else if (tool === 'erase'){ if (!p || (fromSwipe && p.t !== 'w') || (!ex && p.t === 's') || (L && L.spots && p.t === 'w')) return; if (sel && sel.k === k) sel = null; edit(x => { delete x[k]; }); }
+  else if (tool === 's'){ if (p && p.t === 's') return choose(k); edit(x => { const o = Object.keys(x).find(j => x[j].t === 's'), V = o ? x[o].V : 12; if (o) delete x[o]; x[k] = { t:'s', V }; }); sel = { k, q:'v' }; }
+  else if (tool === 'a'){ if (p && p.t !== 'w') return choose(k); edit(x => { x[k] = { t:'a' }; }); }
+  else if (tool === 'r' || tool === 'b'){
+    if (p && isLoad(p)){ if (p.t === tool) return choose(k); edit(x => { x[k].t = tool; delete x[k].off; }); }
+    else { if (p && p.t === 's') return choose(k);
+      const used = Object.values(b).filter(isLoad).map(q => q.n); if (used.length >= MAXP){ note = 'Six parts is the limit. Erase one first.'; return draw(); }
+      let n = 1; while (used.includes(n)) n++; edit(x => { x[k] = { t:tool, n, R:S.lastR }; }); }
+    sel = { k, q:'v' };
+  } else if (/^n\d$/.test(tool)){
+    if (p && p.t === 's') return; const n = +tool[1], src = Object.values(L.sol()).find(q => q.n === n);
+    edit(x => { for (const j in x) if (isLoad(x[j]) && x[j].n === n) delete x[j]; x[k] = src; });
+  }
+  hint = null; draw();
+}
+function choose(k){
+  const C = cur(), p = C.b[k]; note = ''; hint = null;
+  if (!p){ if (S.tab !== 'measure') note = 'Pick a part above, then tap here.'; sel = null; return draw(); }
+  if (S.tab === 'crack' && !C.live){ note = 'Test the circuit first, then measure it.'; return draw(); }
+  const q = p.t === 'w' || p.t === 'a' ? 'i' : 'v';
+  sel = sel && sel.k === k && sel.q === q ? null : { k, q };
+  if (S.tab === 'measure' && sel){ const s = solve(C.b), M = MEASURE[S.m.i], c = q === 'v' ? (p.n ? ['v' + p.n] : []) : ampCells(C.b, routes(C.b, s), k), ok = c.filter(x => !M.type.includes(x));
+    ok.forEach(x => { S.m.got[S.m.i + '.' + x] = 1; }); if (c.length && !ok.length && !c.every(x => (S.m.status[S.m.i + '.' + x] || {}).done)) note = 'No meter for this one. Work it out.'; }
+  draw();
+}
+const tap = k => (tool === 'measure' || tool === 'pick' || S.tab === 'measure') ? choose(k) : place(k);
+function wrongNote(k, x, s){
+  const c = k[0], n = k[1], q = n === 't' ? { R:s.R, V:s.V, I:s.I, P:s.P } : s.parts[n], who = n === 't' ? 'Total' : nameOf(+n), Rs = Object.values(s.parts).map(p => p.R), is = v => near(x, v, .015);
+  if (c === 'p') return `${who} P: ` + (is(q.V/q.I) ? 'V ÷ I gives resistance. Power is V × I.' : is(q.I*q.R) && !near(q.V, q.P) ? 'I × R gives voltage. Power is V × I.' : is(q.I*q.R*q.R) || is(q.I*q.R*2) ? 'With I²R, square the current only.' : 'multiply V and I from the same row.');
+  if (k === 'rt') return 'Total R: ' + (Rs.length > 1 && is(Rs.reduce((a, b) => a + b, 0)) ? 'adding every R only works when all the parts are in series. Try total V ÷ total I.' : is(Rs.reduce((a, b) => a + 1/b, 0)) ? 'that is 1/R. Flip it to get R.' : is(s.I/s.V) ? 'that is I ÷ V. Flip it.' : 'use the Total row: V ÷ I.');
+  if (c === 'r') return `${who} R: ` + (is(q.I/q.V) ? 'that is I ÷ V. Flip it.' : is(q.V*q.I) ? 'V × I gives power. Resistance is V ÷ I.' : 'measure this part’s V and I, then divide V by I.');
+  if (k === 'it') return 'Total I: add the current in each branch.';
+  if (c === 'i') return `${who} I: ` + (is(s.I) ? 'that is the total. Only part of it goes this way.' : 'follow the dots. Parts in a row share the same current, and branches add up to the total.');
+  return `${who} V: ` + (is(s.V) ? 'that is the whole battery. This part gets only a share.' : 'around any one loop, the voltages add up to the battery. Parallel parts have the same voltage.');
+}
+const parse = t => { t = String(t).trim().replace(/,/g, '').replace(/×\s*10\^?|x\s*10\^/i, 'e').replace(/[−–]/g, '-').replace(/\s*(volts?|amps?|watts?|ohms?|[VAWΩ])$/i, ''); return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? Number(t) : NaN; };
+function checkM(){
+  const i = S.m.i, M = MEASURE[i], s = solve(M.b()); fb = []; let any = false, half = 0, full = 0;
+  M.type.forEach(k => { const key = i + '.' + k, t = (S.m.st[key] || '').trim(), was = S.m.status[key]; if (!t || (was && was.done)) return; any = true;
+    const st = stOf(S.m, key), x = parse(t); st.checks++; st.edited = false; st.tried = t;
+    if (near(x, cellVal(s, k))){ st.done = 'correct'; st.at = st.checks; st.half = !!st.redone; st.half ? half++ : full++; }
+    else fb.push(isNaN(x) ? `${k[1] === 't' ? 'Total' : nameOf(+k[1])} ${COLU[k[0]]}: type just a number.` : wrongNote(k, x, s)); });
+  const all = M.type.every(k => (S.m.status[i + '.' + k] || {}).done);
+  note = !any ? 'Type an answer in the chart first.' : all && !fb.length ? 'Chart complete!' : full || half ? `+${HSI_REDO.fmt(full + half/2)} point${full + half/2 === 1 ? '' : 's'}${half ? ' (redo)' : ''}` : '';
+  draw();
+}
+function sameAsBox(b, sol){ // compares every combination of unscrewed bulbs
+  const ns = Object.values(sol).filter(isLoad).map(p => p.n);
+  if (!ns.every(n => Object.values(b).some(p => p.n === n))) return 'Use every bulb.';
+  if (solve(b).state === 'short') return 'Short circuit! Only wire joins the two ends of the battery.';
+  for (let m = 0; m < 1 << ns.length; m++){ const o = {}; ns.forEach((n, i) => { if (m >> i & 1) o[n] = true; }); const x = solve(b, o), y = solve(sol, o);
+    const n = ns.find(j => !near(x.parts[j].P, y.parts[j].P, .01)); if (n) return m ? `Not yet. Unscrew bulb ${Object.keys(o).map(j => nameOf(+j, true)).join(' and ')} in the box and in yours, then compare.` : `Not yet. Bulb ${nameOf(n, true)} is too ${x.parts[n].P > y.parts[n].P ? 'bright' : 'dim'}.`; }
+  return '';
+}
+function testC(){
+  const i = S.c.i, L = LEVELS[i], l = lev(i), sol = L.sol(), s = solve(l.b), ss = solve(sol), key = 'L' + i, st = stOf(S.c, key); off = {}; sel = null; note = '';
+  const need = Object.values(sol).filter(isLoad).length, have = Object.values(l.b).filter(isLoad).length;
+  l.tested = true; l.tests++; let ok = false;
+  if (L.kind === 'bulbs'){ l.say = sameAsBox(l.b, sol); ok = !l.say; }
+  else if (s.state === 'short') l.say = 'Short circuit! Only wire joins the two ends of the battery.';
+  else if (have < need) l.say = `Use all ${need} resistors.`;
+  else if (s.state === 'open') l.say = 'There is a gap, so no current flows.';
+  else { const hit = L.clues.filter(k => near(cellVal(s, k) || 0, cellVal(ss, k), .01)).length; ok = hit === L.clues.length; l.say = `${hit} of ${L.clues.length} clues match.`; }
+  l.won = ok;
+  if (!st.done){ st.checks++; if (ok){ st.done = 'correct'; st.at = st.checks; st.half = !!st.redone; } }
+  draw();
+}
+// two taps for anything that can't be undone
+function twice(id, fn){ if (armed[id]){ clearTimeout(armed[id]); armed[id] = 0; fn(); } else { armed[id] = setTimeout(() => { armed[id] = 0; draw(); }, 5000); } draw(); }
+const go = t => { S.tab = t; sel = hint = null; note = ''; fb = []; tool = 'measure'; probes = []; off = {}; boxOff = {}; draw(); };
+const jump = i => { (S.tab === 'measure' ? S.m : S.c).i = i; sel = hint = null; note = ''; fb = []; off = {}; boxOff = {}; undo.crack = []; if (S.tab === 'crack') tool = 'measure'; draw(); };
+
+makeHits();
+$('preset').innerHTML = '<option value="">Start from…</option><option value="blank">Blank grid</option>' + PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('');
+document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; note = ''; draw(); }));
+document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { S.dir = b.dataset.dir; draw(); }));
+$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
+// wires and erasing follow the finger; everything else is a plain tap
+let swipe = null;
+$('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
+window.addEventListener('pointermove', e => { if (!swipe) return; const t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest && t.closest('#hits [data-k]'); if (!b || b.dataset.k === swipe.k) return;
+  if (!swipe.moved){ place(swipe.k, true); swipe.moved = true; } swipe.k = b.dataset.k; place(b.dataset.k, true); });
+window.addEventListener('pointerup', () => { if (swipe && swipe.moved){ const s = swipe; s.done = Date.now(); $('hits').dataset.skip = s.done; } swipe = null; });
+window.addEventListener('pointercancel', () => { swipe = null; });
+$('hits').addEventListener('click', e => { if (Date.now() - ($('hits').dataset.skip || 0) < 40) return; const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) tap(b.dataset.k); else { const n = +b.dataset.n; note = ''; probes = probes.length === 1 && probes[0] !== n ? [probes[0], n] : [n]; draw(); } });
+$('chart').addEventListener('click', e => {
+  const x = e.target.closest('[data-box]'); if (x){ boxOff[x.dataset.box] = !boxOff[x.dataset.box]; draw(); const n = $('chart').querySelector(`[data-box="${x.dataset.box}"]`); if (n) n.focus({ preventScroll:true }); return; }
+  const c = e.target.closest('[data-cell]'); if (!c) return; const k = c.dataset.cell, C = cur(), R = last.R; note = '';
+  if (!C.live || (S.tab === 'explore' && S.real)) return; const pk = partKey(C.b, k); if (!pk) return;
+  if (S.tab === 'measure' && k[0] === 'p' && !seen(S.m.i, k) && !MEASURE[S.m.i].type.includes(k)){ note = 'This fills in once you know its V and I.'; return draw(); }
+  if (S.tab === 'measure' && (k[0] === 'v' || k[0] === 'i') && k !== 'vt' && !S.m.got[S.m.i + '.' + k] && !MEASURE[S.m.i].type.includes(k)){ sel = null; hint = k[0] === 'v' ? pk : ampSpot(C.b, R, k); note = k[0] === 'v' ? 'Tap the outlined part.' : 'Tap the outlined wire.'; return draw(); }
+  hint = null; sel = k[0] === 'i' ? { k:ampSpot(C.b, R, k), q:'i' } : { k:pk, q:'v' }; draw(); });
+$('chart').addEventListener('input', e => { const k = e.target.dataset.in; if (!k) return; const key = S.m.i + '.' + k; S.m.st[key] = e.target.value; const st = S.m.status[key]; if (st) st.edited = true; paint(cur()); save(); });
+$('chart').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.in) checkM(); });
+$('checkBtn').addEventListener('click', checkM);
+$('showBtn').addEventListener('click', () => twice('show', () => { MEASURE[S.m.i].type.forEach(k => { const st = stOf(S.m, S.m.i + '.' + k); if (!st.done) st.done = 'shown'; }); fb = []; note = ''; }));
+$('testBtn').addEventListener('click', testC);
+$('solBtn').addEventListener('click', () => twice('sol', () => { const l = lev(S.c.i), st = stOf(S.c, 'L' + S.c.i); st.done = 'shown'; l.b = LEVELS[S.c.i].sol(); l.tested = true; l.won = false; l.say = 'Here is one circuit that works.'; note = ''; sel = null; undo.crack = []; }));
+$('pick').addEventListener('change', e => jump(+e.target.value));
+$('prevBtn').addEventListener('click', () => jump((S.tab === 'measure' ? S.m : S.c).i - 1));
+$('nextBtn').addEventListener('click', () => jump((S.tab === 'measure' ? S.m : S.c).i + 1));
+$('undoBtn').addEventListener('click', () => { const u = undo[S.tab]; if (!u.length) return; const b = JSON.parse(u.pop()); if (S.tab === 'crack'){ const l = lev(S.c.i); l.b = b; l.tested = l.won = false; } else S.ex = b; sel = hint = null; note = ''; draw(); });
+$('clearBtn').addEventListener('click', () => { edit(b => { const n = S.tab === 'crack' ? levelStart(S.c.i) : (() => { const k = Object.keys(b).find(j => b[j].t === 's'); return k ? { [k]:b[k] } : {}; })(); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
+$('preset').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v === '') return; edit(b => { const n = v === 'blank' ? { [B_]:{ t:'s', V:12 } } : PRESETS[+v][1](); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
+$('allBtn').addEventListener('click', () => { edit(b => { const L = Object.values(b).filter(isLoad), to = L.every(p => p.t === 'b') ? 'r' : 'b'; L.forEach(p => { p.t = to; delete p.off; }); }); draw(); });
+$('meterBtn').addEventListener('click', () => { S.real = !S.real; sel = null; probes = []; note = ''; tool = S.real ? 'a' : 'measure'; if (!S.real) edit(b => { for (const k in b) if (b[k].t === 'a') b[k] = { t:'w' }; }); draw(); });
+const setNum = (what, v) => { if (!(v > 0)){ note = 'Type a number bigger than 0.'; return draw(); }
+  v = what === 'volt' ? Math.min(240, Math.max(0.1, v)) : Math.min(10000, Math.max(0.1, v)); note = '';
+  edit(b => { if (what === 'volt') Object.values(b).find(p => p.t === 's').V = v; else { b[sel.k].R = v; } }); if (what === 'ohm') S.lastR = v; draw(); };
+$('panel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; note = '';
+  if (b.dataset.ohm) return setNum('ohm', +b.dataset.ohm); if (b.dataset.volt) return setNum('volt', +b.dataset.volt);
+  const a = b.dataset.act, k = sel && sel.k;
+  if (S.tab === 'crack'){ const n = cur().b[k].n; off[n] = !off[n]; return draw(); }
+  edit(x => { if (a === 'flip'){ const p = Object.values(x).find(q => q.t === 's'); p.flip = !p.flip; } else if (a === 'swap'){ x[k].t = x[k].t === 'r' ? 'b' : 'r'; delete x[k].off; } else if (a === 'unscrew') x[k].off = !x[k].off; else if (a === 'remove') x[k] = { t:'w' }; });
+  if (a === 'remove') sel = null; draw(); });
+$('panel').addEventListener('change', e => { if (e.target.id === 'ohmIn') setNum('ohm', parse(e.target.value)); if (e.target.id === 'voltIn') setNum('volt', parse(e.target.value)); });
+$('name').value = S.name; $('name').addEventListener('input', () => { S.name = $('name').value; save(); });
+let overT = 0;
+$('overBtn').addEventListener('click', () => { const b = $('overBtn'); if (!overT){ b.textContent = 'Tap again to erase everything'; overT = setTimeout(() => { overT = 0; b.textContent = 'Start over'; }, 5000); return; }
+  clearTimeout(overT); overT = 0; b.textContent = 'Start over'; const keep = { tab:S.tab, view:S.view, dir:S.dir }; S = Object.assign(fresh(), keep); $('name').value = ''; undo = { explore:[], crack:[] }; PDFX.newSession(KEY); go(S.tab); });
+
+HSI_REDO.wire({ bags:[{ bag:S.m }, { bag:S.c }], noun:'answer', points, max:maxPts,
+  missedCount:() => [S.m, S.c].reduce((t, b) => t + Object.values(b.status).filter(HSI_REDO.isMissed).length, 0),
+  waitingCount:() => [S.m, S.c].reduce((t, b) => t + Object.values(b.status).filter(HSI_REDO.isWaiting).length, 0),
+  doRedo:() => { const out = []; [S.m, S.c].forEach((b, i) => Object.keys(b.status).forEach(k => { const o = b.status[k]; if (!HSI_REDO.isMissed(o)) return; b.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:o.done === 'shown' ? 'Answer shown' : 'Not correct' }; delete b.st[k]; out.push({ bag:i, key:k }); })); return out; },
+  onRedo(){ chartHTML = ''; fb = []; note = ''; sel = null; undo.crack = []; draw(); } });
+
+/* ================= PDF ================= */
+async function buildPdfSpec(){
+  const who = $('name').value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' }), B = [], f = HSI_REDO.fmt;
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-10000px;top:0;width:620px'; document.body.append(host);
+  const pic = async (b, o) => { host.innerHTML = boardSVG(b, 620, Object.assign({ live:true, sel:null }, o)).svg; const p = await PDFX.svgPic(host.firstChild); p.t = 'img'; p.label = 'Circuit'; return p; };
+  const res = t => HSI_REDO.resText(t, !t || (!t.checks && !t.done) ? 'Not checked' : t.done === 'correct' ? `Correct (check ${t.at})` : t.done === 'shown' ? 'Answer shown' : 'Not correct yet');
+  const mDone = MEASURE.map((M, i) => M.type.some(k => { const t = S.m.status[i + '.' + k]; return S.m.st[i + '.' + k] || (t && (t.checks || t.done)); })), cDone = LEVELS.map((_, i) => { const t = S.c.status['L' + i], l = S.c.st['L' + i]; return (t && (t.checks || t.done)) || (l && Object.keys(l.b).length > Object.keys(levelStart(i)).length); });
+  const redone = [S.m, S.c].reduce((t, b) => t + Object.values(b.status).filter(x => x.redone).length, 0);
+  try {
+    B.push({ t:'title', text:'Circuit Builder', sub:'Measure It charts and Crack the Chart puzzles' }, { t:'meta', rows:[['Name', who, true], ['Date', date, true], ['Points', `${f(points())} of ${maxPts()}${redone ? ` (includes ${redone} redone for half credit)` : ''}`], ['Charts and puzzles started', `${[...mDone, ...cDone].filter(Boolean).length} of ${mDone.length + cDone.length}`]] });
+    B.push({ t:'table', head:['Activity', 'Points', 'Status'], cols:[.6, .15, .25], rows:[...MEASURE.map((M, i) => [`Measure It ${i + 1}: ${M.t}`, `${f(mPts(i))} / ${M.type.length}`, mDone[i] ? 'Started' : 'Blank']), ...LEVELS.map((L, i) => [`Crack the Chart ${i + 1}: ${L.t}`, `${f(cPts(i))} / 2`, cDone[i] ? res(S.c.status['L' + i]) : 'Blank'])] });
+    for (let i = 0; i < MEASURE.length; i++){ if (!mDone[i]) continue; const M = MEASURE[i], b = M.b(), s = solve(b), hide = new Set(M.type.filter(c => c[0] === 'r' && c !== 'rt').map(c => +c[1]));
+      B.push({ t:'newpage' }, { t:'h2', eyebrow:`Measure It ${i + 1} of ${MEASURE.length}`, text:M.t }, await pic(b, { hideR:hide }));
+      B.push({ t:'table', head:['', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.2, .2, .2, .2, .2], size:10.5, rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Total' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => { const k = c + n, key = i + '.' + k; if (M.type.includes(k)){ const t = S.m.status[key]; return t && t.done === 'shown' ? fmt(cellVal(s, k)) + ' (shown)' : (S.m.st[key] || '(blank)') + ' *'; } return seen(i, k) ? fmt(cellVal(s, k)) : 'not measured'; })]) });
+      B.push({ t:'p', text:'* worked out by the student', size:9.5, color:'ink2', after:8 }, { t:'table', head:['Worked out', 'Answer', 'Result'], cols:[.25, .25, .5], rows:M.type.map(k => [`${COLU[k[0]]} ${k[1] === 't' ? 'total' : 'of R' + k[1]}`, S.m.st[i + '.' + k] || '(blank)', res(S.m.status[i + '.' + k])]) }); }
+    for (let i = 0; i < LEVELS.length; i++){ if (!cDone[i]) continue; const L = LEVELS[i], l = lev(i), ss = solve(L.sol()), s = solve(l.b);
+      B.push({ t:'newpage' }, { t:'h2', eyebrow:`Crack the Chart ${i + 1} of ${LEVELS.length}`, text:L.t }, { t:'p', text:L.kind === 'bulbs' ? 'Build a circuit whose bulbs behave like the ones in the mystery box.' : 'Clues: ' + L.clues.map(k => `${COLU[k[0]]} ${k[1] === 't' ? 'total' : 'of R' + k[1]} = ${fmt(cellVal(ss, k))} ${{ r:'ohms', v:'V', i:'A', p:'W' }[k[0]]}`).join(', '), bold:true, after:8 }, await pic(l.b, { letters:L.kind === 'bulbs', live:true, spots:L.spots ? spotsOf(i) : null }));
+      B.push({ t:'p', text:`Result: ${res(S.c.status['L' + i])}. Tests used: ${l.tests || 0}.`, bold:true });
+      if (L.kind === 'chart' && s.state === 'on') B.push({ t:'table', head:['The student’s circuit', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.28, .18, .18, .18, .18], rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Total' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => fmt(cellVal(s, c + n)))]) }); }
+    if (JSON.stringify(S.ex) !== JSON.stringify(startBoard())){ const s = solve(S.ex);
+      B.push({ t:'newpage' }, { t:'h2', eyebrow:'Explore', text:'The circuit left on the grid' }, await pic(S.ex, {}));
+      B.push({ t:'table', head:['', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.2, .2, .2, .2, .2], rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Total' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => fmt(cellVal(s, c + n)))]) }); }
+  } finally { host.remove(); }
+  return { footer:`Circuit Builder  ·  ${who}`, blocks:B };
+}
+PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Circuit Builder', key:KEY, getName:() => $('name').value, nameField:$('name'), nameMsg:'Type your name in the box above first, so your teacher knows whose work this is.', make:buildPdfSpec });
+
+/* ================= Startup ================= */
+draw();
+let rq = 0, lastW = $('board').clientWidth;
+new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; const w = $('board').clientWidth; if (w !== lastW){ lastW = w; drawBoard(); } }); }).observe($('board'));
+// the dots: each path slides by its own rate, and stands still when the device asks for less motion
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)'), slide = {}; let tPrev = 0;
+(function step(t){ const dt = Math.min(.05, (t - tPrev)/1000 || 0); tPrev = t;
+  $('pic').querySelectorAll('[data-flow]').forEach(p => { const id = p.dataset.flow, gap = +p.dataset.gap + .1; if (!calm.matches) slide[id] = ((slide[id] || 0) - p.dataset.rate*dt) % gap; p.style.strokeDashoffset = slide[id] || 0; });
+  requestAnimationFrame(step); })(0);
+SAVEBADGE.init();
+window.__lab = { get S(){ return S; }, solve, routes, MEASURE, LEVELS, PRESETS, cellVal, fmt, buildPdfSpec, points, maxPts, tap, get tool(){ return tool; }, set tool(v){ tool = v; draw(); }, draw };
+</script>
+<!-- hsi-calc start -->
+<!-- ================= Pop-up scientific calculator (shared by the H·S·I simulations) =================
+     A Calculator button in the bottom-right corner opens a floating calculator. The student taps an answer box, does the
+     math, and "Use this answer" types the rounded number into that box (a normal input event, so the sim saves it).
+     It follows a handheld calculator's rules on purpose: −20² = −400, no missing parentheses are added inside an expression.
+     window.HSI_CALC_OPTIONS (set before this block) can change: targets = boxes a number may go in, answer = the boxes it picks by
+     itself, rad:true = a DEG/RAD switch. ?calculator=off hides it. In a written-answer box the number goes in at the cursor. -->
+<style>
+.hsi-calc-btn,.hsi-calc{ --cp:var(--panel,var(--surface,#fff)); --cp2:var(--panel-2,var(--surface-2,#eef3f0)); --ci:var(--ink,#1b2925); --ci2:var(--ink-2,var(--muted,#53625d)); --cl:var(--line,var(--rule,#c5d3c9)); --ca:var(--accent,#1b7a70); --cai:var(--accent-ink,#fff); --cas:var(--accent-soft,color-mix(in srgb,var(--ca) 20%,var(--cp))); --cw:var(--warn,color-mix(in srgb,#c06a10 60%,var(--ci))); --cf:var(--focus,#d18f00); }
+.hsi-calc-btn{ position:fixed; right:calc(14px + env(safe-area-inset-right,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:900; display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:8px 16px 8px 13px; font:inherit; font-weight:700; color:var(--cai); background:var(--ca); border:0; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer; }
+.hsi-calc-btn[hidden],.hsi-calc[hidden]{ display:none !important; }
+.hsi-calc{ position:fixed; z-index:901; width:320px; max-width:calc(100vw - 12px); background:var(--cp); color:var(--ci); border:1.5px solid var(--ca); border-radius:16px; box-shadow:0 14px 40px rgba(0,0,0,.3); overflow:hidden; font-size:16px; line-height:1.3; outline:none; -webkit-user-select:none; user-select:none; }
+.hsi-calc-bar{ display:flex; align-items:center; gap:8px; padding:4px 4px 4px 14px; background:var(--cas); cursor:move; touch-action:none; }
+.hsi-calc-bar b{ flex:1; }
+.hsi-calc-mode{ font:inherit; font-size:.8rem; font-weight:700; color:var(--ci); background:none; border:1.5px solid var(--ci2); border-radius:7px; padding:1px 7px; }
+.hsi-calc-x{ font:inherit; font-size:1.15rem; width:40px; height:36px; border:0; border-radius:10px; background:none; color:var(--ci); cursor:pointer; }
+.hsi-calc-scr{ margin:8px 10px 0; padding:8px 12px; background:var(--cp2); border:1.5px solid var(--cl); border-radius:10px; font-variant-numeric:tabular-nums; }
+.hsi-calc-ex{ display:block; min-height:1.6em; font-size:1.1rem; line-height:1.6; white-space:nowrap; overflow-x:auto; scrollbar-width:none; cursor:text; }
+.hsi-calc-ex::-webkit-scrollbar{ display:none; }
+.hsi-calc-ex span{ padding:0 .5px; }
+.hsi-calc-ex .hck-op{ padding:0 4px; }
+.hsi-calc-ex sup{ font-size:.7em; line-height:0; }
+.hsi-calc-cur{ display:inline-block; width:2px; height:1.15em; padding:0 !important; vertical-align:-.2em; background:var(--ca); animation:hsiCalcBlink 1.1s steps(1) infinite; }
+@keyframes hsiCalcBlink{ 50%{ opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .hsi-calc-cur{ animation:none; } }
+.hsi-calc-out{ display:flex; align-items:flex-end; justify-content:flex-end; min-height:38px; font-size:1.6rem; font-weight:700; text-align:right; }
+.hsi-calc-out[data-err]{ font-size:.92rem; font-weight:400; color:var(--cw); text-align:left; justify-content:flex-start; align-items:center; }
+.hsi-calc-keys{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:8px 10px; }
+.hsi-calc-keys button{ margin:0; font:inherit; font-size:1.02rem; min-width:0; height:40px; padding:0; color:var(--ci); background:var(--cp2); border:1px solid var(--cl); border-radius:9px; cursor:pointer; touch-action:manipulation; }
+.hsi-calc-keys button.hck-d{ background:var(--cp); font-size:1.18rem; font-weight:700; }
+.hsi-calc-keys button.hck-o{ background:var(--cas); font-size:1.18rem; font-weight:700; }
+.hsi-calc-keys button.hck-eq{ background:var(--ca); color:var(--cai); border-color:var(--ca); font-size:1.25rem; font-weight:700; }
+.hsi-calc-keys button.hck-w{ color:var(--cw); font-weight:700; font-size:.92rem; }
+.hsi-calc-keys sup{ font-size:.68em; line-height:0; }
+.hsi-calc-keys button:active{ transform:scale(.95); }
+.hsi-calc-foot{ padding:0 10px 10px; }
+.hsi-calc-to{ margin:0 2px 6px; font-size:.9rem; color:var(--ci2); min-height:1.5em; }
+.hsi-calc-to b{ color:var(--ci); }
+.hsi-calc-use{ font:inherit; font-weight:700; width:100%; min-height:44px; border-radius:11px; border:1.5px solid var(--ca); background:var(--ca); color:var(--cai); cursor:pointer; }
+.hsi-calc-use:disabled{ background:none; color:var(--ci2); border-color:var(--cl); cursor:default; }
+.hsi-calc button:focus-visible,.hsi-calc-btn:focus-visible{ outline:3px solid var(--cf); outline-offset:1px; }
+[data-calc-target]{ outline:3px solid var(--focus,#d18f00) !important; outline-offset:2px; }
+@media (max-width:560px),(max-height:620px){ .hsi-calc-keys{ gap:4px; padding:6px 8px; } .hsi-calc-keys button{ height:35px; } .hsi-calc-scr{ margin-top:6px; padding:3px 12px; } .hsi-calc-out{ min-height:32px; font-size:1.4rem; } .hsi-calc-bar{ padding-block:0; } .hsi-calc-to{ margin-bottom:3px; } .hsi-calc-foot{ padding:0 8px 8px; } }
+@media print{ .hsi-calc,.hsi-calc-btn{ display:none !important; } }
+</style>
+<script>
+window.HSI_CALC = (() => {
+  const O = Object.assign({ targets:'.ans, .tin, .cin, .bin:not([data-mir])', answer:'.ans, .tin', rad:false }, window.HSI_CALC_OPTIONS || {});
+  if (/[?&]calculator=off\b/.test(location.search)) return null;
+
+  /* ----- math: the expression is a list of key names, read the way a handheld reads it ----- */
+  const FN = { sin:'sin', cos:'cos', tan:'tan', asin:'sin<sup>−1</sup>', acos:'cos<sup>−1</sup>', atan:'tan<sup>−1</sup>', sqrt:'√' };
+  const SHOW = { '+':'+', '-':'−', '*':'×', '/':'÷', neg:'<sup>−</sup>', '^':'^', sq:'<sup>2</sup>', EE:'ᴇ', pi:'π', ans:'Ans' };
+  const DIG = /^[0-9.]$/, err = m => { throw new Error(m); };
+  const MSG = { syn:'Check what you typed. Something is missing or out of place.', neg:'For a negative number, use the (−) key, not the − key.', sub:'To subtract, use the − key, not the (−) key.', par:'Check your parentheses. One doesn’t have a partner.' };
+  let mode = 'deg';
+  function evaluate(T, ans){
+    let i = 0;
+    const tidy = x => Math.abs(x) < 1e-14 ? 0 : x, need = () => T[i] === '-' ? err(MSG.neg) : err(MSG.syn);
+    const start = k => k != null && (DIG.test(k) || k === '(' || FN[k] || k === 'pi' || k === 'ans');
+    function number(){
+      let s = ''; while (i < T.length && DIG.test(T[i])) s += T[i++];
+      if ((s.match(/\./g) || []).length > 1 || s === '.') err('Check the decimal point.');
+      let x = s;
+      if (T[i] === 'EE'){ i++; let e = ''; if (T[i] === 'neg'){ e = '-'; i++; } else if (T[i] === '-') err(MSG.neg); let d = ''; while (i < T.length && /^\d$/.test(T[i])) d += T[i++]; if (!d) err('Type the power of ten after EE.'); x += 'e' + e + d; }
+      return parseFloat(x);
+    }
+    function primary(){
+      const k = T[i];
+      if (k != null && DIG.test(k)) return number();
+      if (k === 'pi'){ i++; return Math.PI; }
+      if (k === 'ans'){ i++; return ans == null ? err('There’s no last answer yet.') : ans; }
+      if (k === '(' || FN[k]){ i++; const x = sum(); if (i < T.length) { if (T[i] !== ')') T[i] === 'neg' ? err(MSG.sub) : need(); i++; } return FN[k] ? apply(k, x) : x; }
+      return need();
+    }
+    function apply(k, x){
+      const r = mode === 'deg' ? Math.PI/180 : 1;
+      if (k === 'sqrt') return x < 0 ? err('You can’t take the square root of a negative number.') : Math.sqrt(x);
+      if (k === 'sin') return tidy(Math.sin(x*r)); if (k === 'cos') return tidy(Math.cos(x*r));
+      if (k === 'tan') return tidy(Math.cos(x*r)) === 0 ? err('The tangent of that angle is undefined.') : tidy(Math.tan(x*r));
+      if (k === 'atan') return Math.atan(x)/r;
+      if (Math.abs(x) > 1) err('Sine and cosine are never bigger than 1. Check your ratio.');
+      return (k === 'asin' ? Math.asin(x) : Math.acos(x))/r;
+    }
+    const expo = () => { if (T[i] === 'neg'){ i++; return -expo(); } return primary(); };
+    function power(){ let x = primary(); while (T[i] === 'sq' || T[i] === '^'){ if (T[i++] === 'sq') x = x*x; else x = Math.pow(x, expo()); } return x; }
+    function signed(){ if (T[i] === 'neg'){ i++; return -signed(); } return power(); }
+    function term(){ let x = signed();
+      for (;;){ const k = T[i]; if (k === '*'){ i++; x *= signed(); } else if (k === '/'){ i++; const y = signed(); if (y === 0) err('You can’t divide by 0.'); x /= y; } else if (start(k)) x *= power(); else return x; } }
+    function sum(){ let x = term(); for (;;){ if (T[i] === '+'){ i++; x += term(); } else if (T[i] === '-'){ i++; x -= term(); } else return x; } }
+    const x = sum();
+    if (i < T.length) err(T[i] === ')' ? MSG.par : T[i] === 'neg' ? MSG.sub : MSG.syn);
+    if (!isFinite(x)) err('That number is too big, or it isn’t a real number.');
+    return +x.toPrecision(13);
+  }
+  const sciParts = s => { const [m, e] = s.split('e'); return [m.replace(/\.?0+$/, m.includes('.') ? '' : '$&'), +e]; };
+  const minus = s => String(s).replace('-', '−');
+  function show(x){ // the screen: up to 10 digits
+    const a = Math.abs(x); if (a !== 0 && (a >= 1e10 || a < 1e-3)){ const [m, e] = sciParts(x.toExponential(8)); return `${minus(m)} × 10<sup>${minus(e)}</sup>`; }
+    return minus(+x.toPrecision(10)); }
+  function round(x){ // what gets typed: 2 decimal places, or 3 digits when the number is smaller than 1
+    const a = Math.abs(x); if (a !== 0 && (a >= 1e6 || a < 1e-3)){ const [m, e] = sciParts(x.toExponential(2)); return `${m}x10^${e}`; }
+    return String(a >= 1 || a === 0 ? +x.toFixed(2) : +x.toPrecision(3)); }
+  const pretty = s => minus(s).replace(/x10\^(-?\d+)/, (_, e) => ` × 10<sup>${minus(e)}</sup>`);
+
+  /* ----- the window ----- */
+  const KEYS = [['sin','sin'],['cos','cos'],['tan','tan'],['(','('],[')',')'],
+    ['asin',FN.asin,'','inverse sine'],['acos',FN.acos,'','inverse cosine'],['atan',FN.atan,'','inverse tangent'],['sqrt','√','','square root'],['sq','<i>x</i><sup>2</sup>','','squared'],
+    ['^','^','','to the power of'],['EE','EE','','times ten to the power of'],['pi','π','','pi'],['left','◀','','move left'],['right','▶','','move right'],
+    ['7','7','d'],['8','8','d'],['9','9','d'],['del','DEL','w','delete'],['clear','CLEAR','w'],
+    ['4','4','d'],['5','5','d'],['6','6','d'],['*','×','o','times'],['/','÷','o','divided by'],
+    ['1','1','d'],['2','2','d'],['3','3','d'],['+','+','o','plus'],['-','−','o','minus'],
+    ['0','0','d'],['.','.','d','decimal point'],['neg','(−)','d','negative sign'],['ans','Ans','','last answer'],['=','=','eq','equals']];
+  let T = [], cur = 0, ans = null, res = null, bad = '', target = null, typed = null, pos = null, seen = false;
+  const btn = document.createElement('button'), box = document.createElement('div');
+  btn.type = 'button'; btn.className = 'hsi-calc-btn'; btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="19" rx="3"/><path d="M5.5 6.5h9" stroke-linecap="round"/><path d="M6 11.5h.01M10 11.5h.01M14 11.5h.01M6 16h.01M10 16h.01M14 16h.01" stroke-width="2.6" stroke-linecap="round"/></svg>Calculator';
+  box.className = 'hsi-calc'; box.hidden = true; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Scientific calculator');
+  box.innerHTML = `<div class="hsi-calc-bar"><b>Calculator</b>${O.rad ? '<button type="button" class="hsi-calc-mode" data-c="mode" aria-label="Angle unit">DEG</button>' : '<span class="hsi-calc-mode" title="Angles are in degrees">DEG</span>'}<button type="button" class="hsi-calc-x" data-c="close" aria-label="Close the calculator">✕</button></div>
+    <div class="hsi-calc-scr"><div class="hsi-calc-ex"></div><div class="hsi-calc-out" role="status"></div></div>
+    <div class="hsi-calc-keys">${KEYS.map(([k, t, c, l]) => `<button type="button" data-c="${k}"${c ? ` class="hck-${c}"` : ''}${l ? ` aria-label="${l}"` : ''}>${t}</button>`).join('')}</div>
+    <div class="hsi-calc-foot"><p class="hsi-calc-to"></p><button type="button" class="hsi-calc-use" data-c="use">Use this answer</button></div>`;
+  const q = s => box.querySelector(s), ex = q('.hsi-calc-ex'), out = q('.hsi-calc-out'), to = q('.hsi-calc-to'), use = q('.hsi-calc-use');
+  const isOpen = () => !box.hidden, usable = e => !!e && e.isConnected && !e.disabled && e.offsetParent !== null;
+  // the answer box it picks by itself: the same one as before, else the one in the same problem or line, else the one nearest on screen
+  let last = null;
+  const mainBox = () => { const L = O.answer ? [...document.querySelectorAll(O.answer)].filter(usable) : []; if (L.length < 2) return L[0] || null;
+    if (last){ const same = L.find(e => (last.id && e.id === last.id) || (last.ci != null && e.dataset.ans === last.ci)); if (same) return same;
+      if (usable(last.el)) for (let n = last.el.parentElement; n; n = n.parentElement){ const e = L.find(e => n.contains(e)); if (e) return e; } }
+    const d = e => { const r = e.getBoundingClientRect(); return Math.abs(r.top + r.height/2 - innerHeight/2); }; return L.reduce((a, b) => d(b) < d(a) ? b : a); };
+  const pick = e => { target = e; if (e) last = { el:e, id:e.id, ci:e.dataset.ci != null ? e.dataset.ci : e.dataset.ans }; };
+  const isText = e => !!e && e.tagName === 'TEXTAREA';
+  const labelOf = e => { if (isText(e)) return 'your written answer'; const l = e.id && document.querySelector(`label[for="${e.id}"]`), b = e.closest('.bx') && e.closest('.bx').querySelector('.bl'); return l ? l.innerHTML.replace(/\s*=\s*$/, '') : b ? b.innerHTML : (e.getAttribute('aria-label') || '').replace(/^your answer( for |$)/i, '').replace(/[&<>]/g, ''); };
+
+  function draw(){
+    const cu = '<span class="hsi-calc-cur"></span>', done = res != null;
+    ex.innerHTML = T.map((k, i) => (i === cur && !done ? cu : '') + `<span data-i="${i}"${/^[-+*/]$/.test(k) ? ' class="hck-op"' : ''}>${FN[k] ? FN[k] + '(' : SHOW[k] || k}</span>`).join('') + (cur === T.length && !done ? cu : '');
+    if (bad) out.dataset.err = ''; else delete out.dataset.err;
+    out.innerHTML = bad || (done ? show(res) : '');
+    const c = q('.hsi-calc-cur'); if (cur === T.length) ex.scrollLeft = 1e5; else if (c) ex.scrollLeft = Math.max(0, c.offsetLeft - ex.offsetLeft - ex.clientWidth/2);
+    foot();
+  }
+  function foot(){
+    if (!usable(target)) pick(mainBox());
+    document.querySelectorAll('[data-calc-target]').forEach(e => { if (e !== target || !isOpen()) e.removeAttribute('data-calc-target'); });
+    if (!isOpen()) return;
+    if (target && !target.hasAttribute('data-calc-target')) target.setAttribute('data-calc-target', '');
+    to.innerHTML = target ? isText(target) ? 'Goes in <b>your written answer</b>, at the cursor' : labelOf(target) ? `Goes in the box for <b>${labelOf(target)}</b>` : 'Goes in the <b>outlined box</b>' : 'Tap an answer box to send your answer there.';
+    use.innerHTML = res != null ? `Use this answer: ${pretty(round(res))}` : 'Use this answer'; use.disabled = !target || !T.length;
+  }
+  function run(){ if (!T.length) return false; bad = ''; try { res = evaluate(T, ans); ans = res; cur = T.length; return true; } catch (e){ res = null; bad = e.message; return false; } }
+  function put(...k){ T.splice(cur, 0, ...k); cur += k.length; }
+  const operandNext = () => { const k = T[cur - 1]; return k == null || FN[k] || ['(', '+', '-', '*', '/', '^', 'EE', 'neg'].includes(k); };
+  function press(k, kb){
+    if (k === 'close') return close();
+    if (k === 'use') return send();
+    if (k === 'mode'){ mode = mode === 'deg' ? 'rad' : 'deg'; q('.hsi-calc-mode').textContent = mode.toUpperCase(); res = null; return draw(); }
+    // a box the student just typed a number into by hand is finished, so the answer goes in the answer box
+    if (typed && typed === target){ const m = mainBox(); if (m && m !== target && !m.value.trim()) pick(m); } typed = null;
+    if (k === '='){ run(); return draw(); }
+    if (k === 'clear'){ T = []; cur = 0; res = null; bad = ''; return draw(); }
+    const was = res != null; res = null; bad = '';
+    if (k === 'left' || k === 'right'){ if (was) cur = k === 'left' ? T.length : 0; else cur = Math.max(0, Math.min(T.length, cur + (k === 'left' ? -1 : 1))); return draw(); }
+    if (k === 'del'){ if (cur > 0) T.splice(--cur, 1); return draw(); }
+    const op = ['+', '-', '*', '/', '^', 'sq'].includes(k);
+    if (was){ T = []; cur = 0; }
+    if (was && op) put('ans'); // keep going from the last answer
+    if (k === '-' && kb && operandNext()) k = 'neg'; // a keyboard has only one minus key
+    put(k); draw();
+  }
+  function send(){
+    if (res == null && !run()) return draw();
+    draw(); if (!target) return;
+    const el = target, n = round(res);
+    if (isText(el)){ const v = el.value, a = el.selectionStart, b = el.selectionEnd, t = (a && !/\s$/.test(v.slice(0, a)) ? ' ' : '') + n; el.value = v.slice(0, a) + t + v.slice(b); el.selectionStart = el.selectionEnd = a + t.length; }
+    else el.value = n; el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); typed = null;
+    if (el.animate) el.animate([{ boxShadow:'0 0 0 8px rgba(209,143,0,.55)' }, { boxShadow:'0 0 0 0 rgba(209,143,0,0)' }], 600);
+    reveal(); if (el.isConnected) to.innerHTML = isText(el) ? '✓ Put in <b>your written answer</b>' : labelOf(el) ? `✓ Put in the box for <b>${labelOf(el)}</b>` : '✓ Put in the <b>outlined box</b>';
+  }
+
+  /* ----- place, drag, open and close ----- */
+  const small = () => innerWidth <= 560;
+  function place(){
+    if (!isOpen()) return; const w = box.offsetWidth, h = box.offsetHeight, vw = document.documentElement.clientWidth, vh = innerHeight;
+    if (!pos) pos = small() ? { x:(vw - w)/2, y:vh - h - 6 } : { x:vw - w - 16, y:vh - h - 16 };
+    pos.x = Math.max(4, Math.min(pos.x, vw - w - 4)); pos.y = Math.max(4, Math.min(pos.y, vh - Math.min(h, vh - 8) - 4));
+    box.style.left = pos.x + 'px'; box.style.top = pos.y + 'px';
+  }
+  function reveal(){ // when the calculator covers the chosen box, step aside (wide screens) or scroll the page
+    if (!isOpen() || !usable(target)) return; const r = target.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const over = r.right > b.left && r.left < b.right && r.bottom + 10 > b.top && r.top < b.bottom; if (!over && r.top >= 0 && r.bottom <= innerHeight) return;
+    if (over && !small()){ const w = b.width, vw = document.documentElement.clientWidth, x = r.left - w - 16 >= 4 ? r.left - w - 16 : r.right + 16 + w <= vw - 4 ? r.right + 16 : null; if (x != null){ pos.x = x; place(); return; } }
+    const room = b.top > 90 ? b.top : innerHeight; if (over && b.top <= 90) return; scrollBy({ top:r.bottom - room + 24, behavior:'smooth' });
+  }
+  const PAD = document.body.style.paddingBottom, touchInputs = on => document.querySelectorAll(O.targets).forEach(e => { if (on){ if (e.dataset.im == null) e.dataset.im = e.getAttribute('inputmode') || ''; e.setAttribute('inputmode', 'none'); } else if (e.dataset.im != null){ e.setAttribute('inputmode', e.dataset.im || 'text'); delete e.dataset.im; } });
+  function open(){
+    box.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true');
+    const m = mainBox(); if (!usable(target) || (m && target !== m && !isText(target) && target.value.trim() && !m.value.trim())) pick(m);
+    if (small()){ pos = null; document.body.style.paddingBottom = box.offsetHeight + 'px'; }
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    draw(); place(); box.focus({ preventScroll:true }); if (target) reveal();
+  }
+  function close(){ box.hidden = true; btn.hidden = false; btn.setAttribute('aria-expanded', 'false'); document.body.style.paddingBottom = PAD; touchInputs(false); foot(); btn.focus({ preventScroll:true }); }
+  btn.addEventListener('click', e => { e.stopPropagation(); open(); });
+  // nothing that happens inside the calculator reaches the simulation's own handlers
+  ['click', 'pointerdown', 'mousedown', 'touchstart', 'focusin', 'keydown', 'keyup', 'input', 'change'].forEach(t => box.addEventListener(t, e => e.stopPropagation(), { passive:true }));
+  box.addEventListener('mousedown', e => { e.preventDefault(); box.focus({ preventScroll:true }); });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) return press(b.dataset.c);
+    if (e.target.closest('.hsi-calc-ex')){ res = null; bad = ''; const s = e.target.closest('[data-i]'); if (s){ const r = s.getBoundingClientRect(); cur = +s.dataset.i + (e.clientX > r.left + r.width/2 ? 1 : 0); } else cur = T.length; draw(); } });
+  const KB = { '*':'*', x:'*', '/':'/', '+':'+', '-':'-', '^':'^', '(':'(', ')':')', '.':'.', '=':'=', Enter:'=', Backspace:'del', Delete:'clear', ArrowLeft:'left', ArrowRight:'right', Escape:'close', e:'EE', E:'EE', p:'pi', s:'sin', c:'cos', t:'tan', r:'sqrt' };
+  box.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const onKey = e.target !== box && (e.key === 'Enter' || e.key === ' '); if (onKey) return;
+    const k = /^\d$/.test(e.key) ? e.key : KB[e.key]; if (k){ e.preventDefault(); press(k, true); } });
+  const bar = q('.hsi-calc-bar'); let drag = null;
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x:e.clientX - pos.x, y:e.clientY - pos.y }; try { bar.setPointerCapture(e.pointerId); } catch (er){} });
+  bar.addEventListener('pointermove', e => { if (!drag) return; pos = { x:e.clientX - drag.x, y:e.clientY - drag.y }; place(); });
+  ['pointerup', 'pointercancel'].forEach(t => bar.addEventListener(t, () => { drag = null; }));
+  document.addEventListener('pointerdown', e => { if (isOpen() && e.pointerType === 'touch' && e.target.matches && e.target.matches(O.targets)) touchInputs(true); }, true); // keep the phone's keyboard down while the calculator is up
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(O.targets)){ pick(e.target); typed = null; foot(); if (isOpen()) setTimeout(reveal, 60); } }, true);
+  document.addEventListener('input', e => { if (e.isTrusted && e.target === target) typed = target; }, true);
+  addEventListener('resize', () => { if (small()) pos = null; place(); });
+  let wait = 0; new MutationObserver(L => { if (wait || L.every(m => box.contains(m.target) || btn.contains(m.target))) return; wait = requestAnimationFrame(() => { wait = 0; if (isOpen() && !usable(target)) foot(); }); }).observe(document.body, { childList:true, subtree:true });
+  document.body.append(btn, box);
+  return { evaluate, round, show, press, open, close, get target(){ return target; } };
+})();
+</script>
+<!-- hsi-calc end -->
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
