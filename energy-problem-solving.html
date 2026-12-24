@@ -679,8 +679,12 @@ const PROBS = [
     qs:['[How much does the hiker’s gravitational potential energy increase|?PE]?'],
     notes:{ time:{ '*':'The time doesn’t change how much potential energy the hiker gains. Δ<i>PE</i><sub>g</sub> depends on mass, <i>g</i> and the change in height.' } },
     extra:{ t:'You won’t need it, though: the time doesn’t change how much potential energy the hiker gains.' } },
-  { tab:'A', title:'Book on a shelf', givens:{ m:2, PE:30, g:G }, hid:['g'], targets:['h'],
-    text:'[A 2.0-kg book|m] [is lifted onto a shelf] [and gains 30 J of gravitational potential energy|PE].',
+  { tab:'A', ver:2, title:'Book on a shelf', givens:{ Fg:20, PE:30, g:G }, hid:['g'], targets:['h'], ok:['m'],
+    wrong:{ m:'The problem doesn’t give you the mass. Mass is measured in kilograms (kg). Look at the unit on the 20: what kind of quantity is measured in newtons (N)?',
+            F:'Be more specific. Which force is it? One of the choices names it.',
+            W:'<i>W</i> stands for work, which is measured in joules (J). Look at the unit on the 20: what kind of quantity is measured in newtons (N)?' },
+    miss:{ Fg:'Something is missing: look at each number in the problem and its unit again.' },
+    text:'[A book that weighs 20 N|Fg] [is lifted onto a shelf] [and gains 30 J of gravitational potential energy|PE].',
     qs:['[How high was the book raised|?h]?'] },
   { tab:'A', ver:2, title:'Hanging mass', givens:{ m:3, x:0.15, g:G }, hid:['g'], targets:['k', 'PS'], ok:['Fg', 'Fs'], bind:{ Hooke:{ Fs:'Fg' } },
     text:'[A 3.0-kg mass|m] [hangs at rest|!rest] [from a vertical spring]. [The spring is stretched 0.15 m from its equilibrium position|x].',
@@ -1749,6 +1753,7 @@ function slips(I, u, o, p){
     case 'P_Fv:P': add(o.F/o.vb, 'Multiply: <i>P</i> = <i>F</i> × <i class="vb">v</i>.'); break;
     case 'Hooke:Fs': add(0.5*o.k*o.x*o.x, 'That’s the spring’s potential energy. For the force, multiply <i>k</i> by <i>x</i>.'); add(o.k*o.x*o.x, 'Don’t square <i>x</i> here: <i>F</i><sub>s</sub> = <i>kx</i>.'); add(0.5*o.k*o.x, 'There’s no ½ in <i>F</i><sub>s</sub> = <i>kx</i>.'); add(o.k/o.x, 'Multiply: <i>F</i><sub>s</sub> = <i>k</i> × <i>x</i>.'); break;
     case 'Hooke:k': add(o.Fs*o.x, `Divide: <i>k</i> = ${S(I.map.Fs)} ÷ <i>x</i>.`); add(o.x/o.Fs, `Put ${S(I.map.Fs)} on top: <i>k</i> = ${S(I.map.Fs)} ÷ <i>x</i>.`); add(o.Fs/(o.x*o.x), 'Don’t square <i>x</i> here: <i>F</i><sub>s</sub> = <i>kx</i>.'); add(2*o.Fs/o.x, 'There’s no ½ to undo in <i>F</i><sub>s</sub> = <i>kx</i>.'); if (p.V.m) add(p.V.m/o.x, 'Use the weight in newtons, not the mass.'); break;
+    case 'Fg:m': add(o.Fg*o.g, 'Divide: <i>m</i> = <i>F</i><sub>g</sub> ÷ <i>g</i>.'); add(o.Fg/9.81, 'In this class, use <i>g</i> = 10 m/s².'); add(o.Fg, 'That’s the weight in newtons. Divide by <i>g</i> to get the mass.'); add(o.g/o.Fg, 'Put <i>F</i><sub>g</sub> on top: <i>m</i> = <i>F</i><sub>g</sub> ÷ <i>g</i>.'); break;
     case 'Fg:Fg': add(o.m, 'Multiply the mass by <i>g</i>.'); add(o.m*9.81, 'In this class, use <i>g</i> = 10 m/s².'); break;
   }
   return out;
