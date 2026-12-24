@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--panel-2:var(--accent-soft);--accent-ink:var(--on);--ink-2:var(--ink2);--bg:#E6EEE9;--panel:#FFFFFF;--ink:#1F3A37;--ink2:#4C625D;--accent:#1F7A72;--on:#FFFFFF;--accent-soft:#DCE7E1;--line:#B7C8C0;--tube:#CBD8D2;--grid:#C3D0CA;--volt:#6B3FA0;--sel:#F2B705;--strong:#FFD75E;--row:#FFF6D6;--good:#CDEBD6;--bad:#FBE0D2;--warn:#A33A1B;--l0:#D9730D;--l1:#1F5FBF;--l2:#B5338A;--l3:#5E6B00;--fire:#D92B1A;--glow:#FFC933;--box:#1F3A37}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1917;--panel:#182624;--ink:#E3ECE5;--ink2:#A9BBB4;--accent:#4FB8AC;--on:#0F1917;--accent-soft:#263A36;--line:#48605A;--tube:#3A504A;--grid:#3A504A;--volt:#C3A2F0;--sel:#F2B705;--strong:#7A5C00;--row:#3A3318;--good:#1F4D33;--bad:#5A2E1E;--warn:#FFB39A;--l0:#FF9D42;--l1:#7DB2FF;--l2:#F08CCB;--l3:#C6D44B;--fire:#FF6A52;--glow:#FFD75E;--box:#0A1210}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0F1917;--panel:#182624;--ink:#E3ECE5;--ink2:#A9BBB4;--accent:#4FB8AC;--on:#0F1917;--accent-soft:#263A36;--line:#48605A;--tube:#3A504A;--grid:#3A504A;--volt:#C3A2F0;--strong:#7A5C00;--row:#3A3318;--good:#1F4D33;--bad:#5A2E1E;--warn:#FFB39A;--l0:#FF9D42;--l1:#7DB2FF;--l2:#F08CCB;--l3:#C6D44B;--fire:#FF6A52;--glow:#FFD75E;--box:#0A1210}
+:root{color-scheme:light dark;--panel-2:var(--accent-soft);--accent-ink:var(--on);--ink-2:var(--ink2);--bg:#E6EEE9;--panel:#FFFFFF;--ink:#1F3A37;--ink2:#4C625D;--accent:#1F7A72;--on:#FFFFFF;--accent-soft:#DCE7E1;--line:#B7C8C0;--tube:#CBD8D2;--grid:#C3D0CA;--volt:#6B3FA0;--sel:#F2B705;--strong:#FFD75E;--row:#FFF6D6;--good:#CDEBD6;--bad:#FBE0D2;--warn:#A33A1B;--l0:#D9730D;--l1:#1F5FBF;--l2:#B5338A;--l3:#5E6B00;--red:#C62A1B;--fire:#D92B1A;--glow:#FFC933;--box:#1F3A37}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1917;--panel:#182624;--ink:#E3ECE5;--ink2:#A9BBB4;--accent:#4FB8AC;--on:#0F1917;--accent-soft:#263A36;--line:#48605A;--tube:#3A504A;--grid:#3A504A;--volt:#C3A2F0;--sel:#F2B705;--strong:#7A5C00;--row:#3A3318;--good:#1F4D33;--bad:#5A2E1E;--warn:#FFB39A;--l0:#FF9D42;--l1:#7DB2FF;--l2:#F08CCB;--l3:#C6D44B;--red:#FF7A66;--fire:#FF6A52;--glow:#FFD75E;--box:#0A1210}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0F1917;--panel:#182624;--ink:#E3ECE5;--ink2:#A9BBB4;--accent:#4FB8AC;--on:#0F1917;--accent-soft:#263A36;--line:#48605A;--tube:#3A504A;--grid:#3A504A;--volt:#C3A2F0;--strong:#7A5C00;--row:#3A3318;--good:#1F4D33;--bad:#5A2E1E;--warn:#FFB39A;--l0:#FF9D42;--l1:#7DB2FF;--l2:#F08CCB;--l3:#C6D44B;--red:#FF7A66;--fire:#FF6A52;--glow:#FFD75E;--box:#0A1210}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
@@ -573,6 +573,8 @@ function solve(board, offs){
   const v = gauss(A, b); bats.forEach((s, m) => { s.I = Math.abs(v[n + m]) < 1e-8 ? 0 : v[n + m]; });
   const short = bats.some(s => Math.abs(s.I) > 3e4);
   for (let q = 0; q < NODES; q++) if (ix.has(find(q))){ out.pot[q] = v[ix.get(find(q))]; out.grp[q] = G(find(q)); }
+  // a part with no current has 0 V, except an unscrewed bulb: its gap gets whatever voltage there is between its two ends
+  if (!short) loads.forEach(l => { const { a, b:z } = l.e; if (l.off && out.grp[a] != null && out.grp[a] === out.grp[z]){ const d = Math.abs(out.pot[a] - out.pot[z]); out.parts[l.p.n].V = d < 1e-5 ? 0 : d; } });
   const on = bats.filter(s => s.I);
   // two links are in line when taking one away leaves the other going nowhere
   const deadEnd = (l, gone) => { const f = groups([...gone, l]); return f(l.x) !== f(l.y); };
@@ -745,9 +747,11 @@ const bulbLevel = () => S.tab === 'crack' && LEVELS[S.c.i].kind === 'bulbs';
 const nameOf = (n, letters) => letters ? 'ABCDEF'[n - 1] : 'R' + SUB[n];
 // a voltage with its sign: + for a rise, − for a drop, going around the loop with the current
 const signed = x => Math.abs(x) < 1e-9 ? '0' : (x > 0 ? '+' : '−') + fmt(Math.abs(x));
-const changeAt = (b, s, k) => { const p = b[k]; if (p.t === 's'){ const q = s.bats.find(x => x.k === k); return q && q.I < 0 ? -p.V : p.V; } return s.state === 'on' && s.parts[p.n] ? -s.parts[p.n].V : 0; };
+const changeAt = (b, s, k) => { const p = b[k]; if (p.t === 's'){ const q = s.bats.find(x => x.k === k); return q && q.I < 0 ? -p.V : p.V; } return s.parts[p.n] ? -s.parts[p.n].V : 0; };
+// which end of a part comes last going around the loop with the current (1 = the edge's second point, -1 = its first, 0 = no voltage)
+const farEnd = (b, s, k) => { const p = b[k], e = EDGE[k]; if (p.t === 's'){ const q = s.bats.find(x => x.k === k), plus = p.flip ? 1 : -1; return q && q.I < 0 ? -plus : plus; } if (!s.parts[p.n] || !s.parts[p.n].V) return 0; return s.pot[e.a] > s.pot[e.b] ? 1 : -1; };
 const COLU = { r:'R', v:'V', i:'I', p:'P' };
-const cellVal = (s, k) => { const c = k[0], n = k[1]; if (n === 't') return { r:s.R, v:s.V, i:s.state === 'on' ? s.I : null, p:s.P }[c]; const q = s.parts[n]; if (!q) return null; return c === 'r' ? q.R : s.state === 'on' || (s.state === 'short' && s.bats.length === 1) ? { v:q.V, i:q.I, p:q.P }[c] : null; };
+const cellVal = (s, k) => { const c = k[0], n = k[1]; if (n === 't') return { r:s.R, v:s.V, i:s.state === 'on' ? s.I : s.state === 'open' || s.state === 'cancel' ? 0 : null, p:s.state === 'open' || s.state === 'cancel' ? 0 : s.P }[c]; const q = s.parts[n]; if (!q) return null; return c === 'r' ? q.R : s.state === 'on' || s.state === 'open' || s.state === 'cancel' || (s.state === 'short' && s.bats.length === 1) ? { v:q.V, i:q.I, p:q.P }[c] : null; };
 
 function levelStart(i){
   const L = LEVELS[i], b = L.sol();
@@ -882,9 +886,11 @@ function boardSVG(b, W, o){
       const z = (p.t === 'b' ? g.pw*.56 : p.t === 's' ? (g.small ? 20 : 27) : g.h) + (g.small ? 7 : 10), q = e.h ? [0, -1] : [-1, 0], far = p.t === 's' && e.h ? (g.small ? 36 : 53) : Math.min(g.u/2, g.small ? 31 : 52);
       const c = [cx + q[0]*far, cy + q[1]*far], t = e.h ? [1, 0] : [0, 1];
       const pr = f => `M ${c[0] + f*t[0]*r} ${c[1] + f*t[1]*r} L ${c[0] + f*t[0]*z} ${c[1] + f*t[1]*z} L ${cx + f*t[0]*z} ${cy + f*t[1]*z}`;
-      put(`<path d="${pr(1)} ${pr(-1)}" style="fill:none;stroke:${VC};stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"/>` + [1, -1].map(f => `<circle cx="${cx + f*t[0]*z}" cy="${cy + f*t[1]*z}" r="${g.small ? 4 : 5}" style="fill:${VC}"/>`).join('') +
-        (() => { const hi = p.t === 's' ? (p.flip ? 1 : -1) : on && s.cur[e.k] ? (s.cur[e.k] > 0 ? -1 : 1) : 0; if (!hi) return ''; // which end is at the higher voltage
-          return [1, -1].map(f => { const m = z + (g.small ? 7 : 10); return txt(e.h ? c[0] + f*m : (c[0] + cx)/2 - (g.small ? 5 : 8), e.h ? (c[1] + cy)/2 + (g.small ? 1 : 0) : cy + f*m + 5, f === hi ? '+' : '−', { c:VC, s:g.fs + 3 }); }).join(''); })() +
+      // the red + probe goes on the far end of the part, so the reading (red minus black) is the change in voltage along the loop
+      const far1 = farEnd(b, s, e.k), PC = f => !far1 ? VC : f === far1 ? 'var(--red)' : 'var(--ink)';
+      put([1, -1].map(f => `<path d="${pr(f)}" style="fill:none;stroke:${PC(f)};stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"/><circle cx="${cx + f*t[0]*z}" cy="${cy + f*t[1]*z}" r="${g.small ? 4 : 5}" style="fill:${PC(f)}"/>`).join('') +
+        (() => { if (!far1) return '';
+          return [1, -1].map(f => { const m = z + (g.small ? 7 : 10); return txt(e.h ? c[0] + f*m : (c[0] + cx)/2 - (g.small ? 5 : 8), e.h ? (c[1] + cy)/2 + (g.small ? 1 : 0) : cy + f*m + 5, f === far1 ? '+' : '−', { c:PC(f), s:g.fs + 3 }); }).join(''); })() +
         `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" style="fill:var(--panel);stroke:${VC};stroke-width:3.5"/>` + txt(c[0], c[1] + r*.4, 'V', { s:r*1.15, c:VC }) +
         (e.h ? (e.r === 0 ? txt(c[0] + r + 6, c[1] - r + 4, v, { c:VC, a:'start' }) : txt(c[0], c[1] - r - 5, v, { c:VC })) : txt(c[0], c[1] + z + g.fs + (g.small ? 13 : 16), v, { c:VC })));
     } else if (o.sel.q === 'i'){
@@ -900,9 +906,9 @@ function boardSVG(b, W, o){
     if (c != null){
       const [x1, y1] = pt(a), [x2, y2] = pt(c), L = Math.hypot(x2 - x1, y2 - y1), mxp = (x1 + x2)/2 - (y2 - y1)/L*g.u*.42, myp = (y1 + y2)/2 + (x2 - x1)/L*g.u*.42;
       const cxp = Math.max(g.r + 3, Math.min(g.W - g.r - 3, mxp)), cyp = Math.max(g.r + 3, Math.min(g.H - g.r - g.fs - 6, myp)), v = o.live && a in s.pot && c in s.pot && s.grp[a] === s.grp[c] ? fmt(s.pot[a] - s.pot[c]) + ' V' : '0 V';
-      put(`<path d="M ${x1} ${y1} L ${cxp} ${cyp}" style="stroke:#D33A2C;stroke-width:4;stroke-linecap:round"/><path d="M ${x2} ${y2} L ${cxp} ${cyp}" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/><circle cx="${cxp}" cy="${cyp}" r="${g.r}" style="fill:var(--panel);stroke:var(--volt);stroke-width:3.5"/>` + txt(cxp, cyp + g.r*.4, 'V', { s:g.r*1.15, c:'var(--volt)' }) + txt(cxp, cyp + g.r + g.fs + 1, v, { c:'var(--volt)' }));
+      put(`<path d="M ${x1} ${y1} L ${cxp} ${cyp}" style="stroke:var(--red);stroke-width:4;stroke-linecap:round"/><path d="M ${x2} ${y2} L ${cxp} ${cyp}" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/><circle cx="${cxp}" cy="${cyp}" r="${g.r}" style="fill:var(--panel);stroke:var(--volt);stroke-width:3.5"/>` + txt(cxp, cyp + g.r*.4, 'V', { s:g.r*1.15, c:'var(--volt)' }) + txt(cxp, cyp + g.r + g.fs + 1, v, { c:'var(--volt)' }));
     }
-    o.probes.forEach((n, i) => { const [x, y] = pt(n); put(`<circle cx="${x}" cy="${y}" r="7" style="fill:${i ? 'var(--ink)' : '#D33A2C'};stroke:var(--panel);stroke-width:2"/>`); });
+    o.probes.forEach((n, i) => { const [x, y] = pt(n); put(`<circle cx="${x}" cy="${y}" r="7" style="fill:${i ? 'var(--ink)' : 'var(--red)'};stroke:var(--panel);stroke-width:2"/>`); });
   }
   put('</svg>');
   return { svg:T.join(''), g, s, R, loops:on ? loops : null, through };
@@ -1053,7 +1059,7 @@ function drawSide(){
 function drawRule(C){
   const show = C.live && !(S.tab === 'explore' && S.real), L = show ? loopRule(C.b, last.s, last.R).slice(0, 4) : [], ms = S.tab === 'measure', on = sel && sel.q === 'l' ? sel.i : -1;
   $('rule').hidden = !L.length; if (!L.length) return;
-  $('ruleT').textContent = `Go around with the ${S.dir === 'elec' ? 'conventional ' : ''}current: + across a battery, − across a resistor or bulb.` + (L.some(l => l.terms.some(t => !t.n && t.dV < 0)) ? ' A backwards battery is −.' : '') + (L.some(l => l.terms.some(t => t.n && t.dV > 0)) ? ' Crossing a part against its current is +.' : '');
+  $('ruleT').textContent = `Go around with the ${S.dir === 'elec' ? 'conventional ' : ''}current: + across a battery, − across a resistor or bulb. The voltmeter does the same, with its red + probe on the far end.` + (L.some(l => l.terms.some(t => !t.n && t.dV < 0)) ? ' A backwards battery is −.' : '') + (L.some(l => l.terms.some(t => t.n && t.dV > 0)) ? ' Crossing a part against its current is +.' : '');
   $('ruleL').innerHTML = L.map(l => { const tag = l.i != null && L.length > 1;
     return `<button type="button" class="eq"${tag ? ` data-loop="${l.i}" aria-pressed="${on === l.i}"` : ' disabled'}>${tag ? `<i class="dot" style="background:var(--l${l.i})"></i>` : ''}` + l.terms.map(t => `<span><b class="${t.dV > 0 ? 'up' : 'dn'}">${t.n && ms && !known(S.m.i, 'v' + t.n) ? (t.dV > 0 ? '+' : '−') + '?' : signed(t.dV)}</b><small>${t.n ? nameOf(t.n, bulbLevel()) : 'battery'}</small></span>`).join('') + '<span><b>= 0</b><small>&nbsp;</small></span></button>'; }).join('');
 }
