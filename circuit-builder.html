@@ -1160,7 +1160,7 @@ const ampSpot = (b, R, cell) => { const k = partKey(b, cell), g = R.sig[k]; retu
 function tableHTML(rows, cell, dots){
   const bd = (t, c) => `<i class="bdg" style="font-style:normal;color:${c};border-color:${c}" aria-hidden="true">${t}</i>`;
   return `<table class="t"><thead><tr><th scope="col" aria-label="Part"></th><th scope="col">R (Ω)</th><th scope="col"><span>${bd('V', 'var(--volt)')}V (V)</span></th><th scope="col"><span>${bd('A', 'var(--accent)')}I (A)</span></th><th scope="col">P (W)</th></tr></thead><tbody>` +
-    rows.map(n => `<tr${n === 't' ? ' class="tot"' : ''}><th scope="row"><span>${dots[n] != null ? `<i class="dot" style="background:var(--l${dots[n]})"></i>` : ''}${n === 't' ? 'Total' : nameOf(+n)}</span></th>` + ['r', 'v', 'i', 'p'].map(c => `<td data-c="${c + n}">${cell(c + n)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+    rows.map(n => `<tr${n === 't' ? ' class="tot"' : ''}><th scope="row"><span>${dots[n] != null ? `<i class="dot" style="background:var(--l${dots[n]})"></i>` : ''}${n === 't' ? 'Battery' : nameOf(+n)}</span></th>` + ['r', 'v', 'i', 'p'].map(c => `<td data-c="${c + n}">${cell(c + n)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
 }
 
 /* ================= Rendering ================= */
@@ -1240,7 +1240,7 @@ function message(){
     else if (s.state === 'open'){ const shut = clone(C.b); Object.values(shut).forEach(p => { if (p.t === 'k') p.open = false; });
       t = Object.values(C.b).some(p => p.t === 'k' && p.open) && solve(shut).state !== 'open' ? 'The switch is open, so no current flows. Tap it to close it.' : 'There is a gap, so no current flows.'; }
     else if (s.state === 'cancel') t = 'The batteries push equally in opposite directions, so no current flows.';
-    else if (s.V == null) t = 'These batteries are on different branches, so the Total row can only show P.';
+    else if (s.V == null) t = 'These batteries are on different branches, so the Battery row can only show P.';
     else { const z = Object.keys(s.parts).filter(n => s.parts[n].same); if (z.length) t = `Wire joins both sides of ${z.map(n => nameOf(+n)).join(' and ')}, so no current goes through it.`;
       if (!t && s.line && s.line.length > 1) t = 'Batteries: ' + [...s.line].sort((p, q) => (q > 0) - (p > 0)).map((v, i) => (i ? v < 0 ? ' − ' : ' + ' : v < 0 ? '−' : '') + fmt(Math.abs(v))).join('') + ` = ${fmt(s.V)} V`;
       else if (!t && s.bats.length > 1 && !s.line) t = `Side by side, equal batteries still give ${fmt(s.V)} V. They share the current.`; }
@@ -1275,7 +1275,7 @@ function drawSide(){
     html = tableHTML([...rows, 't'], k => { const v = s.state === 'short' && (k === 'it' || k === 'pt') ? '<small class="hot">too high!</small>' : fmt(cellVal(s, k)); return btn(k, S.real && k[0] !== 'r' && k !== 'vt' ? '?' : S.real && k === 'rt' ? '?' : v); }, dotsOf);
   } else if (S.tab === 'measure'){ const M = MEASURE[S.m.i]; title = 'Tap to measure. Then work out the rest.';
     html = tableHTML([...rows, 't'], k => { const key = S.m.i + '.' + k, st = S.m.status[key], v = fmt(cellVal(s, k));
-      if (M.type.includes(k)) return st && st.done ? btn(k, v + (st.done === 'shown' ? '<small>shown</small>' : `<small>✓${st.half ? ' (½)' : ''}</small>`)) : `<input class="ans" id="a-${k}" data-in="${k}" inputmode="decimal" autocomplete="off" placeholder="${st && st.redone ? '↻' : 'type'}" aria-label="${{ r:'Resistance', v:'Voltage', i:'Current', p:'Power' }[k[0]]} of ${k[1] === 't' ? 'the whole circuit' : nameOf(+k[1])}">`;
+      if (M.type.includes(k)) return st && st.done ? btn(k, v + (st.done === 'shown' ? '<small>shown</small>' : `<small>✓${st.half ? ' (½)' : ''}</small>`)) : `<input class="ans" id="a-${k}" data-in="${k}" inputmode="decimal" autocomplete="off" placeholder="${st && st.redone ? '↻' : 'type'}" aria-label="${{ r:'Resistance', v:'Voltage', i:'Current', p:'Power' }[k[0]]} of ${k[1] === 't' ? 'the Battery row' : nameOf(+k[1])}">`;
       return btn(k, seen(S.m.i, k) ? v : '?'); }, dotsOf);
   } else { const L = LEVELS[S.c.i], l = lev(S.c.i), sol = L.sol(), ss = solve(sol);
     if (L.kind === 'bulbs'){ title = 'Mystery box: unscrew bulbs to test it, then build a match';
@@ -1389,12 +1389,12 @@ function choose(k){
 }
 const tap = k => (real || tool === 'measure' || tool === 'pick' || S.tab === 'measure') ? choose(k) : place(k);
 function wrongNote(k, x, s){
-  const c = k[0], n = k[1], q = n === 't' ? { R:s.R, V:s.V, I:s.I, P:s.P } : s.parts[n], who = n === 't' ? 'Total' : nameOf(+n), Rs = Object.values(s.parts).map(p => p.R), is = v => near(x, v, .015);
+  const c = k[0], n = k[1], q = n === 't' ? { R:s.R, V:s.V, I:s.I, P:s.P } : s.parts[n], who = n === 't' ? 'Battery' : nameOf(+n), Rs = Object.values(s.parts).map(p => p.R), is = v => near(x, v, .015);
   if (c === 'p') return `${who} P: ` + (is(q.V/q.I) ? 'V ÷ I gives resistance. Power is V × I.' : is(q.I*q.R) && !near(q.V, q.P) ? 'I × R gives voltage. Power is V × I.' : is(q.I*q.R*q.R) || is(q.I*q.R*2) ? 'With I²R, square the current only.' : 'multiply V and I from the same row.');
-  if (k === 'rt') return 'Total R: ' + (Rs.length > 1 && is(Rs.reduce((a, b) => a + b, 0)) ? 'adding every R only works when all the parts are in series. Try total V ÷ total I.' : is(Rs.reduce((a, b) => a + 1/b, 0)) ? 'that is 1/R. Flip it to get R.' : is(s.I/s.V) ? 'that is I ÷ V. Flip it.' : 'use the Total row: V ÷ I.');
+  if (k === 'rt') return 'Battery R: ' + (Rs.length > 1 && is(Rs.reduce((a, b) => a + b, 0)) ? 'adding every R only works when all the parts are in series. Try the battery’s V ÷ I.' : is(Rs.reduce((a, b) => a + 1/b, 0)) ? 'that is 1/R. Flip it to get R.' : is(s.I/s.V) ? 'that is I ÷ V. Flip it.' : 'use the Battery row: V ÷ I.');
   if (c === 'r') return `${who} R: ` + (is(q.I/q.V) ? 'that is I ÷ V. Flip it.' : is(q.V*q.I) ? 'V × I gives power. Resistance is V ÷ I.' : 'measure this part’s V and I, then divide V by I.');
-  if (k === 'it') return 'Total I: add the current in each branch.';
-  if (c === 'i') return `${who} I: ` + (is(s.I) ? 'that is the total. Only part of it goes this way.' : 'follow the dots. Parts in a row share the same current, and branches add up to the total.');
+  if (k === 'it') return 'Battery I: add the current in each branch.';
+  if (c === 'i') return `${who} I: ` + (is(s.I) ? 'that is the battery’s whole current. Only part of it goes this way.' : 'follow the dots. Parts in a row share the same current, and branches add up to the battery’s current.');
   return `${who} V: ` + (is(s.V) ? 'that is the whole battery. This part gets only a share.' : 'around any one loop, the + and − voltages add up to 0. Parallel parts have the same voltage.');
 }
 const parse = t => { t = String(t).trim().replace(/,/g, '').replace(/×\s*10\^?|x\s*10\^/i, 'e').replace(/[−–]/g, '-').replace(/\s*(volts?|amps?|watts?|ohms?|[VAWΩ])$/i, ''); return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? Number(t) : NaN; };
@@ -1403,7 +1403,7 @@ function checkM(){
   M.type.forEach(k => { const key = i + '.' + k, t = (S.m.st[key] || '').trim(), was = S.m.status[key]; if (!t || (was && was.done)) return; any = true;
     const st = stOf(S.m, key), x0 = parse(t), x = k[0] === 'v' ? Math.abs(x0) : x0; st.checks++; st.edited = false; st.tried = t;
     if (near(x, cellVal(s, k))){ st.done = 'correct'; st.at = st.checks; st.half = !!st.redone; st.half ? half++ : full++; }
-    else fb.push(isNaN(x) ? `${k[1] === 't' ? 'Total' : nameOf(+k[1])} ${COLU[k[0]]}: type just a number.` : wrongNote(k, x, s)); });
+    else fb.push(isNaN(x) ? `${k[1] === 't' ? 'Battery' : nameOf(+k[1])} ${COLU[k[0]]}: type just a number.` : wrongNote(k, x, s)); });
   const all = M.type.every(k => (S.m.status[i + '.' + k] || {}).done);
   note = !any ? 'Type an answer in the chart first.' : all && !fb.length ? 'Chart complete!' : full || half ? `+${HSI_REDO.fmt(full + half/2)} point${full + half/2 === 1 ? '' : 's'}${half ? ' (redo)' : ''}` : '';
   draw();
@@ -1507,15 +1507,15 @@ async function buildPdfSpec(){
     B.push({ t:'table', head:['Activity', 'Points', 'Status'], cols:[.6, .15, .25], rows:[...MEASURE.map((M, i) => [`Measure It ${i + 1}: ${M.t}`, `${f(mPts(i))} / ${M.type.length}`, mDone[i] ? 'Started' : 'Blank']), ...LEVELS.map((L, i) => [`Crack the Chart ${i + 1}: ${L.t}`, `${f(cPts(i))} / 2`, cDone[i] ? res(S.c.status['L' + i]) : 'Blank'])] });
     for (let i = 0; i < MEASURE.length; i++){ if (!mDone[i]) continue; const M = MEASURE[i], b = M.b(), s = solve(b), hide = new Set(M.type.filter(c => c[0] === 'r' && c !== 'rt').map(c => +c[1]));
       B.push({ t:'newpage' }, { t:'h2', eyebrow:`Measure It ${i + 1} of ${MEASURE.length}`, text:M.t }, await pic(b, { hideR:hide }));
-      B.push({ t:'table', head:['', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.2, .2, .2, .2, .2], size:10.5, rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Total' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => { const k = c + n, key = i + '.' + k; if (M.type.includes(k)){ const t = S.m.status[key]; return t && t.done === 'shown' ? fmt(cellVal(s, k)) + ' (shown)' : (S.m.st[key] || '(blank)') + ' *'; } return seen(i, k) ? fmt(cellVal(s, k)) : 'not measured'; })]) });
-      B.push({ t:'p', text:'* worked out by the student', size:9.5, color:'ink2', after:8 }, { t:'table', head:['Worked out', 'Answer', 'Result'], cols:[.25, .25, .5], rows:M.type.map(k => [`${COLU[k[0]]} ${k[1] === 't' ? 'total' : 'of R' + k[1]}`, S.m.st[i + '.' + k] || '(blank)', res(S.m.status[i + '.' + k])]) }); }
+      B.push({ t:'table', head:['', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.2, .2, .2, .2, .2], size:10.5, rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Battery' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => { const k = c + n, key = i + '.' + k; if (M.type.includes(k)){ const t = S.m.status[key]; return t && t.done === 'shown' ? fmt(cellVal(s, k)) + ' (shown)' : (S.m.st[key] || '(blank)') + ' *'; } return seen(i, k) ? fmt(cellVal(s, k)) : 'not measured'; })]) });
+      B.push({ t:'p', text:'* worked out by the student', size:9.5, color:'ink2', after:8 }, { t:'table', head:['Worked out', 'Answer', 'Result'], cols:[.25, .25, .5], rows:M.type.map(k => [`${k[1] === 't' ? 'Battery ' + COLU[k[0]] : COLU[k[0]] + ' of R' + k[1]}`, S.m.st[i + '.' + k] || '(blank)', res(S.m.status[i + '.' + k])]) }); }
     for (let i = 0; i < LEVELS.length; i++){ if (!cDone[i]) continue; const L = LEVELS[i], l = lev(i), ss = solve(L.sol()), s = solve(l.b);
-      B.push({ t:'newpage' }, { t:'h2', eyebrow:`Crack the Chart ${i + 1} of ${LEVELS.length}`, text:L.t }, { t:'p', text:L.kind === 'bulbs' ? 'Build a circuit whose bulbs behave like the ones in the mystery box.' : 'Clues: ' + L.clues.map(k => `${COLU[k[0]]} ${k[1] === 't' ? 'total' : 'of R' + k[1]} = ${fmt(cellVal(ss, k))} ${{ r:'ohms', v:'V', i:'A', p:'W' }[k[0]]}`).join(', '), bold:true, after:8 }, await pic(l.b, { letters:L.kind === 'bulbs', live:true, heat:9, spots:L.spots ? spotsOf(i) : null }));
+      B.push({ t:'newpage' }, { t:'h2', eyebrow:`Crack the Chart ${i + 1} of ${LEVELS.length}`, text:L.t }, { t:'p', text:L.kind === 'bulbs' ? 'Build a circuit whose bulbs behave like the ones in the mystery box.' : 'Clues: ' + L.clues.map(k => `${k[1] === 't' ? 'Battery ' + COLU[k[0]] : COLU[k[0]] + ' of R' + k[1]} = ${fmt(cellVal(ss, k))} ${{ r:'ohms', v:'V', i:'A', p:'W' }[k[0]]}`).join(', '), bold:true, after:8 }, await pic(l.b, { letters:L.kind === 'bulbs', live:true, heat:9, spots:L.spots ? spotsOf(i) : null }));
       B.push({ t:'p', text:`Result: ${res(S.c.status['L' + i])}. Tests used: ${l.tests || 0}.`, bold:true });
-      if (L.kind === 'chart' && s.state === 'on') B.push({ t:'table', head:['The student’s circuit', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.28, .18, .18, .18, .18], rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Total' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => fmt(cellVal(s, c + n)))]) }); }
+      if (L.kind === 'chart' && s.state === 'on') B.push({ t:'table', head:['The student’s circuit', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.28, .18, .18, .18, .18], rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Battery' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => fmt(cellVal(s, c + n)))]) }); }
     if (JSON.stringify(S.ex) !== JSON.stringify(startBoard())){ const s = solve(S.ex);
       B.push({ t:'newpage' }, { t:'h2', eyebrow:'Explore', text:'The circuit left on the grid' }, await pic(S.ex, { heat:9 }));
-      B.push({ t:'table', head:['', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.2, .2, .2, .2, .2], rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Total' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => fmt(cellVal(s, c + n)))]) }); }
+      B.push({ t:'table', head:['', 'R (ohms)', 'V (V)', 'I (A)', 'P (W)'], cols:[.2, .2, .2, .2, .2], rows:[...Object.keys(s.parts).sort(), 't'].map(n => [n === 't' ? 'Battery' : 'R' + n, ...['r', 'v', 'i', 'p'].map(c => fmt(cellVal(s, c + n)))]) }); }
   } finally { host.remove(); }
   return { footer:`Circuit Builder  ·  ${who}`, blocks:B };
 }
