@@ -77,11 +77,12 @@ p{margin:8px 0}
 #opts button.right{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #opts button.wrong{text-decoration:line-through;opacity:.75}
 #pause{left:50%;top:50%;transform:translate(-50%,-50%);width:260px;text-align:center}
-@media(min-width:761px){#flip{width:112px;height:112px;bottom:6px;font-size:23px}#flip span{font-size:18px;margin-top:2px}#charge{left:100px;bottom:22px}#net{left:50%;transform:translateX(-50%);bottom:34px;font-size:21px}#over{left:auto;right:24px;bottom:auto;top:112px;width:390px;max-height:calc(100dvh - 130px)}#tools{right:auto;left:50%;transform:translateX(-50%);top:26px}}
+@media(min-width:761px){#start{width:600px}#flip{width:112px;height:112px;bottom:6px;font-size:23px}#flip span{font-size:18px;margin-top:2px}#charge{left:100px;bottom:22px}#net{left:50%;transform:translateX(-50%);bottom:34px;font-size:21px}#over{left:auto;right:24px;bottom:auto;top:112px;width:390px;max-height:calc(100dvh - 130px)}#tools{right:auto;left:50%;transform:translateX(-50%);top:26px}}
 @media(max-height:520px){#dist b{font-size:30px;line-height:32px}#bar{top:72px}#lap{top:34px}#lap b,#lap span{display:inline;font-size:16px;line-height:22px;margin-left:8px}#start{width:min(700px,calc(100vw - 24px));padding:12px 18px}#start h1{font-size:26px}#start p{margin:4px 0}#start ul{columns:2;margin:4px 0 8px;font-size:14px;line-height:1.3}#start li{margin:2px 0}#start>p:first-of-type{display:none}#start .small{font-size:13px}#start .go{min-height:46px}#flip{width:78px;height:78px;font-size:18px;bottom:8px;right:12px}#flip span{font-size:15px;margin:0}#charge{left:96px;bottom:12px}#net{left:50%;transform:translateX(-50%);bottom:18px;font-size:16px}#tools{right:auto;left:50%;transform:translateX(-50%);top:18px}#over{top:30px;max-height:calc(100dvh - 40px)}}
 .tracks button{flex:1 1 40%}
 .tracks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-height:520px){.tracks button{flex:1 1 0;font-size:15px}}
+@media(min-width:761px){.tracks button{flex:1 1 30%}}
+@media(max-height:520px){.tracks button{flex:1 1 0;font-size:13px;padding:6px}}
 </style>
 </head>
 <body>
@@ -97,7 +98,7 @@ p{margin:8px 0}
 <div class="panel" id="start">
   <h1>Charge Run</h1>
   <p>You are a moving charge. Pick a track.</p>
-  <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button><button data-k="oil">Oil Drop Run</button><button data-k="mag">Magnetic Run</button></div>
+  <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button><button data-k="oil">Oil Drop Run</button><button data-k="mag">Magnetic Run</button><button data-k="pts">Point Charge Run</button></div>
   <ul id="rules"></ul>
   <button class="go" id="bStart">Start</button>
   <p class="small" id="note"></p>
@@ -250,7 +251,23 @@ const MAG={lap:312,gate:[298,306],mag:1,boosts:[],v0:{tall:7,wide:9},dv2:24,w:{t
   pits:mkPits([['f',96,101],['c',122,127],['f',160,164],['f',257,262]]),
   mids:mkMids([[252,14]]),
   picks:[[222,5]].map(([x,y])=>({x,y}))};
-const TRK={far:FAR,time:TIME,oil:OIL,mag:MAG};
+/* Point Charge Run: fixed charges along the track. Each entry is [x, y, charge, group]; a group's overall sign is random every lap,
+   but the charges inside a group keep their relation (a like pair stays alike, an opposite pair stays opposite).
+   A sets the strength: a single charge r meters away gives an acceleration of A / r^2. */
+const PTS={lap:300,gate:[284,292],A:380,body:.85,boosts:[],v0:{tall:6.5,wide:8},dv2:20,
+  sect:[{a:0,b:300,i:0,k:1}],free:[],mids:[],picks:[],
+  pts:[[28,5,1,0],[62,1,1,1],[62,9,-1,1],[96,5,1,2],[110,5,1,2],[136,5,1,3],[150,5,-1,3],[184,5,2,4],[212,2.4,1,5],[225,7.6,-1,5],[256,1,1,6],[256,9,1,6]].map(([x,y,Q,g])=>({x,y,Q,g})),
+  blocks:mkBlocks([[44,2,'f',3],[166,2,'c',3],[240,2,'f',3]]),
+  pits:mkPits([['f',75,80],['f',101,105],['f',181,187],['c',228,232]])};
+const TRK={far:FAR,time:TIME,oil:OIL,mag:MAG,pts:PTS};
+const ptsMemo=new Map();
+/* The fixed charges of one lap, with their signs */
+function charges(seed,lap){
+  const key=seed+':'+lap;let p=ptsMemo.get(key);if(p)return p;
+  const g=[...tops(seed^0x5bd1e995,lap),...tops(seed^0x1b873593,lap)];
+  p=PTS.pts.map(o=>({x:o.x,y:o.y,Q:o.Q*g[o.g]}));if(ptsMemo.size>40)ptsMemo.clear();ptsMemo.set(key,p);return p}
+/* Electric field at a point: add up A*Q/r^2 from every charge. Returns [Ex, Ey], with y down the screen. */
+function field(p,x,y){let ex=0,ey=0;for(const o of p){const dx=x-o.x,dy=y-o.y,d2=Math.max(1,dx*dx+dy*dy),f=PTS.A*o.Q/(d2*Math.sqrt(d2));ex+=f*dx;ey+=f*dy}return[ex,ey]}
 const TT={v0:{tall:8,wide:10},dv2:{tall:22,wide:36},min:{tall:5,wide:6},tallBooster:1.8};   // Time Trial: start speed, v^2 gained per booster by a single charge, slowest speed
 
 const lapSpeed=(n,kind)=>Math.sqrt(G.v0[kind]**2+G.dv2*n);
@@ -266,7 +283,7 @@ function tops(seed,lap,trk){
   if(t.every(v=>v===t[0]))t[2]=-t[0];                // at least one swap every lap
   if(topsMemo.size>60)topsMemo.clear();topsMemo.set(key,t);return t;
 }
-const newRun=(kind='tall',seed=(Math.random()*2**31)|0,trk='far')=>({trk,kind,seed,time:0,hold:0,falls:0,x:0,y:G.gap-G.r,vy:0,q:1,mag:1,until:-1,got:-1,v:(TRK[trk].v0||TT.v0)[kind],k:1,phi:0,turn:0,mx:0,dead:null,top:(TRK[trk].v0||TT.v0)[kind],fy:0,fx:0});
+const newRun=(kind='tall',seed=(Math.random()*2**31)|0,trk='far')=>({trk,kind,seed,time:0,hold:0,falls:0,x:0,y:G.gap-G.r,vy:0,q:1,mag:1,until:-1,got:-1,v:(TRK[trk].v0||TT.v0)[kind],k:1,phi:0,turn:0,mx:0,ax:0,ay:0,dead:null,top:(TRK[trk].v0||TT.v0)[kind],fy:0,fx:0});
 /* Is the runner close enough to this booster's surface to be in its field? */
 const surf={f:10,c:0,m:4.6,n:5.4},near=(o,y)=>{const h=(o.k==='f'||o.k==='m')?surf[o.k]-y:y-surf[o.k];return h>0&&h<1.7};
 /* One physics step: sideways speed changes only in the gate; the electric force acts up or down */
@@ -275,7 +292,8 @@ function step(b,dt,pad=0){
   b.mag=b.x<b.until?2:1;
   b.fy=s?b.q*tops(b.seed,lap,b.trk)[s.i]:0;        // + charge is pushed away from a + ceiling (down is +)
   b.k=s&&s.k||1;
-  const a=K.g?K.g*(1+b.fy*b.k*b.mag):b.fy*G.a*b.mag;   // twice the charge, twice the electric force; gravity only on the oil drop track
+  if(K.pts){const E=field(charges(b.seed,lap),u,b.y);b.ax=E[0]*b.q;b.ay=E[1]*b.q;b.fy=Math.sign(b.ay)}
+  const a=K.pts?b.ay:K.g?K.g*(1+b.fy*b.k*b.mag):b.fy*G.a*b.mag;   // twice the charge, twice the electric force; gravity only on the oil drop track
   if(K.mag){
     b.fx=u>=K.gate[0]&&u<K.gate[1]?1:0;b.mx=Math.max(b.mx,b.x);          // only the electric field in the gate changes the speed
     const L=Math.floor(b.mx/K.lap),m=b.mx-L*K.lap;
@@ -308,6 +326,7 @@ function step(b,dt,pad=0){
   for(const o of K.blocks){if(w+h<o.x||w-h>o.x+o.w)continue;
     const dx=w-Math.max(o.x,Math.min(w,o.x+o.w)),dy=b.y-Math.max(o.y,Math.min(b.y,o.y+o.h));
     if(dx*dx+dy*dy<h*h)b.dead='block'}
+  if(K.pts)for(const o of K.pts){const d=K.body+G.hit+pad;if((w-o.x)**2+(b.y-o.y)**2<d*d)b.dead='charge'}
   K.picks.forEach((o,i)=>{const id=lap*2+i;if(b.got<id&&Math.abs(w-o.x)<1.5&&(w-o.x)**2+(b.y-o.y)**2<2.2){b.got=id;b.until=b.x+G.boost;ev=2}});
   return ev;
 }
@@ -331,7 +350,7 @@ function size(){
   if(mode==='run'&&k!==run.kind)pause();
   if(mode==='menu'){kind=k;getBest();run=newRun(kind,undefined,trk);step(run,0)}
 }
-const bestKey=()=>({far:'best2-',time:'time1-',oil:'oil2-',mag:'mag1-'})[trk]+kind,getBest=()=>{best=+load(bestKey(),0)||0};
+const bestKey=()=>({far:'best2-',time:'time1-',oil:'oil2-',mag:'mag1-',pts:'pts1-'})[trk]+kind,getBest=()=>{best=+load(bestKey(),0)||0};
 addEventListener('resize',size);
 
 /* ===== Sound ===== */
@@ -355,6 +374,22 @@ function background(){
 }
 function vplate(x,w,y,h,s){c.fillStyle=dark(s);c.strokeStyle=col(s);c.lineWidth=2.5;c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h)}
 function headV(x,y,d,s){c.moveTo(x-s,y-d*s);c.lineTo(x,y+d*s*.4);c.lineTo(x+s,y-d*s)}
+const lineMemo=new Map();
+/* Trace the field lines of one lap: out of each + charge until they reach a - charge or a wall; lines of - charges that come from a wall are traced backward */
+function fieldLines(seed,lap){
+  const key=seed+':'+lap;let P=lineMemo.get(key);if(P)return P;
+  P=new Path2D();const p=charges(seed,lap),h=.3;
+  for(const o of p){const n=10*Math.abs(o.Q),dir=o.Q>0?1:-1;
+    for(let i=0;i<n;i++){const an=(i+.5)/n*2*Math.PI;let x=o.x+Math.cos(an)*.9,y=o.y+Math.sin(an)*.9,hit=false;const q=[[x,y]];
+      for(let k=0;k<700;k++){let[ex,ey]=field(p,x,y),m=Math.hypot(ex,ey);if(m<1e-4)break;
+        const mx=x+ex/m*dir*h/2,my=y+ey/m*dir*h/2;[ex,ey]=field(p,mx,my);m=Math.hypot(ex,ey)||1;x+=ex/m*dir*h;y+=ey/m*dir*h;
+        if(y<0||y>G.gap)break;q.push([x,y]);
+        if(p.some(z=>z!==o&&z.Q*o.Q<0&&(z.x-x)**2+(z.y-y)**2<.9)){hit=true;break}}
+      if(q.length<4||hit&&dir<0)continue;           // already drawn from the + end
+      P.moveTo(...q[0]);for(const z of q)P.lineTo(...z);
+      for(const f of q.length>26?[.25,.7]:[.5]){const j=Math.max(1,Math.floor(q.length*f)),[a,b]=q[j],[c0,d0]=q[j-1],l=Math.hypot(a-c0,b-d0)||1,ux=(a-c0)/l*dir,uy=(b-d0)/l*dir,z=.24;
+        P.moveTo(a-ux*z-uy*z,b-uy*z+ux*z);P.lineTo(a+ux*z*.4,b+uy*z*.4);P.lineTo(a-ux*z+uy*z,b-uy*z-ux*z)}}}
+  if(lineMemo.size>8)lineMemo.clear();lineMemo.set(key,P);return P}
 const off=(L,s)=>run.trk==='far'&&L>=1&&s.i>=G.hideFrom&&!reveal;          // are this section's signs hidden?
 const fillOf=(sg,hid)=>hid?t.neud:dark(sg),lineOf=(sg,hid)=>hid?t.neu:col(sg);
 function world(now){
@@ -365,10 +400,16 @@ function world(now){
     for(const[p,q]of K.free)if(b+q>x0&&b+p<x1)for(const y of[Y(0)-th,Y(G.gap)]){c.fillRect(X(b+p),y,(q-p)*TS,th);c.strokeRect(X(b+p),y,(q-p)*TS,th)}
     for(const s of K.sect){
       if(b+s.b<x0||b+s.a>x1)continue;
-      const top=tp[s.i],hid=K.mag||off(L,s),q=Math.min(b+s.b,x1),yA=Y(0),yB=Y(G.gap),m=yB-yA;
+      const top=tp[s.i],hid=K.mag||K.pts||off(L,s),q=Math.min(b+s.b,x1),yA=Y(0),yB=Y(G.gap),m=yB-yA;
       const holes=k=>K.pits.filter(o=>o.k===k&&o.a>=s.a&&o.b<=s.b),HF=holes('f'),HC=holes('c'),within=(H,u)=>H.some(o=>u>o.a&&u<o.b);
       // field lines run from the + plate to the - plate, and on through the pits
-      if(K.mag){
+      if(K.pts){
+        c.save();c.beginPath();c.rect(0,yA,W,m);c.clip();c.translate(X(b),yA);c.scale(TS,TS);c.globalAlpha=.42;c.strokeStyle=t.line;c.lineWidth=Math.max(1.2,TS*.05)/TS;c.lineCap='butt';c.stroke(fieldLines(run.seed,L));c.restore();
+        for(const o of charges(run.seed,L)){const x=X(b+o.x),y=Y(o.y),z=PTS.body*TS;if(b+o.x<x0||b+o.x>x1)continue;
+          c.fillStyle=dark(o.Q);c.strokeStyle=col(o.Q);c.lineWidth=Math.max(3,TS*.13);c.beginPath();c.arc(x,y,z,0,7);c.fill();c.stroke();
+          if(Math.abs(o.Q)>1){sign(x-z*.4,y,o.Q,col(o.Q),z*.24,Math.max(2.5,z*.14));c.fillStyle=col(o.Q);c.textAlign='center';c.font=`800 ${z*.95}px ${t.font}`;c.fillText('2',x+z*.34,y+z*.34)}
+          else sign(x,y,o.Q,col(o.Q),z*.44,Math.max(3,z*.2))}
+      }else if(K.mag){
         // x: into the screen (tail of an arrow). Ringed dot: out of the screen (tip of an arrow). Closer symbols, stronger field.
         const d=2.1/Math.sqrt(s.k),n=Math.round(G.gap/d),z=TS*.17;c.strokeStyle=c.fillStyle=top>0?'#7DE8D0':'#F2A6E8';c.globalAlpha=.6;c.lineWidth=Math.max(1.5,TS*.065);c.lineCap='round';
         for(let i=Math.max(0,Math.ceil((x0-b-s.a)/d-.5));;i++){const u=s.a+(i+.5)*d;if(b+u>=q)break;for(let j=0;j<n;j++){const x=X(b+u),y=Y((j+.5)*G.gap/n);c.beginPath();
@@ -446,8 +487,15 @@ function runner(now){
   // legs reach toward whichever plate the runner is pushed to
   const f=run.fy||(run.y<G.gap/2?-1:1),on=!run.vy,ph=mode!=='over'&&on?Math.sin(run.x*2.4):.7;
   c.strokeStyle=color;c.lineWidth=TS*.2;c.lineCap=c.lineJoin='round';
-  if(run.trk!=='oil'&&run.trk!=='mag')for(const k of[-1,1]){const w=ph*k;c.beginPath();c.moveTo(x+k*r*.3,y+f*r*.7);c.lineTo(x+w*r*.8,y+f*r*(on?.98:1.15));c.lineTo(x+w*r*.8+r*.35,y+f*r*(on?1:1.35));c.stroke()}
-  if(run.trk==='mag'){
+  if(run.trk==='far'||run.trk==='time')for(const k of[-1,1]){const w=ph*k;c.beginPath();c.moveTo(x+k*r*.3,y+f*r*.7);c.lineTo(x+w*r*.8,y+f*r*(on?.98:1.15));c.lineTo(x+w*r*.8+r*.35,y+f*r*(on?1:1.35));c.stroke()}
+  if(run.trk==='pts'){
+    if(mode==='run'&&run.x<PTS.lap){            // lap 1 only: where you are headed with this charge
+      const p=charges(run.seed,0);let px=run.x,py=run.y,vy=run.vy;c.fillStyle=t.ink;
+      for(let i=1;i<=66;i++){vy+=field(p,px,py)[1]*run.q/60;py+=vy/60;px+=run.v/60;if(py>G.gap-G.r){py=G.gap-G.r;vy=0}if(py<G.r){py=G.r;vy=0}
+        if(p.some(o=>(o.x-px)**2+(o.y-py)**2<1.4))break;if(i%5===0){c.globalAlpha=.8-i*.009;c.beginPath();c.arc(X(px),Y(py),TS*.09,0,7);c.fill()}}c.globalAlpha=1}
+    const m=Math.hypot(run.ax,run.ay);if(run.fx)arrow(x,y,1,0,1);
+    else if(m>1.5)arrow(x,y,run.ax/m,run.ay/m,Math.min(3.2,.35+m/22),0,{len:1.5,tip:1});
+  }else if(run.trk==='mag'){
     const ph=run.phi,s=Math.sign(run.fy),R=run.v/(run.k*run.mag*MAG.w[run.kind]);
     if(s&&mode==='run'&&run.x<MAG.lap){c.fillStyle=t.ink;for(let i=1;i<=12;i++){const g=i*.12,px=run.x+s*R*(Math.sin(ph+s*g)-Math.sin(ph)),py=run.y-s*R*(Math.cos(ph+s*g)-Math.cos(ph));   // lap 1 only: where this curve leads
       if(py<.3||py>G.gap-.3)break;c.globalAlpha=.75-i*.05;c.beginPath();c.arc(X(px),Y(py),TS*.09,0,7);c.fill()}c.globalAlpha=1}
@@ -481,14 +529,16 @@ function burst(n,color,sp){if(calm.matches)return;for(let i=0;i<n;i++){const a=M
 const dist=d=>Math.floor(d).toLocaleString('en-US')+' m',secs=(s,n)=>s<60?s.toFixed(n)+' s':Math.floor(s/60)+':'+(s%60).toFixed(n).padStart(3+n,'0');
 const reach=r=>r.trk==='mag'?r.mx:r.x;     // you can curve backward on the magnetic track, so count the farthest point
 const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+function near1(){const u=run.x-Math.floor(run.x/PTS.lap)*PTS.lap;let z=null,d=9;for(const o of charges(run.seed,Math.floor(run.x/PTS.lap))){const e=Math.hypot(o.x-u,o.y-run.y);if(e<d){d=e;z=o}}
+  return z?'Nearest charge '+(z.Q*run.q>0?'repels':'attracts')+' you':'No charge nearby: you coast'}
 function hud(){
   if(rep)return;
   const K=TRK[run.trk],far=run.trk!=='time',lap=Math.floor(run.x/K.lap),p=far?(run.x-lap*K.lap)/K.lap*100:Math.max(0,Math.min(100,run.x/K.end*100));
   set($('dist').children[0],far?dist(reach(run)):secs(run.time,1));set($('dist').children[1],best?'Best '+(far?dist(best):secs(best,2)):'');
   set($('lap').children[0],far?'Lap '+(lap+1):Math.max(0,Math.ceil(K.end-run.x))+' m left');set($('lap').children[1],run.v.toFixed(1)+' m/s');
   const[b,d,s1,s2]=$('bar').children;b.style.width=d.style.left=p+'%';b.style.background=d.style.background=col(run.q);s1.style.background=col(-run.q);s2.style.background=col(run.q);
-  const net=$('net'),on=(run.trk==='mag'||run.trk==='oil'&&lap<1)&&(mode==='run'||mode==='pause');net.hidden=!on;
-  if(on){const n=run.k*run.mag,m=run.trk==='mag'?(run.fy?'Curve radius '+(run.v/(n*MAG.w[run.kind])).toFixed(1)+' m':'No field: straight line'):!run.fy?'No field: only F<sub>g</sub>':run.fy>0?'F<sub>e</sub> and F<sub>g</sub> both down':n>1?'F<sub>e</sub> &gt; F<sub>g</sub>: net force up':n<1?'F<sub>e</sub> &lt; F<sub>g</sub>: net force down':'F<sub>e</sub> = F<sub>g</sub>: balanced';if(net.dataset.m!==m){net.dataset.m=m;net.innerHTML=m}}
+  const net=$('net'),on=(run.trk==='mag'||(run.trk==='oil'||run.trk==='pts')&&lap<1)&&(mode==='run'||mode==='pause');net.hidden=!on;
+  if(on){const n=run.k*run.mag,m=run.trk==='pts'?near1():run.trk==='mag'?(run.fy?'Curve radius '+(run.v/(n*MAG.w[run.kind])).toFixed(1)+' m':'No field: straight line'):!run.fy?'No field: only F<sub>g</sub>':run.fy>0?'F<sub>e</sub> and F<sub>g</sub> both down':n>1?'F<sub>e</sub> &gt; F<sub>g</sub>: net force up':n<1?'F<sub>e</sub> &lt; F<sub>g</sub>: net force down':'F<sub>e</sub> = F<sub>g</sub>: balanced';if(net.dataset.m!==m){net.dataset.m=m;net.innerHTML=m}}
   const w=$('charge').children[0];set(w,(run.q>0?'positive':'negative')+(run.mag>1?' ×2':''));w.style.color=col(run.q);
   set($('flip').children[0],run.q>0?'to −':'to +');
 }
@@ -527,9 +577,20 @@ const QM=[
   ()=>({q:'True or false: the magnetic force on a moving charge points along its velocity.',o:['True','False'],a:1,w:'It is always perpendicular to the velocity, and to the field too.'}),
   ()=>({q:'Which part of this track made you faster?',o:['The magnetic field','The vertical plates','Both of them'],a:1,w:'Only the electric field between the plates does work on you.'})
 ];
+const QP=[
+  ()=>({q:'You are twice as far from a point charge. How big is the electric force now?',o:['One fourth as big','Half as big','The same','Twice as big'],a:0,s:1,w:'Fe = kqQ / r\u00b2. Doubling r divides the force by 4.'}),
+  ()=>({q:'You move to one third of the distance from a point charge. How big is the electric force now?',o:['3 times as big','6 times as big','9 times as big','One third as big'],a:2,s:1,w:'Fe = kqQ / r\u00b2. Dividing r by 3 multiplies the force by 9.'}),
+  ()=>({q:'Which way do the field lines point around a single negative charge?',o:['Toward it','Away from it','In circles around it'],a:0,w:'Field lines show the push on a positive charge, which is attracted to a negative one.'}),
+  ()=>({q:'True or false: halfway between two equal positive charges, the electric field is zero.',o:['True','False'],a:0,w:'The two fields are the same size and point opposite ways, so they cancel.'}),
+  ()=>({q:'True or false: halfway between a positive charge and an equal negative charge, the electric field is zero.',o:['True','False'],a:1,w:'Both fields point toward the negative charge there, so they add.'}),
+  ()=>({q:'Where is the electric field strongest?',o:['Where the lines are farthest apart','Where the lines are closest together','It is the same everywhere'],a:1,w:'Closer lines mean a stronger field. That happens near the charges.'}),
+  ()=>({q:'A fixed +2 charge pushes on you, a +1 charge. How does your push on it compare?',o:['Half as big','The same size','Twice as big','You do not push on it'],a:1,s:1,w:'Newton\u2019s third law: the two forces are equal in size and opposite in direction.'}),
+  ()=>({q:'A fixed charge is replaced by one with twice the charge. What happens to the force on you at the same distance?',o:['Half as big','The same','Twice as big','Four times as big'],a:2,s:1,w:'Fe = kqQ / r\u00b2, so doubling Q doubles the force.'}),
+  ()=>({q:'You are negative and just passed below a negative charge. Which way did its force push you?',o:['Up, toward it','Down, away from it','It did not push you'],a:1,w:'Like charges repel.'})
+];
 let deck=[],deckOf=null;
 function ask(){
-  const L=run.trk==='mag'?QM:QS;if(deckOf!==L){deck=[];deckOf=L}
+  const L=run.trk==='mag'?QM:run.trk==='pts'?QP:QS;if(deckOf!==L){deck=[];deckOf=L}
   let z=null;while(!z){if(!deck.length)deck=mix(L.map((_,i)=>i));z=L[deck.pop()](run)}
   const ids=z.o.map((_,i)=>i);if(z.s)mix(ids);
   $('qt').textContent=z.q;$('fb').textContent='';$('opts').innerHTML='';
@@ -540,9 +601,9 @@ function ask(){
 
 /* ===== Flow ===== */
 function show(m){mode=m;$('start').hidden=m!=='menu';$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='replay'||m==='over'&&W<=760}
-function start(){wake();mode='menu';size();run=newRun(kind,undefined,trk);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;show('run');document.activeElement?.blur()}
+function start(){wake();mode='menu';size();run=newRun(kind,undefined,trk);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;if(trk==='pts')for(const l of[-1,0,1])fieldLines(run.seed,l);show('run');document.activeElement?.blur()}
 function flip(){if(mode==='replay')return endReplay();if(mode!=='run')return;wake();run.q=-run.q;burst(8,col(run.q),6);sfx(run.q>0?'up':'down')}
-const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit the edge of a middle plate.'};
+const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit the edge of a middle plate.',charge:'You hit a charge.'};
 /* Time Trial: a crash sends you back a few meters at the starting speed, and the clock keeps running */
 function setBack(){
   burst(26,col(run.q),11);if(!calm.matches)shake=10;sfx('dead');
@@ -575,8 +636,9 @@ $('bStart').onclick=$('bAgain').onclick=start;$('bMenu').onclick=()=>{trail=[];b
 const RULES={far:['Tap anywhere, or press space, to flip your charge. You can flip in mid-air.','Blocks, spikes and the front edge of a middle plate end the run.','You can run on the top or bottom of a middle plate.','From lap 2 on, the plate signs vanish halfway. Read the field lines.'],
   time:['Tap anywhere, or press space, to flip your charge. You can flip in mid-air.','Land on boosters. Check the field first: the wrong charge gets slowed down.','A double charge (2q) gets twice the energy from a booster.','A crash sends you back a few meters, and the clock keeps running.'],
   oil:['Gravity is on. Yellow is the electric force and purple is gravity.','Tap or press space to flip your charge. That flips Fe, never Fg.','Closer field lines mean a stronger field and a bigger Fe.','When Fe = Fg, you keep the velocity you have. Two quick taps make you drift down slowly.','Blocks and spikes end the run. A 2q pickup doubles Fe.'],
-  mag:['The magnetic field makes you move in a curve. Tap or press space to flip your charge and curve the other way.','\u00d7 means the field points into the screen. A dot means it points out. They can swap.','The green arrow is your velocity. The yellow arrow is the magnetic force.','Hold a curve too long and you will turn around.','Blocks and spikes end the run. The dotted path shows only on lap 1.']};
-const NOTE={far:'Gravity is left out. Sideways arrows show direction only.',time:'Gravity is left out. Sideways arrows show direction only.',oil:'Based on Millikan\u2019s oil drop experiment. Up and down arrows are to scale.',mag:'Gravity is left out. Your speed changes only in the vertical plates.'};
+  mag:['The magnetic field makes you move in a curve. Tap or press space to flip your charge and curve the other way.','\u00d7 means the field points into the screen. A dot means it points out. They can swap.','The green arrow is your velocity. The yellow arrow is the magnetic force.','Hold a curve too long and you will turn around.','Blocks and spikes end the run. The dotted path shows only on lap 1.'],
+  pts:['Fixed charges push and pull on you. Tap or press space to flip your charge.','Opposite charges attract and like charges repel. The force grows fast as you get close.','Field lines point away from + and toward \u2212.','Far from every charge, you coast at a constant velocity.','Charges, blocks and spikes end the run. The dotted path shows only on lap 1.']};
+const NOTE={far:'Gravity is left out. Sideways arrows show direction only.',time:'Gravity is left out. Sideways arrows show direction only.',oil:'Based on Millikan\u2019s oil drop experiment. Up and down arrows are to scale.',mag:'Gravity is left out. Your speed changes only in the vertical plates.',pts:'Gravity is left out. Your sideways speed is held steady, so only the up or down part of the force moves you.'};
 function pick(k){trk=k;save('track',k);for(const b of $('tracks').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('note').textContent=NOTE[k];$('rules').innerHTML=RULES[k].map(x=>`<li>${x}</li>`).join('');if(mode==='menu')size()}
 $('tracks').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 $('bPause').onclick=pause;$('bResume').onclick=()=>{show('run');document.activeElement?.blur()};
@@ -602,7 +664,7 @@ function tick(dt){
       if(run.fx!==g){if(run.fx>0)sfx('gate');else if(run.fx<0)sfx('brake')}
       if(run.trk==='time'){if(run.x>=TIME.end){acc=0;finish();break}if(run.dead)setBack();continue}
       if(Math.abs(run.turn)>=2*Math.PI){run.turn=0;pop={s:'Full circle!',t:0}}
-      const l=Math.floor(run.x/TRK[run.trk].lap);if(l>laps){laps=l;pop={s:'Lap '+(l+1)+'!',t:0};told=false}
+      const l=Math.floor(run.x/TRK[run.trk].lap);if(l>laps){laps=l;if(run.trk==='pts')setTimeout(fieldLines,400,run.seed,l+1);pop={s:'Lap '+(l+1)+'!',t:0};told=false}
       if(run.trk==='far'&&l>=1&&!told&&run.x-l*FAR.lap>=FAR.sect[G.hideFrom].a-6){told=true;pop={s:'Signs off! Read the field',t:0}}
       if(run.dead){acc=0;end();break}}
     trail.push([run.x,run.y,run.q]);while(trail.length>2&&Math.abs(run.x-trail[0][0])>(run.trk==='mag'?9:4)||trail.length>90)trail.shift();
@@ -617,7 +679,7 @@ function tick(dt){
 }
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tick(dt);draw(n);hud()}
 show('menu');pick(trk);SAVEBADGE.init();requestAnimationFrame(frame);
-window.CR={G,OIL,MAG,TIME,TT,pick,setBack,step,newRun,lapSpeed,get run(){return run},set run(v){run=v},flip,get mode(){return mode},get kind(){return kind},tops,start};
+window.CR={G,OIL,MAG,PTS,charges,field,fieldLines,TIME,TT,pick,setBack,step,newRun,lapSpeed,get run(){return run},set run(v){run=v},flip,get mode(){return mode},get kind(){return kind},tops,start};
 }
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
