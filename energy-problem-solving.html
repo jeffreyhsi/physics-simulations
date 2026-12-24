@@ -638,12 +638,12 @@ window.HSI_REDO = (() => {
      a variable name     these words can honestly give that variable (several with commas)
      ?var                these words ASK for that variable
      !note               special feedback from the problem's notes when the words give a wrong number
-   g = 10 m/s². Formulas follow the 2025 Physics Reference Tables (Energy box, plus F_g = mg from Motion and Forces).
+   g = 10 m/s². Formulas follow the 2025 Physics Reference Tables (Energy box, plus F_g = mg and F_s = kx from Motion and Forces).
 
    Extra givens that are true are never marked wrong: g = 10 anywhere, the values in also, and (tab B) a zero for any
    energy that isn't in the conservation equation, along with the speed, height or stretch that makes it zero.
 
-   Tab A (Energy formulas): givens → unknowns → formulas. Variables: KE PE PS W P m v vb h k x F Fg d t g.
+   Tab A (Energy formulas): givens → unknowns → formulas. Variables: KE PE PS W P m v vb h k x F Fg Fs d t g.
      ok = extra unknowns that are fine to mark (in-between quantities); bind = formula slots tied to other variables.
    Tab B (Conservation of energy): draw the bar graph → conservation equation → givens → unknowns → formulas.
      Variables: m g k, and for the initial (i) and final (f) moments KE v PE (gravitational, h measured from the lowest point) h PS (spring) x.
@@ -661,6 +661,9 @@ const NOFRIC = { '*':'No friction means no energy turns into thermal energy (<i>
 const FRIC = { '*':'Friction is what turns some of the energy into thermal energy (<i>Q</i>). <i>Q</i> is something you’ll calculate.' };
 const LIFT = { F:'Lifting at a constant speed takes a force equal to the weight of the object, so the force here is the weight, <i>F</i><sub>g</sub> = <i>mg</i>. Mark <i>F</i><sub>g</sub> instead.',
                '*':'At a constant speed the lifting force equals the weight, <i>F</i><sub>g</sub>. Those words tell you how to find the force.' };
+const HANG = { Fg:'At rest, the forces balance: the upward spring force equals the weight, <i>F</i><sub>s</sub> = <i>F</i><sub>g</sub>. The problem doesn’t give you a force, though. You’ll calculate the weight from the mass, so it isn’t a given.', Fs:'At rest, the forces balance: the upward spring force equals the weight, <i>F</i><sub>s</sub> = <i>F</i><sub>g</sub>. The problem doesn’t give you a force, though. You’ll calculate the weight from the mass, so it isn’t a given.',
+               v:'The mass is at rest, so its speed is zero. You won’t need a speed here, though. Being at rest tells you the forces balance: the upward spring force equals the weight, <i>F</i><sub>g</sub>.',
+               '*':'At rest, the forces on the mass balance: the upward spring force equals the weight, <i>F</i><sub>s</sub> = <i>F</i><sub>g</sub>. Those words tell you how to find the force.' };
 const LEVEL = 'The ground is level, so the height never changes. Measure height from the ground: <i>h</i> = 0 the whole time, so there’s no <i>PE</i><sub>g</sub>. Drag that bar down to 0.';
 
 const PROBS = [
@@ -679,12 +682,13 @@ const PROBS = [
   { tab:'A', title:'Book on a shelf', givens:{ m:2, PE:30, g:G }, hid:['g'], targets:['h'],
     text:'[A 2.0-kg book|m] [is lifted onto a shelf] [and gains 30 J of gravitational potential energy|PE].',
     qs:['[How high was the book raised|?h]?'] },
-  { tab:'A', title:'Stretched spring', givens:{ k:200, x:0.15 }, targets:['PS'],
-    text:'[A spring] [with a spring constant of 200 N/m|k] [is stretched 0.15 m from its equilibrium position|x].',
-    qs:['[How much potential energy is stored in the spring|?PS]?'] },
-  { tab:'A', title:'Toy dart gun', givens:{ x:0.05, PS:0.25 }, targets:['k'],
-    text:'[The spring in a toy dart gun] [is compressed 0.050 m|x] [and stores 0.25 J of potential energy|PS].',
-    qs:['[What is the spring constant of the spring|?k]?'] },
+  { tab:'A', ver:2, title:'Hanging mass', givens:{ m:3, x:0.15, g:G }, hid:['g'], targets:['k', 'PS'], ok:['Fg', 'Fs'], bind:{ Hooke:{ Fs:'Fg' } },
+    text:'[A 3.0-kg mass|m] [hangs at rest|!rest] [from a vertical spring]. [The spring is stretched 0.15 m from its equilibrium position|x].',
+    qs:['[What is the spring constant of the spring|?k]?', '[How much potential energy is stored in the spring|?PS]?'],
+    notes:{ rest:HANG } },
+  { tab:'A', ver:2, title:'Toy dart gun', givens:{ x:0.05, PS:0.5 }, targets:['k', 'Fs'],
+    text:'[The spring in a toy dart gun] [is compressed 0.050 m|x] [and stores 0.50 J of potential energy|PS].',
+    qs:['[What is the spring constant of the spring|?k]?', '[How much force does the compressed spring exert on the dart|?Fs]?'] },
   { tab:'A', title:'Pushing a box', givens:{ F:40, d:3, t:6 }, targets:['W', 'P'],
     text:'[A student pushes a box] [with a horizontal force of 40 N|F] [a distance of 3.0 m|d] [across the floor] [in 6.0 s|t].',
     qs:['[How much work does the student do on the box|?W]?', '[What is the student’s power|?P]?'] },
@@ -835,6 +839,7 @@ const VN = {
   x:  { h:'<i>x</i>', t:'x', name:'spring stretch or squash', ...M },
   F:  { h:'<i>F</i>', t:'F', name:'force', u:'N', uh:'N' },
   Fg: { h:'<i>F</i><sub>g</sub>', t:'Fg', name:'weight', u:'N', uh:'N' },
+  Fs: { h:'<i>F</i><sub>s</sub>', t:'Fs', name:'spring force', u:'N', uh:'N' },
   d:  { h:'<i>d</i>', t:'d', name:'distance', ...M },
   t:  { h:'<i>t</i>', t:'t', name:'time', u:'s', uh:'s' },
   // both tabs
@@ -857,7 +862,7 @@ const VN = {
   });
 });
 const GROUPS = {
-  A:[{ key:'E', name:'Energy, work and power', vars:['KE', 'PE', 'PS', 'W', 'P'] }, { key:'Q', name:'Other quantities', vars:['m', 'v', 'vb', 'h', 'k', 'x', 'F', 'Fg', 'd', 't', 'g'] }],
+  A:[{ key:'E', name:'Energy, work and power', vars:['KE', 'PE', 'PS', 'W', 'P'] }, { key:'Q', name:'Other quantities', vars:['m', 'v', 'vb', 'h', 'k', 'x', 'F', 'Fg', 'Fs', 'd', 't', 'g'] }],
   B:[{ key:'L', name:'Both moments', vars:['m', 'g', 'k'] }, { key:'i', name:'Initial (i)', vars:['KEi', 'vi', 'PEi', 'hi', 'PSi', 'xi'] }, { key:'f', name:'Final (f)', vars:['KEf', 'vf', 'PEf', 'hf', 'PSf', 'xf'] },
      { key:'R', name:'Friction (from i to f)', vars:['Q', 'Ff', 'd'] }],
 };
@@ -916,6 +921,7 @@ const F = {
   Q:     { grp:'x', h:'<i>Q</i> = <i>mc</i>Δ<i>T</i>', txt:'Q = m c dT' },
   eff:   { grp:'x', h:`% efficiency = ${fr('output', 'input')} × 100`, txt:'% efficiency' },
   Fg:    { grp:'w', slots:['Fg', 'm', 'g'], h:'<i>F</i><sub>g</sub> = <i>mg</i>', txt:'Fg = m g', tpl:[B('Fg'), ' = (', B('m'), ')(', B('g'), ')'], on:{ A:{ Fg:'Fg', m:'m', g:'g' } } },
+  Hooke: { grp:'w', slots:['Fs', 'k', 'x'], h:'<i>F</i><sub>s</sub> = <i>kx</i>', txt:'Fs = k x', tpl:[B('Fs'), ' = (', B('k'), ')(', B('x'), ')'], on:{ A:{ Fs:'Fs', k:'k', x:'x' } } },
   cons:  { grp:'c', txt:'conservation of energy' },
 };
 const ENERGY_ROWS = [['KE'], ['PEg'], ['PEs'], ['W_Fd'], ['Wnet'], ['ET'], ['P_Wt', 'P_Fdt', 'P_Fv'], ['Q'], ['eff']];
@@ -929,6 +935,7 @@ const SOLVE = {
   P_Fdt: { P:o => o.F*o.d/o.t, F:o => o.P*o.t/o.d, d:o => o.P*o.t/o.F, t:o => o.F*o.d/o.P },
   P_Fv:  { P:o => o.F*o.vb, F:o => o.P/o.vb, vb:o => o.P/o.F },
   Fg:    { Fg:o => o.m*o.g, m:o => o.Fg/o.g, g:o => o.Fg/o.m },
+  Hooke: { Fs:o => o.k*o.x, k:o => o.Fs/o.x, x:o => o.Fs/o.k },
 };
 const RE = {
   KE:    { KE:'{KE} = ½ × {m} × {v}²', m:'{m} = 2 × {KE} ÷ {v}²', v:'{v} = √(2 × {KE} ÷ {m})' },
@@ -939,6 +946,7 @@ const RE = {
   P_Fdt: { P:'{P} = {F} × {d} ÷ {t}', F:'{F} = {P} × {t} ÷ {d}', d:'{d} = {P} × {t} ÷ {F}', t:'{t} = {F} × {d} ÷ {P}' },
   P_Fv:  { P:'{P} = {F} × {vb}', F:'{F} = {P} ÷ {vb}', vb:'{vb} = {P} ÷ {F}' },
   Fg:    { Fg:'{Fg} = {m} × {g}', m:'{m} = {Fg} ÷ {g}', g:'{g} = {Fg} ÷ {m}' },
+  Hooke: { Fs:'{Fs} = {k} × {x}', k:'{k} = {Fs} ÷ {x}', x:'{x} = {Fs} ÷ {k}' },
 };
 // the problem's own conservation equation, as a formula with one box per term
 function consInfo(p){
@@ -986,7 +994,7 @@ function fillRE(str, uSlot, map, vals){
   });
 }
 const ORDER = {
-  A:[['Fg', 'A'], ['KE', 'A'], ['PEg', 'A'], ['PEs', 'A'], ['W_Fd', 'A'], ['P_Wt', 'A'], ['P_Fdt', 'A'], ['P_Fv', 'A']],
+  A:[['Fg', 'A'], ['Hooke', 'A'], ['KE', 'A'], ['PEg', 'A'], ['PEs', 'A'], ['W_Fd', 'A'], ['P_Wt', 'A'], ['P_Fdt', 'A'], ['P_Fv', 'A']],
   B:[['PEs', 'i'], ['PEg', 'i'], ['KE', 'i'], ['PEs', 'f'], ['PEg', 'f'], ['KE', 'f'], ['cons', 'L'], ['W_Fd', 'L']],
 };
 
@@ -1067,7 +1075,8 @@ let ST = (() => {
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.P)) return j; } catch (e){}
   return { tab:'A', curA:0, curB:PROBS.findIndex(p => p.tab === 'B'), P:[] };
 })();
-PROBS.forEach((p, i) => { ST.P[i] = Object.assign(blank(), ST.P[i] || {}); });
+// ver: a problem whose question changed starts fresh; every other problem keeps its saved work
+PROBS.forEach((p, i) => { if (ST.P[i] && ST.P[i].ver !== p.ver) ST.P[i] = null; ST.P[i] = Object.assign(blank(), p.ver ? { ver:p.ver } : {}, ST.P[i] || {}); });
 if (!['A', 'B'].includes(ST.tab)) ST.tab = 'A';
 ['A', 'B'].forEach(tb => { const k = 'cur' + tb; if (!(PROBS[ST[k]] && PROBS[ST[k]].tab === tb)) ST[k] = PROBS.findIndex(p => p.tab === tb); });
 const curIdx = () => ST['cur' + ST.tab];
@@ -1432,7 +1441,7 @@ function solveBody(p, P, done){
       <div class="vec-f">${ENERGY_ROWS.map(r => `<div class="frow">${r.map(f => fbtnHTML(P, f)).join('')}</div>`).join('')}</div></div>`;
   const side = p.tab === 'B'
     ? `<div class="vecbox" role="group" aria-label="Your conservation equation"><p class="vec-h">Your conservation equation</p><div class="vec-f">${fbtnCons(p, P)}</div><p class="vec-note">Use it to move energy from one moment to the other.</p></div>`
-    : `<div class="vecbox" role="group" aria-label="Motion and Forces"><p class="vec-h">Motion and Forces</p><div class="vec-f">${fbtnHTML(P, 'Fg')}</div></div>`;
+    : `<div class="vecbox" role="group" aria-label="Motion and Forces"><p class="vec-h">Motion and Forces</p><div class="vec-f">${fbtnHTML(P, 'Fg')}${fbtnHTML(P, 'Hooke')}</div></div>`;
   return `<p class="find">Find: ${p.targets.map(v => `<b>${S(v)}</b>${qlab(p, v) ? ` (${qlab(p, v).replace('.', '')})` : ''}${stt(P, 'T:' + v).done ? ' ✓' : ''}`).join(', ')}</p>
     ${fbHTML(P.note)}
     <div class="solvegrid">
@@ -1473,6 +1482,7 @@ function solveForHTML(L){
 // when a formula's letters stand for something else in this problem, say so above its boxes
 function bindNote(L, p){
   if (L.f === 'W_Fd' && L.ax === 'L') return '<p class="bnote">The work friction does is the energy it turns into thermal energy, so here <i>W</i> is <i>Q</i>, and <i>F</i> is the friction force <i>F</i><sub>f</sub>.</p>';
+  if (L.ax === 'A' && p.bind && p.bind[L.f] && p.bind[L.f].Fs === 'Fg') return '<p class="bnote">The mass hangs at rest, so the upward spring force balances the weight. Here <i>F</i><sub>s</sub> is <i>F</i><sub>g</sub>.</p>';
   if (L.ax === 'A' && p.bind && p.bind[L.f] && p.bind[L.f].F === 'Fg') return '<p class="bnote">At a constant speed the lifting force equals the weight, so here <i>F</i> is <i>F</i><sub>g</sub>.</p>';
   return '';
 }
@@ -1581,7 +1591,7 @@ function checkUk(p, P){
   P.umarks = {};
   uk.forEach(e => { const c = p.chips[e.chip], ok = c && c.ask === e.v;
     P.umarks[e.chip] = ok ? 'ok' : 'bad';
-    if (!ok) items.push(c ? `“${esc(c.text)}” doesn’t ask for ${S(e.v)} (${fullName(e.v)}). Read the question again: what does it ask you to find?` : `Remove ${S(e.v)} from your unknowns.`); });
+    if (!ok) items.push(c && c.ask === 'Fs' && (e.v === 'F' || e.v === 'Fg') ? `Be more specific. Which force is it? The question asks about the force from the <b>spring</b>.` : c ? `“${esc(c.text)}” doesn’t ask for ${S(e.v)} (${fullName(e.v)}). Read the question again: what does it ask you to find?` : `Remove ${S(e.v)} from your unknowns.`); });
   const miss = p.targets.filter(v => !uk.some(e => e.v === v && P.umarks[e.chip] === 'ok'));
   const bad = uk.filter(e => P.umarks[e.chip] === 'bad').length;
   if (miss.length > bad) items.push(!uk.length ? `Mark the unknown${p.targets.length > 1 ? 's' : ''} too: tap the question words that ask what to find.` : `A question still needs its unknown marked. Tap the words that ask what to find.`);
@@ -1737,6 +1747,8 @@ function slips(I, u, o, p){
     case 'P_Fdt:P': add(o.F*o.d, 'Divide by <i>t</i> too.'); add(o.F*o.d*o.t, 'Divide by <i>t</i>, don’t multiply.'); break;
     case 'P_Fv:F': add(o.P*o.vb, 'Divide: <i>F</i> = <i>P</i> ÷ <i class="vb">v</i>.'); add(o.vb/o.P, 'Put <i>P</i> on top: <i>F</i> = <i>P</i> ÷ <i class="vb">v</i>.'); break;
     case 'P_Fv:P': add(o.F/o.vb, 'Multiply: <i>P</i> = <i>F</i> × <i class="vb">v</i>.'); break;
+    case 'Hooke:Fs': add(0.5*o.k*o.x*o.x, 'That’s the spring’s potential energy. For the force, multiply <i>k</i> by <i>x</i>.'); add(o.k*o.x*o.x, 'Don’t square <i>x</i> here: <i>F</i><sub>s</sub> = <i>kx</i>.'); add(0.5*o.k*o.x, 'There’s no ½ in <i>F</i><sub>s</sub> = <i>kx</i>.'); add(o.k/o.x, 'Multiply: <i>F</i><sub>s</sub> = <i>k</i> × <i>x</i>.'); break;
+    case 'Hooke:k': add(o.Fs*o.x, `Divide: <i>k</i> = ${S(I.map.Fs)} ÷ <i>x</i>.`); add(o.x/o.Fs, `Put ${S(I.map.Fs)} on top: <i>k</i> = ${S(I.map.Fs)} ÷ <i>x</i>.`); add(o.Fs/(o.x*o.x), 'Don’t square <i>x</i> here: <i>F</i><sub>s</sub> = <i>kx</i>.'); add(2*o.Fs/o.x, 'There’s no ½ to undo in <i>F</i><sub>s</sub> = <i>kx</i>.'); if (p.V.m) add(p.V.m/o.x, 'Use the weight in newtons, not the mass.'); break;
     case 'Fg:Fg': add(o.m, 'Multiply the mass by <i>g</i>.'); add(o.m*9.81, 'In this class, use <i>g</i> = 10 m/s².'); break;
   }
   return out;
@@ -2028,7 +2040,7 @@ const subText = (L, p) => {
     : (t.b === L.u ? VN[t.b].t : sx(num(L.vals[t.b])));
   return I.tpl.map(tk).join('').replace(/\s+/g, ' ').trim();
 };
-const momTxt = (L, p) => L.ax === 'i' ? ' (initial)' : L.ax === 'f' ? ' (final)' : L.f === 'W_Fd' && L.ax === 'L' ? ' (W is Q, F is Ff)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].F === 'Fg' ? ' (F is Fg)' : '';
+const momTxt = (L, p) => L.ax === 'i' ? ' (initial)' : L.ax === 'f' ? ' (final)' : L.f === 'W_Fd' && L.ax === 'L' ? ' (W is Q, F is Ff)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].F === 'Fg' ? ' (F is Fg)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].Fs === 'Fg' ? ' (Fs is Fg)' : '';
 const eqTxt = eq => `${eq.i.map(t => VN[t].t).join(' + ') || '?'} = ${eq.f.map(t => VN[t].t).join(' + ') || '?'}`;
 function answersText(){
   const name = $('nameIn').value.trim(), out = [TITLE, `Name: ${name || '(no name)'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ''];
