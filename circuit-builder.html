@@ -1062,11 +1062,14 @@ function theorySVG(b0, W, o, D){
   const steps = e => { const p = b[e.k], un = isLoad(p) && (o.off ? o.off[p.n] : p.off); return p.t === 's' || isLoad(p) ? un ? [.5, .5] : [.24, .76] : null; };
   const along = (e, t, off) => [C(e.a) + (e.h ? t : 0) + (e.h ? 0 : off), R(e.a) + (e.h ? 0 : t) + (e.h ? off : 0)];
   const V3 = (e, t, off, h) => { const [c, r] = along(e, t, off); return P(c, r, h); };
+  // a shorted battery still lifts the charges, but they lose it all again to the resistance inside the battery: up, then straight back down
+  const hump = {}, hotV = o.live && s.state === 'short' ? Math.max(0, ...s.bats.filter(q => q.I > 0 && s.hot.includes(q.k)).map(q => q.V)) : 0;
+  if (hotV) s.bats.forEach(q => { if (q.I > 0 && s.hot.includes(q.k)) hump[q.k] = [[0, 0], [.14, 0], [.56, Z*q.V/hotV], [.74, 0], [1, 0]].map(([t, h]) => [s.cur[q.k] > 0 ? t : 1 - t, h]); });
   put(`<svg viewBox="0 0 ${W} ${H.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The circuit in three dimensions, with height showing electric potential"><defs><radialGradient id="gl"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.95"/><stop offset=".4" style="stop-color:var(--glow);stop-opacity:.8"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient><radialGradient id="ht"><stop offset="0" style="stop-color:#FF3B1F;stop-opacity:.95"/><stop offset=".5" style="stop-color:#FF5A1F;stop-opacity:.55"/><stop offset="1" style="stop-color:#FF5A1F;stop-opacity:0"/></radialGradient></defs>`);
   put(`<path d="${poly([P(-.3, -.3), P(4.3, -.3), P(4.3, 3.3), P(-.3, 3.3)])}" style="fill:var(--floor);stroke:var(--line);stroke-width:1.5"/>`);
   // walls under the raised parts, back to front
   const deep = e => 26*(C(e.a) + C(e.b)) + 50*(R(e.a) + R(e.b));
-  used.sort((p, q) => deep(p) - deep(q)).forEach(e => { const za = zz(e.a), zb = zz(e.b), t = steps(e), open = b[e.k].t === 'k' && b[e.k].open; if (za < .5 && zb < .5) return;
+  used.sort((p, q) => deep(p) - deep(q)).forEach(e => { const za = zz(e.a), zb = zz(e.b), t = steps(e), open = b[e.k].t === 'k' && b[e.k].open; if (hump[e.k]) return put(`<path d="${poly(hump[e.k].map(([t1, h]) => V3(e, t1, 0, h)))}" style="fill:var(--wall);opacity:.42"/>`); if (za < .5 && zb < .5) return;
     const wall = pts => put(`<path d="${poly(pts)}" style="fill:var(--wall);opacity:${e.h ? .72 : .42}"/>`);
     if (open || (t && t[0] === t[1])){ const [p, q] = open ? [.3, .7] : t; if (za >= .5) wall([V3(e, 0, 0, 0), V3(e, 0, 0, za), V3(e, p, 0, za), V3(e, p, 0, 0)]); if (zb >= .5) wall([V3(e, q, 0, 0), V3(e, q, 0, zb), V3(e, 1, 0, zb), V3(e, 1, 0, 0)]); return; }
     wall([V3(e, 0, 0, 0), V3(e, 0, 0, za), ...(t ? [V3(e, t[0], 0, za), V3(e, t[1], 0, zb)] : []), V3(e, 1, 0, zb), V3(e, 1, 0, 0)]); });
@@ -1074,14 +1077,16 @@ function theorySVG(b0, W, o, D){
   const strips = [], pads = {};
   used.forEach(e => { const w = wide(e)/2, za = zz(e.a), zb = zz(e.b), t = steps(e), p = b[e.k], strip = (t1, z1, t2, z2, slope) => strips.push({ d:poly([V3(e, t1, -w, z1), V3(e, t2, -w, z2), V3(e, t2, w, z2), V3(e, t1, w, z1)]), slope:slope ? p.t : '' });
     [e.a, e.b].forEach(n => { pads[n] = Math.max(pads[n] || 0, w); });
-    if (p.t === 'k' && p.open){ strip(0, za, .3, za); strip(.7, zb, 1, zb); }
+    if (hump[e.k]) hump[e.k].slice(1).forEach(([t2, h2], i) => { const [t1, h1] = hump[e.k][i]; strips.push({ d:poly([V3(e, t1, -w, h1), V3(e, t2, -w, h2), V3(e, t2, w, h2), V3(e, t1, w, h1)]), slope:i === 1 ? 's' : i === 2 ? 'hot' : '' }); });
+    else if (p.t === 'k' && p.open){ strip(0, za, .3, za); strip(.7, zb, 1, zb); }
     else if (t){ strip(0, za, t[0], za); if (t[0] !== t[1]) strip(t[0], za, t[1], zb, true); strip(t[1], zb, 1, zb); }
     else strip(0, za, 1, zb); });
   Object.keys(pads).map(Number).forEach(n => { const w = pads[n]; strips.push({ d:poly([[-w, -w], [w, -w], [w, w], [-w, w]].map(([x, y]) => P(C(n) + x, R(n) + y, zz(n)))), slope:'' }); });
   strips.forEach(x => put(`<path d="${x.d}" style="fill:var(--track);stroke:var(--ink2);stroke-width:${small ? 1.6 : 2.4};stroke-linejoin:round"/>`));
-  strips.forEach(x => put(`<path d="${x.d}" style="fill:${x.slope === 's' ? 'var(--pump)' : x.slope ? 'var(--slope)' : 'var(--track)'}"/>`));
+  strips.forEach(x => put(`<path d="${x.d}" style="fill:${x.slope === 's' ? 'var(--pump)' : x.slope === 'hot' ? 'var(--fire)' : x.slope ? 'var(--slope)' : 'var(--track)'}"/>`));
   // battery: arrows on the ramp point the way it pushes the charges, up toward its + end
   used.forEach(e => { const p = b[e.k]; if (p.t !== 's') return; const za = zz(e.a), zb = zz(e.b), up = p.flip ? 1 : -1, w = wide(e)/2*.8;
+    if (hump[e.k]){ const [q, z1] = [hump[e.k][1], hump[e.k][2]], at = f => [q[0] + (z1[0] - q[0])*f, z1[1]*f]; [.25, .5, .75].forEach(f => { const [t0, h0] = at(f - .07), [t1, h1] = at(f + .07); put(`<path d="M ${pt(V3(e, t0, -w, h0))} L ${pt(V3(e, t1, 0, h1))} L ${pt(V3(e, t0, w, h0))}" style="fill:none;stroke:var(--l1);stroke-width:${small ? 2.4 : 4};stroke-linejoin:round;stroke-linecap:round"/>`); }); return; }
     [.36, .5, .64].forEach(t => { const h = za + (zb - za)*(t - .24)/.52, dz = (zb - za)/.52*.07*up; put(`<path d="M ${pt(V3(e, t - .035*up, -w, h - dz/2))} L ${pt(V3(e, t + .035*up, 0, h + dz/2))} L ${pt(V3(e, t - .035*up, w, h - dz/2))}" style="fill:none;stroke:var(--l1);stroke-width:${small ? 2.4 : 4};stroke-linejoin:round;stroke-linecap:round"/>`); }); });
   // paths for the charges
   streams = []; const dotR = small ? 4.3 : 6.4, gap = small ? 15 : 24, big = s.I || Math.max(0, ...Object.values(s.cur).map(Math.abs)), shown = big > 8 ? 8 + 3*Math.log(big/8) : big < .3 ? Math.sqrt(.3*big) : big, perAmp = (big ? shown/big : 0)*.3*105*k*1.1;
@@ -1089,7 +1094,7 @@ function theorySVG(b0, W, o, D){
   const route = (path, off, closed) => { const pts = [], add = (c, r, h) => { const [x, y] = P(c, r, h); pts.push([x, y, Z ? h/Z : 0]); };
     path.forEach((p, i) => { const e = EDGE[p.k], [dx, dy] = unit(p), f = off(p), n0 = startOf(p), n1 = endOf(p), q0 = path[i - 1] || (closed && path[path.length - 1]), q1 = path[i + 1] || (closed && path[0]), nrm = [dy*f, -dx*f];
       const corner = (n, q, side) => { if (!q) return add(C(n) + nrm[0], R(n) + nrm[1], zz(n)); const [qx, qy] = unit(q), g = off(q); if (qx === dx && qy === dy) return add(C(n) + nrm[0] + side*dx*.06, R(n) + nrm[1] + side*dy*.06, zz(n)); add(C(n) + nrm[0] + qy*g, R(n) + nrm[1] - qx*g, zz(n)); };
-      corner(n0, q0, 1); const t = steps(e); if (t) [t[0], t[1]].forEach((x, j) => add(C(n0) + dx*(p.d > 0 ? t[j] : 1 - t[1 - j]) + nrm[0], R(n0) + dy*(p.d > 0 ? t[j] : 1 - t[1 - j]) + nrm[1], zz(j ? n1 : n0))); corner(n1, q1, -1); });
+      corner(n0, q0, 1); const t = steps(e); if (hump[p.k]) hump[p.k].slice(1, 4).forEach(([x, h]) => { const f = p.d > 0 ? x : 1 - x; add(C(n0) + dx*f + nrm[0], R(n0) + dy*f + nrm[1], h); }); else if (t) [t[0], t[1]].forEach((x, j) => add(C(n0) + dx*(p.d > 0 ? t[j] : 1 - t[1 - j]) + nrm[0], R(n0) + dy*(p.d > 0 ? t[j] : 1 - t[1 - j]) + nrm[1], zz(j ? n1 : n0))); corner(n1, q1, -1); });
     if (closed) pts.push(pts[0]); return pts; };
   const flow = (id, pts, I, col, dim, closed) => { const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = at[at.length - 1]; if (L < gap) return; const n = Math.max(1, Math.round(L/gap)), st = { id, pts, at, L, n, gap:L/n, rate:I*perAmp }; streams.push(st);
     put(`<g data-st="${streams.length - 1}" style="opacity:${dim ? .18 : 1}">` + Array.from({ length:n }, () => `<g><circle r="${dotR}" style="fill:#FFFFFF;stroke:${col};stroke-width:${small ? 1.3 : 1.8}"/><circle r="${dotR}" style="fill:${col}"/><path d="M ${-dotR*.5} 0 L ${dotR*.5} 0 M 0 ${-dotR*.5} L 0 ${dotR*.5}" style="stroke:#0E1C1A;stroke-width:${small ? 1.1 : 1.7}"/></g>`).join('') + '</g>'); };
@@ -1108,7 +1113,7 @@ function theorySVG(b0, W, o, D){
       else put(`<g transform="translate(${m[0].toFixed(1)} ${y.toFixed(1)})"><g data-spin="${p.n}" data-rate="${Math.min(SPINMAX, SPINW*Pw).toFixed(1)}">${[0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})">${blade}</g>`).join('')}</g><circle r="${wR*.2}" style="fill:var(--millhub);stroke:var(--milledge);stroke-width:1"/></g>`);
       const nm = nameOf(p.n, o.letters), v = o.letters ? '' : (o.hideR && o.hideR.has(p.n) ? '?' : fmt(p.R)) + ' Ω';
       if (e.h) labels.push(txt(m[0] + (small ? 4 : 8), y - wR - (small ? 4 : 7), `${nm} ${v}`, 'middle')); else labels.push(txt(m[0] + wR + 4, y - (v ? 2 : -4), nm, 'start'), v ? txt(m[0] + wR + 4, y + fs - 2, v, 'start', '', 400) : ''); }
-    else if (p.t === 's'){ const l = V3(e, .5, wide(e)/2, (za + zb)/2); labels.push(e.h ? txt(m[0], m[1] - 16*k - 4, fmt(p.V) + ' V', 'middle', 'var(--l1)') : txt(l[0] + (small ? 5 : 9), l[1] + 6, fmt(p.V) + ' V', 'start', 'var(--l1)')); }
+    else if (p.t === 's'){ const u = hump[e.k], l = u ? V3(e, u[2][0], 0, u[2][1] + 14*k) : V3(e, .5, wide(e)/2, (za + zb)/2); labels.push(u ? txt(l[0], l[1], fmt(p.V) + ' V', 'middle', 'var(--l1)') : e.h ? txt(m[0], m[1] - 16*k - 4, fmt(p.V) + ' V', 'middle', 'var(--l1)') : txt(l[0] + (small ? 5 : 9), l[1] + 6, fmt(p.V) + ' V', 'start', 'var(--l1)')); }
     else if (p.t === 'k'){ const h1 = V3(e, .3, 0, za), h2 = V3(e, .7, 0, zb), tip = p.open ? [h1[0] + (h2[0] - h1[0])*.75, h1[1] + (h2[1] - h1[1])*.75 - 30*k] : h2; if (p.open) put(`<path d="M ${pt(h1)} L ${pt(tip)}" style="stroke:var(--ink);stroke-width:${small ? 3.5 : 6};stroke-linecap:round"/>`); put([h1, h2].map(h => `<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="${small ? 3.5 : 6}" style="fill:${p.open ? 'var(--panel)' : 'var(--accent)'};stroke:var(--ink);stroke-width:${small ? 1.6 : 2.5}"/>`).join('')); }
     const amp = p.t === 'a' || (o.sel && !o.real && o.sel.q === 'i' && o.sel.k === e.k);
     if (amp){ const r = small ? 11 : 16, a = p.t === 'w' || p.t === 'a' ? m : V3(e, .12, 0, za), t = p.t === 'a' ? (s.state === 'short' && s.cur[e.k] && o.live ? 'too high!' : fmt(on ? Math.abs(s.cur[e.k]) : 0) + ' A') : o.read ? o.read('i', e.k, s, loops) : ampText(s, e.k, on, loops && through[e.k] ? loops : null);
@@ -1117,9 +1122,9 @@ function theorySVG(b0, W, o, D){
     if (o.sel && !o.real && o.sel.q === 'v' && o.sel.k === e.k && (p.t === 's' || isLoad(p)) && Math.abs(za - zb) > 1){ const t = steps(e), hi = za > zb, tl = hi ? t[1] : t[0], th = hi ? t[0] : t[1], zl = Math.min(za, zb), zh = Math.max(za, zb), sh = e.h ? 0 : -40*k, low = V3(e, tl, 0, zl), foot = [low[0] + sh, low[1]], head = [low[0] + sh, low[1] - (zh - zl)], from = V3(e, th, 0, zh), drop = changeAt(b0, s, e.k) < 0, tipY = drop ? foot[1] : head[1], f = drop ? -1 : 1, a = small ? 4 : 6, side = e.h ? 1 : -1;
       labels.push(`<path d="M ${pt(from)} L ${pt(head)}${sh ? ` M ${pt(low)} L ${pt(foot)}` : ''}" style="stroke:var(--volt);stroke-width:2;stroke-dasharray:4 4;fill:none"/><path d="M ${pt(foot)} L ${pt(head)} M ${(foot[0] - a).toFixed(1)} ${(tipY + f*a*1.5).toFixed(1)} L ${foot[0].toFixed(1)} ${tipY.toFixed(1)} L ${(foot[0] + a).toFixed(1)} ${(tipY + f*a*1.5).toFixed(1)}" style="stroke:var(--volt);stroke-width:${small ? 3 : 4};fill:none;stroke-linecap:round;stroke-linejoin:round"/>` + txt(foot[0] + side*(small ? 7 : 11), (foot[1] + head[1])/2 + 5, o.read ? o.read('v', e.k, s) : signed(changeAt(b0, s, e.k)) + ' V', side > 0 ? 'start' : 'end', 'var(--volt)')); } });
   // the potential scale, standing at the front left corner
-  if (span > 1e-6 && o.live){ const x = small ? 12 : 24, y0 = P(0, 3, 0)[1], y1 = y0 - Z, a = small ? 4 : 6; put(`<path d="M ${x} ${y0.toFixed(1)} L ${x} ${(y1 - 12).toFixed(1)} M ${x - a} ${(y1 - 12 + a*1.6).toFixed(1)} L ${x} ${(y1 - 12).toFixed(1)} L ${x + a} ${(y1 - 12 + a*1.6).toFixed(1)} M ${x - 5} ${y0.toFixed(1)} L ${x + 5} ${y0.toFixed(1)} M ${x - 5} ${y1.toFixed(1)} L ${x + 5} ${y1.toFixed(1)}" style="fill:none;stroke:var(--red);stroke-width:${small ? 2.2 : 3.5};stroke-linecap:round;stroke-linejoin:round"/>`);
-    labels.push(txt(small ? 2 : 6, y1 - 20, 'Potential', 'start', 'var(--red)'), txt(x + 9, y0 + 5, '0', 'start', 'var(--red)'), txt(x + 9, y1 + 5, `${fmt(span)} V`, 'start', 'var(--red)')); }
-  hot.forEach(h => { const e = EDGE[h], m = V3(e, .5, 0, 0); put(fire(m[0], m[1], k, o.heat || 0)); });
+  if ((span > 1e-6 || hotV) && o.live){ const x = small ? 12 : 24, y0 = P(0, 3, 0)[1], y1 = y0 - Z, a = small ? 4 : 6; put(`<path d="M ${x} ${y0.toFixed(1)} L ${x} ${(y1 - 12).toFixed(1)} M ${x - a} ${(y1 - 12 + a*1.6).toFixed(1)} L ${x} ${(y1 - 12).toFixed(1)} L ${x + a} ${(y1 - 12 + a*1.6).toFixed(1)} M ${x - 5} ${y0.toFixed(1)} L ${x + 5} ${y0.toFixed(1)} M ${x - 5} ${y1.toFixed(1)} L ${x + 5} ${y1.toFixed(1)}" style="fill:none;stroke:var(--red);stroke-width:${small ? 2.2 : 3.5};stroke-linecap:round;stroke-linejoin:round"/>`);
+    labels.push(txt(small ? 2 : 6, y1 - 20, 'Potential', 'start', 'var(--red)'), txt(x + 9, y0 + 5, '0', 'start', 'var(--red)'), txt(x + 9, y1 + 5, `${fmt(hotV || span)} V`, 'start', 'var(--red)')); }
+  hot.forEach(h => { const e = EDGE[h], u = hump[h], m = u ? V3(e, u[3][0], 0, 8*k) : V3(e, .5, 0, 0); put(fire(m[0], m[1], k*(u ? .72 : 1), o.heat || 0)); });
   labels.forEach(put); put('</svg>');
   return { svg:out.join(''), H, spot:k0 => { const e = EDGE[k0]; return V3(e, .5, 0, (zz(e.a) + zz(e.b))/2); } };
 }
@@ -1221,7 +1226,7 @@ function message(){
   const C = cur(), s = last.s, R = last.R; let t = note, k = '';
   if (!t && S.tab === 'explore'){
     if (s.state === 'none') t = 'Add a battery to start.';
-    else if (s.state === 'short'){ t = 'Short circuit! With no resistor or bulb in its path, the current is far too high and the battery overheats.'; k = 'warn'; }
+    else if (s.state === 'short'){ t = look === 'theory' ? 'Short circuit! The battery still lifts the charges, but with no resistor or bulb they lose all that energy as heat inside the battery.' : 'Short circuit! With no resistor or bulb in its path, the current is far too high and the battery overheats.'; k = 'warn'; }
     else if (s.state === 'open'){ const shut = clone(C.b); Object.values(shut).forEach(p => { if (p.t === 'k') p.open = false; });
       t = Object.values(C.b).some(p => p.t === 'k' && p.open) && solve(shut).state !== 'open' ? 'The switch is open, so no current flows. Tap it to close it.' : 'There is a gap, so no current flows.'; }
     else if (s.state === 'cancel') t = 'The batteries push equally in opposite directions, so no current flows.';
