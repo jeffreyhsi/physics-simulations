@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Momentum and Impulse Problem Solving</title>
-<meta name="claude:search" content="Momentum and impulse problem solving for Regents and AP Physics: eight problems, four on impulse and four on conservation of momentum (elastic, perfectly inelastic, objects splitting apart). Students list givens and unknowns, draw momentum arrows, build bar graphs that can go negative, draw force diagrams, solve, and answer misconception questions. Scored, with redo for half credit and a PDF download.">
+<title>Regents Momentum Problem Solving</title>
+<meta name="claude:search" content="Regents Momentum Problem Solving: momentum and impulse practice for Regents and AP Physics, eight problems in two tabs, four on impulse and four on conservation of momentum (elastic, perfectly inelastic, objects splitting apart). Students list givens and unknowns, draw momentum arrows, build bar graphs that can go negative, draw force diagrams, solve, and answer misconception questions. Scored, with redo for half credit and a PDF download.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
@@ -65,6 +65,14 @@ header{ padding-top:28px; }
 
 /* problem picker */
 .picker{ margin-top:20px; }
+.wtabs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:20px; }
+.wtab{ font:inherit; color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:10px 8px 9px; min-height:58px; cursor:pointer; display:grid; gap:2px; align-content:center; justify-items:center; text-align:center; }
+.wtab b{ line-height:1.2; }
+.wtab span{ font-size:.82rem; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.wtab[aria-selected="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.wtab[aria-selected="true"] span{ color:var(--accent-ink); }
+.wtab:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+.wtabs + .picker{ margin-top:14px; }
 .picker h2{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); margin:0 0 8px; }
 .pgrid{ display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:6px; }
 .pbtn.gap{ margin-left:10px; }
@@ -874,7 +882,7 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
 <body>
 <div class="wrap">
   <header>
-    <h1>Momentum and Impulse Problem Solving</h1>
+    <h1>Regents Momentum Problem Solving</h1>
     <div class="name-row">
       <label for="nameIn">Your name</label>
       <input type="text" class="text-in" id="nameIn" autocomplete="name" maxlength="80" placeholder="First and last name">
@@ -882,7 +890,9 @@ ul.why{ margin:8px 0 0; padding-left:1.2em; color:var(--ink-2); }
     </div>
   </header>
 
-  <nav class="picker" aria-labelledby="pickH">
+  <div class="wtabs" id="wtabs" role="tablist" aria-label="Topics"></div>
+
+  <nav class="picker" id="probPicker" role="tabpanel" aria-labelledby="pickH">
     <h2 id="pickH">Problems</h2>
     <div class="pgrid" id="pick" role="group" aria-labelledby="pickH"></div>
   </nav>
@@ -1000,7 +1010,7 @@ window.HSI_REDO = (() => {
 </script>
 <script>
 {
-/* Momentum and Impulse Problem Solving: four impulse problems, then four conservation of momentum problems
+/* Regents Momentum Problem Solving: four impulse problems, then four conservation of momentum problems
    (one elastic collision, two perfectly inelastic, one where the objects split apart). Ideas from Hsi's momentum cluster questions.
    Story words: [words|var=number] is a given (velocities carry a sign), [words|?var] in a question is an unknown.
    vn: this problem's symbols [symbol, subscript, name, short name, unit]. forms: formula id -> its uses ([label, {slot:variable}]); fx: formulas made for this problem.
@@ -1178,7 +1188,7 @@ const SCN = {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const TITLE = 'Momentum and Impulse Problem Solving';
+const TITLE = 'Regents Momentum Problem Solving';
 const KEY = 'hsi-momentum-impulse-problem-solving-v1', NAMEKEY = KEY + ':name';
 const SUPD = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', '-':'⁻', '−':'⁻' };
 // plain text from story html: <sup>−7</sup> becomes ⁻⁷, tags dropped
@@ -1603,6 +1613,11 @@ PROBS.forEach((p, i) => {
   p.qn = {}; let n = 0; p.keys.forEach(k => { p.qn[k] = k[0] === 'd' ? ++n + 'a' : k[0] === 'e' ? n + 'b' : String(++n); });
   p.V98 = closure(p, Object.assign(p.needG ? { g:9.8 } : {}, p.G)).K; p.V10 = closure(p, Object.assign(p.needG ? { g:10 } : {}, p.G)).K;
 });
+/* ---------- the two tabs (saved work is stored by a problem's place in PROBS, so never reorder PROBS; new ones go at the end) ---------- */
+const TABS = [{ id:'impulse', name:'Impulse', type:'Impulse' }, { id:'conservation-of-momentum', name:'Conservation of Momentum', type:'Conservation of momentum' }];
+TABS.forEach(t => { t.idx = PROBS.map((p, i) => i).filter(i => PROBS[i].type === t.type); t.idx.forEach((i, n) => { PROBS[i].num = n + 1; PROBS[i].tab = t; }); });
+const PORDER = TABS.flatMap(t => t.idx);   // the order students see
+const tabPts = t => t.idx.reduce((n, i) => n + setPts(i), 0), tabMax = t => t.idx.reduce((n, i) => n + PROBS[i].keys.length, 0);
 const MAX = PROBS.reduce((n, p) => n + p.keys.length, 0);
 const LET = 'abcdef';
 
@@ -1611,6 +1626,10 @@ const blank = () => ({ fd:{}, fe:{}, giv:[], unk:[], gmarks:null, umarks:null, g
 let ST = (() => { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.P)) return j; } catch (e){} return { cur:0, P:[] }; })();
 PROBS.forEach((p, i) => { if (ST.P[i] && ST.P[i].ver !== p.ver) ST.P[i] = null; ST.P[i] = Object.assign(blank(), ST.P[i] || {}, p.ver ? { ver:p.ver } : {}); });
 if (!(ST.cur >= 0 && ST.cur < PROBS.length)) ST.cur = 0;
+if (!ST.last || typeof ST.last !== 'object') ST.last = {};   // the problem last open in each tab
+const lastIn = t => t.idx.includes(ST.last[t.id]) ? ST.last[t.id] : t.idx[0];
+const openHash = () => { const t = TABS.find(t => '#' + t.id === location.hash); if (t && PROBS[ST.cur].tab !== t) ST.cur = lastIn(t); return !!t; };
+openHash();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e){} }
 const stt = (P, k) => P.st[k] || (P.st[k] = { done:null, checks:0, hints:0, at:0 });
 const ptsOf = t => t && t.done === 'correct' ? (t.half ? 0.5 : 1) : 0;
@@ -1646,12 +1665,20 @@ function render(){
   PROBS.forEach((p, i) => syncFlip(p, ST.P[i]));
   autoDone(); renderPicker(); renderStory(); renderSteps();
   $('ptsNow').textContent = fmtP(totalPts()); $('ptsMax').textContent = MAX;
-  $('prevBtn').disabled = ST.cur === 0; $('nextBtn').disabled = ST.cur === PROBS.length - 1;
+  const at = PORDER.indexOf(ST.cur), prev = PROBS[PORDER[at - 1]], next = PROBS[PORDER[at + 1]], here = PROBS[ST.cur].tab;
+  $('prevBtn').disabled = !prev; $('nextBtn').disabled = !next;
+  $('prevBtn').textContent = prev && prev.tab !== here ? `← ${prev.tab.name}` : '← Previous problem';
+  $('nextBtn').textContent = next && next.tab !== here ? `${next.tab.name} →` : 'Next problem →';
   if (window.HSI_REDO) HSI_REDO.refresh();
 }
 function renderPicker(){
-  $('pick').innerHTML = PROBS.map((p, i) => { const pts = setPts(i), done = setDone(i), started = p.keys.some(k => ST.P[i].st[k] && ST.P[i].st[k].done), redo = p.keys.some(k => isWaiting(ST.P[i].st[k]));
-    return `<button type="button" class="pbtn" data-pick="${i}" data-state="${done ? 'done' : started ? 'part' : ''}" aria-current="${i === ST.cur}" aria-label="Problem ${i + 1}: ${esc(p.title)}" title="${esc(p.title)}"><span class="pn">${i + 1}</span><span class="ps">${redo ? '↻ redo' : started ? fmtP(pts) + '/' + p.keys.length : ''}</span></button>`; }).join('');
+  const T = PROBS[ST.cur].tab;
+  if (ST.last[T.id] !== ST.cur){ ST.last[T.id] = ST.cur; save(); }
+  const foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.wtab : null;
+  $('wtabs').innerHTML = TABS.map(t => `<button type="button" class="wtab" role="tab" id="wt-${t.id}" data-wtab="${t.id}" aria-controls="probPicker" aria-selected="${t === T}" tabindex="${t === T ? 0 : -1}"><b>${t.name}</b><span>${fmtP(tabPts(t))} of ${tabMax(t)} points</span></button>`).join('');
+  if (foc && $('wt-' + foc)) $('wt-' + foc).focus({ preventScroll:true });
+  $('pick').innerHTML = T.idx.map(i => { const p = PROBS[i], pts = setPts(i), done = setDone(i), started = p.keys.some(k => ST.P[i].st[k] && ST.P[i].st[k].done), redo = p.keys.some(k => isWaiting(ST.P[i].st[k]));
+    return `<button type="button" class="pbtn" data-pick="${i}" data-state="${done ? 'done' : started ? 'part' : ''}" aria-current="${i === ST.cur}" aria-label="Problem ${p.num}: ${esc(p.title)}" title="${esc(p.title)}"><span class="pn">${p.num}</span><span class="ps">${redo ? '↻ redo' : started ? fmtP(pts) + '/' + p.keys.length : ''}</span></button>`; }).join('');
 }
 function chipHTML(p, P, c, live){
   let at = '', tag = '';
@@ -1665,7 +1692,7 @@ const storyHTML = (p, P, live) => p.paras.map(s => `<p class="sp">${segHTML(p, P
 const asksHTML = (p, P, live) => `<ul class="asklist">${p.qsegs.map((s, j) => `<li><b>${LET[j]}.</b> ${segHTML(p, P, s, live)}</li>`).join('')}</ul>`;
 function renderStory(){
   const [p, P] = cur();
-  $('setEyebrow').textContent = `Problem ${p.num} of ${PROBS.length} · ${p.type}`; $('setTitle').textContent = p.title;
+  $('setEyebrow').textContent = `${p.tab.name} · Problem ${p.num} of ${p.tab.idx.length}`; $('setTitle').textContent = p.title;
   $('setStory').innerHTML = `<div class="story static">${storyHTML(p, P, false)}</div>${asksHTML(p, P, false)}`;
   $('setFig').innerHTML = `<figure class="dfig"><svg class="fg" viewBox="0 0 400 240" role="img" aria-label="Picture: ${esc(p.title)}">${PIC[p.pic]()}</svg></figure>`;
   $('refBtn').setAttribute('aria-expanded', String(PANEL.ref)); $('refBtn').textContent = PANEL.ref ? 'Hide the formulas' : 'Show the formulas';
@@ -1851,7 +1878,13 @@ function showQ(k){ const [p, P] = cur(), j = kIdx(k), K = known(p, P, j);
   P.cur = {}; stt(P, k).done = 'shown'; FOLD[`${ST.cur}:${k}`] = true; save(); render(); }
 
 /* ---------- events ---------- */
-function go(i){ if (i < 0 || i >= PROBS.length) return; closePopIf(); ST.cur = i; save(); render(); window.scrollTo({ top:$('setCard').offsetTop - 10, behavior:'smooth' }); }
+function goTab(id){ const t = TABS.find(t => t.id === id); if (!t || PROBS[ST.cur].tab === t) return;
+  closePopIf(); ST.cur = lastIn(t); save(); try { history.replaceState(null, '', '#' + id); } catch (e){} render(); }
+$('wtabs').addEventListener('click', e => { const b = e.target.closest('[data-wtab]'); if (b){ b.focus({ preventScroll:true }); goTab(b.dataset.wtab); } });
+$('wtabs').addEventListener('keydown', e => { const d = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!d) return; e.preventDefault();
+  const t = TABS[(TABS.indexOf(PROBS[ST.cur].tab) + d + TABS.length) % TABS.length]; goTab(t.id); $('wt-' + t.id).focus({ preventScroll:true }); });
+addEventListener('hashchange', () => { const was = ST.cur; if (openHash() && ST.cur !== was){ closePopIf(); save(); render(); } });
+function go(i){ if (!PROBS[i]) return; closePopIf(); ST.cur = i; save(); render(); window.scrollTo({ top:$('setCard').offsetTop - 10, behavior:'smooth' }); }
 function act(name, k, el){
   const [p, P] = cur(), ty = k ? k[0] : '', j = k ? kIdx(k) : 0;
   if (name === 'check'){ ({ d:() => checkFd(j), e:() => checkFe(j), g:checkGiv, q:() => checkQ(k), c:() => checkMis(k), r:() => checkCh(k) })[ty]();
@@ -1885,8 +1918,8 @@ document.addEventListener('click', e => {
   if (D.kn){ const C = C_(P), k = activeKey(p, P); if (!C.key || !k || k[0] !== 'q') return; const [f] = fOf(p, P, kIdx(k), C.key), K = known(p, P, kIdx(k)), K2 = fOf(p, P, kIdx(k), C.key)[1], un = f.v.filter(v => K2[v] == null); if (un.length !== 1) return;
     const slots = [...new Set(f.v)].filter(v => v !== un[0]), s = LASTBIN && slots.includes(LASTBIN) ? LASTBIN : slots.find(v => !String(C.sub[v] || '').trim()); if (!s) return;
     C.sub[s] = numKey(K[D.kn]); C.bad = null; C.msg = null; LASTBIN = null; save(); render(); const nx = slots.find(v => !String(C.sub[v] || '').trim()), el = nx ? document.querySelector(`.bin[data-slot="${nx}"]`) : $('ansIn'); if (el && matchMedia('(hover:hover)').matches) el.focus({ preventScroll:true }); return; }
-  if (b.id === 'prevBtn') return go(ST.cur - 1);
-  if (b.id === 'nextBtn') return go(ST.cur + 1);
+  if (b.id === 'prevBtn') return go(PORDER[PORDER.indexOf(ST.cur) - 1]);
+  if (b.id === 'nextBtn') return go(PORDER[PORDER.indexOf(ST.cur) + 1]);
   if (b.id === 'refBtn'){ PANEL.ref = !PANEL.ref; return renderStory(); }
   if (b.id === 'showAnsBtn'){ const x = $('ansBox'); x.hidden = !x.hidden; b.textContent = x.hidden ? 'Show all my answers' : 'Hide my answers'; if (!x.hidden) $('ansText').value = answersText(); return; }
   if (b.id === 'copyAnsBtn'){ const ta = $('ansText'); ta.select(); const ok = () => { $('copyNote').textContent = 'Copied.'; }, no = () => { $('copyNote').textContent = 'Press Ctrl+C (or hold and copy).'; }; try { navigator.clipboard.writeText(ta.value).then(ok, no); } catch (er){ no(); } return; }
@@ -1922,7 +1955,7 @@ function stepLines(p, P, k){
   else { const ls = qLines(P, j); ls.forEach(x => L.push('   ' + lineTxt(p, x))); if (!ls.length && t && t.done) L.push('   Found in an earlier question.'); }
   return L;
 }
-const answersText = () => [TITLE, `Name: ${$('nameIn').value.trim() || '________'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ...PROBS.flatMap((p, i) => ['', `Problem ${p.num}: ${p.title}  (${fmtP(setPts(i))} of ${p.keys.length})`, ...p.keys.flatMap(k => stepLines(p, ST.P[i], k))])].join('\n');
+const answersText = () => [TITLE, `Name: ${$('nameIn').value.trim() || '________'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ...PROBS.flatMap((p, i) => ['', `${p.tab.name}, Problem ${p.num}: ${p.title}  (${fmtP(setPts(i))} of ${p.keys.length})`, ...p.keys.flatMap(k => stepLines(p, ST.P[i], k))])].join('\n');
 const pdfT = s => plain(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(c => SUPN[c]).join('')).replace(/×/g, 'x').replace(/μ(?=[F(])/g, 'μ ').replace(/v̄/g, 'v-bar').replace(/∥/g, ' parallel').replace(/⊥/g, ' perpendicular').replace(/½/g, '1/2 ').replace(/→/g, '  so  ');
 async function picFor(html, w){ const box = $('offstage'); box.innerHTML = html; try { return await PDFX.svgPic(box.querySelector('svg'), { width:w || 400 }); } finally { box.innerHTML = ''; } }
 async function buildPdfSpec(){ $('offstage').dataset.pdf = '1'; try { return await buildPdf(); } finally { delete $('offstage').dataset.pdf; } }
@@ -1931,10 +1964,10 @@ async function buildPdf(){
   const redone = PROBS.reduce((n, p, i) => n + p.keys.filter(k => ST.P[i].st[k] && ST.P[i].st[k].redone).length, 0), B = [];
   B.push({ t:'title', text:TITLE, sub:'Impulse and conservation of momentum: arrows, bar graphs, givens and unknowns, and solving' });
   B.push({ t:'meta', rows:[['Name', name || '________________', true], ['Date', date, true], ['Points', `${fmtP(totalPts())} of ${MAX}` + (redone ? ` (includes ${redone} redone for half credit)` : '')], ['Problems finished', `${PROBS.filter((p, i) => setDone(i)).length} of ${PROBS.length}`]] });
-  B.push({ t:'table', head:['Problem', 'Title', 'Points'], cols:[0.16, 0.56, 0.28], rows:PROBS.map((p, i) => [String(p.num), p.title, `${fmtP(setPts(i))} of ${p.keys.length}`]) });
+  B.push({ t:'table', head:['Tab', 'Problem', 'Title', 'Points'], cols:[0.34, 0.12, 0.36, 0.18], rows:TABS.flatMap(t => [...t.idx.map(i => [t.name, String(PROBS[i].num), PROBS[i].title, `${fmtP(setPts(i))} of ${PROBS[i].keys.length}`]), [t.name, '', 'Tab total', `${fmtP(tabPts(t))} of ${tabMax(t)}`]]) });
   for (let i = 0; i < PROBS.length; i++){ const p = PROBS[i], P = ST.P[i];
     if (!p.keys.some(k => P.st[k] && (P.st[k].done || P.st[k].checks))) continue;
-    B.push({ t:'newpage' }, { t:'h2', eyebrow:`Problem ${p.num} of ${PROBS.length} · ${p.type}`, text:pdfT(p.title) });
+    B.push({ t:'newpage' }, { t:'h2', eyebrow:`${p.tab.name} · Problem ${p.num} of ${p.tab.idx.length}`, text:pdfT(p.title) });
     const un = s => s.replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1');
     p.story.forEach(s => B.push({ t:'p', text:pdfT(un(s)), after:3 })); p.asks.forEach((a, j) => B.push({ t:'p', text:`${LET[j]}. ${pdfT(un(a[0]))}`, after:2 }));
     for (const k of p.keys){ const j = kIdx(k);
@@ -2289,7 +2322,7 @@ const PDFX = (() => {
   return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
 })();
 
-PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Momentum and Impulse Problem Solving', key:KEY, getName:() => $('nameIn').value,
+PDFX.wire({ button:$('pdfBtn'), note:$('pdfNote'), title:'Regents Momentum Problem Solving', key:KEY, getName:() => $('nameIn').value,
   nameField:$('nameIn'), nameMsg:'Type your name in the box at the top first, so your teacher knows whose work this is.',
   fallback:'Use “Show all my answers” and copy them instead.', make:buildPdfSpec });
 
@@ -2312,7 +2345,7 @@ HSI_REDO.wire({
 
 render();
 SAVEBADGE.init();
-window.__mom = { chOf, colsOf, PROBS, get ST(){ return ST; }, render, go, act, known, pathTo, inst, tryF, wantE, activeKey, feRows, buildPdfSpec, totalPts, MAX, answersText, missedList, closure, allF, fdEval };
+window.__mom = { TABS, PORDER, goTab, chOf, colsOf, PROBS, get ST(){ return ST; }, render, go, act, known, pathTo, inst, tryF, wantE, activeKey, feRows, buildPdfSpec, totalPts, MAX, answersText, missedList, closure, allF, fdEval };
 
 }
 </script>
