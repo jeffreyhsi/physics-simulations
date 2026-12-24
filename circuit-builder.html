@@ -741,7 +741,7 @@ try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex &
   if (!j.v){ for (const bag of ['got', 'st', 'status']) for (const k in S.m[bag]) if (k.startsWith('3.')) delete S.m[bag][k]; delete S.c.st.L1; delete S.c.status.L1; } S.v = 2; } } catch (e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e){} };
 // not saved: what is selected right now
-let sel = null, /* { k: edge, q: 'v' voltmeter | 'i' ammeter | 'e' just picked, no meter } or { q:'l', i: loop } */ hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
+let sel = null, /* { k: edge, q: 'v' voltmeter | 'e' just picked, no meter } or { q:'l', i: loop } */ amp = null, /* the edge the ammeter is on: it and the voltmeter can both be out */ hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
 
 /* three significant figures, without trailing zeros */
 const fmt = x => { if (x == null || !isFinite(x)) return ''; if (Math.abs(x) < 1e-9) return '0'; return String(Number(x.toPrecision(3))); };
@@ -798,7 +798,7 @@ const fire = (x, y, k, t) => { const d = `animation-delay:${(-t).toFixed(2)}s`, 
     [[-12, 0], [10, .8], [-2, 1.6]].map(([sx, n]) => `<circle class="smoke" cx="${sx}" cy="-46" r="11" style="fill:var(--ink2);${late(1 + n)}"/>`).join('') +
     `<g class="burn" style="${d}"><g transform="translate(0 14)">${flame(-15, 11, 44, '#F0531C')}${flame(14, 11, 50, '#F0531C')}${flame(0, 15, 72, '#F4691C')}${flame(-1, 8, 40, '#FFC21A')}</g></g></g>`; };
 
-/* o: { live, sel, hint, off, letters, hideR:Set, read:{v:fn,i:fn}, spots, edit, real, probes } */
+/* o: { live, sel, amp, badge:{} (filled with where the meters are), hint, off, letters, hideR:Set, read:{v:fn,i:fn}, spots, edit, real, probes } */
 function boardSVG(b, W, o){
   const g = geom(W), s = solve(b, o.off), R = routes(b, s), on = o.live && s.state === 'on', loops = S.view === 'loops' ? R.loops : null;
   const T = [], put = x => T.push(x), dirn = S.dir === 'conv' ? 1 : -1;
@@ -819,7 +819,7 @@ function boardSVG(b, W, o){
   const flow = (d, I, w, col, dim, id) => { return `<path data-flow="${id}" data-gap="${gap.toFixed(2)}" data-rate="${(dirn*I*k*perAmp).toFixed(2)}" d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 ${gap.toFixed(2)};opacity:${dim ? .22 : 1}"/>`; };
   const unit = p => { const e = EDGE[p.k]; return e.h ? [p.d, 0] : [0, p.d]; }, endOf = p => p.d > 0 ? EDGE[p.k].b : EDGE[p.k].a;
   const arrows = [], arrow = (p, off2, col, dim) => { const [x, y] = mid(EDGE[p.k]), [dx, dy] = unit(p); arrows.push(`<path d="M -7 -8 L 9 0 L -7 8 Z" transform="translate(${(x + dy*off2).toFixed(1)} ${(y - dx*off2).toFixed(1)}) rotate(${Math.atan2(dy, dx)*180/Math.PI + (dirn < 0 ? 180 : 0)}) scale(${g.small ? .75 : 1})" style="fill:${col};stroke:var(--panel);stroke-width:2;opacity:${dim ? .22 : 1}"/>`); };
-  const pick = o.sel && (o.sel.q === 'l' ? [o.sel.i] : o.sel.q === 'i' && through[o.sel.k]);
+  const pick = o.sel && o.sel.q === 'l' ? [o.sel.i] : o.amp && through[o.amp];
   // unbroken lines from one junction to the next, following the current
   const chains = () => {
     const act = EDGES.filter(e => s.cur[e.k]).map(e => { const d = s.cur[e.k] > 0 ? 1 : -1; return { k:e.k, d, from:d > 0 ? e.a : e.b, to:d > 0 ? e.b : e.a }; }), used = new Set(), lines = [];
@@ -885,12 +885,13 @@ function boardSVG(b, W, o){
   hot.forEach(k => { const [x, y] = mid(EDGE[k]); put(fire(x, y, g.u/128, o.heat || 0)); });
   labels.forEach(put);
   // easy meters
-  if (o.sel && !o.real && b[o.sel.k]){
+  let vAt = null;
+  if (o.sel && o.sel.q === 'v' && !o.real && b[o.sel.k]){
     const e = EDGE[o.sel.k], p = b[e.k], [cx, cy] = mid(e), r = g.r, VC = 'var(--volt)';
-    if (o.sel.q === 'v' && p.t !== 'w'){
+    if (p.t !== 'w'){
       const v = o.read ? o.read('v', e.k, s) : signed(changeAt(b, s, e.k)) + ' V';
       const z = (p.t === 'b' ? g.pw*.56 : p.t === 's' ? (g.small ? 20 : 27) : g.h) + (g.small ? 7 : 10), q = e.h ? [0, -1] : [-1, 0], far = p.t === 's' && e.h ? (g.small ? 36 : 53) : Math.min(g.u/2, g.small ? 31 : 52);
-      const c = [cx + q[0]*far, cy + q[1]*far], t = e.h ? [1, 0] : [0, 1];
+      const c = vAt = [cx + q[0]*far, cy + q[1]*far], t = e.h ? [1, 0] : [0, 1];
       const pr = f => `M ${c[0] + f*t[0]*r} ${c[1] + f*t[1]*r} L ${c[0] + f*t[0]*z} ${c[1] + f*t[1]*z} L ${cx + f*t[0]*z} ${cy + f*t[1]*z}`;
       // the red + probe goes on the far end of the part, so the reading (red minus black) is the change in voltage along the loop
       const far1 = farEnd(b, s, e.k), PC = f => !far1 ? VC : f === far1 ? 'var(--red)' : 'var(--ink)';
@@ -899,12 +900,15 @@ function boardSVG(b, W, o){
           return [1, -1].map(f => { const m = z + (g.small ? 7 : 10); return txt(e.h ? c[0] + f*m : (c[0] + cx)/2 - (g.small ? 5 : 8), e.h ? (c[1] + cy)/2 + (g.small ? 1 : 0) : cy + f*m + 5, f === far1 ? '+' : '−', { c:PC(f), s:g.fs + 3 }); }).join(''); })() +
         `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" style="fill:var(--panel);stroke:${VC};stroke-width:3.5"/>` + txt(c[0], c[1] + r*.4, 'V', { s:r*1.15, c:VC }) +
         (e.h ? (e.r === 0 ? txt(c[0] + r + 6, c[1] - r + 4, v, { c:VC, a:'start' }) : txt(c[0], c[1] - r - 5, v, { c:VC })) : txt(c[0], c[1] + z + g.fs + (g.small ? 13 : 16), v, { c:VC })));
-    } else if (o.sel.q === 'i'){
-      let x = cx, y = cy; if (p.t !== 'w'){ const gap = (g.u/2 - g.h)/2; if (e.h) x = nx(g, e.a) + gap; else y = ny(g, e.a) + gap; }
+      if (o.badge) o.badge.v = c;
+    }
+  }
+  if (o.amp && !o.real && b[o.amp]){
+      const e = EDGE[o.amp], p = b[e.k], [cx, cy] = mid(e), r = g.r; let x = cx, y = cy; if (p.t !== 'w'){ const gap = (g.u/2 - g.h)/2; if (e.h) x = nx(g, e.a) + gap; else y = ny(g, e.a) + gap; }
       const th = through[e.k], v = o.read ? o.read('i', e.k, s, th && loops) : ampText(s, e.k, on, th && loops);
       put(`<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--panel);stroke:${th && th.length === 1 && loops.length > 1 ? `var(--l${th[0]})` : 'var(--accent)'};stroke-width:4"/>` + txt(x, y + r*.4, 'A', { s:r*1.15 }) +
-        (e.h ? txt(x, y + r + g.fs + 3, v, {}) : txt(x + r + 6, y + 6, v, { a:'start' })));
-    }
+        (e.h ? txt(x, y + r + g.fs + 3, v, {}) : vAt && vAt[0] > x && vAt[0] - x < g.u && Math.abs(vAt[1] - y) < g.u*.7 ? txt(x - r - 6, y + 6, v, { a:'end' }) : txt(x + r + 6, y + 6, v, { a:'start' })));
+      if (o.badge) o.badge.i = [x, y];
   }
   // the real voltmeter: a red and a black probe touching two points
   if (o.probes && o.probes.length){
@@ -975,9 +979,9 @@ function drape(p){
 
 /* o: the same options as boardSVG */
 function realSVG(b0, W, o){
-  const g = geom(W), k = g.u/128, b = clone(b0), sl = o.sel && !o.real && b[o.sel.k] ? o.sel : null;
+  const g = geom(W), k = g.u/128, b = clone(b0), sl = o.sel && !o.real && b[o.sel.k] ? o.sel : null, am = o.amp && !o.real && b[o.amp] ? o.amp : null;
   // the easy ammeter becomes a real one, wired into the line
-  if (sl && sl.q === 'i' && b[sl.k].t === 'w') b[sl.k] = { t:'a' };
+  if (am && b[am].t === 'w') b[am] = { t:'a' };
   const s = solve(b0, o.off), on = o.live && s.state === 'on', X = n => nx(g, n), Y = n => ny(g, n), out = [], put = x => out.push(x);
   const upright = p => p.t === 'b' || p.t === 'a' || (p.t === 's' && p.V > 24);
   // terminals: every end of every part
@@ -1010,7 +1014,7 @@ function realSVG(b0, W, o){
     else if (p.t === 'r') d = REAL.resistor(o.hideR && o.hideR.has(p.n) ? 0 : p.R);
     else if (p.t === 'b') d = REAL.bulb(on ? q.P : 0, o.off ? o.off[p.n] : p.off);
     else if (p.t === 'k') d = REAL.toggle(p.open);
-    else { const I = s.cur[e.k] || 0, hot = o.live && s.state === 'short' && I; d = REAL.meter(!o.live ? '0 A' : o.read && sl ? o.read('i', e.k, s) : hot ? 'too high!' : fmt(on ? Math.abs(I) : 0) + ' A', 'A', I < 0); }
+    else { const I = s.cur[e.k] || 0, hot = o.live && s.state === 'short' && I; d = REAL.meter(!o.live ? '0 A' : o.read && am ? o.read('i', e.k, s) : hot ? 'too high!' : fmt(on ? Math.abs(I) : 0) + ' A', 'A', I < 0); }
     it.d = d; it.tf = `translate(${it.cx.toFixed(1)} ${it.cy.toFixed(1)}) scale(${k.toFixed(3)})${rot(it)}`;
     put(`<g transform="${it.tf}">${d.base}</g>`); });
   const wire = (pts, col, w) => { const d = drape(pts); return `<path d="${d}" transform="translate(${2*k} ${5*k})" fill="none" stroke="#3A2A18" stroke-opacity=".18" stroke-width="${w + 1}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" transform="translate(${-w*.18} ${-w*.22})" fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="${w*.24}" stroke-linecap="round"/>`; };
@@ -1041,8 +1045,10 @@ function realSVG(b0, W, o){
     const right = ends[0][0] > ends[1][0] || (ends[0][0] === ends[1][0] && best.x < m[0]), jack = f => [best.x + f*20*k, best.y + 27*k], M = REAL.meter(text, 'V', right), fr = right ? 1 : -1;
     const cable = (f, z, c) => { const j = jack(f); // out of the bottom of the meter, around its side, then up or down to the part
       return wire([[j[0], j[1] + 10*k], [j[0] + f*9*k, j[1] + 33*k], [best.x + f*47*k, best.y + 38*k], ...(z[1] < best.y - 20*k ? [[best.x + f*50*k, best.y - 12*k]] : []), z], c, ww*.7); };
+    if (o.badge && sl) o.badge.v = [best.x, best.y];
     put(`<g transform="translate(${best.x.toFixed(1)} ${best.y.toFixed(1)}) scale(${k.toFixed(3)})">${M.base}</g>` + cable(fr, ends[0], '#C62A1B') + cable(-fr, ends[1], '#22282B') + `<g transform="translate(${best.x.toFixed(1)} ${best.y.toFixed(1)}) scale(${k.toFixed(3)})">${M.top}</g>` + [[fr, '#C62A1B'], [-fr, '#22282B']].map(([f, c]) => `<circle cx="${jack(f)[0].toFixed(1)}" cy="${jack(f)[1].toFixed(1)}" r="${(6*k).toFixed(1)}" fill="${c}" stroke="#D5DCDD" stroke-width="1"/>`).join('') + ends.map((z, i) => `<circle cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="${(4.5*k + 1).toFixed(1)}" fill="${i ? '#22282B' : '#C62A1B'}" stroke="#FFFFFF" stroke-width="1"/>`).join('')); }
   if (o.live && s.state === 'short') s.hot.forEach(h => { const it = items.find(i => i.e.k === h); if (it) put(fire(it.cx, it.cy, k, o.heat || 0)); });
+  if (o.badge && am){ const it = items.find(i => i.e.k === am); if (it && it.p.t === 'a') o.badge.i = [it.cx, it.cy]; }
   put('</svg>');
   return out.join('');
 }
@@ -1098,7 +1104,7 @@ function theorySVG(b0, W, o, D){
     if (closed) pts.push(pts[0]); return pts; };
   const flow = (id, pts, I, col, dim, closed) => { const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = at[at.length - 1]; if (L < gap) return; const n = Math.max(1, Math.round(L/gap)), st = { id, pts, at, L, n, gap:L/n, rate:I*perAmp }; streams.push(st);
     put(`<g data-st="${streams.length - 1}" style="opacity:${dim ? .18 : 1}">` + Array.from({ length:n }, () => `<g><circle r="${dotR}" style="fill:#FFFFFF;stroke:${col};stroke-width:${small ? 1.3 : 1.8}"/><circle r="${dotR}" style="fill:${col}"/><path d="M ${-dotR*.5} 0 L ${dotR*.5} 0 M 0 ${-dotR*.5} L 0 ${dotR*.5}" style="stroke:#0E1C1A;stroke-width:${small ? 1.1 : 1.7}"/></g>`).join('') + '</g>'); };
-  if (loops){ const pick = o.sel && (o.sel.q === 'l' ? [o.sel.i] : o.sel.q === 'i' && through[o.sel.k]);
+  if (loops){ const pick = o.sel && o.sel.q === 'l' ? [o.sel.i] : o.amp && through[o.amp];
     loops.forEach((l, i) => flow('l' + i, route(l.path, p => { const t = through[p.k]; return ((t.length - 1)/2 - t.indexOf(i))*lane; }, true), l.I, `var(--l${i})`, pick && !pick.includes(i), true)); }
   else if (on) D.chains.forEach((r, i) => { const closed = r.length > 2 && startOf(r[0]) === endOf(r[r.length - 1]); flow('c' + i, route(r, () => 0, closed), Math.abs(s.cur[r[0].k]), 'var(--accent)', false, closed); });
   const hot = o.live && s.state === 'short' ? s.hot : [];
@@ -1115,11 +1121,13 @@ function theorySVG(b0, W, o, D){
       if (e.h) labels.push(txt(m[0] + (small ? 4 : 8), y - wR - (small ? 4 : 7), `${nm} ${v}`, 'middle')); else labels.push(txt(m[0] + wR + 4, y - (v ? 2 : -4), nm, 'start'), v ? txt(m[0] + wR + 4, y + fs - 2, v, 'start', '', 400) : ''); }
     else if (p.t === 's'){ const u = hump[e.k], l = u ? V3(e, u[2][0], 0, u[2][1] + 14*k) : V3(e, .5, wide(e)/2, (za + zb)/2); labels.push(u ? txt(l[0], l[1], fmt(p.V) + ' V', 'middle', 'var(--l1)') : e.h ? txt(m[0], m[1] - 16*k - 4, fmt(p.V) + ' V', 'middle', 'var(--l1)') : txt(l[0] + (small ? 5 : 9), l[1] + 6, fmt(p.V) + ' V', 'start', 'var(--l1)')); }
     else if (p.t === 'k'){ const h1 = V3(e, .3, 0, za), h2 = V3(e, .7, 0, zb), tip = p.open ? [h1[0] + (h2[0] - h1[0])*.75, h1[1] + (h2[1] - h1[1])*.75 - 30*k] : h2; if (p.open) put(`<path d="M ${pt(h1)} L ${pt(tip)}" style="stroke:var(--ink);stroke-width:${small ? 3.5 : 6};stroke-linecap:round"/>`); put([h1, h2].map(h => `<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="${small ? 3.5 : 6}" style="fill:${p.open ? 'var(--panel)' : 'var(--accent)'};stroke:var(--ink);stroke-width:${small ? 1.6 : 2.5}"/>`).join('')); }
-    const amp = p.t === 'a' || (o.sel && !o.real && o.sel.q === 'i' && o.sel.k === e.k);
+    const amp = p.t === 'a' || (!o.real && o.amp === e.k);
     if (amp){ const r = small ? 11 : 16, a = p.t === 'w' || p.t === 'a' ? m : V3(e, .12, 0, za), t = p.t === 'a' ? (s.state === 'short' && s.cur[e.k] && o.live ? 'too high!' : fmt(on ? Math.abs(s.cur[e.k]) : 0) + ' A') : o.read ? o.read('i', e.k, s, loops) : ampText(s, e.k, on, loops && through[e.k] ? loops : null);
+      if (o.badge && !o.real) o.badge.i = a;
       labels.push(`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${r}" style="fill:var(--panel);stroke:var(--accent);stroke-width:${small ? 2.6 : 4}"/>` + txt(a[0], a[1] + r*.42, 'A', 'middle'), txt(a[0], a[1] - r - 5, t, 'middle')); }
     // the easy voltmeter: how far the potential rises or falls across the part
     if (o.sel && !o.real && o.sel.q === 'v' && o.sel.k === e.k && (p.t === 's' || isLoad(p)) && Math.abs(za - zb) > 1){ const t = steps(e), hi = za > zb, tl = hi ? t[1] : t[0], th = hi ? t[0] : t[1], zl = Math.min(za, zb), zh = Math.max(za, zb), sh = e.h ? 0 : -40*k, low = V3(e, tl, 0, zl), foot = [low[0] + sh, low[1]], head = [low[0] + sh, low[1] - (zh - zl)], from = V3(e, th, 0, zh), drop = changeAt(b0, s, e.k) < 0, tipY = drop ? foot[1] : head[1], f = drop ? -1 : 1, a = small ? 4 : 6, side = e.h ? 1 : -1;
+      if (o.badge) o.badge.v = [foot[0], (foot[1] + head[1])/2];
       labels.push(`<path d="M ${pt(from)} L ${pt(head)}${sh ? ` M ${pt(low)} L ${pt(foot)}` : ''}" style="stroke:var(--volt);stroke-width:2;stroke-dasharray:4 4;fill:none"/><path d="M ${pt(foot)} L ${pt(head)} M ${(foot[0] - a).toFixed(1)} ${(tipY + f*a*1.5).toFixed(1)} L ${foot[0].toFixed(1)} ${tipY.toFixed(1)} L ${(foot[0] + a).toFixed(1)} ${(tipY + f*a*1.5).toFixed(1)}" style="stroke:var(--volt);stroke-width:${small ? 3 : 4};fill:none;stroke-linecap:round;stroke-linejoin:round"/>` + txt(foot[0] + side*(small ? 7 : 11), (foot[1] + head[1])/2 + 5, o.read ? o.read('v', e.k, s) : signed(changeAt(b0, s, e.k)) + ' V', side > 0 ? 'start' : 'end', 'var(--volt)')); } });
   // the potential scale, standing at the front left corner
   if ((span > 1e-6 || hotV) && o.live){ const x = small ? 12 : 24, y0 = P(0, 3, 0)[1], y1 = y0 - Z, a = small ? 4 : 6; put(`<path d="M ${x} ${y0.toFixed(1)} L ${x} ${(y1 - 12).toFixed(1)} M ${x - a} ${(y1 - 12 + a*1.6).toFixed(1)} L ${x} ${(y1 - 12).toFixed(1)} L ${x + a} ${(y1 - 12 + a*1.6).toFixed(1)} M ${x - 5} ${y0.toFixed(1)} L ${x + 5} ${y0.toFixed(1)} M ${x - 5} ${y1.toFixed(1)} L ${x + 5} ${y1.toFixed(1)}" style="fill:none;stroke:var(--red);stroke-width:${small ? 2.2 : 3.5};stroke-linecap:round;stroke-linejoin:round"/>`);
@@ -1139,14 +1147,12 @@ function placeCharges(g, st, slide){
 /* ================= Chart ================= */
 // chart boxes measured by an ammeter at edge k: every part in line with it, plus the total for the main wire
 function ampCells(b, R, k){ const g = R.sig[k]; if (g == null) return []; const out = []; for (const j in b) if (isLoad(b[j]) && R.sig[j] === g) out.push('i' + b[j].n); out.sort(); if (g === R.batSig) out.push('it'); return out; }
-function selCells(b, R){
-  if (!sel || !b[sel.k]) return { strong:[], rows:[] };
-  const p = b[sel.k];
-  if (sel.q === 'e') return { strong:[], rows:[] };
-  if (sel.q === 'v') return p.t === 's' ? Object.values(b).filter(q => q.t === 's').length > 1 ? { strong:[], rows:[] } : { strong:['vt'], rows:['t'] } : isLoad(p) ? { strong:['v' + p.n], rows:[String(p.n)] } : { strong:[], rows:[] };
-  if (last.s.state === 'short' && last.s.cur[sel.k]) return { strong:['it'], rows:[] };
-  const c = ampCells(b, R, sel.k); if (!c.length && isLoad(p)) return { strong:['i' + p.n], rows:[String(p.n)] };
-  return { strong:c, rows:c.length === 1 ? [c[0][1]] : [] };
+function selCells(b, R){ // the chart boxes the two meters are reading
+  const strong = [], rows = [], p = sel && sel.q === 'v' && b[sel.k], a = amp && b[amp];
+  if (p && isLoad(p)){ strong.push('v' + p.n); rows.push(String(p.n)); }
+  if (p && p.t === 's' && Object.values(b).filter(q => q.t === 's').length === 1){ strong.push('vt'); rows.push('t'); }
+  if (a){ let c = last.s.state === 'short' && last.s.cur[amp] ? ['it'] : ampCells(b, R, amp); if (!c.length && isLoad(a)) c = ['i' + a.n]; strong.push(...c); if (c.length === 1) rows.push(c[0][1]); }
+  return { strong, rows };
 }
 const partKey = (b, cell) => { const n = cell[1]; if (n === 't') return B_ in b && b[B_].t === 's' ? B_ : Object.keys(b).find(k => b[k].t === 's'); return Object.keys(b).find(k => isLoad(b[k]) && String(b[k].n) === n); };
 // a plain wire to show the ammeter on for a current box, or the part itself
@@ -1174,19 +1180,22 @@ function drawBoard(){
   const hideR = new Set(); if (S.tab === 'measure') MEASURE[S.m.i].type.forEach(c => { if (c[0] === 'r' && c !== 'rt' && !(S.m.status[S.m.i + '.' + c] || {}).done) hideR.add(+c[1]); });
   const rm = S.tab === 'explore' && S.real;
   const shorted = C.live && solve(C.b, C.off).state === 'short'; if (!shorted) heatT0 = 0; else if (!heatT0) heatT0 = performance.now();
-  const opt = { live:C.live, heat:shorted ? (performance.now() - heatT0)/1000 : 0, sel:C.live ? sel : null, hint, off:C.off, letters:bulbLevel(), hideR, read:readFn(C.b), real:rm, probes:rm ? probes : null, edit:S.tab !== 'measure' && !(L && L.spots), spots:L && L.spots ? spotsOf(S.c.i) : null };
+  const opt = { live:C.live, heat:shorted ? (performance.now() - heatT0)/1000 : 0, sel:C.live ? sel : null, amp:C.live ? amp : null, badge:{}, hint, off:C.off, letters:bulbLevel(), hideR, read:readFn(C.b), real:rm, probes:rm ? probes : null, edit:S.tab !== 'measure' && !(L && L.spots), spots:L && L.spots ? spotsOf(S.c.i) : null };
   last = boardSVG(C.b, W, opt); streams = [];
+  if (real) opt.badge = {};
   if (look === 'real') last.svg = realSVG(C.b, W, opt);
   if (look === 'theory'){ const t = theorySVG(C.b, W, opt, last); last.svg = t.svg; last.spot = t.spot; last.g = { ...last.g, H:t.H }; }
   $('pic').innerHTML = last.svg; $('board').style.height = last.g.H + 'px';
-  placeHits(last.g);
+  last.badge = opt.badge; placeHits(last.g);
 }
 const spotsOf = i => { const b = LEVELS[i].sol(); return Object.keys(b).filter(k => isLoad(b[k])); };
 // one invisible button per edge (made once, so taps and keyboard focus survive redraws), and one per point for the voltmeter
-const hits = {}, dots = [];
+const hits = {}, dots = [], meterHits = {};
 function makeHits(){
   EDGES.forEach(e => { const x = document.createElement('button'); x.type = 'button'; x.dataset.k = e.k; hits[e.k] = x; $('hits').append(x); });
+  for (const m of ['v', 'i']){ const x = document.createElement('button'); x.type = 'button'; x.className = 'nd'; x.dataset.m = m; x.setAttribute('aria-label', m === 'v' ? 'Remove the voltmeter' : 'Remove the ammeter'); meterHits[m] = x; }
   for (let n = 0; n < NODES; n++){ const x = document.createElement('button'); x.type = 'button'; x.className = 'nd'; x.dataset.n = n; x.setAttribute('aria-label', `Point ${n % COLS + 1} across, ${Math.floor(n/COLS) + 1} down`); dots.push(x); $('hits').append(x); }
+  $('hits').append(meterHits.v, meterHits.i);      // on top, so a tap on a meter takes it off
 }
 const WORD = { w:'wire', r:'resistor', b:'bulb', s:'battery', a:'ammeter', k:'switch' };
 function placeHits(g){
@@ -1198,6 +1207,7 @@ function placeHits(g){
     x.hidden = volt || (real && !(p && p.t === 'k')) || (!p && (S.tab === 'measure' || (spots && !spots.includes(e.k))));
     x.setAttribute('aria-label', (p ? (isLoad(p) ? nameOf(p.n, bulbLevel()) + ' ' : p.t === 'k' ? (p.open ? 'Open ' : 'Closed ') : '') + WORD[p.t] : 'Empty spot') + `, ${e.h ? 'across' : 'down'} from column ${e.c + 1}, row ${e.r + 1}`); });
   dots.forEach((x, n) => { x.hidden = !volt; x.style.cssText = `left:${nx(g, n) - 23}px;top:${ny(g, n) - 23}px;width:46px;height:46px`; });
+  for (const m in meterHits){ const at = last.badge[m], z = look === 'real' ? Math.max(44, g.u*.62) : 44; meterHits[m].hidden = !at; if (at) meterHits[m].style.cssText = `left:${at[0] - z/2}px;top:${at[1] - z/2}px;width:${z}px;height:${z}px`; }
   $('board').classList.toggle('draw', !real && (tool === 'wire' || tool === 'erase'));
 }
 const ICON = {
@@ -1334,7 +1344,7 @@ function edit(fn){ // change the board on screen, with undo
   const w = S.tab, l = w === 'crack' ? lev(S.c.i) : null, before = JSON.stringify(l ? l.b : S.ex), b = JSON.parse(before);
   fn(b); if (JSON.stringify(b) === before) return false;
   undo[w].push(before); if (undo[w].length > 60) undo[w].shift();
-  if (l){ l.b = b; l.tested = false; l.won = false; l.say = ''; off = {}; sel = null; } else S.ex = b;
+  if (l){ l.b = b; l.tested = false; l.won = false; l.say = ''; off = {}; sel = amp = null; } else S.ex = b;
   return true;
 }
 // a new battery points the way that helps the current along; Flip turns it around
@@ -1365,14 +1375,15 @@ function place(k, fromSwipe){
 }
 function choose(k){
   const C = cur(), p = C.b[k]; note = ''; hint = null;
-  if (!p){ if (S.tab !== 'measure') note = 'Pick a part above, then tap here.'; sel = null; return draw(); }
+  if (!p){ if (S.tab !== 'measure') note = 'Pick a part above, then tap here.'; sel = amp = null; return draw(); }
   if (p.t === 'k'){ edit(b => { b[k].open = !b[k].open; }); return draw(); }      // a tap opens or closes a switch
   if (S.tab === 'crack' && !C.live){ note = 'Test the circuit first, then measure it.'; return draw(); }
   // only Measure puts a meter on; with any other tool a tap just picks the part so it can be changed ('e')
   const line = p.t === 'w' || p.t === 'a', q = S.tab === 'measure' || tool === 'measure' ? (line ? 'i' : 'v') : 'e';
   if (q === 'e' && line){ sel = null; return draw(); }
-  sel = sel && sel.k === k && sel.q === q ? null : { k, q };
-  if (S.tab === 'measure' && sel){ const s = solve(C.b), M = MEASURE[S.m.i], c = q === 'v' ? (p.n ? ['v' + p.n] : []) : ampCells(C.b, routes(C.b, s), k), ok = c.filter(x => !M.type.includes(x));
+  // one voltmeter and one ammeter: each moves to the newest tap, and a second tap in the same place takes it off
+  let onNow; if (q === 'i'){ amp = amp === k ? null : k; onNow = !!amp; if (sel && sel.q === 'l') sel = null; } else { sel = sel && sel.k === k && sel.q === q ? null : { k, q }; onNow = !!sel; }
+  if (S.tab === 'measure' && onNow){ const s = solve(C.b), M = MEASURE[S.m.i], c = q === 'v' ? (p.n ? ['v' + p.n] : []) : ampCells(C.b, routes(C.b, s), k), ok = c.filter(x => !M.type.includes(x));
     ok.forEach(x => { S.m.got[S.m.i + '.' + x] = 1; }); if (c.length && !ok.length && !c.every(x => (S.m.status[S.m.i + '.' + x] || {}).done)) note = 'No meter for this one. Work it out.'; }
   draw();
 }
@@ -1406,7 +1417,7 @@ function sameAsBox(b, sol){ // compares every combination of unscrewed bulbs
   return '';
 }
 function testC(){
-  const i = S.c.i, L = LEVELS[i], l = lev(i), sol = L.sol(), s = solve(l.b), ss = solve(sol), key = 'L' + i, st = stOf(S.c, key); off = {}; sel = null; note = '';
+  const i = S.c.i, L = LEVELS[i], l = lev(i), sol = L.sol(), s = solve(l.b), ss = solve(sol), key = 'L' + i, st = stOf(S.c, key); off = {}; sel = amp = null; note = '';
   const need = Object.values(sol).filter(isLoad).length, have = Object.values(l.b).filter(isLoad).length;
   l.tested = true; l.tests++; let ok = false;
   if (L.kind === 'bulbs'){ l.say = sameAsBox(l.b, sol); ok = !l.say; }
@@ -1420,8 +1431,8 @@ function testC(){
 }
 // two taps for anything that can't be undone
 function twice(id, fn){ if (armed[id]){ clearTimeout(armed[id]); armed[id] = 0; fn(); } else { armed[id] = setTimeout(() => { armed[id] = 0; draw(); }, 5000); } draw(); }
-const go = t => { S.tab = t; sel = hint = null; note = ''; fb = []; tool = 'measure'; probes = []; off = {}; boxOff = {}; draw(); };
-const jump = i => { (S.tab === 'measure' ? S.m : S.c).i = i; sel = hint = null; note = ''; fb = []; off = {}; boxOff = {}; undo.crack = []; if (S.tab === 'crack') tool = 'measure'; draw(); };
+const go = t => { S.tab = t; sel = amp = hint = null; note = ''; fb = []; tool = 'measure'; probes = []; off = {}; boxOff = {}; draw(); };
+const jump = i => { (S.tab === 'measure' ? S.m : S.c).i = i; sel = amp = hint = null; note = ''; fb = []; off = {}; boxOff = {}; undo.crack = []; if (S.tab === 'crack') tool = 'measure'; draw(); };
 
 makeHits();
 $('preset').innerHTML = '<option value="">Start from…</option><option value="blank">Blank grid</option>' + PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('');
@@ -1429,7 +1440,7 @@ document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.addEventListene
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; note = ''; draw(); }));
 document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { look = b.dataset.look; real = look !== 'diagram'; note = ''; hint = null; if (sel && (sel.q === 'e' || sel.q === 'l')) sel = null; draw(); }));
 document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { S.dir = b.dataset.dir; draw(); }));
-$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; if (tool !== 'measure' && sel && sel.q !== 'e') sel = null; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : tool === 'pick' ? 'Tap a part to change it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
+$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; if (tool !== 'measure'){ amp = null; if (sel && sel.q !== 'e') sel = null; } note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : tool === 'pick' ? 'Tap a part to change it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
 // wires and erasing follow the finger; everything else is a plain tap
 let swipe = null;
 $('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || real || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
@@ -1437,30 +1448,30 @@ window.addEventListener('pointermove', e => { if (!swipe) return; const t = docu
   if (!swipe.moved){ place(swipe.k, true); swipe.moved = true; } swipe.k = b.dataset.k; place(b.dataset.k, true); });
 window.addEventListener('pointerup', () => { if (swipe && swipe.moved){ const s = swipe; s.done = Date.now(); $('hits').dataset.skip = s.done; } swipe = null; });
 window.addEventListener('pointercancel', () => { swipe = null; });
-$('hits').addEventListener('click', e => { if (Date.now() - ($('hits').dataset.skip || 0) < 40) return; const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) tap(b.dataset.k); else { const n = +b.dataset.n; note = ''; probes = probes.length === 1 && probes[0] !== n ? [probes[0], n] : [n]; draw(); } });
+$('hits').addEventListener('click', e => { if (Date.now() - ($('hits').dataset.skip || 0) < 40) return; const b = e.target.closest('button'); if (!b) return; if (b.dataset.m){ if (b.dataset.m === 'v') sel = null; else amp = null; note = ''; draw(); } else if (b.dataset.k) tap(b.dataset.k); else { const n = +b.dataset.n; note = ''; probes = probes.length === 1 && probes[0] !== n ? [probes[0], n] : [n]; draw(); } });
 $('chart').addEventListener('click', e => {
   const x = e.target.closest('[data-box]'); if (x){ boxOff[x.dataset.box] = !boxOff[x.dataset.box]; draw(); const n = $('chart').querySelector(`[data-box="${x.dataset.box}"]`); if (n) n.focus({ preventScroll:true }); return; }
   const c = e.target.closest('[data-cell]'); if (!c) return; const k = c.dataset.cell, C = cur(), R = last.R; note = '';
   if (!C.live || (S.tab === 'explore' && S.real)) return; if (k === 'vt' && last.s.bats.length > 1){ sel = hint = null; return draw(); }
   const pk = partKey(C.b, k); if (!pk) return;
   if (S.tab === 'measure' && k[0] === 'p' && !seen(S.m.i, k) && !MEASURE[S.m.i].type.includes(k)){ note = 'This fills in once you know its V and I.'; return draw(); }
-  if (S.tab === 'measure' && (k[0] === 'v' || k[0] === 'i') && k !== 'vt' && !S.m.got[S.m.i + '.' + k] && !MEASURE[S.m.i].type.includes(k)){ look = 'diagram'; real = false; sel = null; hint = k[0] === 'v' ? pk : ampSpot(C.b, R, k); note = k[0] === 'v' ? 'Tap the outlined part.' : 'Tap the outlined wire.'; return draw(); }
-  hint = null; sel = k[0] === 'i' ? { k:ampSpot(C.b, R, k), q:'i' } : { k:pk, q:'v' }; draw(); });
-$('ruleL').addEventListener('click', e => { const x = e.target.closest('[data-loop]'); if (!x) return; const i = +x.dataset.loop; S.view = 'loops'; hint = null; note = ''; sel = sel && sel.q === 'l' && sel.i === i ? null : { q:'l', i }; draw(); const n = $('ruleL').querySelector(`[data-loop="${i}"]`); if (n) n.focus({ preventScroll:true }); });
+  if (S.tab === 'measure' && (k[0] === 'v' || k[0] === 'i') && k !== 'vt' && !S.m.got[S.m.i + '.' + k] && !MEASURE[S.m.i].type.includes(k)){ look = 'diagram'; real = false; if (k[0] === 'v') sel = null; else amp = null; hint = k[0] === 'v' ? pk : ampSpot(C.b, R, k); note = k[0] === 'v' ? 'Tap the outlined part.' : 'Tap the outlined wire.'; return draw(); }
+  hint = null; if (k[0] === 'i'){ amp = ampSpot(C.b, R, k); if (sel && sel.q === 'l') sel = null; } else sel = { k:pk, q:'v' }; draw(); });
+$('ruleL').addEventListener('click', e => { const x = e.target.closest('[data-loop]'); if (!x) return; const i = +x.dataset.loop; S.view = 'loops'; hint = null; note = ''; amp = null; sel = sel && sel.q === 'l' && sel.i === i ? null : { q:'l', i }; draw(); const n = $('ruleL').querySelector(`[data-loop="${i}"]`); if (n) n.focus({ preventScroll:true }); });
 $('chart').addEventListener('input', e => { const k = e.target.dataset.in; if (!k) return; const key = S.m.i + '.' + k; S.m.st[key] = e.target.value; const st = S.m.status[key]; if (st) st.edited = true; paint(cur()); save(); });
 $('chart').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.in) checkM(); });
 $('checkBtn').addEventListener('click', checkM);
 $('showBtn').addEventListener('click', () => twice('show', () => { MEASURE[S.m.i].type.forEach(k => { const st = stOf(S.m, S.m.i + '.' + k); if (!st.done) st.done = 'shown'; }); fb = []; note = ''; }));
 $('testBtn').addEventListener('click', testC);
-$('solBtn').addEventListener('click', () => twice('sol', () => { const l = lev(S.c.i), st = stOf(S.c, 'L' + S.c.i); st.done = 'shown'; l.b = LEVELS[S.c.i].sol(); l.tested = true; l.won = false; l.say = 'Here is one circuit that works.'; note = ''; sel = null; undo.crack = []; }));
+$('solBtn').addEventListener('click', () => twice('sol', () => { const l = lev(S.c.i), st = stOf(S.c, 'L' + S.c.i); st.done = 'shown'; l.b = LEVELS[S.c.i].sol(); l.tested = true; l.won = false; l.say = 'Here is one circuit that works.'; note = ''; sel = amp = null; undo.crack = []; }));
 $('pick').addEventListener('change', e => jump(+e.target.value));
 $('prevBtn').addEventListener('click', () => jump((S.tab === 'measure' ? S.m : S.c).i - 1));
 $('nextBtn').addEventListener('click', () => jump((S.tab === 'measure' ? S.m : S.c).i + 1));
-$('undoBtn').addEventListener('click', () => { const u = undo[S.tab]; if (!u.length) return; const b = JSON.parse(u.pop()); if (S.tab === 'crack'){ const l = lev(S.c.i); l.b = b; l.tested = l.won = false; } else S.ex = b; sel = hint = null; note = ''; draw(); });
-$('clearBtn').addEventListener('click', () => { edit(b => { const n = S.tab === 'crack' ? levelStart(S.c.i) : { [B_]:{ t:'s', V:NEWV } }; for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
-$('preset').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v === '') return; edit(b => { const n = v === 'blank' ? { [B_]:{ t:'s', V:NEWV } } : PRESETS[+v][1](); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
+$('undoBtn').addEventListener('click', () => { const u = undo[S.tab]; if (!u.length) return; const b = JSON.parse(u.pop()); if (S.tab === 'crack'){ const l = lev(S.c.i); l.b = b; l.tested = l.won = false; } else S.ex = b; sel = amp = hint = null; note = ''; draw(); });
+$('clearBtn').addEventListener('click', () => { edit(b => { const n = S.tab === 'crack' ? levelStart(S.c.i) : { [B_]:{ t:'s', V:NEWV } }; for (const k in b) delete b[k]; Object.assign(b, n); }); sel = amp = null; probes = []; note = ''; draw(); });
+$('preset').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v === '') return; edit(b => { const n = v === 'blank' ? { [B_]:{ t:'s', V:NEWV } } : PRESETS[+v][1](); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = amp = null; probes = []; note = ''; draw(); });
 $('allBtn').addEventListener('click', () => { edit(b => { const L = Object.values(b).filter(isLoad), to = L.every(p => p.t === 'b') ? 'r' : 'b'; L.forEach(p => { p.t = to; delete p.off; }); }); draw(); });
-$('meterBtn').addEventListener('click', () => { S.real = !S.real; sel = null; probes = []; note = ''; tool = S.real ? 'a' : 'measure'; if (!S.real) edit(b => { for (const k in b) if (b[k].t === 'a') b[k] = { t:'w' }; }); draw(); });
+$('meterBtn').addEventListener('click', () => { S.real = !S.real; sel = amp = null; probes = []; note = ''; tool = S.real ? 'a' : 'measure'; if (!S.real) edit(b => { for (const k in b) if (b[k].t === 'a') b[k] = { t:'w' }; }); draw(); });
 const batKey = b => sel && b[sel.k] && b[sel.k].t === 's' ? sel.k : Object.keys(b).find(k => b[k].t === 's');
 const setNum = (what, v) => { if (!(v > 0)){ note = 'Type a number bigger than 0.'; return draw(); }
   v = what === 'volt' ? Math.min(240, Math.max(0.1, v)) : Math.min(10000, Math.max(0.1, v)); note = '';
@@ -1481,7 +1492,7 @@ HSI_REDO.wire({ bags:[{ bag:S.m }, { bag:S.c }], noun:'answer', points, max:maxP
   missedCount:() => [S.m, S.c].reduce((t, b) => t + Object.values(b.status).filter(HSI_REDO.isMissed).length, 0),
   waitingCount:() => [S.m, S.c].reduce((t, b) => t + Object.values(b.status).filter(HSI_REDO.isWaiting).length, 0),
   doRedo:() => { const out = []; [S.m, S.c].forEach((b, i) => Object.keys(b.status).forEach(k => { const o = b.status[k]; if (!HSI_REDO.isMissed(o)) return; b.status[k] = { done:null, checks:0, hints:0, at:0, redone:true, half:false, first:o.done === 'shown' ? 'Answer shown' : 'Not correct' }; delete b.st[k]; out.push({ bag:i, key:k }); })); return out; },
-  onRedo(){ chartHTML = ''; fb = []; note = ''; sel = null; undo.crack = []; draw(); } });
+  onRedo(){ chartHTML = ''; fb = []; note = ''; sel = amp = null; undo.crack = []; draw(); } });
 
 /* ================= PDF ================= */
 async function buildPdfSpec(){
