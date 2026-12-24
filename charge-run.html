@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Charge Run</title>
-<meta name="claude:search" content="Charge Run is a one-button physics runner game about electric fields. The player is a charge running between charged parallel plates and flips its sign to reverse the electric force and dodge blocks. Vertical plates speed the runner up at the end of each lap. There are pits, middle plates to run on and a double-charge pickup, and later the plate signs vanish so the player must read the field lines. A neon endless runner similar to gravity-flip platformers.">
+<meta name="claude:search" content="Charge Run is a one-button physics runner game about electric fields. The player is a charge running between charged parallel plates and flips its sign to reverse the electric force and dodge blocks. Vertical plates speed the runner up at the end of each lap. There are pits, middle plates to run on and a double-charge pickup, boosters on a second, timed track, and later the plate signs vanish so the player must read the field lines. A neon endless runner similar to gravity-flip platformers.">
 <!--
 Charge Run. Running feel (speed, pull strength, spacing of the pieces) adapted from the open-source starter game
 Gravity Run by Multiplayer Agent, used under this license:
@@ -77,6 +77,7 @@ p{margin:8px 0}
 #pause{left:50%;top:50%;transform:translate(-50%,-50%);width:260px;text-align:center}
 @media(min-width:761px){#flip{width:112px;height:112px;bottom:6px;font-size:23px}#flip span{font-size:18px;margin-top:2px}#charge{left:100px;bottom:22px}#over{left:auto;right:24px;bottom:auto;top:112px;width:390px;max-height:calc(100dvh - 130px)}#tools{right:auto;left:50%;transform:translateX(-50%);top:26px}}
 @media(max-height:520px){#dist b{font-size:30px;line-height:32px}#bar{top:72px}#lap{top:34px}#lap b,#lap span{display:inline;font-size:16px;line-height:22px;margin-left:8px}#start{width:min(700px,calc(100vw - 24px));padding:12px 18px}#start h1{font-size:26px}#start p{margin:4px 0}#start ul{columns:2;margin:4px 0 8px;font-size:15px}#start .go{min-height:46px}#flip{width:78px;height:78px;font-size:18px;bottom:8px;right:12px}#flip span{font-size:15px;margin:0}#charge{left:96px;bottom:12px}#tools{right:auto;left:50%;transform:translateX(-50%);top:18px}#over{top:30px;max-height:calc(100dvh - 40px)}}
+.tracks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -91,15 +92,10 @@ p{margin:8px 0}
 <div class="panel" id="start">
   <h1>Charge Run</h1>
   <p>You are a charge between charged plates.</p>
-  <ul>
-    <li>Tap anywhere, or press space, to flip your charge. You can flip in mid-air.</li>
-    <li>The arrow on you shows the electric force.</li>
-    <li>Blocks, spikes and the front edge of a middle plate end the run.</li>
-    <li>You can run on the top or bottom of a middle plate.</li>
-    <li>From lap 2 on, the plate signs vanish halfway. Read the field lines.</li>
-  </ul>
+  <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button></div>
+  <ul id="rules"></ul>
   <button class="go" id="bStart">Start</button>
-  <p class="small">Gravity is left out. In the vertical plates, the arrow shows direction only.</p>
+  <p class="small">Gravity is left out. Sideways arrows show direction only.</p>
 </div>
 
 <div class="panel" id="over" hidden>
@@ -107,7 +103,7 @@ p{margin:8px 0}
   <p id="why" style="margin:4px 0 0"></p>
   <div class="stats" id="stats"></div>
   <div id="q"><p id="qt"></p><div class="row" id="opts"></div><p id="fb" role="status"></p></div>
-  <div class="row"><button class="go" id="bAgain" style="flex:2">Run again</button><button id="bReplay">Replay</button></div>
+  <div class="row"><button class="go" id="bAgain" style="flex:2">Run again</button><button id="bReplay">Replay</button><button id="bTrack">Tracks</button></div>
 </div>
 <div class="panel" id="pause" hidden><h2>Paused</h2><p></p><button class="go" id="bResume">Keep running</button><button id="bMenu" style="width:100%;margin-top:10px">Menu</button></div>
 
@@ -188,61 +184,100 @@ const G={
   a:60,          // acceleration from the electric force on a single charge, m/s^2 (uniform field)
   v0:{tall:8,wide:12}, // starting speed: upright phones see less of the track ahead, so they start slower
   dv2:36,        // each gate adds the same kinetic energy, so v^2 grows by this much
-  lap:250,       // lap length, m
   boost:40,      // meters a double charge lasts
   hideFrom:2     // from lap 2 on, sections with this index or higher lose their plate signs
 };
-/* Plate sections. The ceiling's sign is picked at random for every section, lap and run; the floor is the opposite. */
-const SECT=[[0,58],[62,118],[122,174],[178,230]].map(([a,b],i)=>({a,b,i}));
-const FREE=[[58,62],[118,122],[174,178],[230,250]];   // parts with no charge and no field
-const GATE={a:236,b:244};      // the two vertical plates
-/* Blocks: start x, width, 'f' on the floor / 'c' on the ceiling, height */
-const BLOCKS=[[22,2,'f',4],[50,2,'c',4.5],[92,2,'c',2.2],[108,2,'f',5],[133,2,'c',5],[161,2,'f',2.2],[192,2,'f',5]]
-  .map(([x,w,k,h])=>({x,w,k,h,y:k==='c'?0:G.gap-h}));
-/* Pits: holes in the floor or ceiling plate, with a second charged plate behind them */
-const PITS=[['c',35,40],['f',74,79],['f',89,95],['f',144,149],['c',158,164],['c',202,207],['f',214,219],['c',214,219]].map(([k,a,b])=>({k,a,b}));
-/* Middle plates: metal slabs you can run on, top or bottom */
-const MIDS=[[86,12],[155,12],[211,12]].map(([x,w])=>({x,w,y:4.6,h:.8}));
-/* Double-charge pickups */
-const PICKS=[[68,5],[184,5]].map(([x,y])=>({x,y}));
+/* ===== Tracks. k is 'f' floor, 'c' ceiling, 'm' top of a middle plate, 'n' bottom of a middle plate ===== */
+const mkBlocks=a=>a.map(([x,w,k,h])=>({x,w,k,h,y:k==='c'?0:G.gap-h})),mkPits=a=>a.map(([k,a,b])=>({k,a,b})),mkMids=a=>a.map(([x,w])=>({x,w,y:4.6,h:.8}));
+const GATE={a:236,b:244};      // the two vertical plates at the end of a Distance Run lap
+/* Distance Run: a 250 m lap that repeats. The ceiling's sign is picked at random for every section, lap and run. */
+const FAR={lap:250,gate:1,boosts:[],
+  sect:[[0,58],[62,118],[122,174],[178,230]].map(([a,b],i)=>({a,b,i})),
+  free:[[58,62],[118,122],[174,178],[230,250]],
+  blocks:mkBlocks([[22,2,'f',4],[50,2,'c',4.5],[92,2,'c',2.2],[108,2,'f',5],[133,2,'c',5],[161,2,'f',2.2],[192,2,'f',5]]),
+  pits:mkPits([['c',35,40],['f',74,79],['f',89,95],['f',144,149],['c',158,164],['c',202,207],['f',214,219],['c',214,219]]),
+  mids:mkMids([[86,12],[155,12],[211,12]]),
+  picks:[[68,5],[184,5]].map(([x,y])=>({x,y}))};
+/* Time Trial: 15 pieces of 56 m with 4 m of uncharged plate between them. Same signs every run.
+   Each piece: t ceiling sign, B blocks, P pits, M middle plates, Q double-charge pickups, Z boosters [x, surface, d].
+   d = 1 means the booster's field pushes a runner on the floor (or on top of a middle plate) forward and one on the ceiling back; d = -1 is the reverse. */
+const PIECES=[
+ {t:1, Z:[[26,'f',1]]},
+ {t:-1,B:[[14,2,'f',4]],Z:[[32,'f',-1],[32,'c',-1]]},
+ {t:-1,P:[['c',12,17]],Q:[[25,5]],Z:[[34,'f',1]]},
+ {t:1, Z:[[10,'f',-1],[10,'c',-1],[42,'f',1]],B:[[28,2,'c',4.5]]},
+ {t:1, M:[[14,22]],P:[['f',20,28],['c',20,28]],Z:[[23,'m',1]]},
+ {t:-1,B:[[10,2,'f',5],[24,2,'c',5]],Z:[[38,'f',-1],[38,'c',-1]]},
+ {t:1, Q:[[14,5]],Z:[[24,'f',1],[24,'c',1]],P:[['f',42,47]]},
+ {t:-1,P:[['f',10,15],['c',25,30],['f',40,45]]},
+ {t:-1,M:[[12,24]],P:[['f',18,24],['c',18,24]],Z:[[22,'m',-1],[22,'n',-1]]},
+ {t:1, B:[[12,2,'c',5.2]],Q:[[25,5]],Z:[[36,'f',-1],[36,'c',-1]]},
+ {t:-1,Z:[[8,'f',1],[8,'c',1],[42,'f',-1],[42,'c',-1]],P:[['f',26,31]]},
+ {t:1, B:[[14,2,'f',5],[44,2,'f',5]],P:[['c',28,33]]},
+ {t:1, Q:[[12,5]],Z:[[22,'c',-1],[41,'m',1]],M:[[36,14]]},
+ {t:-1,P:[['f',10,15]],Z:[[26,'f',-1],[26,'c',-1]],B:[[44,2,'c',5]]},
+ {t:1, Q:[[10,5]],Z:[[21,'f',1],[21,'c',1],[38,'f',-1],[38,'c',-1]]}];
+const TIME=(()=>{const o={lap:5000,end:896,sect:[],free:[[-60,0]],blocks:[],pits:[],mids:[],picks:[],boosts:[],tops:PIECES.map(p=>p.t)};
+  PIECES.forEach((p,i)=>{const b=i*60,add=(l,f)=>(l||[]).map(f);
+    o.sect.push({a:b,b:b+56,i});o.free.push([b+56,i===14?b+120:b+60]);
+    o.blocks.push(...mkBlocks(add(p.B,([x,...z])=>[x+b,...z])));o.pits.push(...mkPits(add(p.P,([k,a,c])=>[k,a+b,c+b])));
+    o.mids.push(...mkMids(add(p.M,([x,w])=>[x+b,w])));o.picks.push(...add(p.Q,([x,y])=>({x:x+b,y})));
+    o.boosts.push(...add(p.Z,([x,k,d])=>({x:x+b,w:6,k,d:d*p.t})))});          // d is now the field's direction: 1 right, -1 left
+  // places to restart after a crash: open floor with room to react
+  o.safe=[];for(let x=0;x<880;x+=2){const no=(a,c)=>a<x+8&&c>x-3;
+    if(!o.blocks.some(e=>e.k==='f'&&no(e.x,e.x+e.w))&&!o.pits.some(e=>e.k==='f'&&no(e.a,e.b))&&!o.boosts.some(e=>e.k==='f'&&no(e.x,e.x+e.w)))o.safe.push(x)}
+  return o})();
+const TRK={far:FAR,time:TIME};
+const TT={v0:{tall:8,wide:10},dv2:{tall:22,wide:36},min:{tall:5,wide:6},tallBooster:1.8};   // Time Trial: start speed, v^2 gained per booster by a single charge, slowest speed
 
 const lapSpeed=(n,kind)=>Math.sqrt(G.v0[kind]**2+G.dv2*n);
-const sect=u=>SECT.find(s=>u>=s.a&&u<s.b);
+const sect=(K,u)=>K.sect.find(s=>u>=s.a&&u<s.b);
 const topsMemo=new Map();
 /* Ceiling signs for one lap of one run */
-function tops(seed,lap){
+function tops(seed,lap,trk){
+  if(trk==='time')return TIME.tops;
   const key=seed+':'+lap;let t=topsMemo.get(key);if(t)return t;
   let z=(seed^Math.imul(lap+7,0x9E3779B1))>>>0;
-  t=SECT.map(()=>{z=(z+0x6D2B79F5)>>>0;let q=Math.imul(z^(z>>>15),1|z);q^=q+Math.imul(q^(q>>>7),61|q);return((q^(q>>>14))>>>31)?1:-1});
+  t=FAR.sect.map(()=>{z=(z+0x6D2B79F5)>>>0;let q=Math.imul(z^(z>>>15),1|z);q^=q+Math.imul(q^(q>>>7),61|q);return((q^(q>>>14))>>>31)?1:-1});
   if(lap<=0)t[0]=1;                                  // a familiar start
   if(t.every(v=>v===t[0]))t[2]=-t[0];                // at least one swap every lap
   if(topsMemo.size>60)topsMemo.clear();topsMemo.set(key,t);return t;
 }
-const newRun=(kind='tall',seed=(Math.random()*2**31)|0)=>({kind,seed,x:0,y:G.gap-G.r,vy:0,q:1,mag:1,until:-1,got:-1,v:G.v0[kind],dead:null,top:G.v0[kind],fy:0,fx:0});
+const newRun=(kind='tall',seed=(Math.random()*2**31)|0,trk='far')=>({trk,kind,seed,time:0,hold:0,falls:0,x:0,y:G.gap-G.r,vy:0,q:1,mag:1,until:-1,got:-1,v:(trk==='far'?G:TT).v0[kind],dead:null,top:(trk==='far'?G:TT).v0[kind],fy:0,fx:0});
+/* Is the runner close enough to this booster's surface to be in its field? */
+const surf={f:10,c:0,m:4.6,n:5.4},near=(o,y)=>{const h=(o.k==='f'||o.k==='m')?surf[o.k]-y:y-surf[o.k];return h>0&&h<1.7};
 /* One physics step: sideways speed changes only in the gate; the electric force acts up or down */
 function step(b,dt,pad=0){
-  const lap=Math.floor(b.x/G.lap),u=b.x-lap*G.lap,s=sect(u),py=b.y;
+  const K=TRK[b.trk],far=b.trk==='far',lap=Math.floor(b.x/K.lap),u=b.x-lap*K.lap,s=sect(K,u),py=b.y;
   b.mag=b.x<b.until?2:1;
-  b.fy=s?b.q*tops(b.seed,lap)[s.i]:0;        // + charge is pushed away from a + ceiling (down is +)
-  b.fx=u>=GATE.a&&u<GATE.b?1:0;              // the gate matches the runner, so it always pushes forward
-  const f=Math.min(1,Math.max(0,(u-GATE.a)/(GATE.b-GATE.a))),a=b.fy*G.a*b.mag;   // twice the charge, twice the force
-  b.v=Math.sqrt(G.v0[b.kind]**2+G.dv2*(lap+f)); if(b.v>b.top)b.top=b.v;
+  b.fy=s?b.q*tops(b.seed,lap,b.trk)[s.i]:0;        // + charge is pushed away from a + ceiling (down is +)
+  const a=b.fy*G.a*b.mag;                    // twice the charge, twice the force
+  if(far){
+    b.fx=u>=GATE.a&&u<GATE.b?1:0;            // the gate matches the runner, so it always pushes forward
+    const f=Math.min(1,Math.max(0,(u-GATE.a)/(GATE.b-GATE.a)));
+    b.v=Math.sqrt(G.v0[b.kind]**2+G.dv2*(lap+f));
+  }else{
+    const z=K.boosts.find(o=>u>=o.x&&u<o.x+o.w&&near(o,b.y));
+    b.fx=z?b.q*z.d:0;                        // F = qE: the same field pushes + and - runners opposite ways
+    if(z)b.v=Math.max(TT.min[b.kind],Math.sqrt(b.v*b.v+TT.dv2[b.kind]/z.w*b.fx*b.mag*b.v*dt));   // W = qV
+  }
+  if(b.v>b.top)b.top=b.v;
   b.x+=b.v*dt; b.y+=b.vy*dt+.5*a*dt*dt; b.vy+=a*dt;
-  const w=b.x-Math.floor(b.x/G.lap)*G.lap;let ev=0;
-  const pit=k=>PITS.some(o=>o.k===k&&w>o.a+.25-pad&&w<o.b-.25+pad);
+  const w=b.x-Math.floor(b.x/K.lap)*K.lap;let ev=0;
+  const pit=k=>K.pits.some(o=>o.k===k&&w>o.a+.25-pad&&w<o.b-.25+pad);
   const lo=b.y-(G.gap-G.r),hi=G.r-b.y;
   if(lo>0){if(pit('f')){if(lo>.6)b.dead='pit'}else if(lo>.4)b.dead='pit';else{if(b.vy>4)ev=1;b.y=G.gap-G.r;b.vy=0}}
   else if(hi>0){if(pit('c')){if(hi>.6)b.dead='pit'}else if(hi>.4)b.dead='pit';else{if(b.vy<-4)ev=1;b.y=G.r;b.vy=0}}
-  for(const o of MIDS){if(w<o.x-.3-pad||w>o.x+o.w+.3)continue;
+  for(const o of K.mids){if(w<o.x-.3-pad||w>o.x+o.w+.3)continue;
     if(b.y+G.r<=o.y||b.y-G.r>=o.y+o.h)continue;
     if(py+G.r<=o.y+.25-pad/2){if(b.vy>4)ev=1;b.y=o.y-G.r;b.vy=0}
     else if(py-G.r>=o.y+o.h-.25+pad/2){if(b.vy<-4)ev=1;b.y=o.y+o.h+G.r;b.vy=0}
     else b.dead='edge'}
   const h=G.hit+pad;
-  for(const o of BLOCKS){if(w+h<o.x||w-h>o.x+o.w)continue;
+  for(const o of K.blocks){if(w+h<o.x||w-h>o.x+o.w)continue;
     const dx=w-Math.max(o.x,Math.min(w,o.x+o.w)),dy=b.y-Math.max(o.y,Math.min(b.y,o.y+o.h));
     if(dx*dx+dy*dy<h*h)b.dead='block'}
-  PICKS.forEach((o,i)=>{const id=lap*2+i;if(b.got<id&&Math.abs(w-o.x)<1.5&&(w-o.x)**2+(b.y-o.y)**2<2.2){b.got=id;b.until=b.x+G.boost;ev=2}});
+  K.picks.forEach((o,i)=>{const id=lap*2+i;if(b.got<id&&Math.abs(w-o.x)<1.5&&(w-o.x)**2+(b.y-o.y)**2<2.2){b.got=id;b.until=b.x+G.boost;ev=2}});
   return ev;
 }
 
@@ -250,7 +285,7 @@ function step(b,dt,pad=0){
 const t={bg:'#0C1024',ink:'#FFFFFF',pos:'#FF6B5E',neg:'#5BB2FF',posd:'#4A1626',negd:'#0F2F5C',line:'#C9D3FF',lo:.38,arrow:'#FFD84A',halo:'#0C1024',block:'#3A4170',bl:'#8D97CF',mark:'#0C1024',neu:'#59618F',neud:'#1A2042',font:"'Rubik',system-ui,sans-serif"};
 const load=(k,d)=>{try{const v=localStorage.getItem('charge-run-'+k);return v===null?d:v}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem('charge-run-'+k,v)}catch(e){}};
-let kind='tall',best=0,sound=load('sound','on')==='on';
+let kind='tall',best=0,trk=load('track','far')==='time'?'time':'far',sound=load('sound','on')==='on';
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ===== State ===== */
@@ -262,8 +297,9 @@ function size(){
   TS=Math.max(6,Math.min(W/15,(H-top-bot)/13.2));oy=top+TS*1.6;ax=W*.22;
   const k=(W-ax)/TS>20?'wide':'tall';
   if(mode==='run'&&k!==run.kind)pause();
-  if(mode==='menu'){kind=k;best=+load('best2-'+kind,0)||0;run=newRun(kind);step(run,0)}
+  if(mode==='menu'){kind=k;getBest();run=newRun(kind,undefined,trk);step(run,0)}
 }
+const bestKey=()=>(trk==='far'?'best2-':'time1-')+kind,getBest=()=>{best=+load(bestKey(),0)||0};
 addEventListener('resize',size);
 
 /* ===== Sound ===== */
@@ -271,7 +307,7 @@ let ac=null;
 const wake=()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(ac.state==='suspended')ac.resume()};
 function sfx(k){
   if(!ac||!sound)return;
-  const[f0,f1,d,v,ty]={up:[330,760,.1,.06,'triangle'],down:[760,330,.1,.06,'triangle'],land:[150,90,.06,.05,'sine'],gate:[220,1100,.55,.06,'sawtooth'],pick:[500,1000,.25,.07,'triangle'],dead:[420,50,.45,.1,'sawtooth']}[k];
+  const[f0,f1,d,v,ty]={up:[330,760,.1,.06,'triangle'],down:[760,330,.1,.06,'triangle'],land:[150,90,.06,.05,'sine'],gate:[220,1100,.55,.06,'sawtooth'],pick:[500,1000,.25,.07,'triangle'],brake:[500,140,.35,.06,'sawtooth'],win:[520,1040,.5,.08,'triangle'],dead:[420,50,.45,.1,'sawtooth']}[k];
   const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+d);
   g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);
 }
@@ -287,18 +323,18 @@ function background(){
 }
 function vplate(x,w,y,h,s){c.fillStyle=dark(s);c.strokeStyle=col(s);c.lineWidth=2.5;c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h)}
 function headV(x,y,d,s){c.moveTo(x-s,y-d*s);c.lineTo(x,y+d*s*.4);c.lineTo(x+s,y-d*s)}
-const off=(L,s)=>L>=1&&s.i>=G.hideFrom&&!reveal;          // are this section's signs hidden?
+const off=(L,s)=>run.trk==='far'&&L>=1&&s.i>=G.hideFrom&&!reveal;          // are this section's signs hidden?
 const fillOf=(sg,hid)=>hid?t.neud:dark(sg),lineOf=(sg,hid)=>hid?t.neu:col(sg);
 function world(now){
-  const x0=run.x-ax/TS-3,x1=run.x+(W-ax)/TS+3,th=TS*1.05,back=TS*.45;
-  for(let L=Math.floor(x0/G.lap);L<=Math.floor(x1/G.lap);L++){
-    const b=L*G.lap,tp=tops(run.seed,L);
+  const K=TRK[run.trk],far=run.trk==='far',x0=run.x-ax/TS-3,x1=run.x+(W-ax)/TS+3,th=TS*1.05,back=TS*.45;
+  for(let L=far?Math.floor(x0/K.lap):0;L<=(far?Math.floor(x1/K.lap):0);L++){
+    const b=L*K.lap,tp=tops(run.seed,L,run.trk);
     c.fillStyle=t.neud;c.strokeStyle=t.neu;c.lineWidth=2;
-    for(const[p,q]of FREE)if(b+q>x0&&b+p<x1)for(const y of[Y(0)-th,Y(G.gap)]){c.fillRect(X(b+p),y,(q-p)*TS,th);c.strokeRect(X(b+p),y,(q-p)*TS,th)}
-    for(const s of SECT){
+    for(const[p,q]of K.free)if(b+q>x0&&b+p<x1)for(const y of[Y(0)-th,Y(G.gap)]){c.fillRect(X(b+p),y,(q-p)*TS,th);c.strokeRect(X(b+p),y,(q-p)*TS,th)}
+    for(const s of K.sect){
       if(b+s.b<x0||b+s.a>x1)continue;
       const top=tp[s.i],hid=off(L,s),q=Math.min(b+s.b,x1),yA=Y(0),yB=Y(G.gap),m=yB-yA;
-      const holes=k=>PITS.filter(o=>o.k===k&&o.a>=s.a&&o.b<=s.b),HF=holes('f'),HC=holes('c'),within=(H,u)=>H.some(o=>u>o.a&&u<o.b);
+      const holes=k=>K.pits.filter(o=>o.k===k&&o.a>=s.a&&o.b<=s.b),HF=holes('f'),HC=holes('c'),within=(H,u)=>H.some(o=>u>o.a&&u<o.b);
       // field lines run from the + plate to the - plate, and on through the pits
       c.globalAlpha=hid?.66:t.lo;c.strokeStyle=t.line;c.lineWidth=Math.max(1.2,TS*.05);c.lineCap='butt';c.beginPath();
       for(let i=Math.max(0,Math.ceil((x0-b-s.a-.7)/1.4));;i++){const u=s.a+.7+i*1.4;if(b+u>=q)break;const x=X(b+u);
@@ -320,37 +356,48 @@ function world(now){
           if(!inH)sign(X(b+u),y+th/2,sg,col(sg),TS*.24,Math.max(2,TS*.1));else if(deep)sign(X(b+u),yb+back/2,sg,col(sg),TS*.14,Math.max(1.5,TS*.07))}
       }
       // middle plates: the field pulls charge to the two faces, each opposite to the plate it looks at
-      for(const o of MIDS){if(o.x<s.a||o.x>s.b)continue;const x=X(b+o.x),h2=o.h/2;
+      for(const o of K.mids){if(o.x<s.a||o.x>s.b)continue;const x=X(b+o.x),h2=o.h/2;
         for(const[y,sg]of[[o.y,-top],[o.y+h2,top]]){c.fillStyle=hid?'#59618F':dark(sg);c.fillRect(x,Y(y),o.w*TS,h2*TS);
           if(!hid)for(let u=.6;u<o.w;u+=1.2)sign(x+u*TS,Y(y+h2/2),sg,col(sg),TS*.12,Math.max(1.5,TS*.07))}
         c.strokeStyle='#E4E8FF';c.lineWidth=2.5;c.strokeRect(x,Y(o.y),o.w*TS,o.h*TS)}
     }
-    PICKS.forEach((o,i)=>{const x=X(b+o.x),y=Y(o.y);if(L<0||run.got>=L*2+i||b+o.x<x0||b+o.x>x1)return;
+    for(const o of K.boosts){if(o.x+o.w+1<x0||o.x-1>x1)continue;
+      // a booster: two small mesh plates with a field along the track
+      const up=o.k==='f'||o.k==='m',y0=Y(surf[o.k]),h=TT.tallBooster*TS,y=up?y0-h:y0,x=X(o.x),xb=X(o.x+o.w),w=TS*.42;
+      c.fillStyle=t.bg;c.fillRect(x,y,xb-x,h);c.fillStyle='rgba(255,255,255,.07)';c.fillRect(x,y,xb-x,h);
+      c.strokeStyle=t.line;c.globalAlpha=.85;c.lineWidth=Math.max(1.4,TS*.06);c.beginPath();
+      for(const f of[.22,.5,.78]){const l=y+h*f,z=TS*.2;c.moveTo(x,l);c.lineTo(xb,l);for(const g of[.3,.72]){const m=x+(xb-x)*g;c.moveTo(m-o.d*z,l-z);c.lineTo(m+o.d*z*.4,l);c.lineTo(m-o.d*z,l+z)}}
+      c.stroke();c.globalAlpha=1;
+      for(const[p,sg]of[[x,o.d],[xb,-o.d]]){vplate(p-w/2,w,y,h,sg);for(const f of[.3,.7])sign(p,y+h*f,sg,col(sg),TS*.13,Math.max(1.6,TS*.07))}}
+    if(!far&&K.end<x1){const x=X(K.end),z=TS*.5;for(let i=0;i<20;i++)for(const j of[0,1]){c.fillStyle=(i+j)%2?'#FFFFFF':'#14182E';c.fillRect(x+j*z,Y(i*.5),z,z+.5)}}
+    K.picks.forEach((o,i)=>{const x=X(b+o.x),y=Y(o.y);if(L<0||run.got>=L*2+i||b+o.x<x0||b+o.x>x1)return;
       const p=calm.matches?0:Math.sin(now/180)*TS*.06;c.fillStyle=t.halo;c.strokeStyle=t.arrow;c.lineWidth=3;c.beginPath();c.arc(x,y,TS*.8+p,0,7);c.fill();c.stroke();
       c.fillStyle=t.arrow;c.textAlign='center';c.font=`700 ${TS*.78}px ${t.font}`;c.fillText('2q',x,y+TS*.24)});
     // the gate: the first plate always has the runner's sign, so the force points forward
-    if(b+GATE.b+2>x0&&b+GATE.a-1<x1){
+    if(far&&b+GATE.b+2>x0&&b+GATE.a-1<x1){
       const q=run.q,xa=X(b+GATE.a),xb=X(b+GATE.b),w=TS*.8;
       c.globalAlpha=t.lo;c.strokeStyle=t.line;c.lineWidth=Math.max(1.2,TS*.05);c.beginPath();
       for(let i=0;i<7;i++){const y=Y(.8+i*1.4);c.moveTo(xa,y);c.lineTo(xb,y);for(const f of[.3,.7]){const m=xa+(xb-xa)*f,z=TS*.22;c.moveTo(m-q*z,y-z);c.lineTo(m+q*z*.4,y);c.lineTo(m-q*z,y+z)}}
       c.stroke();c.globalAlpha=1;
       for(const[x,s]of[[xa-w,q],[xb,-q]])for(let i=0;i<5;i++){const y=Y(i*2+.12);vplate(x,w,y,TS*1.76,s);sign(x+w/2,y+TS*.88,s,col(s),TS*.22,Math.max(2,TS*.1))}
     }
-    for(const o of BLOCKS){const x=X(b+o.x);if(b+o.x>x1||b+o.x+o.w<x0)continue;
+    for(const o of K.blocks){const x=X(b+o.x);if(b+o.x>x1||b+o.x+o.w<x0)continue;
       c.fillStyle=t.block;c.strokeStyle=t.bl;c.lineWidth=2.5;c.fillRect(x,Y(o.y),o.w*TS,o.h*TS);c.strokeRect(x,Y(o.y),o.w*TS,o.h*TS);
       c.globalAlpha=.45;c.lineWidth=1.5;c.beginPath();for(let i=1;i<o.h/.8;i++){c.moveTo(x+TS*.25,Y(o.y+i*.8));c.lineTo(x+(o.w-.25)*TS,Y(o.y+i*.8))}c.stroke();c.globalAlpha=1}
   }
 }
-function arrow(x,y,dx,dy,n){
+function arrow(x,y,dx,dy,n,plain){
   const L=TS*2*n,a=TS*.7,hw=TS*.36,hl=TS*.6,ex=x+dx*(a+L),ey=y+dy*(a+L),bx=ex-dx*hl,by=ey-dy*hl,nx=-dy,ny=dx;
   const go=(color,lw,g)=>{c.strokeStyle=c.fillStyle=color;c.lineCap='butt';c.lineJoin='round';c.lineWidth=lw+g*2;c.beginPath();c.moveTo(x+dx*a,y+dy*a);c.lineTo(bx,by);c.stroke();c.beginPath();c.moveTo(ex,ey);c.lineTo(bx+nx*hw,by+ny*hw);c.lineTo(bx-nx*hw,by-ny*hw);c.closePath();c.fill();if(g){c.lineWidth=g*2;c.stroke()}};
   go(t.halo,TS*.24,3);go(t.arrow,TS*.24,0);
-  const fs=Math.max(17,TS*.72),lx=dy?x+TS*.55:x+TS*1.3,ly=dy?y+dy*(a+L*.55)+fs*.3:y-TS*.65;
+  if(plain)return;
+  const fs=Math.max(17,TS*.72),lx=dy?x+TS*.55:x+dx*TS*1.6-TS*.3,ly=dy?y+dy*(a+L*.55)+fs*.3:y-TS*.65;
   c.textAlign='left';c.lineWidth=5;c.strokeStyle=t.halo;c.fillStyle=t.arrow;
   c.font=`700 ${fs}px ${t.font}`;c.strokeText('F',lx,ly);c.fillText('F',lx,ly);const w=c.measureText('F').width+1;
   c.font=`700 ${fs*.68}px ${t.font}`;c.strokeText('e',lx+w,ly+fs*.22);c.fillText('e',lx+w,ly+fs*.22);
 }
 function runner(now){
+  if(run.hold>0&&Math.floor(now/90)%2)return;      // blinking: about to restart after a crash
   const x=X(run.x),y=Y(run.y),r=G.r*TS,color=col(run.q);
   for(let i=1;i<trail.length;i++){const p=trail[i],k=i/trail.length;c.globalAlpha=.4*k;c.fillStyle=col(p[2]);c.beginPath();c.arc(X(p[0]),Y(p[1]),r*.55*k,0,7);c.fill()}
   c.globalAlpha=1;
@@ -358,7 +405,7 @@ function runner(now){
   const f=run.fy||(run.y<G.gap/2?-1:1),on=!run.vy,ph=mode!=='over'&&on?Math.sin(run.x*2.4):.7;
   c.strokeStyle=color;c.lineWidth=TS*.2;c.lineCap=c.lineJoin='round';
   for(const k of[-1,1]){const w=ph*k;c.beginPath();c.moveTo(x+k*r*.3,y+f*r*.7);c.lineTo(x+w*r*.8,y+f*r*(on?.98:1.15));c.lineTo(x+w*r*.8+r*.35,y+f*r*(on?1:1.35));c.stroke()}
-  if(run.fx)arrow(x,y,1,0,1);else if(run.fy)arrow(x,y,0,run.fy,run.mag);
+  if(run.fx){if(run.fy)arrow(x,y,0,run.fy,run.mag,1);arrow(x,y,run.fx,0,run.trk==='far'?1:run.mag)}else if(run.fy)arrow(x,y,0,run.fy,run.mag);
   c.fillStyle=color;c.strokeStyle=t.ink;c.lineWidth=Math.max(2,TS*.09);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
   if(run.mag>1){
     c.strokeStyle=t.arrow;c.lineWidth=Math.max(3,TS*.13);c.beginPath();c.arc(x,y,r*1.28,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,(run.until-run.x)/G.boost));c.stroke();   // time left
@@ -369,7 +416,7 @@ function draw(now){
   c.setTransform(D,0,0,D,0,0);
   if(shake>.3){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
   background();world(now);
-  if(run.fx&&!calm.matches){c.strokeStyle=col(run.q);c.lineCap='round';c.lineWidth=3;for(let i=0;i<6;i++){const y=Y(run.y)+(i-2.5)*TS*.24,l=TS*(1.4+((now/40+i*3)%5)*.35);c.globalAlpha=.45;c.beginPath();c.moveTo(X(run.x)-TS*.9-l,y);c.lineTo(X(run.x)-TS*.9,y);c.stroke()}c.globalAlpha=1}
+  if(run.fx>0&&!calm.matches){c.strokeStyle=col(run.q);c.lineCap='round';c.lineWidth=3;for(let i=0;i<6;i++){const y=Y(run.y)+(i-2.5)*TS*.24,l=TS*(1.4+((now/40+i*3)%5)*.35);c.globalAlpha=.45;c.beginPath();c.moveTo(X(run.x)-TS*.9-l,y);c.lineTo(X(run.x)-TS*.9,y);c.stroke()}c.globalAlpha=1}
   runner(now);
   for(const p of bits){c.globalAlpha=Math.max(0,p.l/p.m);c.fillStyle=p.c;c.fillRect(X(p.x)-2.5,Y(p.y)-2.5,5,5)}c.globalAlpha=1;
   if(rep){c.textAlign='center';c.font=`700 ${Math.max(20,Math.min(30,TS))}px ${t.font}`;c.lineWidth=7;c.lineJoin='round';c.strokeStyle=t.halo;c.fillStyle=t.ink;const y=Math.min(H-24,Y(G.gap+1.6)+44);c.strokeText('Replay (tap to skip)',W/2,y);c.fillText('Replay (tap to skip)',W/2,y)}
@@ -378,12 +425,13 @@ function draw(now){
 function burst(n,color,sp){if(calm.matches)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.3+Math.random()*.7),l=.25+Math.random()*.4;bits.push({x:run.x,y:run.y,vx:Math.cos(a)*s+run.v*.5,vy:Math.sin(a)*s,l,m:l,c:color})}}
 
 /* ===== HUD ===== */
+const dist=d=>Math.floor(d).toLocaleString('en-US')+' m',secs=(s,n)=>s<60?s.toFixed(n)+' s':Math.floor(s/60)+':'+(s%60).toFixed(n).padStart(3+n,'0');
 const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
 function hud(){
   if(rep)return;
-  const lap=Math.floor(run.x/G.lap),u=run.x-lap*G.lap,p=u/G.lap*100;
-  set($('dist').children[0],Math.floor(run.x).toLocaleString('en-US')+' m');set($('dist').children[1],best?'Best '+best.toLocaleString('en-US')+' m':'');
-  set($('lap').children[0],'Lap '+(lap+1));set($('lap').children[1],run.v.toFixed(1)+' m/s');
+  const K=TRK[run.trk],far=run.trk==='far',lap=Math.floor(run.x/K.lap),p=far?(run.x-lap*K.lap)/K.lap*100:Math.max(0,Math.min(100,run.x/K.end*100));
+  set($('dist').children[0],far?dist(run.x):secs(run.time,1));set($('dist').children[1],best?'Best '+(far?dist(best):secs(best,2)):'');
+  set($('lap').children[0],far?'Lap '+(lap+1):Math.max(0,Math.ceil(K.end-run.x))+' m left');set($('lap').children[1],run.v.toFixed(1)+' m/s');
   const[b,d,s1,s2]=$('bar').children;b.style.width=d.style.left=p+'%';b.style.background=d.style.background=col(run.q);s1.style.background=col(-run.q);s2.style.background=col(run.q);
   const w=$('charge').children[0];set(w,(run.q>0?'positive':'negative')+(run.mag>1?' ×2':''));w.style.color=col(run.q);
   set($('flip').children[0],run.q>0?'to −':'to +');
@@ -391,21 +439,26 @@ function hud(){
 /* ===== Quick question after a crash (not scored) ===== */
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const QS=[
-  r=>({q:'Suppose you had flipped just before the crash. Which way would the electric force have pointed?',o:['Up','Down'],a:r.fy>0?0:1,w:'Flipping the charge reverses the force. The field stays the same.'}),
-  r=>({q:'Which way does the electric field point where you crashed?',o:['Up','Down'],a:r.q*r.fy>0?1:0,w:'Field lines go from the positive plate to the negative plate.'}),
+  r=>r.trk==='far'&&({q:'Suppose you had flipped just before the crash. Which way would the electric force have pointed?',o:['Up','Down'],a:r.fy>0?0:1,w:'Flipping the charge reverses the force. The field stays the same.'}),
+  r=>r.trk==='far'&&({q:'Which way does the electric field point where you crashed?',o:['Up','Down'],a:r.q*r.fy>0?1:0,w:'Field lines go from the positive plate to the negative plate.'}),
   ()=>({q:'A runner with twice your charge is at the same spot. How big is the electric force on it?',o:['Half as big','The same','Twice as big','Four times'],a:2,s:1,w:'Fe = qE, so twice the charge means twice the force.'}),
   ()=>({q:'True or false: the electric force on you is stronger near a plate than halfway between the plates.',o:['True','False'],a:1,w:'The field lines are evenly spaced, so the force is the same everywhere between the plates.'}),
   ()=>({q:'True or false: a negative runner is pushed opposite to the field arrows.',o:['True','False'],a:0,w:'The field shows the push on a positive charge. A negative charge is pushed the other way.'}),
   ()=>({q:'You are moving up and you flip. What happens to your motion first?',o:['Moves down right away','Keeps rising but slows','Stops where it is','Rises faster and faster'],a:1,s:1,w:'The force reverses at once, but the velocity takes time to change.'}),
   ()=>({q:'A negative runner speeds up to the right in the vertical plates. Which way does that field point?',o:['Left','Right'],a:0,w:'The force on a negative charge is opposite to the field.'}),
+  r=>r.trk==='time'&&({q:'The first plate of a booster is negative. Which runner speeds up in it?',o:['Positive','Negative','Both','Neither'],a:1,w:'The first plate pushes a like charge away and the second plate pulls it in.'}),
+  r=>r.trk==='time'&&({q:'A booster\u2019s field points left. What happens to a positive runner moving right through it?',o:['Speeds up','Slows down','Speed stays the same'],a:1,w:'The force on a positive charge is along the field, so it points left, against the motion.'}),
+  r=>r.trk==='time'&&({q:'A +2 runner and a +1 runner cross the same booster. How does the energy gained by the +2 runner compare?',o:['Half as much','The same','Twice as much','Four times as much'],a:2,s:1,w:'W = qV. Twice the charge gains twice the energy.'}),
+  r=>r.trk==='time'&&({q:'True or false: in this game, you slow down between boosters because nothing is pushing you forward.',o:['True','False'],a:1,w:'There is no friction here. With no sideways force, your sideways speed stays the same.'}),
+  r=>r.trk==='time'&&({q:'True or false: a floor booster and a ceiling booster with fields in the same direction can have opposite effects on you.',o:['True','False'],a:0,w:'Your charge is different on the floor than on the ceiling, so the same field pushes you the other way.'}),
   ()=>({q:'The ceiling is positive. What gathers on the top face of a middle plate?',o:['Positive charge','Negative charge','No charge at all'],a:1,s:1,w:'The positive ceiling attracts negative charge to the face closest to it.'}),
   ()=>({q:'A middle plate has negative charge on one face and equal positive charge on the other. What is its total charge?',o:['Positive','Negative','Zero'],a:2,w:'Charge only moved from one face to the other. None was added.'}),
   ()=>({q:'True or false: in the parts of the floor and ceiling with no charge, you keep moving with no electric force.',o:['True','False'],a:0,w:'With no field there is no electric force, so your velocity does not change.'})
 ];
 let deck=[];
 function ask(){
-  if(!deck.length)deck=mix(QS.map((_,i)=>i));
-  const z=QS[deck.pop()](run),ids=z.o.map((_,i)=>i);if(z.s)mix(ids);
+  let z=null;while(!z){if(!deck.length)deck=mix(QS.map((_,i)=>i));z=QS[deck.pop()](run)}
+  const ids=z.o.map((_,i)=>i);if(z.s)mix(ids);
   $('qt').textContent=z.q;$('fb').textContent='';$('opts').innerHTML='';
   for(const i of ids){const b=document.createElement('button');b.textContent=z.o[i];if(z.o.length>2)b.style.flexBasis='42%';
     b.onclick=()=>{for(const e of $('opts').children)e.disabled=true;b.classList.add(i===z.a?'right':'wrong');if(i!==z.a)[...$('opts').children][ids.indexOf(z.a)].classList.add('right');$('fb').textContent=(i===z.a?'Yes. ':'Not quite. ')+z.w};
@@ -414,17 +467,30 @@ function ask(){
 
 /* ===== Flow ===== */
 function show(m){mode=m;$('start').hidden=m!=='menu';$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='replay'||m==='over'&&W<=760}
-function start(){wake();mode='menu';size();run=newRun(kind);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;show('run');document.activeElement?.blur()}
+function start(){wake();mode='menu';size();run=newRun(kind,undefined,trk);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;show('run');document.activeElement?.blur()}
 function flip(){if(mode==='replay')return endReplay();if(mode!=='run')return;wake();run.q=-run.q;burst(8,col(run.q),6);sfx(run.q>0?'up':'down')}
 const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit the edge of a middle plate.'};
+/* Time Trial: a crash sends you back a few meters at the starting speed, and the clock keeps running */
+function setBack(){
+  burst(26,col(run.q),11);if(!calm.matches)shake=10;sfx('dead');
+  const x=TIME.safe.filter(v=>v<=run.x-8).pop()||0;
+  Object.assign(run,{x,y:G.gap-G.r,vy:0,q:TIME.tops[Math.min(14,Math.floor((x+4)/60))],v:TT.v0[run.kind],mag:1,until:-1,dead:null,hold:1,falls:run.falls+1,fx:0,got:TIME.picks.filter(p=>p.x<x).length-1});
+  trail=[];pop={s:'Back a few meters',t:0};
+}
+function finish(){
+  isBest=!best||run.time<best;if(isBest){best=run.time;save(bestKey(),best.toFixed(3))}
+  sfx('win');pop=null;$('ovT').textContent=(isBest?'New best: ':'Finished: ')+secs(run.time,2);$('why').textContent='';
+  stats([['Crashes',run.falls],['Top speed',run.top.toFixed(1)+' m/s'],['Best',secs(best,2)]]);$('bReplay').hidden=true;$('bTrack').hidden=false;ask();over();
+}
+const stats=a=>$('stats').innerHTML=a.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
 function end(){
-  const d=Math.floor(run.x);isBest=d>best;if(isBest){best=d;save('best2-'+kind,d)}
+  const d=Math.floor(run.x);isBest=d>best;if(isBest){best=d;save(bestKey(),d)}
   burst(30,col(run.q),12);if(!calm.matches)shake=14;sfx('dead');mode='dying';$('flip').hidden=$('tools').hidden=true;final={...run};
   hist.push([clock,{...run}]);
   setTimeout(()=>{if(mode!=='dying')return;
     $('ovT').textContent=isBest?'New best: '+d.toLocaleString('en-US')+' m':'Run over: '+d.toLocaleString('en-US')+' m';
     $('why').textContent=WHY[run.dead];
-    $('stats').innerHTML=[['Laps finished',Math.floor(run.x/G.lap)],['Top speed',run.top.toFixed(1)+' m/s'],['Best',best.toLocaleString('en-US')+' m']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+    stats([['Laps finished',Math.floor(run.x/FAR.lap)],['Top speed',run.top.toFixed(1)+' m/s'],['Best',best.toLocaleString('en-US')+' m']]);$('bReplay').hidden=false;$('bTrack').hidden=false;
     ask();if(calm.matches){reveal=true;over()}else replay()},650);
 }
 /* Crash replay: the last moments at half speed, with every sign showing */
@@ -432,7 +498,11 @@ function replay(){reveal=true;pop=null;bits=[];shake=0;rep={t:hist[0][0]};trail=
 function endReplay(){if(rep){rep=null;run=final;trail=hist.map(h=>[h[1].x,h[1].y,h[1].q]).filter(p=>run.x-p[0]<4);over()}}
 function over(){show('over');$('bAgain').focus({preventScroll:true})}
 function pause(){if(mode==='run')show('pause')}
-$('bStart').onclick=$('bAgain').onclick=start;$('bMenu').onclick=()=>{trail=[];bits=[];pop=null;show('menu');size()};$('bReplay').onclick=replay;
+$('bStart').onclick=$('bAgain').onclick=start;$('bMenu').onclick=()=>{trail=[];bits=[];pop=null;show('menu');size()};$('bReplay').onclick=replay;$('bTrack').onclick=()=>$('bMenu').onclick();
+const RULES={far:['Tap anywhere, or press space, to flip your charge. You can flip in mid-air.','Blocks, spikes and the front edge of a middle plate end the run.','You can run on the top or bottom of a middle plate.','From lap 2 on, the plate signs vanish halfway. Read the field lines.'],
+  time:['Tap anywhere, or press space, to flip your charge. You can flip in mid-air.','Land on boosters. Check the field first: the wrong charge gets slowed down.','A double charge (2q) gets twice the energy from a booster.','A crash sends you back a few meters, and the clock keeps running.']};
+function pick(k){trk=k;save('track',k);for(const b of $('tracks').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('rules').innerHTML=RULES[k].map(x=>`<li>${x}</li>`).join('');if(mode==='menu')size()}
+$('tracks').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 $('bPause').onclick=pause;$('bResume').onclick=()=>{show('run');document.activeElement?.blur()};
 const snd=()=>$('bSound').textContent=sound?'Sound on':'Sound off';snd();
 $('bSound').onclick=()=>{sound=!sound;save('sound',sound?'on':'off');snd();document.activeElement?.blur()};
@@ -449,14 +519,17 @@ let last=performance.now(),acc=0;const DT=1/240;
 function tick(dt){
   if(mode==='run'){
     acc+=dt;
-    while(acc>=DT){acc-=DT;const g=run.fx,ev=step(run,DT);clock+=DT;if(ev===1)sfx('land');
+    while(acc>=DT){acc-=DT;
+      if(run.trk==='time'){run.time+=DT;if(run.hold>0){run.hold-=DT;continue}}
+      const g=run.fx,ev=step(run,DT);clock+=DT;if(ev===1)sfx('land');
       if(ev===2){sfx('pick');burst(16,t.arrow,8);pop={s:'Double charge, double force!',t:0}}
-      if(run.fx&&!g)sfx('gate');
-      const l=Math.floor(run.x/G.lap);if(l>laps){laps=l;pop={s:'Lap '+(l+1)+'!',t:0};told=false}
-      if(l>=1&&!told&&run.x-l*G.lap>=SECT[G.hideFrom].a-6){told=true;pop={s:'Signs off! Read the field',t:0}}
+      if(run.fx!==g){if(run.fx>0)sfx('gate');else if(run.fx<0)sfx('brake')}
+      if(run.trk==='time'){if(run.x>=TIME.end){acc=0;finish();break}if(run.dead)setBack();continue}
+      const l=Math.floor(run.x/FAR.lap);if(l>laps){laps=l;pop={s:'Lap '+(l+1)+'!',t:0};told=false}
+      if(l>=1&&!told&&run.x-l*FAR.lap>=FAR.sect[G.hideFrom].a-6){told=true;pop={s:'Signs off! Read the field',t:0}}
       if(run.dead){acc=0;end();break}}
     trail.push([run.x,run.y,run.q]);while(trail.length>2&&run.x-trail[0][0]>4)trail.shift();
-    if(mode==='run'){hist.push([clock,{...run}]);while(clock-hist[0][0]>1.3)hist.shift()}
+    if(mode==='run'&&run.trk==='far'){hist.push([clock,{...run}]);while(clock-hist[0][0]>1.3)hist.shift()}
   }else if(rep){
     rep.t+=dt*.5;let i=hist.findIndex(h=>h[0]>=rep.t);if(i<0)return endReplay();
     const B=hist[i],A=hist[Math.max(0,i-1)],k=B[0]>A[0]?(rep.t-A[0])/(B[0]-A[0]):1;run={...B[1],x:A[1].x+(B[1].x-A[1].x)*k,y:A[1].y+(B[1].y-A[1].y)*k,q:A[1].q};
@@ -466,8 +539,8 @@ function tick(dt){
   shake*=.88;if(pop&&mode!=='pause'&&(pop.t+=dt)>1.6)pop=null;
 }
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tick(dt);draw(n);hud()}
-show('menu');size();SAVEBADGE.init();requestAnimationFrame(frame);
-window.CR={G,BLOCKS,step,newRun,lapSpeed,get run(){return run},set run(v){run=v},flip,get mode(){return mode},get kind(){return kind},tops,start};
+show('menu');pick(trk);SAVEBADGE.init();requestAnimationFrame(frame);
+window.CR={G,TIME,TT,pick,setBack,step,newRun,lapSpeed,get run(){return run},set run(v){run=v},flip,get mode(){return mode},get kind(){return kind},tops,start};
 }
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
