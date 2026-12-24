@@ -700,7 +700,7 @@ const MEASURE = [
   { t:'One after another', b:() => mk(12, B_, RECT, [['h,1,0', 2], ['v,4,1', 4]]), type:['p1', 'p2', 'rt', 'pt'] },
   { t:'Side by side', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]]), type:['p1', 'it', 'rt', 'pt'] },
   { t:'Mystery resistor', b:() => mk(9, B_, RECT, [['h,1,0', 3], ['v,4,1', 5], ['h,1,3', 10]]), type:['r2', 'v3', 'rt', 'pt'] },
-  { t:'A split in the road', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]]), type:['i3', 'p1', 'p3', 'rt', 'pt'] },
+  { t:'A split in the road', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 4], ['v,2,1', 6], ['v,4,1', 3]]), type:['i3', 'p1', 'p3', 'rt', 'pt'] },
   { t:'Two on each branch', b:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 2], ['v,2,2', 4], ['v,4,0', 3], ['v,4,2', 9]]), type:['i2', 'v4', 'p4', 'it', 'rt', 'pt'] },
   { t:'Three household appliances', b:() => mk(120, B_, RECT + ' 2,0>2,3 3,0>3,3', [['v,2,1', 240, 'b'], ['v,3,1', 12], ['v,4,1', 40]]), type:['p1', 'r2', 'p3', 'it', 'rt', 'pt'] },
   { t:'Before and after the split', b:() => mk(24, B_, RECT + ' 2,0>2,3', [['h,0,0', 3], ['v,2,1', 6], ['v,4,1', 12], ['h,0,3', 5]]), type:['v2', 'p2', 'r4', 'p4', 'rt', 'pt'] },
@@ -710,7 +710,7 @@ const MEASURE = [
    start 'spots' = the wires are given and the parts go in the marked spots; otherwise only the battery is placed. 2 points each. */
 const LEVELS = [
   { t:'Two mystery bulbs', kind:'bulbs', sol:() => mk(12, B_, RECT, [['h,1,0', 6, 'b'], ['v,4,1', 6, 'b']]) },
-  { t:'Which one goes where?', kind:'chart', spots:true, clues:['v1', 'i2', 'p3', 'it'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]]) },
+  { t:'Which one goes where?', kind:'chart', spots:true, clues:['v1', 'i2', 'p3', 'it'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 4], ['v,2,1', 6], ['v,4,1', 3]]) },
   { t:'Two resistors, 1 amp', kind:'chart', clues:['v2', 'it'], sol:() => mk(12, B_, RECT, [['h,1,0', 4], ['v,4,1', 8]]) },
   { t:'Two resistors, 72 watts', kind:'chart', clues:['p2', 'pt'], sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]]) },
   { t:'Three mystery bulbs', kind:'bulbs', sol:() => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 6, 'b'], ['v,2,1', 6, 'b'], ['v,4,1', 6, 'b']]) },
@@ -726,12 +726,14 @@ const $ = id => document.getElementById(id), KEY = 'hsi-circuit-builder-v1';
 const SUB = '₀₁₂₃₄₅₆₇₈₉', MAXP = 6, MAXB = 4, NEWV = 6, NEWR = 12;
 const clone = o => JSON.parse(JSON.stringify(o));
 const startBoard = () => PRESETS[4][1]();
-const fresh = () => ({ tab:'explore', view:'loops', dir:'conv', real:false, ex:startBoard(), name:'',
+const fresh = () => ({ v:2, tab:'explore', view:'loops', dir:'conv', real:false, ex:startBoard(), name:'',
   m:{ i:0, got:{}, st:{}, status:{} }, c:{ i:0, st:{}, status:{} } });
 let S = fresh();
 // a grid still holding an earlier version's untouched starting circuit gets the new one
 const oldStarts = [12, 6].map(V => { const b = startBoard(); b[B_].V = V; b['h,0,0'].R = 2; return JSON.stringify(b); });
-try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex && j.m && j.c) { S = Object.assign(fresh(), j); if (oldStarts.includes(JSON.stringify(S.ex))) S.ex = startBoard(); } } catch (e){}
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex && j.m && j.c) { S = Object.assign(fresh(), j); if (oldStarts.includes(JSON.stringify(S.ex))) S.ex = startBoard();
+  // version 2 changed the resistors in Measure It 4 and Crack the Chart 2, so work saved on the old ones starts over
+  if (!j.v){ for (const bag of ['got', 'st', 'status']) for (const k in S.m[bag]) if (k.startsWith('3.')) delete S.m[bag][k]; delete S.c.st.L1; delete S.c.status.L1; } S.v = 2; } } catch (e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e){} };
 // not saved: what is selected right now
 let sel = null, hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
