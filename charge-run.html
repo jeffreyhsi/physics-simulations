@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charge Run</title>
+<meta name="claude:search" content="Charge Run is a one-button physics runner game about electric fields. The player is a charge running between charged parallel plates and flips its sign to reverse the electric force and dodge blocks. Vertical plates speed the runner up at the end of each lap. An endless runner similar to gravity-flip platformers, with neon, textbook and thunderstorm looks.">
+<!--
+Charge Run. Running feel (speed, pull strength, spacing of the pieces) adapted from the open-source starter game
+Gravity Run by Multiplayer Agent, used under this license:
+
+MIT License
+
+Copyright (c) 2026 Multiplayer Agent
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Kalam:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+:root{--bg:#0C1024;--ink:#fff;--sub:#B9C2E6;--panel:#171D3B;--line:#8D97CF;--btn:#FFD84A;--btnink:#14182E;--font:'Rubik',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.45 var(--font);user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:700 17px/1.2 var(--font);color:var(--ink);min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+.go{background:var(--btn);color:var(--btnink);border-color:var(--btn);width:100%;min-height:54px;font-size:20px}
+.hud{position:fixed;pointer-events:none}
+#dist{left:18px;top:12px}
+#dist b{display:block;font-size:42px;line-height:46px;font-variant-numeric:tabular-nums}
+#dist span,#lap span{color:var(--sub);font-size:16px}
+#lap{right:18px;top:32px;text-align:right}
+#lap b{display:block;font-size:22px;line-height:28px}
+#bar{left:18px;right:44px;top:94px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#bar i{position:absolute;left:0;top:0;height:8px;border-radius:4px}
+#bar u{position:absolute;top:-6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:3px solid var(--ink)}
+#bar s{position:absolute;top:-7px;width:5px;height:22px}
+#charge{left:18px;bottom:96px;color:var(--sub);font-size:16px}
+#charge b{display:block;font-size:24px;line-height:30px}
+#flip{position:fixed;right:20px;bottom:24px;width:132px;height:132px;border-radius:50%;background:var(--btn);color:var(--btnink);border:0;font-size:27px;touch-action:none}
+#flip span{display:block;font-size:20px;margin-top:4px}
+#tools{position:fixed;right:18px;top:112px;display:flex;gap:8px}
+#tools button{min-height:44px;padding:6px 12px;font-size:15px;background:var(--panel);border-width:1px}
+.panel{position:fixed;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px;overflow:auto}
+#start{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+h1{margin:0 0 6px;font-size:36px;line-height:1.1}
+h2{margin:0;font-size:22px;line-height:1.2}
+p{margin:8px 0}
+#start ul{margin:8px 0 14px;padding-left:20px}#start li{margin:5px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 0}
+.looks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.small{font-size:15px;color:var(--sub);margin:12px 0 6px}
+#over{left:12px;right:12px;bottom:12px;max-height:calc(100dvh - 150px)}
+.stats{display:flex;gap:18px;margin:8px 0;flex-wrap:wrap}.stats div{font-size:15px;color:var(--sub)}.stats b{display:block;font-size:22px;line-height:26px;color:var(--ink)}
+#q{border-top:1px solid var(--line);padding-top:8px;margin-bottom:10px}
+#fb{min-height:0;margin:8px 0 0;font-size:16px}
+#opts button{font-size:16px}
+#opts button.right{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#opts button.wrong{text-decoration:line-through;opacity:.75}
+#pause{left:50%;top:50%;transform:translate(-50%,-50%);width:260px;text-align:center}
+@media(min-width:761px){#flip{width:112px;height:112px;bottom:6px;font-size:23px}#flip span{font-size:18px;margin-top:2px}#charge{left:100px;bottom:22px}#over{left:auto;right:24px;bottom:auto;top:112px;width:390px;max-height:calc(100dvh - 130px)}#tools{right:auto;left:50%;transform:translateX(-50%);top:26px}}
+@media(max-height:520px){#dist b{font-size:30px;line-height:32px}#bar{top:72px}#lap{top:34px}#lap b,#lap span{display:inline;font-size:16px;line-height:22px;margin-left:8px}#start{width:min(700px,calc(100vw - 24px));padding:12px 18px}#start h1{font-size:26px}#start p{margin:4px 0}#start ul{columns:2;margin:4px 0 8px;font-size:15px}#start .go{min-height:46px}#flip{width:78px;height:78px;font-size:18px;bottom:8px;right:12px}#flip span{font-size:15px;margin:0}#charge{left:96px;bottom:12px}#tools{right:auto;left:50%;transform:translateX(-50%);top:18px}#over{top:30px;max-height:calc(100dvh - 40px)}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="A charge running between two charged parallel plates with electric field lines and blocks"></canvas>
+<div class="hud" id="dist"><b>0 m</b><span></span></div>
+<div class="hud" id="lap"><b>Lap 1</b><span></span></div>
+<div class="hud" id="bar"><i></i><u></u><s style="right:-14px"></s><s style="right:-26px"></s></div>
+<div class="hud" id="charge">Your charge<b></b></div>
+<div id="tools"><button id="bPause">Pause</button><button id="bSound">Sound on</button></div>
+<button id="flip" hidden>FLIP<span></span></button>
+
+<div class="panel" id="start">
+  <h1>Charge Run</h1>
+  <p>You are a charge between charged plates.</p>
+  <ul>
+    <li>Tap anywhere, or press space, to flip your charge.</li>
+    <li>The arrow on you shows which way the electric force points.</li>
+    <li>The plates can swap signs, so watch the field lines.</li>
+    <li>Hit a block and the run is over.</li>
+  </ul>
+  <button class="go" id="bStart">Start</button>
+  <p class="small">Pick a look</p>
+  <div class="row looks" id="looks"><button data-k="neon">Neon</button><button data-k="book">Textbook</button><button data-k="storm">Storm</button></div>
+  <p class="small">Gravity is left out. The arrow shows direction, not size.</p>
+</div>
+
+<div class="panel" id="over" hidden>
+  <h2 id="ovT">Run over</h2>
+  <div class="stats" id="stats"></div>
+  <div id="q"><p id="qt"></p><div class="row" id="opts"></div><p id="fb" role="status"></p></div>
+  <div class="row"><button class="go" id="bAgain" style="flex:2">Run again</button><button id="bMenu">Menu</button></div>
+</div>
+<div class="panel" id="pause" hidden><h2>Paused</h2><p></p><button class="go" id="bResume">Keep running</button></div>
+
+<script>
+{
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+const $=i=>document.getElementById(i);
+
+/* ===== Settings (1 unit = 1 meter) ===== */
+const G={
+  gap:10,        // distance between floor and ceiling plates
+  r:.7,          // runner's radius
+  hit:.58,       // radius used for hitting blocks (a little forgiving)
+  a:60,          // acceleration from the electric force, m/s^2 (same everywhere: uniform field)
+  v0:8,          // speed on lap 1, m/s
+  dv2:36,        // each gate adds the same kinetic energy, so v^2 grows by this much
+  lap:250        // lap length, m
+};
+/* Plate sections: top is the sign of the ceiling; the floor is the opposite. Between sections there is no field. */
+const SECT=[{a:0,b:90,top:1},{a:94,b:170,top:-1},{a:174,b:230,top:1}];
+const GATE={a:236,b:244};      // the two vertical plates
+/* Blocks: start x, width, 'f' floor / 'c' ceiling / 'm' floating, height */
+const BLOCKS=[[22,2,'f',4],[37,2,'c',4],[52,2,'f',5],[66,2,'c',5],[80,2,'m',2.4],
+ [109,2,'c',5],[123,2,'f',5],[137,2,'c',5.4],[148,2,'m',2.4],[159,2,'f',5],
+ [187,2,'f',5],[201,2,'c',5.4],[215,2,'f',5]].map(([x,w,k,h])=>{const y=k==='c'?0:k==='f'?G.gap-h:(G.gap-h)/2;return{x,w,k,h,y}});
+
+const lapSpeed=n=>Math.sqrt(G.v0**2+G.dv2*n);
+const sect=u=>SECT.find(s=>u>=s.a&&u<s.b);
+const newRun=()=>({x:0,y:G.gap-G.r,vy:0,q:1,v:G.v0,dead:null,top:G.v0});
+/* One physics step: constant sideways speed, constant electric force up or down */
+function step(b,dt,pad=0){
+  const lap=Math.floor(b.x/G.lap),u=b.x-lap*G.lap,s=sect(u);
+  b.fy=s?b.q*s.top:0;                        // + charge is pushed away from a + ceiling (down is +)
+  b.fx=u>=GATE.a&&u<GATE.b?1:0;              // the gate matches the runner, so it always pushes forward
+  const f=Math.min(1,Math.max(0,(u-GATE.a)/(GATE.b-GATE.a)));
+  b.v=Math.sqrt(G.v0**2+G.dv2*(lap+f)); if(b.v>b.top)b.top=b.v;
+  b.x+=b.v*dt; b.y+=b.vy*dt+.5*b.fy*G.a*dt*dt; b.vy+=b.fy*G.a*dt;
+  let land=0;
+  if(b.y>G.gap-G.r){if(b.vy>4)land=1;b.y=G.gap-G.r;b.vy=0}
+  if(b.y<G.r){if(b.vy<-4)land=1;b.y=G.r;b.vy=0}
+  const w=b.x-Math.floor(b.x/G.lap)*G.lap,h=G.hit+pad;
+  for(const o of BLOCKS){if(w+h<o.x||w-h>o.x+o.w)continue;
+    const dx=w-Math.max(o.x,Math.min(w,o.x+o.w)),dy=b.y-Math.max(o.y,Math.min(b.y,o.y+o.h));
+    if(dx*dx+dy*dy<h*h){b.dead=o;break}}
+  return land;
+}
+
+/* ===== Looks ===== */
+const T={
+ neon:{bg:'#0C1024',ink:'#FFFFFF',sub:'#B9C2E6',panel:'#171D3B',pos:'#FF6B5E',neg:'#5BB2FF',posd:'#4A1626',negd:'#0F2F5C',line:'#C9D3FF',lo:.38,arrow:'#FFD84A',halo:'#0C1024',block:'#3A4170',bl:'#8D97CF',mark:'#0C1024',neu:'#59618F',neud:'#1A2042',btn:'#FFD84A',bi:'#14182E',font:"'Rubik',system-ui,sans-serif"},
+ book:{bg:'#FFFFFF',ink:'#17191F',sub:'#4C5262',panel:'#FFFFFF',pos:'#C8281E',neg:'#1557B8',posd:'#FBE0DC',negd:'#DCE8FA',line:'#17191F',lo:.4,arrow:'#0B7A4B',halo:'#FFFFFF',block:'#D9DCE3',bl:'#17191F',mark:'#FFFFFF',neu:'#6D7280',neud:'#F1F2F5',btn:'#17191F',bi:'#FFFFFF',font:"'Kalam',system-ui,cursive"},
+ storm:{bg:'#24404F',ink:'#FFFFFF',sub:'#CFE0E6',panel:'#1B2D3A',pos:'#FF8A5C',neg:'#8FD0FF',posd:'#5A2B1E',negd:'#1B2D3A',line:'#E8F6FA',lo:.42,arrow:'#FFE45C',halo:'#1B2D3A',block:'#15252F',bl:'#FFE45C',mark:'#15252F',neu:'#6D8793',neud:'#1F3440',btn:'#FFE45C',bi:'#15252F',font:"'Barlow Condensed',system-ui,sans-serif"}
+};
+const load=(k,d)=>{try{const v=localStorage.getItem('charge-run-'+k);return v===null?d:v}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('charge-run-'+k,v)}catch(e){}};
+let look=load('look','neon');if(!T[look])look='neon';
+let best=+load('best',0)||0,sound=load('sound','on')==='on',t=T[look];
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ===== State ===== */
+let mode='menu',run=newRun(),trail=[],bits=[],shake=0,laps=0,pop=null,overAt=0,isBest=false;
+const cv=$('cv'),c=cv.getContext('2d');let W=0,H=0,D=1,TS=30,oy=0,ax=0;
+function size(){
+  W=innerWidth;H=cv.clientHeight||innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;
+  const low=H<=520,wide=W>760,top=low?84:wide?118:160,bot=low?62:wide?122:170;
+  TS=Math.min(W/15,(H-top-bot)/12.4);oy=top+TS*1.3;ax=W*.22;
+}
+addEventListener('resize',size);
+
+/* ===== Sound ===== */
+let ac=null;
+const wake=()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(ac.state==='suspended')ac.resume()};
+function sfx(k){
+  if(!ac||!sound)return;
+  const[f0,f1,d,v,ty]={up:[330,760,.1,.06,'triangle'],down:[760,330,.1,.06,'triangle'],land:[150,90,.06,.05,'sine'],gate:[220,1100,.55,.06,'sawtooth'],dead:[420,50,.45,.1,'sawtooth']}[k];
+  const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+d);
+  g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);
+}
+
+/* ===== Drawing ===== */
+const X=x=>ax+(x-run.x)*TS,Y=y=>oy+y*TS;
+const col=s=>s>0?t.pos:t.neg,dark=s=>s>0?t.posd:t.negd;
+function sign(x,y,s,color,r,w){c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);if(s>0){c.moveTo(x,y-r);c.lineTo(x,y+r)}c.stroke()}
+function background(){
+  c.fillStyle=t.bg;c.fillRect(-20,-20,W+40,H+40);
+  const cx=run.x*TS;
+  if(look==='neon'){for(let i=0;i<70;i++){const h=(i*7919)%997/997,k=(i*104729)%991/991,d=.05+.2*((i*31)%17)/17;c.globalAlpha=.25+.4*k;c.fillStyle='#fff';c.fillRect((((h*W*1.3-cx*d)%(W+10))+W+10)%(W+10),oy+k*G.gap*TS,1+(i%3)*.6,1+(i%3)*.6)}c.globalAlpha=1}
+  else if(look==='book'){const g=26,o=-(cx*.5%g);c.strokeStyle='#BFD4EA';c.globalAlpha=.6;c.lineWidth=1;c.beginPath();for(let x=o;x<W+g;x+=g){c.moveTo(x,0);c.lineTo(x,H)}for(let y=0;y<H;y+=g){c.moveTo(0,y);c.lineTo(W,y)}c.stroke();c.globalAlpha=1}
+  else{const f=Y(G.gap),w=TS*2.2,o=cx*.25,i0=Math.floor(o/w);c.fillStyle='#31525F';for(let i=i0;i<i0+W/w+2;i++){const h=(2+((i*37)%7+7)%7*.55)*TS;c.fillRect(i*w-o,f-h,w*.82,h)}
+    const y0=Y(0)-TS*1.5,cw=TS*1.3,co=cx*.15,j0=Math.floor(co/cw)-1;c.fillStyle='#8FA5B0';for(let i=j0;i<j0+W/cw+4;i++){c.beginPath();c.arc(i*cw-co,y0+TS*.6,TS*(.6+((i*5)%3+3)%3*.12),Math.PI,0);c.fill()}
+    c.fillStyle='#1B2F3B';c.fillRect(-20,f+TS,W+40,H)}
+}
+function vplate(x,w,y,h,s){c.fillStyle=dark(s);c.strokeStyle=col(s);c.lineWidth=2.5;c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h)}
+function headV(x,y,d,s){c.moveTo(x-s,y-d*s);c.lineTo(x,y+d*s*.4);c.lineTo(x+s,y-d*s)}
+function world(){
+  const x0=run.x-ax/TS-3,x1=run.x+(W-ax)/TS+3,th=TS*1.05;
+  for(let L=Math.floor(x0/G.lap);L<=Math.floor(x1/G.lap);L++){
+    const b=L*G.lap;
+    // plates with no charge
+    c.fillStyle=t.neud;c.strokeStyle=t.neu;c.lineWidth=2;
+    for(const[p,q]of[[90,94],[170,174],[230,250]])if(b+q>x0&&b+p<x1)for(const y of[Y(0)-th,Y(G.gap)]){c.fillRect(X(b+p),y,(q-p)*TS,th);c.strokeRect(X(b+p),y,(q-p)*TS,th)}
+    for(const s of SECT){
+      const p=Math.max(b+s.a,x0),q=Math.min(b+s.b,x1);if(p>=q)continue;
+      // field lines run from the + plate to the - plate
+      const d=s.top,n0=Math.ceil((p-b-s.a-.7)/1.4),yA=Y(0),yB=Y(G.gap),m=(yB-yA);
+      c.globalAlpha=t.lo;c.strokeStyle=t.line;c.lineWidth=Math.max(1.2,TS*.05);c.lineCap='butt';c.beginPath();
+      for(let i=Math.max(0,n0);;i++){const u=b+s.a+.7+i*1.4;if(u>=q)break;const x=X(u);c.moveTo(x,yA);c.lineTo(x,yB);
+        for(const f of[.28,.72])headV(x,yA+m*f,d,TS*.22)}
+      c.stroke();c.globalAlpha=1;
+      for(const[y,sg]of[[Y(0)-th,s.top],[Y(G.gap),-s.top]]){
+        c.fillStyle=dark(sg);c.fillRect(X(p),y,(q-p)*TS,th);c.strokeStyle=col(sg);c.lineWidth=2.5;c.strokeRect(X(b+s.a),y,(s.b-s.a)*TS,th);
+        for(let i=Math.floor((p-b-s.a)/1.6);;i++){const u=b+s.a+.8+i*1.6;if(u>=q)break;if(u<b+s.b-.3)sign(X(u),y+th/2,sg,col(sg),TS*.24,Math.max(2,TS*.1))}
+      }
+    }
+    // the gate: the first plate always has the runner's sign, so the force points forward
+    if(b+GATE.b+2>x0&&b+GATE.a-1<x1){
+      const q=run.q,xa=X(b+GATE.a),xb=X(b+GATE.b),w=TS*.8;
+      c.globalAlpha=t.lo;c.strokeStyle=t.line;c.lineWidth=Math.max(1.2,TS*.05);c.beginPath();
+      for(let i=0;i<7;i++){const y=Y(.8+i*1.4);c.moveTo(xa,y);c.lineTo(xb,y);for(const f of[.3,.7]){const m=xa+(xb-xa)*f,z=TS*.22;c.moveTo(m-q*z,y-z);c.lineTo(m+q*z*.4,y);c.lineTo(m-q*z,y+z)}}
+      c.stroke();c.globalAlpha=1;
+      for(const[x,s]of[[xa-w,q],[xb,-q]])for(let i=0;i<5;i++){const y=Y(i*2+.12);vplate(x,w,y,TS*1.76,s);sign(x+w/2,y+TS*.88,s,col(s),TS*.22,Math.max(2,TS*.1))}
+    }
+    for(const o of BLOCKS){const x=X(b+o.x);if(b+o.x>x1||b+o.x+o.w<x0)continue;
+      c.fillStyle=t.block;c.strokeStyle=t.bl;c.lineWidth=2.5;c.fillRect(x,Y(o.y),o.w*TS,o.h*TS);c.strokeRect(x,Y(o.y),o.w*TS,o.h*TS);
+      c.globalAlpha=.45;c.lineWidth=1.5;c.beginPath();for(let i=1;i<o.h/.8;i++){c.moveTo(x+TS*.25,Y(o.y+i*.8));c.lineTo(x+(o.w-.25)*TS,Y(o.y+i*.8))}c.stroke();c.globalAlpha=1}
+  }
+}
+function arrow(x,y,dx,dy){
+  const L=TS*2.3,a=TS*.7,hw=TS*.36,hl=TS*.6,ex=x+dx*(a+L),ey=y+dy*(a+L),bx=ex-dx*hl,by=ey-dy*hl,nx=-dy,ny=dx;
+  const go=(color,lw,g)=>{c.strokeStyle=c.fillStyle=color;c.lineCap='butt';c.lineJoin='round';c.lineWidth=lw+g*2;c.beginPath();c.moveTo(x+dx*a,y+dy*a);c.lineTo(bx,by);c.stroke();c.beginPath();c.moveTo(ex,ey);c.lineTo(bx+nx*hw,by+ny*hw);c.lineTo(bx-nx*hw,by-ny*hw);c.closePath();c.fill();if(g){c.lineWidth=g*2;c.stroke()}};
+  go(t.halo,TS*.24,3);go(t.arrow,TS*.24,0);
+  const fs=Math.max(17,TS*.72),lx=dy?x+TS*.55:x+TS*1.3,ly=dy?y+dy*(a+L*.55)+fs*.3:y-TS*.65;
+  c.textAlign='left';c.lineWidth=5;c.strokeStyle=t.halo;c.fillStyle=t.arrow;
+  c.font=`700 ${fs}px ${t.font}`;c.strokeText('F',lx,ly);c.fillText('F',lx,ly);const w=c.measureText('F').width+1;
+  c.font=`700 ${fs*.68}px ${t.font}`;c.strokeText('e',lx+w,ly+fs*.22);c.fillText('e',lx+w,ly+fs*.22);
+}
+function runner(now){
+  const x=X(run.x),y=Y(run.y),r=G.r*TS,color=col(run.q),s=sect(((run.x%G.lap)+G.lap)%G.lap);
+  for(let i=1;i<trail.length;i++){const p=trail[i],k=i/trail.length;c.globalAlpha=.4*k;c.fillStyle=col(p[2]);c.beginPath();c.arc(X(p[0]),Y(p[1]),r*.55*k,0,7);c.fill()}
+  c.globalAlpha=1;
+  // legs reach toward whichever plate the runner is pushed to
+  const f=run.fy||(run.y<G.gap/2?-1:1),on=run.y>G.gap-G.r-.35||run.y<G.r+.35,ph=mode==='run'&&on?Math.sin(run.x*2.4):.7;
+  c.strokeStyle=color;c.lineWidth=TS*.2;c.lineCap=c.lineJoin='round';
+  for(const k of[-1,1]){const w=ph*k;c.beginPath();c.moveTo(x+k*r*.3,y+f*r*.7);c.lineTo(x+w*r*.8,y+f*r*(on?.98:1.15));c.lineTo(x+w*r*.8+r*.35,y+f*r*(on?1:1.35));c.stroke()}
+  if(run.fx)arrow(x,y,1,0);else if(run.fy)arrow(x,y,0,run.fy);
+  c.fillStyle=color;c.strokeStyle=t.ink;c.lineWidth=Math.max(2,TS*.09);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+  sign(x,y,run.q,t.mark,r*.48,Math.max(3,r*.24));
+}
+function draw(now){
+  c.setTransform(D,0,0,D,0,0);
+  if(shake>.3){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+  background();world();
+  if(run.fx&&!calm.matches){c.strokeStyle=col(run.q);c.lineCap='round';c.lineWidth=3;for(let i=0;i<6;i++){const y=Y(run.y)+(i-2.5)*TS*.24,l=TS*(1.4+((now/40+i*3)%5)*.35);c.globalAlpha=.45;c.beginPath();c.moveTo(X(run.x)-TS*.9-l,y);c.lineTo(X(run.x)-TS*.9,y);c.stroke()}c.globalAlpha=1}
+  runner(now);
+  for(const p of bits){c.globalAlpha=Math.max(0,p.l/p.m);c.fillStyle=p.c;c.fillRect(X(p.x)-2.5,Y(p.y)-2.5,5,5)}c.globalAlpha=1;
+  if(pop){const k=pop.t/1.6;c.globalAlpha=Math.min(1,(1-k)*2.5);c.textAlign='center';c.font=`700 ${Math.max(26,TS*1.1)}px ${t.font}`;c.lineWidth=8;c.lineJoin='round';c.strokeStyle=t.halo;c.fillStyle=t.arrow;const y=Y(G.gap*.3);c.strokeText(pop.s,W/2,y);c.fillText(pop.s,W/2,y);c.globalAlpha=1}
+}
+function burst(n,color,sp){if(calm.matches)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.3+Math.random()*.7),l=.25+Math.random()*.4;bits.push({x:run.x,y:run.y,vx:Math.cos(a)*s+run.v*.5,vy:Math.sin(a)*s,l,m:l,c:color})}}
+
+/* ===== HUD ===== */
+const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+function hud(){
+  const lap=Math.floor(run.x/G.lap),u=run.x-lap*G.lap,p=u/G.lap*100;
+  set($('dist').children[0],Math.floor(run.x).toLocaleString('en-US')+' m');set($('dist').children[1],best?'Best '+best.toLocaleString('en-US')+' m':'');
+  set($('lap').children[0],'Lap '+(lap+1));set($('lap').children[1],run.v.toFixed(1)+' m/s');
+  const[b,d,s1,s2]=$('bar').children;b.style.width=d.style.left=p+'%';b.style.background=d.style.background=col(run.q);s1.style.background=col(-run.q);s2.style.background=col(run.q);
+  const w=$('charge').children[0];set(w,run.q>0?'positive':'negative');w.style.color=col(run.q);
+  set($('flip').children[0],run.q>0?'to −':'to +');
+}
+function setLook(k){look=k;t=T[k];save('look',k);const s=document.documentElement.style;
+  for(const[a,b]of[['bg',t.bg],['ink',t.ink],['sub',t.sub],['panel',t.panel],['line',t.bl==='#FFE45C'?'#6D8793':t.bl],['btn',t.btn],['btnink',t.bi],['font',t.font]])s.setProperty('--'+a,b);
+  document.documentElement.dataset.theme=k==='book'?'light':'dark';
+  for(const b of $('looks').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
+
+/* ===== Quick question after a crash (not scored) ===== */
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const QS=[
+  r=>({q:'Suppose you had flipped just before the crash. Which way would the electric force have pointed?',o:['Up','Down'],a:r.fy>0?0:1,w:'Flipping the charge reverses the force. The field stays the same.'}),
+  r=>({q:'Which way does the electric field point where you crashed?',o:['Up','Down'],a:r.q*r.fy>0?1:0,w:'Field lines go from the positive plate to the negative plate.'}),
+  ()=>({q:'A runner with twice your charge is at the same spot. How big is the electric force on it?',o:['Half as big','The same','Twice as big','Four times'],a:2,s:1,w:'Fe = qE, so twice the charge means twice the force.'}),
+  ()=>({q:'True or false: the electric force on you is stronger near a plate than halfway between the plates.',o:['True','False'],a:1,w:'The field lines are evenly spaced, so the force is the same everywhere between the plates.'}),
+  ()=>({q:'True or false: a negative runner is pushed opposite to the field arrows.',o:['True','False'],a:0,w:'The field shows the push on a positive charge. A negative charge is pushed the other way.'}),
+  ()=>({q:'You are moving up and you flip. What happens to your motion first?',o:['Moves down right away','Keeps rising but slows','Stops where it is','Rises faster and faster'],a:1,s:1,w:'The force reverses at once, but the velocity takes time to change.'}),
+  ()=>({q:'A negative runner speeds up to the right in the vertical plates. Which way does that field point?',o:['Left','Right'],a:0,w:'The force on a negative charge is opposite to the field.'}),
+  ()=>({q:'True or false: in the parts of the floor and ceiling with no charge, you keep moving with no electric force.',o:['True','False'],a:0,w:'With no field there is no electric force, so your velocity does not change.'})
+];
+let deck=[];
+function ask(){
+  if(!deck.length)deck=mix(QS.map((_,i)=>i));
+  const z=QS[deck.pop()](run),ids=z.o.map((_,i)=>i);if(z.s)mix(ids);
+  $('qt').textContent=z.q;$('fb').textContent='';$('opts').innerHTML='';
+  for(const i of ids){const b=document.createElement('button');b.textContent=z.o[i];if(z.o.length>2)b.style.flexBasis='42%';
+    b.onclick=()=>{for(const e of $('opts').children)e.disabled=true;b.classList.add(i===z.a?'right':'wrong');if(i!==z.a)[...$('opts').children][ids.indexOf(z.a)].classList.add('right');$('fb').textContent=(i===z.a?'Yes. ':'Not quite. ')+z.w};
+    $('opts').append(b)}
+}
+
+/* ===== Flow ===== */
+const touch=matchMedia('(pointer: coarse)');
+function show(m){mode=m;$('start').hidden=m!=='menu';$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='over'&&W<=760}
+function start(){wake();run=newRun();trail=[];bits=[];laps=0;pop=null;shake=0;show('run');document.activeElement?.blur()}
+function flip(){if(mode!=='run')return;wake();run.q=-run.q;burst(8,col(run.q),6);sfx(run.q>0?'up':'down')}
+function end(){
+  const d=Math.floor(run.x);isBest=d>best;if(isBest){best=d;save('best',d)}
+  burst(30,col(run.q),12);if(!calm.matches)shake=14;sfx('dead');overAt=performance.now();mode='dying';$('flip').hidden=$('tools').hidden=true;
+  setTimeout(()=>{if(mode!=='dying')return;
+    $('ovT').textContent=isBest?'New best: '+d.toLocaleString('en-US')+' m':'Run over: '+d.toLocaleString('en-US')+' m';
+    $('stats').innerHTML=[['Laps finished',Math.floor(run.x/G.lap)],['Top speed',run.top.toFixed(1)+' m/s'],['Best',best.toLocaleString('en-US')+' m']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+    ask();show('over');$('bAgain').focus({preventScroll:true})},650);
+}
+function pause(){if(mode==='run')show('pause')}
+$('bStart').onclick=$('bAgain').onclick=start;$('bMenu').onclick=()=>{run=newRun();trail=[];bits=[];show('menu')};
+$('bPause').onclick=pause;$('bResume').onclick=()=>{show('run');document.activeElement?.blur()};
+const snd=()=>$('bSound').textContent=sound?'Sound on':'Sound off';snd();
+$('bSound').onclick=()=>{sound=!sound;save('sound',sound?'on':'off');snd();document.activeElement?.blur()};
+$('looks').onclick=e=>{const k=e.target.dataset.k;if(k)setLook(k)};
+$('flip').addEventListener('pointerdown',e=>{e.preventDefault();flip()});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();flip()});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{const k=e.key;
+  if(mode==='run'){if(k===' '||k==='ArrowUp'||k==='ArrowDown'||k==='Enter'){e.preventDefault();if(!e.repeat)flip()}else if(k==='p'||k==='P'||k==='Escape')pause()}
+  else if(e.repeat&&(k===' '||k==='Enter'))e.preventDefault();
+  else if(mode==='pause'&&(k==='p'||k==='P'||k==='Escape'))show('run')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+let last=performance.now(),acc=0;const DT=1/240;
+function tick(dt){
+  if(mode==='run'){
+    acc+=dt;
+    while(acc>=DT){acc-=DT;const g=run.fx;if(step(run,DT))sfx('land');
+      if(run.fx&&!g)sfx('gate');
+      const l=Math.floor(run.x/G.lap);if(l>laps){laps=l;pop={s:'Lap '+(l+1)+'!',t:0}}
+      if(run.dead){acc=0;end();break}}
+    trail.push([run.x,run.y,run.q]);while(trail.length>2&&run.x-trail[0][0]>4)trail.shift();
+  }
+  for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)bits.splice(i,1)}
+  shake*=.88;if(pop&&mode!=='pause'&&(pop.t+=dt)>1.6)pop=null;
+}
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tick(dt);draw(n);hud()}
+setLook(look);size();show('menu');SAVEBADGE.init();step(run,0);requestAnimationFrame(frame);
+window.CR={G,BLOCKS,step,newRun,lapSpeed,get run(){return run},set run(v){run=v},flip,get mode(){return mode},setLook};
+}
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
