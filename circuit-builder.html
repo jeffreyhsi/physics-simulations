@@ -1116,14 +1116,15 @@ function aim(b, k){
 }
 function place(k, fromSwipe){
   const b = cur().b, p = b[k], ex = S.tab === 'explore', L = ex ? null : LEVELS[S.c.i]; note = '';
-  if (tool === 'wire'){ if (p && (fromSwipe || p.t !== 'a')){ if (!fromSwipe) return choose(k); return; } edit(x => { x[k] = { t:'w' }; }); }
+  // a tap puts the chosen part on top of whatever is there; a swipe only fills empty spots, so it can't wipe out parts on the way
+  if (tool === 'wire'){ if (p && fromSwipe) return; if (p && p.t === 'w') return choose(k); if (!ex && p && p.t === 's') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'w' }; }); }
   else if (tool === 'erase'){ if (!p || (fromSwipe && p.t !== 'w') || (!ex && p.t === 's') || (L && L.spots && p.t === 'w')) return; if (sel && sel.k === k) sel = null; edit(x => { delete x[k]; }); }
-  else if (tool === 's'){ if (p && p.t === 's') return choose(k); if (Object.values(b).filter(q => q.t === 's').length >= MAXB){ note = 'Four batteries is the limit. Erase one first.'; return draw(); } if (p && isLoad(p)) return choose(k); edit(x => { x[k] = aim(x, k); }); sel = { k, q:'v' }; }
-  else if (tool === 'a'){ if (p && p.t !== 'w') return choose(k); edit(x => { x[k] = { t:'a' }; }); }
+  else if (tool === 's'){ if (p && p.t === 's') return choose(k); if (Object.values(b).filter(q => q.t === 's').length >= MAXB){ note = 'Four batteries is the limit. Replace or erase one first.'; return draw(); } edit(x => { x[k] = aim(x, k); }); sel = { k, q:'v' }; }
+  else if (tool === 'a'){ if (p && p.t === 'a') return choose(k); if (sel && sel.k === k) sel = null; edit(x => { x[k] = { t:'a' }; }); }
   else if (tool === 'r' || tool === 'b'){
     if (p && isLoad(p)){ if (p.t === tool) return choose(k); edit(x => { x[k].t = tool; delete x[k].off; }); }
-    else { if (p && p.t === 's') return choose(k);
-      const used = Object.values(b).filter(isLoad).map(q => q.n); if (used.length >= MAXP){ note = 'Six parts is the limit. Erase one first.'; return draw(); }
+    else {
+      const used = Object.values(b).filter(isLoad).map(q => q.n); if (used.length >= MAXP){ note = 'Six parts is the limit. Replace or erase one first.'; return draw(); }
       let n = 1; while (used.includes(n)) n++; edit(x => { x[k] = { t:tool, n, R:NEWR }; }); }
     sel = { k, q:'v' };
   } else if (/^n\d$/.test(tool)){
