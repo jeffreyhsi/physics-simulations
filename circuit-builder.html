@@ -720,8 +720,10 @@ function boardSVG(b, W, o){
   const through = {}; if (on && loops) loops.forEach((l, i) => l.path.forEach(p => (through[p.k] = through[p.k] || []).push(i)));
   EDGES.forEach(e => { if (b[e.k]) put(`<path d="M ${nx(g, e.a)} ${ny(g, e.a)} L ${nx(g, e.b)} ${ny(g, e.b)}" style="stroke:var(--tube);stroke-width:${Math.max(g.tube, ((through[e.k] || []).length)*g.lane + 6)};stroke-linecap:round"/>`); });
   // moving dots
-  const k = s.I > 8 ? 4/s.I : s.I < 0.3 ? 1/(s.I || 1) : 1;
-  const flow = (d, I, w, col, dim, id) => { const i = I*k, gap = Math.min(70, Math.max(w + 3, 48/i)); return `<path data-flow="${id}" data-gap="${gap.toFixed(2)}" data-rate="${(dirn*i*gap).toFixed(2)}" d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 ${gap.toFixed(2)};opacity:${dim ? .22 : 1}"/>`; };
+  // Every dot is the same distance apart, and its speed is proportional to the current (2 A moves twice as fast as 1 A).
+  // Very large and very small total currents are scaled so the dots stay visible, but more current is still always faster.
+  const shown = s.I > 8 ? 8 + 3*Math.log(s.I/8) : s.I < 0.3 ? Math.sqrt(0.3*s.I) : s.I, k = s.I ? shown/s.I : 0, gap = g.small ? 17 : 26, perAmp = 0.3*g.u;
+  const flow = (d, I, w, col, dim, id) => { return `<path data-flow="${id}" data-gap="${gap.toFixed(2)}" data-rate="${(dirn*I*k*perAmp).toFixed(2)}" d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 ${gap.toFixed(2)};opacity:${dim ? .22 : 1}"/>`; };
   const unit = p => { const e = EDGE[p.k]; return e.h ? [p.d, 0] : [0, p.d]; }, endOf = p => p.d > 0 ? EDGE[p.k].b : EDGE[p.k].a;
   const arrows = [], arrow = (p, off2, col, dim) => { const [x, y] = mid(EDGE[p.k]), [dx, dy] = unit(p); arrows.push(`<path d="M -7 -8 L 9 0 L -7 8 Z" transform="translate(${(x + dy*off2).toFixed(1)} ${(y - dx*off2).toFixed(1)}) rotate(${Math.atan2(dy, dx)*180/Math.PI + (dirn < 0 ? 180 : 0)}) scale(${g.small ? .75 : 1})" style="fill:${col};stroke:var(--panel);stroke-width:2;opacity:${dim ? .22 : 1}"/>`); };
   const pick = o.sel && o.sel.q === 'i' && through[o.sel.k];
