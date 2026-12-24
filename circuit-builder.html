@@ -61,6 +61,12 @@ select{border-color:var(--line);max-width:100%}
 .t td input{width:100%;height:52px;border:0;background:none;text-align:center;padding:0}
 .t td input::placeholder{color:var(--ink2);opacity:1;font-size:15px;font-weight:400}
 .t .row1{background:var(--row)}.t .good{background:var(--good)}.t .bad{background:var(--bad)}.t .strong{background:var(--strong)!important}
+h3{font-size:17px;margin:0}
+#rule{display:grid;gap:6px}#ruleL{display:grid;gap:6px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:2px 11px;min-height:50px;padding:5px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);text-align:center}
+.eq:disabled{opacity:1}.eq[aria-pressed=true]{border-color:var(--sel);background:var(--row)}
+.eq span{display:inline-grid;line-height:1.15}.eq b{font-size:19px;font-variant-numeric:tabular-nums}.eq small{font-size:13px;color:var(--ink2)}
+.eq .up{color:var(--accent)}.eq .dn{color:var(--volt)}
 #fb{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #fb li{background:var(--bad);border-radius:10px;padding:8px 12px}
 .mbox{background:var(--box);border-radius:14px;padding:16px 8px;display:flex;justify-content:space-around;gap:4px}
@@ -112,6 +118,7 @@ select{border-color:var(--line);max-width:100%}
 <div class="row" id="pickRow"><button type="button" class="btn" id="prevBtn" aria-label="Previous">‹</button><select id="pick" aria-label="Choose a circuit" style="flex:1 1 180px"></select><button type="button" class="btn" id="nextBtn" aria-label="Next">›</button></div>
 <h2 id="sideT"></h2>
 <div id="chart"></div>
+<div id="rule"><h3>Loop rule</h3><p class="small" id="ruleT"></p><div id="ruleL"></div></div>
 <div class="row" id="mActs"><button type="button" class="btn primary" id="checkBtn">Check</button><button type="button" class="btn" id="showBtn">Show answers</button></div>
 <ul id="fb" role="status"></ul>
 </section>
@@ -639,6 +646,33 @@ function routes(board, s){
   return { all, loops, sig, batSig, many:!loops };
 }
 
+/* Kirchhoff's loop rule. Goes once around each loop and lists the voltage changes: + for a rise, − for a drop.
+   Returns [{ i, terms:[{ k, n, dV }] }]; the dV of one loop add up to 0. i = the number of the colored loop, if it is one. */
+function loopRule(board, s, R){
+  if (s.state !== 'on') return [];
+  let paths;
+  if (R.loops) paths = R.loops.map((l, i) => ({ i, path:l.path }));
+  else if (s.bat && R.all.length && R.all.length <= 4) paths = R.all.map(p => ({ path:[{ k:s.bat.e.k, d:s.bat.plus === s.bat.e.a ? -1 : 1 }, ...p] }));
+  else { // any other circuit: grow a tree of edges, and every edge left over closes one loop
+    const at = {}, extra = []; paths = [];
+    EDGES.filter(e => s.cur[e.k]).forEach(e => { const from = {}, todo = [e.a]; from[e.a] = null; while (todo.length){ const n = todo.shift(); (at[n] || []).forEach(o => { if (!(o.to in from)){ from[o.to] = { k:o.k, d:o.d, n }; todo.push(o.to); } }); }
+      if (e.b in from){ const back = []; let n = e.b; while (from[n]){ back.unshift({ k:from[n].k, d:from[n].d }); n = from[n].n; } extra.push([...back, { k:e.k, d:-1 }]); }
+      else { (at[e.a] = at[e.a] || []).push({ k:e.k, d:1, to:e.b }); (at[e.b] = at[e.b] || []).push({ k:e.k, d:-1, to:e.a }); } });
+    extra.forEach(p => paths.push({ path:p }));
+  }
+  const seen = new Set(), out = [];
+  paths.forEach(({ i, path }) => {
+    let t = path.map(({ k, d }) => { const p = board[k], e = EDGE[k];
+      if (isLoad(p)) return { k, n:p.n, dV:(s.cur[k]*d > 0 ? -1 : 1)*s.parts[p.n].V };
+      return p.t === 's' ? { k, n:0, dV:(p.flip ? e.b : e.a) === (d > 0 ? e.b : e.a) ? p.V : -p.V } : null; }).filter(Boolean);
+    if (!t.length) return;
+    if (t.reduce((x, y) => x + (y.n ? 0 : y.dV), 0) < 0) t = t.reverse().map(x => ({ ...x, dV:-x.dV }));
+    const j = t.findIndex(x => !x.n && x.dV > 0); if (j > 0) t = [...t.slice(j), ...t.slice(0, j)];          // start at a battery
+    const id = t.map(x => x.k).sort().join(); if (seen.has(id)) return; seen.add(id); out.push({ i, terms:t });
+  });
+  return out;
+}
+
 // 'c,r>c,r c,r>c,r' drawn as straight wires, then parts dropped on top
 function mk(V, bat, lines, parts){
   const b = {};
@@ -706,6 +740,9 @@ const fmt = x => { if (x == null || !isFinite(x)) return ''; if (Math.abs(x) < 1
 const near = (a, b, tol) => Math.abs(a - b) <= Math.max(Math.abs(b)*(tol || 0.02), 1e-6);
 const bulbLevel = () => S.tab === 'crack' && LEVELS[S.c.i].kind === 'bulbs';
 const nameOf = (n, letters) => letters ? 'ABCDEF'[n - 1] : 'R' + SUB[n];
+// a voltage with its sign: + for a rise, − for a drop, going around the loop with the current
+const signed = x => Math.abs(x) < 1e-9 ? '0' : (x > 0 ? '+' : '−') + fmt(Math.abs(x));
+const changeAt = (b, s, k) => { const p = b[k]; if (p.t === 's'){ const q = s.bats.find(x => x.k === k); return q && q.I < 0 ? -p.V : p.V; } return s.state === 'on' && s.parts[p.n] ? -s.parts[p.n].V : 0; };
 const COLU = { r:'R', v:'V', i:'I', p:'P' };
 const cellVal = (s, k) => { const c = k[0], n = k[1]; if (n === 't') return { r:s.R, v:s.V, i:s.state === 'on' ? s.I : null, p:s.P }[c]; const q = s.parts[n]; if (!q) return null; return c === 'r' ? q.R : s.state === 'on' || (s.state === 'short' && s.bats.length === 1) ? { v:q.V, i:q.I, p:q.P }[c] : null; };
 
@@ -770,7 +807,7 @@ function boardSVG(b, W, o){
   const flow = (d, I, w, col, dim, id) => { return `<path data-flow="${id}" data-gap="${gap.toFixed(2)}" data-rate="${(dirn*I*k*perAmp).toFixed(2)}" d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 ${gap.toFixed(2)};opacity:${dim ? .22 : 1}"/>`; };
   const unit = p => { const e = EDGE[p.k]; return e.h ? [p.d, 0] : [0, p.d]; }, endOf = p => p.d > 0 ? EDGE[p.k].b : EDGE[p.k].a;
   const arrows = [], arrow = (p, off2, col, dim) => { const [x, y] = mid(EDGE[p.k]), [dx, dy] = unit(p); arrows.push(`<path d="M -7 -8 L 9 0 L -7 8 Z" transform="translate(${(x + dy*off2).toFixed(1)} ${(y - dx*off2).toFixed(1)}) rotate(${Math.atan2(dy, dx)*180/Math.PI + (dirn < 0 ? 180 : 0)}) scale(${g.small ? .75 : 1})" style="fill:${col};stroke:var(--panel);stroke-width:2;opacity:${dim ? .22 : 1}"/>`); };
-  const pick = o.sel && o.sel.q === 'i' && through[o.sel.k];
+  const pick = o.sel && (o.sel.q === 'l' ? [o.sel.i] : o.sel.q === 'i' && through[o.sel.k]);
   // unbroken lines from one junction to the next, following the current
   const chains = () => {
     const act = EDGES.filter(e => s.cur[e.k]).map(e => { const d = s.cur[e.k] > 0 ? 1 : -1; return { k:e.k, d, from:d > 0 ? e.a : e.b, to:d > 0 ? e.b : e.a }; }), used = new Set(), lines = [];
@@ -838,13 +875,15 @@ function boardSVG(b, W, o){
   if (o.sel && !o.real && b[o.sel.k]){
     const e = EDGE[o.sel.k], p = b[e.k], [cx, cy] = mid(e), r = g.r, VC = 'var(--volt)';
     if (o.sel.q === 'v' && p.t !== 'w'){
-      const v = o.read ? o.read('v', e.k, s) : fmt(p.t === 's' ? p.V : on && s.parts[p.n] ? s.parts[p.n].V : 0) + ' V';
+      const v = o.read ? o.read('v', e.k, s) : signed(changeAt(b, s, e.k)) + ' V';
       const z = (p.t === 'b' ? g.pw*.56 : p.t === 's' ? (g.small ? 20 : 27) : g.h) + (g.small ? 7 : 10), q = e.h ? [0, -1] : [-1, 0], far = p.t === 's' && e.h ? (g.small ? 36 : 53) : Math.min(g.u/2, g.small ? 31 : 52);
       const c = [cx + q[0]*far, cy + q[1]*far], t = e.h ? [1, 0] : [0, 1];
       const pr = f => `M ${c[0] + f*t[0]*r} ${c[1] + f*t[1]*r} L ${c[0] + f*t[0]*z} ${c[1] + f*t[1]*z} L ${cx + f*t[0]*z} ${cy + f*t[1]*z}`;
       put(`<path d="${pr(1)} ${pr(-1)}" style="fill:none;stroke:${VC};stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"/>` + [1, -1].map(f => `<circle cx="${cx + f*t[0]*z}" cy="${cy + f*t[1]*z}" r="${g.small ? 4 : 5}" style="fill:${VC}"/>`).join('') +
+        (() => { const hi = p.t === 's' ? (p.flip ? 1 : -1) : on && s.cur[e.k] ? (s.cur[e.k] > 0 ? -1 : 1) : 0; if (!hi) return ''; // which end is at the higher voltage
+          return [1, -1].map(f => { const m = z + (g.small ? 7 : 10); return txt(e.h ? c[0] + f*m : (c[0] + cx)/2 - (g.small ? 5 : 8), e.h ? (c[1] + cy)/2 + (g.small ? 1 : 0) : cy + f*m + 5, f === hi ? '+' : '−', { c:VC, s:g.fs + 3 }); }).join(''); })() +
         `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" style="fill:var(--panel);stroke:${VC};stroke-width:3.5"/>` + txt(c[0], c[1] + r*.4, 'V', { s:r*1.15, c:VC }) +
-        (e.h ? (e.r === 0 ? txt(c[0] + z + 5, c[1] + 5, v, { c:VC, a:'start' }) : txt(c[0], c[1] - r - 5, v, { c:VC })) : txt(c[0], c[1] + z + g.fs + 2, v, { c:VC })));
+        (e.h ? (e.r === 0 ? txt(c[0] + r + 6, c[1] - r + 4, v, { c:VC, a:'start' }) : txt(c[0], c[1] - r - 5, v, { c:VC })) : txt(c[0], c[1] + z + g.fs + (g.small ? 13 : 16), v, { c:VC })));
     } else if (o.sel.q === 'i'){
       let x = cx, y = cy; if (p.t !== 'w'){ const gap = (g.u/2 - g.h)/2; if (e.h) x = nx(g, e.a) + gap; else y = ny(g, e.a) + gap; }
       const th = through[e.k], v = o.read ? o.read('i', e.k, s, th && loops) : ampText(s, e.k, on, th && loops);
@@ -898,7 +937,7 @@ function readFn(b){
   if (S.tab !== 'measure') return null;
   const M = MEASURE[S.m.i], known = c => !M.type.includes(c) || (S.m.status[S.m.i + '.' + c] || {}).done;
   return (q, k, s, loops) => {
-    if (q === 'v'){ const p = b[k]; if (p.t === 's') return fmt(p.V) + ' V'; return known('v' + p.n) ? fmt(s.parts[p.n].V) + ' V' : '?'; }
+    if (q === 'v'){ const p = b[k]; return p.t === 's' || known('v' + p.n) ? signed(changeAt(b, s, k)) + ' V' : '?'; }
     const c = ampCells(b, routes(b, s), k); if (c.length && !c.some(known)) return '?';
     return loops && c.every(known) ? ampText(s, k, true, loops) : fmt(Math.abs(s.cur[k])) + ' A';
   };
@@ -973,7 +1012,7 @@ function message(){
   $('msg').textContent = t; $('msg').className = k;
 }
 function drawPanel(){
-  const P = $('panel'), C = cur(), p = sel && C.b[sel.k]; let h = '';
+  const P = $('panel'), C = cur(), p = sel && sel.k && C.b[sel.k]; let h = '';
   if (S.tab === 'explore'){
     if (p && isLoad(p)) h = `<b>${nameOf(p.n)}</b>` + `<label class="row"><input class="num" id="ohmIn" inputmode="decimal" aria-label="Resistance in ohms" value="${p.R}">Ω</label><button type="button" class="btn" data-act="swap">Make it a ${p.t === 'r' ? 'bulb' : 'resistor'}</button>` + (p.t === 'b' ? `<button type="button" class="btn" data-act="unscrew">${p.off ? 'Screw in' : 'Unscrew'}</button>` : '') + '<button type="button" class="btn" data-act="remove">Remove</button>';
     else { const all = Object.values(C.b).filter(q => q.t === 's'), bt = p && p.t === 's' ? p : all.length === 1 ? all[0] : null;
@@ -1002,9 +1041,18 @@ function drawSide(){
         if (L.clues.includes(k)){ const v = cellVal(s, k), ok = mine && v != null && near(v, goal, .01); return btn(k, fmt(goal) + (l.tested ? `<small>${ok ? 'match' : mine && v != null ? 'yours: ' + fmt(v) : ''}</small>` : '')); }
         return btn(k, (k[0] === 'r' && k !== 'rt') || k === 'vt' ? fmt(goal) : l.won && mine ? fmt(cellVal(s, k)) : '?'); }, dotsOf);
     } }
+  drawRule(C);
   $('sideT').textContent = title;
   if (html !== chartHTML){ $('chart').innerHTML = chartHTML = html; $('chart').querySelectorAll('[data-in]').forEach(x => { x.value = S.m.st[S.m.i + '.' + x.dataset.in] || ''; }); }
   paint(C);
+}
+// the loop rule for the circuit on screen; voltages the student hasn't found yet show as ?
+function drawRule(C){
+  const show = C.live && !(S.tab === 'explore' && S.real), L = show ? loopRule(C.b, last.s, last.R).slice(0, 4) : [], ms = S.tab === 'measure', on = sel && sel.q === 'l' ? sel.i : -1;
+  $('rule').hidden = !L.length; if (!L.length) return;
+  $('ruleT').textContent = `Go around with the ${S.dir === 'elec' ? 'conventional ' : ''}current: + across a battery, − across a resistor or bulb.` + (L.some(l => l.terms.some(t => !t.n && t.dV < 0)) ? ' A backwards battery is −.' : '') + (L.some(l => l.terms.some(t => t.n && t.dV > 0)) ? ' Crossing a part against its current is +.' : '');
+  $('ruleL').innerHTML = L.map(l => { const tag = l.i != null && L.length > 1;
+    return `<button type="button" class="eq"${tag ? ` data-loop="${l.i}" aria-pressed="${on === l.i}"` : ' disabled'}>${tag ? `<i class="dot" style="background:var(--l${l.i})"></i>` : ''}` + l.terms.map(t => `<span><b class="${t.dV > 0 ? 'up' : 'dn'}">${t.n && ms && !known(S.m.i, 'v' + t.n) ? (t.dV > 0 ? '+' : '−') + '?' : signed(t.dV)}</b><small>${t.n ? nameOf(t.n, bulbLevel()) : 'battery'}</small></span>`).join('') + '<span><b>= 0</b><small>&nbsp;</small></span></button>'; }).join('');
 }
 function paint(C){
   const h = C.live && !(S.tab === 'explore' && S.real) ? selCells(C.b, last.R) : { strong:[], rows:[] };
@@ -1093,13 +1141,13 @@ function wrongNote(k, x, s){
   if (c === 'r') return `${who} R: ` + (is(q.I/q.V) ? 'that is I ÷ V. Flip it.' : is(q.V*q.I) ? 'V × I gives power. Resistance is V ÷ I.' : 'measure this part’s V and I, then divide V by I.');
   if (k === 'it') return 'Total I: add the current in each branch.';
   if (c === 'i') return `${who} I: ` + (is(s.I) ? 'that is the total. Only part of it goes this way.' : 'follow the dots. Parts in a row share the same current, and branches add up to the total.');
-  return `${who} V: ` + (is(s.V) ? 'that is the whole battery. This part gets only a share.' : 'around any one loop, the voltages add up to the battery. Parallel parts have the same voltage.');
+  return `${who} V: ` + (is(s.V) ? 'that is the whole battery. This part gets only a share.' : 'around any one loop, the + and − voltages add up to 0. Parallel parts have the same voltage.');
 }
 const parse = t => { t = String(t).trim().replace(/,/g, '').replace(/×\s*10\^?|x\s*10\^/i, 'e').replace(/[−–]/g, '-').replace(/\s*(volts?|amps?|watts?|ohms?|[VAWΩ])$/i, ''); return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? Number(t) : NaN; };
 function checkM(){
   const i = S.m.i, M = MEASURE[i], s = solve(M.b()); fb = []; let any = false, half = 0, full = 0;
   M.type.forEach(k => { const key = i + '.' + k, t = (S.m.st[key] || '').trim(), was = S.m.status[key]; if (!t || (was && was.done)) return; any = true;
-    const st = stOf(S.m, key), x = parse(t); st.checks++; st.edited = false; st.tried = t;
+    const st = stOf(S.m, key), x0 = parse(t), x = k[0] === 'v' ? Math.abs(x0) : x0; st.checks++; st.edited = false; st.tried = t;
     if (near(x, cellVal(s, k))){ st.done = 'correct'; st.at = st.checks; st.half = !!st.redone; st.half ? half++ : full++; }
     else fb.push(isNaN(x) ? `${k[1] === 't' ? 'Total' : nameOf(+k[1])} ${COLU[k[0]]}: type just a number.` : wrongNote(k, x, s)); });
   const all = M.type.every(k => (S.m.status[i + '.' + k] || {}).done);
@@ -1154,6 +1202,7 @@ $('chart').addEventListener('click', e => {
   if (S.tab === 'measure' && k[0] === 'p' && !seen(S.m.i, k) && !MEASURE[S.m.i].type.includes(k)){ note = 'This fills in once you know its V and I.'; return draw(); }
   if (S.tab === 'measure' && (k[0] === 'v' || k[0] === 'i') && k !== 'vt' && !S.m.got[S.m.i + '.' + k] && !MEASURE[S.m.i].type.includes(k)){ sel = null; hint = k[0] === 'v' ? pk : ampSpot(C.b, R, k); note = k[0] === 'v' ? 'Tap the outlined part.' : 'Tap the outlined wire.'; return draw(); }
   hint = null; sel = k[0] === 'i' ? { k:ampSpot(C.b, R, k), q:'i' } : { k:pk, q:'v' }; draw(); });
+$('ruleL').addEventListener('click', e => { const x = e.target.closest('[data-loop]'); if (!x) return; const i = +x.dataset.loop; S.view = 'loops'; hint = null; note = ''; sel = sel && sel.q === 'l' && sel.i === i ? null : { q:'l', i }; draw(); const n = $('ruleL').querySelector(`[data-loop="${i}"]`); if (n) n.focus({ preventScroll:true }); });
 $('chart').addEventListener('input', e => { const k = e.target.dataset.in; if (!k) return; const key = S.m.i + '.' + k; S.m.st[key] = e.target.value; const st = S.m.status[key]; if (st) st.edited = true; paint(cur()); save(); });
 $('chart').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.in) checkM(); });
 $('checkBtn').addEventListener('click', checkM);
