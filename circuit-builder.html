@@ -998,8 +998,8 @@ const ICON = {
 function drawTools(){
   const box = $('tools'); box.hidden = S.tab === 'measure'; if (box.hidden) return;
   let list;
-  if (S.tab === 'explore') list = S.real ? [['pick', 'Edit', 'erase'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['a', 'Ammeter', 'a'], ['volt', 'Voltmeter', 'volt'], ['erase', 'Erase', 'erase']]
-    : [['measure', 'Measure', 'measure'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['erase', 'Erase', 'erase']];
+  if (S.tab === 'explore') list = S.real ? [['pick', 'Select', 'pick'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['a', 'Ammeter', 'a'], ['volt', 'Voltmeter', 'volt'], ['erase', 'Erase', 'erase']]
+    : [['pick', 'Select', 'pick'], ['measure', 'Measure', 'measure'], ['wire', 'Wire', 'wire'], ['r', 'Resistor', 'r'], ['b', 'Bulb', 'b'], ['k', 'Switch', 'k'], ['s', 'Battery', 's'], ['erase', 'Erase', 'erase']];
   else { const L = LEVELS[S.c.i], sb = L.sol(), ps = Object.values(sb).filter(isLoad).sort((p, q) => p.n - q.n);
     list = [['measure', 'Measure', 'measure'], ...(L.spots ? [] : [['wire', 'Wire', 'wire']]), ...ps.map(p => ['n' + p.n, L.kind === 'bulbs' ? 'Bulb ' + nameOf(p.n, true) : `${nameOf(p.n)} ${fmt(p.R)} Ω`, p.t]), ['erase', 'Erase', 'erase']]; }
   const used = new Set(Object.values(cur().b).filter(isLoad).map(p => 'n' + p.n));
@@ -1207,7 +1207,7 @@ $('preset').innerHTML = '<option value="">Start from…</option><option value="b
 document.querySelectorAll('[data-tab][role=tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; note = ''; draw(); }));
 document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { S.dir = b.dataset.dir; draw(); }));
-$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; if (tool !== 'measure' && sel && sel.q !== 'e') sel = null; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
+$('tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (!b) return; tool = b.dataset.tool; if (tool !== 'measure' && sel && sel.q !== 'e') sel = null; note = tool === 'wire' ? 'Tap or swipe along the grid.' : tool === 'volt' ? 'Tap two points: red probe, then black.' : tool === 'k' ? 'Tap a spot to add a switch. Tap a switch to open or close it.' : tool === 'pick' ? 'Tap a part to change it.' : ''; if (tool !== 'volt') probes = []; draw(); const n = $('tools').querySelector(`[data-tool="${tool}"]`); if (n) n.focus({ preventScroll:true }); });
 // wires and erasing follow the finger; everything else is a plain tap
 let swipe = null;
 $('hits').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (!b || (tool !== 'wire' && tool !== 'erase') || e.button) return; swipe = { k:b.dataset.k, moved:false }; });
