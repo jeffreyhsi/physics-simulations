@@ -638,7 +638,7 @@ window.HSI_REDO = (() => {
      a variable name     these words can honestly give that variable (several with commas)
      ?var                these words ASK for that variable
      !note               special feedback from the problem's notes when the words give a wrong number
-   g = 10 m/s². Formulas follow the 2025 Physics Reference Tables (Energy box, plus F_g = mg and F_s = kx from Motion and Forces).
+   g = 10 m/s². Formulas follow the 2025 Physics Reference Tables (Energy box, plus v-bar = d/t, F_g = mg and F_s = kx from Motion and Forces).
 
    Extra givens that are true are never marked wrong: g = 10 anywhere, the values in also, and (tab B) a zero for any
    energy that isn't in the conservation equation, along with the speed, height or stretch that makes it zero.
@@ -668,9 +668,12 @@ const LEVEL = 'The ground is level, so the height never changes. Measure height 
 
 const PROBS = [
   /* ================= Tab A · Energy formulas ================= */
-  { tab:'A', title:'Car on the highway', givens:{ m:1200, v:15 }, targets:['KE'],
-    text:'[A 1200-kg car|m] [travels down the highway] [at a speed of 15 m/s|v].',
-    qs:['[How much kinetic energy does the car have|?KE]?'] },
+  { tab:'A', ver:2, title:'Car on the highway', givens:{ m:1200, d:300, t:20 }, targets:['KE'], ok:['v'], bind:{ V_dt:{ vb:'v' } },
+    text:'[A 1200-kg car|m] [travels 300 m down the highway|d] [in 20 s|t] [at a constant speed|!steady].',
+    qs:['[How much kinetic energy does the car have|?KE]?'],
+    notes:{ steady:{ v:'A constant speed means the car covers the same distance every second. The problem doesn’t give you the number, so the speed isn’t a given. You’ll calculate it.', vb:'A constant speed means the car covers the same distance every second. The problem doesn’t give you the number, so the speed isn’t a given. You’ll calculate it.',
+                     '*':'A constant speed means the car covers the same distance every second, so its average speed is its speed.' } },
+    wrong:{ v:'The problem doesn’t give you the speed. You’ll calculate it.', vb:'The problem doesn’t give you the speed. You’ll calculate it.' } },
   { tab:'A', title:'Fastball', givens:{ m:0.15, KE:120 }, targets:['v'],
     text:'[A 0.15-kg baseball|m] [leaves the pitcher’s hand] [with 120 J of kinetic energy|KE].',
     qs:['[How fast is the baseball moving|?v]?'] },
@@ -925,6 +928,9 @@ const F = {
   Q:     { grp:'x', h:'<i>Q</i> = <i>mc</i>Δ<i>T</i>', txt:'Q = m c dT' },
   eff:   { grp:'x', h:`% efficiency = ${fr('output', 'input')} × 100`, txt:'% efficiency' },
   Fg:    { grp:'w', slots:['Fg', 'm', 'g'], h:'<i>F</i><sub>g</sub> = <i>mg</i>', txt:'Fg = m g', tpl:[B('Fg'), ' = (', B('m'), ')(', B('g'), ')'], on:{ A:{ Fg:'Fg', m:'m', g:'g' } } },
+  V_dt:  { grp:'w', slots:['vb', 'd', 't'], h:`<i class="vb">v</i> = ${fr('<i>d</i>', '<i>t</i>')}`, txt:'v-bar = d/t', tpl:[B('vb'), ' = ', FR([B('d')], [B('t')])], on:{ A:{ vb:'vb', d:'d', t:'t' } } },
+  // the ΔPE_g formula with the weight in place of mg (a shortcut offered inside the line when the weight is a given; not on the formula sheet)
+  PEgW:  { grp:'w', slots:['PE', 'Fg', 'h'], h:'Δ<i>PE</i><sub>g</sub> = <i>F</i><sub>g</sub>Δ<i>h</i>', txt:'dPEg = Fg dh', tpl:[B('PE'), ' = (', B('Fg'), ')(', B('h'), ')'], on:{ A:{ PE:'PE', Fg:'Fg', h:'h' } } },
   Hooke: { grp:'w', slots:['Fs', 'k', 'x'], h:'<i>F</i><sub>s</sub> = <i>kx</i>', txt:'Fs = k x', tpl:[B('Fs'), ' = (', B('k'), ')(', B('x'), ')'], on:{ A:{ Fs:'Fs', k:'k', x:'x' } } },
   cons:  { grp:'c', txt:'conservation of energy' },
 };
@@ -939,6 +945,8 @@ const SOLVE = {
   P_Fdt: { P:o => o.F*o.d/o.t, F:o => o.P*o.t/o.d, d:o => o.P*o.t/o.F, t:o => o.F*o.d/o.P },
   P_Fv:  { P:o => o.F*o.vb, F:o => o.P/o.vb, vb:o => o.P/o.F },
   Fg:    { Fg:o => o.m*o.g, m:o => o.Fg/o.g, g:o => o.Fg/o.m },
+  V_dt:  { vb:o => o.d/o.t, d:o => o.vb*o.t, t:o => o.d/o.vb },
+  PEgW:  { PE:o => o.Fg*o.h, Fg:o => o.PE/o.h, h:o => o.PE/o.Fg },
   Hooke: { Fs:o => o.k*o.x, k:o => o.Fs/o.x, x:o => o.Fs/o.k },
 };
 const RE = {
@@ -950,6 +958,8 @@ const RE = {
   P_Fdt: { P:'{P} = {F} × {d} ÷ {t}', F:'{F} = {P} × {t} ÷ {d}', d:'{d} = {P} × {t} ÷ {F}', t:'{t} = {F} × {d} ÷ {P}' },
   P_Fv:  { P:'{P} = {F} × {vb}', F:'{F} = {P} ÷ {vb}', vb:'{vb} = {P} ÷ {F}' },
   Fg:    { Fg:'{Fg} = {m} × {g}', m:'{m} = {Fg} ÷ {g}', g:'{g} = {Fg} ÷ {m}' },
+  V_dt:  { vb:'{vb} = {d} ÷ {t}', d:'{d} = {vb} × {t}', t:'{t} = {d} ÷ {vb}' },
+  PEgW:  { PE:'{PE} = {Fg} × {h}', Fg:'{Fg} = {PE} ÷ {h}', h:'{h} = {PE} ÷ {Fg}' },
   Hooke: { Fs:'{Fs} = {k} × {x}', k:'{k} = {Fs} ÷ {x}', x:'{x} = {Fs} ÷ {k}' },
 };
 // the problem's own conservation equation, as a formula with one box per term
@@ -998,7 +1008,7 @@ function fillRE(str, uSlot, map, vals){
   });
 }
 const ORDER = {
-  A:[['Fg', 'A'], ['Hooke', 'A'], ['KE', 'A'], ['PEg', 'A'], ['PEs', 'A'], ['W_Fd', 'A'], ['P_Wt', 'A'], ['P_Fdt', 'A'], ['P_Fv', 'A']],
+  A:[['Fg', 'A'], ['Hooke', 'A'], ['KE', 'A'], ['PEg', 'A'], ['PEs', 'A'], ['W_Fd', 'A'], ['P_Wt', 'A'], ['P_Fdt', 'A'], ['P_Fv', 'A'], ['V_dt', 'A']],
   B:[['PEs', 'i'], ['PEg', 'i'], ['KE', 'i'], ['PEs', 'f'], ['PEg', 'f'], ['KE', 'f'], ['cons', 'L'], ['W_Fd', 'L']],
 };
 
@@ -1428,7 +1438,7 @@ function unkActions(p, P, tu){
      ${fbHTML(P.umsg)}${P.uhint ? `<div class="hintbox"><p>${p.tab === 'B' ? 'Every row of your T-chart that doesn’t have a number yet is an unknown, even ones the question doesn’t ask about.' : `Read the question again: it asks for ${p.targets.length === 1 ? 'one quantity' : p.targets.length + ' quantities'}. Mark ${p.targets.length === 1 ? 'it' : 'them'}.`}</p></div>` : ''}`;
 }
 function fbtnHTML(P, f){
-  const on = !!(P.open && P.open.f === f && (!['KE', 'PEg', 'PEs'].includes(f) || cur()[0].tab === 'A' || P.open.ax === P.state));
+  const on = !!(P.open && (P.open.f === f || (f === 'PEg' && P.open.f === 'PEgW')) && (!['KE', 'PEg', 'PEs'].includes(f) || cur()[0].tab === 'A' || P.open.ax === P.state));
   return `<button type="button" class="fbtn${F[f].grp === 'x' ? ' dim' : ''}" data-f="${f}" aria-pressed="${on}"><span>${F[f].h}</span></button>`;
 }
 // a known quantity in the chart: once a formula is open, it's a button that puts its number in a box
@@ -1445,7 +1455,7 @@ function solveBody(p, P, done){
       <div class="vec-f">${ENERGY_ROWS.map(r => `<div class="frow">${r.map(f => fbtnHTML(P, f)).join('')}</div>`).join('')}</div></div>`;
   const side = p.tab === 'B'
     ? `<div class="vecbox" role="group" aria-label="Your conservation equation"><p class="vec-h">Your conservation equation</p><div class="vec-f">${fbtnCons(p, P)}</div><p class="vec-note">Use it to move energy from one moment to the other.</p></div>`
-    : `<div class="vecbox" role="group" aria-label="Motion and Forces"><p class="vec-h">Motion and Forces</p><div class="vec-f">${fbtnHTML(P, 'Fg')}${fbtnHTML(P, 'Hooke')}</div></div>`;
+    : `<div class="vecbox" role="group" aria-label="Motion and Forces"><p class="vec-h">Motion and Forces</p><div class="vec-f">${fbtnHTML(P, 'V_dt')}${fbtnHTML(P, 'Fg')}${fbtnHTML(P, 'Hooke')}</div></div>`;
   return `<p class="find">Find: ${p.targets.map(v => `<b>${S(v)}</b>${qlab(p, v) ? ` (${qlab(p, v).replace('.', '')})` : ''}${stt(P, 'T:' + v).done ? ' ✓' : ''}`).join(', ')}</p>
     ${fbHTML(P.note)}
     <div class="solvegrid">
@@ -1486,16 +1496,23 @@ function solveForHTML(L){
 // when a formula's letters stand for something else in this problem, say so above its boxes
 function bindNote(L, p){
   if (L.f === 'W_Fd' && L.ax === 'L') return '<p class="bnote">The work friction does is the energy it turns into thermal energy, so here <i>W</i> is <i>Q</i>, and <i>F</i> is the friction force <i>F</i><sub>f</sub>.</p>';
+  if (L.f === 'PEgW') return '<p class="bnote">The weight is <i>F</i><sub>g</sub> = <i>mg</i>, so <i>F</i><sub>g</sub> takes the place of <i>mg</i> in Δ<i>PE</i><sub>g</sub> = <i>mg</i>Δ<i>h</i>.</p>';
+  if (L.f === 'V_dt' && p.bind && p.bind.V_dt) return '<p class="bnote">The speed is constant, so the average speed is the car’s speed. Here <i class="vb">v</i> is <i>v</i>.</p>';
   if (L.ax === 'A' && p.bind && p.bind[L.f] && p.bind[L.f].Fs === 'Fg') return '<p class="bnote">The mass hangs at rest, so the upward spring force balances the weight. Here <i>F</i><sub>s</sub> is <i>F</i><sub>g</sub>.</p>';
   if (L.ax === 'A' && p.bind && p.bind[L.f] && p.bind[L.f].F === 'Fg') return '<p class="bnote">At a constant speed the lifting force equals the weight, so here <i>F</i> is <i>F</i><sub>g</sub>.</p>';
   return '';
+}
+// the weight is a given and the mass isn't known: F_g can go in for mg
+function swapHTML(L, p, P){
+  if (L.f !== 'PEg' || L.ax !== 'A' || p.givens.Fg == null || knownMap(P, p).m) return '';
+  return '<p class="bnote">You can find <i>m</i> first, or if you already know what <i>mg</i> equals, <button type="button" class="btn quiet" data-f="PEgW">use the weight for <i>mg</i></button></p>';
 }
 function lineHTML(L, n, live, chart){
   const I = LI(L), [p, P] = cur(), tgt = p.targets.find(v => !stt(P, 'T:' + v).done) || '';
   const axt = L.ax === 'i' ? 'initial' : L.ax === 'f' ? 'final' : '';
   return `<div class="wline" data-state="${live ? 'open' : L.state}" data-line="${L.id}">
     <div class="wl-h"><b>Line ${n}</b>${axt ? `<span class="axtag">${axt}</span>` : ''}<span class="ftx">${fHead(L.f, p)}</span>${live ? '<button type="button" class="btn quiet" data-act="clearLine" style="min-height:32px;padding:2px 12px">✕ Clear</button>' : `<span class="tagr">${L.state === 'shown' ? 'Shown' : '✓ ' + S(L.u) + ' = ' + uH(L.u, esc(sx(num(L.ans))))}</span>`}</div>
-    ${bindNote(L, p)}<div class="tpl">${I.tpl.map(t => tokHTML(t, L, live)).join('')}</div>
+    ${bindNote(L, p)}${live ? swapHTML(L, p, P) : ''}<div class="tpl">${I.tpl.map(t => tokHTML(t, L, live)).join('')}</div>
     ${live ? `<div class="solvefor" data-sf="${emptiesOf(L).join(',')}">${solveForHTML(L)}</div>
       ${chart || ''}
       <div class="actions"><button type="button" class="btn primary" data-act="lineCheck">Check</button><button type="button" class="btn" data-act="lineHint">Hint</button><span class="muted worth">Each answer the question asks for is worth ${worth(stt(P, 'T:' + tgt))}.</span></div>
@@ -1751,6 +1768,8 @@ function slips(I, u, o, p){
     case 'P_Fdt:P': add(o.F*o.d, 'Divide by <i>t</i> too.'); add(o.F*o.d*o.t, 'Divide by <i>t</i>, don’t multiply.'); break;
     case 'P_Fv:F': add(o.P*o.vb, 'Divide: <i>F</i> = <i>P</i> ÷ <i class="vb">v</i>.'); add(o.vb/o.P, 'Put <i>P</i> on top: <i>F</i> = <i>P</i> ÷ <i class="vb">v</i>.'); break;
     case 'P_Fv:P': add(o.F/o.vb, 'Multiply: <i>P</i> = <i>F</i> × <i class="vb">v</i>.'); break;
+    case 'V_dt:vb': add(o.d*o.t, `Divide: ${S(I.map.vb)} = <i>d</i> ÷ <i>t</i>.`); add(o.t/o.d, `Put <i>d</i> on top: ${S(I.map.vb)} = <i>d</i> ÷ <i>t</i>.`); break;
+    case 'PEgW:h': add(o.PE*o.Fg, 'Divide: Δ<i>h</i> = Δ<i>PE</i><sub>g</sub> ÷ <i>F</i><sub>g</sub>.'); add(o.Fg/o.PE, 'Put Δ<i>PE</i><sub>g</sub> on top: Δ<i>h</i> = Δ<i>PE</i><sub>g</sub> ÷ <i>F</i><sub>g</sub>.'); add(o.PE/(o.Fg*G), 'The weight already includes <i>g</i>, so don’t divide by <i>g</i> again.'); break;
     case 'Hooke:Fs': add(0.5*o.k*o.x*o.x, 'That’s the spring’s potential energy. For the force, multiply <i>k</i> by <i>x</i>.'); add(o.k*o.x*o.x, 'Don’t square <i>x</i> here: <i>F</i><sub>s</sub> = <i>kx</i>.'); add(0.5*o.k*o.x, 'There’s no ½ in <i>F</i><sub>s</sub> = <i>kx</i>.'); add(o.k/o.x, 'Multiply: <i>F</i><sub>s</sub> = <i>k</i> × <i>x</i>.'); break;
     case 'Hooke:k': add(o.Fs*o.x, `Divide: <i>k</i> = ${S(I.map.Fs)} ÷ <i>x</i>.`); add(o.x/o.Fs, `Put ${S(I.map.Fs)} on top: <i>k</i> = ${S(I.map.Fs)} ÷ <i>x</i>.`); add(o.Fs/(o.x*o.x), 'Don’t square <i>x</i> here: <i>F</i><sub>s</sub> = <i>kx</i>.'); add(2*o.Fs/o.x, 'There’s no ½ to undo in <i>F</i><sub>s</sub> = <i>kx</i>.'); if (p.V.m) add(p.V.m/o.x, 'Use the weight in newtons, not the mass.'); break;
     case 'Fg:m': add(o.Fg*o.g, 'Divide: <i>m</i> = <i>F</i><sub>g</sub> ÷ <i>g</i>.'); add(o.Fg/9.81, 'In this class, use <i>g</i> = 10 m/s².'); add(o.Fg, 'That’s the weight in newtons. Divide by <i>g</i> to get the mass.'); add(o.g/o.Fg, 'Put <i>F</i><sub>g</sub> on top: <i>m</i> = <i>F</i><sub>g</sub> ÷ <i>g</i>.'); break;
@@ -2045,7 +2064,7 @@ const subText = (L, p) => {
     : (t.b === L.u ? VN[t.b].t : sx(num(L.vals[t.b])));
   return I.tpl.map(tk).join('').replace(/\s+/g, ' ').trim();
 };
-const momTxt = (L, p) => L.ax === 'i' ? ' (initial)' : L.ax === 'f' ? ' (final)' : L.f === 'W_Fd' && L.ax === 'L' ? ' (W is Q, F is Ff)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].F === 'Fg' ? ' (F is Fg)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].Fs === 'Fg' ? ' (Fs is Fg)' : '';
+const momTxt = (L, p) => L.ax === 'i' ? ' (initial)' : L.ax === 'f' ? ' (final)' : L.f === 'W_Fd' && L.ax === 'L' ? ' (W is Q, F is Ff)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].F === 'Fg' ? ' (F is Fg)' : L.ax === 'A' && p && p.bind && p.bind[L.f] && p.bind[L.f].Fs === 'Fg' ? ' (Fs is Fg)' : L.f === 'V_dt' && p && p.bind && p.bind.V_dt ? ' (v-bar is v)' : L.f === 'PEgW' ? ' (Fg is mg)' : '';
 const eqTxt = eq => `${eq.i.map(t => VN[t].t).join(' + ') || '?'} = ${eq.f.map(t => VN[t].t).join(' + ') || '?'}`;
 function answersText(){
   const name = $('nameIn').value.trim(), out = [TITLE, `Name: ${name || '(no name)'}`, `Points: ${fmtP(totalPts())} of ${MAX}`, ''];
