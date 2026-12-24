@@ -94,7 +94,7 @@ p{margin:8px 0}
   <ul>
     <li>Tap anywhere, or press space, to flip your charge. You can flip in mid-air.</li>
     <li>The arrow on you shows the electric force.</li>
-    <li>Blocks, pits and the front edge of a middle plate end the run.</li>
+    <li>Blocks, spikes and the front edge of a middle plate end the run.</li>
     <li>You can run on the top or bottom of a middle plate.</li>
     <li>From lap 2 on, the plate signs vanish halfway. Read the field lines.</li>
   </ul>
@@ -231,8 +231,8 @@ function step(b,dt,pad=0){
   const w=b.x-Math.floor(b.x/G.lap)*G.lap;let ev=0;
   const pit=k=>PITS.some(o=>o.k===k&&w>o.a+.25-pad&&w<o.b-.25+pad);
   const lo=b.y-(G.gap-G.r),hi=G.r-b.y;
-  if(lo>0){if(pit('f')){if(lo>1.05)b.dead='pit'}else if(lo>.4)b.dead='pit';else{if(b.vy>4)ev=1;b.y=G.gap-G.r;b.vy=0}}
-  else if(hi>0){if(pit('c')){if(hi>1.05)b.dead='pit'}else if(hi>.4)b.dead='pit';else{if(b.vy<-4)ev=1;b.y=G.r;b.vy=0}}
+  if(lo>0){if(pit('f')){if(lo>.6)b.dead='pit'}else if(lo>.4)b.dead='pit';else{if(b.vy>4)ev=1;b.y=G.gap-G.r;b.vy=0}}
+  else if(hi>0){if(pit('c')){if(hi>.6)b.dead='pit'}else if(hi>.4)b.dead='pit';else{if(b.vy<-4)ev=1;b.y=G.r;b.vy=0}}
   for(const o of MIDS){if(w<o.x-.3-pad||w>o.x+o.w+.3)continue;
     if(b.y+G.r<=o.y||b.y-G.r>=o.y+o.h)continue;
     if(py+G.r<=o.y+.25-pad/2){if(b.vy>4)ev=1;b.y=o.y-G.r;b.vy=0}
@@ -311,6 +311,10 @@ function world(now){
           c.fillStyle=fillOf(sg,hid);c.strokeStyle=lineOf(sg,hid);c.lineWidth=2.5;
           c.fillRect(X(b+a),y,(o.a-a)*TS,th);c.strokeRect(X(b+a),y,(o.a-a)*TS,th);
           if(o.b>o.a){c.fillRect(X(b+o.a),yb,(o.b-o.a)*TS,back);c.strokeRect(X(b+o.a),yb,(o.b-o.a)*TS,back)}
+          // spikes stand on the back plate; white, so they give no hint about the plate's sign
+          if(o.b>o.a){const n=Math.round((o.b-o.a)/.62),w=(o.b-o.a)*TS/n,dn=yb>y,base=dn?yb:yb+back,tip=base+(dn?-1:1)*TS*.92,X0=X(b+o.a);
+            for(let j=0;j<n;j++){const l=X0+j*w;c.fillStyle='#FFFFFF';c.beginPath();c.moveTo(l+1,base);c.lineTo(l+w/2,tip);c.lineTo(l+w-1,base);c.fill();
+              c.fillStyle='#A9B1D6';c.beginPath();c.moveTo(l+w/2,base);c.lineTo(l+w/2,tip);c.lineTo(l+w-1,base);c.fill()}}
           a=o.b}
         if(!hid)for(let i=Math.max(0,Math.floor((x0-b-s.a)/1.6));;i++){const u=s.a+.8+i*1.6;if(b+u>=q||u>s.b-.3)break;const inH=H.some(o=>u>o.a-.45&&u<o.b+.45),deep=H.some(o=>u>o.a+.3&&u<o.b-.3);
           if(!inH)sign(X(b+u),y+th/2,sg,col(sg),TS*.24,Math.max(2,TS*.1));else if(deep)sign(X(b+u),yb+back/2,sg,col(sg),TS*.14,Math.max(1.5,TS*.07))}
@@ -412,7 +416,7 @@ function ask(){
 function show(m){mode=m;$('start').hidden=m!=='menu';$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='replay'||m==='over'&&W<=760}
 function start(){wake();mode='menu';size();run=newRun(kind);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;show('run');document.activeElement?.blur()}
 function flip(){if(mode==='replay')return endReplay();if(mode!=='run')return;wake();run.q=-run.q;burst(8,col(run.q),6);sfx(run.q>0?'up':'down')}
-const WHY={block:'You hit a block.',pit:'You fell into a pit.',edge:'You hit the edge of a middle plate.'};
+const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit the edge of a middle plate.'};
 function end(){
   const d=Math.floor(run.x);isBest=d>best;if(isBest){best=d;save('best2-'+kind,d)}
   burst(30,col(run.q),12);if(!calm.matches)shake=14;sfx('dead');mode='dying';$('flip').hidden=$('tools').hidden=true;final={...run};
