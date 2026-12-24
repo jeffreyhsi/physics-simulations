@@ -29,10 +29,8 @@ button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
 #boardCard{flex:999 1 600px}#side{flex:1 1 430px}
 body[data-tab=crack] #side{order:-1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn,.chip,select,.num{min-height:44px;border-radius:11px;border:2px solid var(--accent);background:var(--panel);padding:0 14px;font-weight:700}
+.btn,select,.num{min-height:44px;border-radius:11px;border:2px solid var(--accent);background:var(--panel);padding:0 14px;font-weight:700}
 .btn.primary{background:var(--accent);color:var(--on)}
-.chip{padding:0 11px;min-width:44px;border-color:var(--line)}
-.chip[aria-pressed=true]{background:var(--strong);border-color:var(--sel)}
 select{border-color:var(--line);max-width:100%}
 .num{width:86px;border-color:var(--line);text-align:center;font-weight:400;background:var(--panel)}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:7px}
@@ -42,7 +40,7 @@ select{border-color:var(--line);max-width:100%}
 .tools svg{width:38px;height:22px;overflow:visible}
 #board{position:relative;touch-action:manipulation}
 #board.draw{touch-action:none}
-#board svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
+#board svg{display:block;overflow:visible;width:100%;user-select:none;-webkit-user-select:none}
 #hits button{position:absolute;padding:0;border:0;background:none;border-radius:8px}
 #hits button.nd{border-radius:50%}
 #msg{font-size:18px;font-weight:700;min-height:26px}
@@ -71,7 +69,7 @@ select{border-color:var(--line);max-width:100%}
 .redo{border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:var(--panel);justify-items:start}
 .small{font-size:15px;color:var(--ink2)}
 #name{flex:1 1 220px;width:auto;text-align:left;padding:0 12px}
-@media(max-width:600px){.wrap{padding:30px 10px 100px;gap:12px}.card{padding:12px 10px;border-radius:14px;gap:11px}h1{font-size:25px}.top{gap:9px}.top h1{flex:1 1 100%}.seg{flex:1 1 auto}.seg button{padding:0 8px;font-size:14.5px}.t{font-size:17px}.t thead th{font-size:14px}.bdg{width:18px;height:18px;font-size:11px;line-height:14px}#msg{font-size:17px}.t tbody th{font-size:16px}.tools{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px}.tools.eight{grid-template-columns:repeat(4,1fr)}.tools button{font-size:12.5px;min-height:56px}.tools svg{width:32px}#exBar{flex-wrap:nowrap}#exBar .btn{padding:0 9px;white-space:nowrap;font-size:14.5px}#exBar select{flex:1 1 90px;padding:0 6px}#panel{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#panel>*{flex:none}}
+@media(max-width:600px){.wrap{padding:30px 10px 100px;gap:12px}.card{padding:12px 10px;border-radius:14px;gap:11px}h1{font-size:25px}.top{gap:9px}.top h1{flex:1 1 100%}.seg{flex:1 1 auto}.seg button{padding:0 8px;font-size:14.5px}.t{font-size:17px}.t thead th{font-size:14px}.bdg{width:18px;height:18px;font-size:11px;line-height:14px}#msg{font-size:17px}.t tbody th{font-size:16px}.tools{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px}.tools.eight{grid-template-columns:repeat(4,1fr)}.tools button{font-size:12.5px;min-height:56px}.tools svg{width:32px}#exBar{flex-wrap:nowrap}#exBar .btn{padding:0 9px;white-space:nowrap;font-size:14.5px}#exBar select{flex:1 1 90px;padding:0 6px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 </head>
@@ -526,63 +524,77 @@ function gauss(A, b){
   return x;
 }
 
-/* Returns { state:'none'|'short'|'open'|'on', parts:{n:{k,R,V,I,P}}, V, I, R, P, cur:{edge:I from a to b}, pot:{node:volts} } */
+/* Returns { state:'none'|'short'|'open'|'cancel'|'on', parts:{n:{k,R,V,I,P}}, V, I, R, P, cur:{edge:I from a to b}, pot:{node:volts}, grp:{node:group} }
+   Any number of batteries. V, I and R of the whole circuit exist when the batteries are all in line (their voltages add, and a
+   backwards one subtracts) or are equal and side by side; for any other arrangement they are null and only P is given.
+   line = the signed battery voltages when they are in line. */
 function solve(board, offs){
   const up = [...Array(NODES).keys()], find = x => { while (up[x] !== x) x = up[x] = up[up[x]]; return x; };
-  const loads = [], wires = []; let bat = null;
+  const loads = [], wires = [], bats = [];
   for (const k in board){
     const p = board[k], e = EDGE[k];
     if (p.t === 'w' || p.t === 'a'){ wires.push(e); up[find(e.a)] = find(e.b); }
-    else if (p.t === 's') bat = { e, V:p.V, plus:p.flip ? e.b : e.a, minus:p.flip ? e.a : e.b };
+    else if (p.t === 's') bats.push({ k, e, V:p.V, plus:p.flip ? e.b : e.a, minus:p.flip ? e.a : e.b, I:0 });
     else loads.push({ e, p, k, off:offs ? !!offs[p.n] : !!p.off });
   }
-  const out = { state:'none', parts:{}, V:bat ? bat.V : null, I:0, R:null, P:null, cur:{}, pot:{}, bat };
+  const out = { state:'none', parts:{}, V:bats.length === 1 ? bats[0].V : null, I:0, R:null, P:null, cur:{}, pot:{}, grp:{}, bat:null, bats, line:null };
   loads.forEach(l => { out.parts[l.p.n] = { k:l.k, R:l.p.R, V:0, I:0, P:0, off:l.off, bulb:l.p.t === 'b', same:find(l.e.a) === find(l.e.b) }; });
   EDGES.forEach(e => { if (board[e.k]) out.cur[e.k] = 0; });
-  if (!bat) return out;
-  const P = find(bat.plus), M = find(bat.minus);
-  if (P === M){ out.state = 'short'; return out; }
+  if (!bats.length) return out;
+  bats.forEach(b => { b.x = find(b.plus); b.y = find(b.minus); });
   const live = loads.filter(l => !l.off).map(l => ({ ...l, x:find(l.e.a), y:find(l.e.b) })).filter(l => l.x !== l.y);
-  // which joined points can be reached from each end of the battery
-  const reach = s => { const seen = new Set([s]); let go = true; while (go){ go = false; live.forEach(l => { if (seen.has(l.x) !== seen.has(l.y)){ seen.add(l.x); seen.add(l.y); go = true; } }); } return seen; };
-  const fromP = reach(P), fromM = reach(M), on = fromP.has(M), v = {};
-  if (!on){ fromP.forEach(x => { v[x] = bat.V; }); fromM.forEach(x => { v[x] = 0; }); }
-  else {
-    v[P] = bat.V; v[M] = 0;
-    const un = [...fromP].filter(x => x !== P && x !== M), ix = new Map(un.map((x, i) => [x, i]));
-    const A = un.map(() => Array(un.length).fill(0)), b = un.map(() => 0);
-    live.forEach(l => { if (!fromP.has(l.x)) return; const g = 1/l.p.R;
-      [[l.x, l.y], [l.y, l.x]].forEach(([s, t]) => { if (!ix.has(s)) return; const i = ix.get(s); A[i][i] += g; if (ix.has(t)) A[i][ix.get(t)] -= g; else b[i] += g*v[t]; }); });
-    gauss(A, b).forEach((x, i) => { v[un[i]] = x; });
-  }
-  for (let n = 0; n < NODES; n++) if (find(n) in v) out.pot[n] = v[find(n)];
-  out.state = on ? 'on' : 'open';
-  const inj = Array(NODES).fill(0); let total = 0;
-  if (on){
-    live.forEach(l => { if (!fromP.has(l.x)) return;
-      let I = (v[l.x] - v[l.y])/l.p.R; if (Math.abs(I) < EPS*bat.V) I = 0;
-      out.cur[l.k] = I; inj[l.e.a] -= I; inj[l.e.b] += I;
-      const q = out.parts[l.p.n]; q.I = Math.abs(I); q.V = q.I*l.p.R; q.P = q.V*q.I;
-      if (l.x === P) total += I; if (l.y === P) total -= I; });
-    inj[bat.plus] += total; inj[bat.minus] -= total;
-    out.cur[bat.e.k] = bat.plus === bat.e.a ? -total : total;
-    // current in each wire: within a joined set of points, treat every wire as the same tiny resistance
-    const pinned = new Set(), idx = new Map(), ns = [];
-    wires.forEach(e => [e.a, e.b].forEach(n => { const f = find(n); if (!pinned.has(f)){ pinned.add(f); idx.set(n, -1); } else if (!idx.has(n)){ idx.set(n, ns.length); ns.push(n); } }));
-    const A = ns.map(() => Array(ns.length).fill(0)), b = ns.map(n => inj[n]);
-    wires.forEach(e => [[e.a, e.b], [e.b, e.a]].forEach(([s, t]) => { const i = idx.get(s); if (i < 0) return; A[i][i] += 1; const j = idx.get(t); if (j >= 0) A[i][j] -= 1; }));
-    const x = gauss(A, b), at = n => { const i = idx.get(n); return i < 0 ? 0 : x[i]; };
-    wires.forEach(e => { const I = at(e.a) - at(e.b); out.cur[e.k] = Math.abs(I) < 1e-7*total ? 0 : I; });
-    out.I = total; out.R = bat.V/total; out.P = bat.V*total;
-  }
+  // joined points that are connected to each other through parts, leaving out the links in skip
+  const groups = skip => { const g = {}, f = x => { if (g[x] == null) g[x] = x; while (g[x] !== x) x = g[x]; return x; }; [...live, ...bats].forEach(l => { const a = f(l.x), b = f(l.y); if (!skip || !skip.includes(l)) g[a] = b; }); return f; };
+  const G = groups(), nets = [...new Set([...live, ...bats].flatMap(l => [l.x, l.y]))], ix = new Map(nets.map((x, i) => [x, i])), n = nets.length, N = n + bats.length, r0 = 1e-7;
+  const A = Array.from({ length:N }, () => Array(N).fill(0)), b = Array(N).fill(0);
+  live.forEach(l => { const g = 1/l.p.R, i = ix.get(l.x), j = ix.get(l.y); A[i][i] += g; A[j][j] += g; A[i][j] -= g; A[j][i] -= g; });
+  bats.forEach((s, m) => { const i = ix.get(s.x), j = ix.get(s.y), q = n + m; A[i][q] -= 1; A[j][q] += 1; A[q][i] += 1; A[q][j] -= 1; A[q][q] += r0; b[q] = s.V; });
+  const ground = {}; bats.forEach(s => { const g = G(s.y); if (ground[g] == null) ground[g] = s.y; }); nets.forEach(x => { const g = G(x); if (ground[g] == null) ground[g] = x; });
+  Object.values(ground).forEach(x => { const i = ix.get(x); A[i].fill(0); A[i][i] = 1; b[i] = 0; });
+  const v = gauss(A, b); bats.forEach((s, m) => { s.I = Math.abs(v[n + m]) < 1e-8 ? 0 : v[n + m]; });
+  if (bats.some(s => Math.abs(s.I) > 3e4)){ out.state = 'short'; return out; }
+  for (let q = 0; q < NODES; q++) if (ix.has(find(q))){ out.pot[q] = v[ix.get(find(q))]; out.grp[q] = G(find(q)); }
+  const on = bats.filter(s => s.I);
+  // two links are in line when taking one away leaves the other going nowhere
+  const deadEnd = (l, gone) => { const f = groups([...gone, l]); return f(l.x) !== f(l.y); };
+  if (!on.length){ out.state = bats.some(s => !deadEnd(s, [])) ? 'cancel' : 'open'; return out; }
+  out.state = 'on';
+  const inj = Array(NODES).fill(0), top = Math.max(...on.map(s => Math.abs(s.I))); let power = 0;
+  live.forEach(l => {
+    let I = (v[ix.get(l.x)] - v[ix.get(l.y)])/l.p.R; if (Math.abs(I) < 1e-7*top) I = 0;
+    out.cur[l.k] = I; inj[l.e.a] -= I; inj[l.e.b] += I;
+    const q = out.parts[l.p.n]; q.I = Math.abs(I); q.V = q.I*l.p.R; q.P = q.V*q.I; power += q.P; });
+  bats.forEach(s => { inj[s.plus] += s.I; inj[s.minus] -= s.I; out.cur[s.k] = s.plus === s.e.a ? -s.I : s.I; });
+  // current in each wire: within a joined set of points, treat every wire as the same tiny resistance
+  const pinned = new Set(), idx = new Map(), ns = [];
+  wires.forEach(e => [e.a, e.b].forEach(q => { const f = find(q); if (!pinned.has(f)){ pinned.add(f); idx.set(q, -1); } else if (!idx.has(q)){ idx.set(q, ns.length); ns.push(q); } }));
+  const W = ns.map(() => Array(ns.length).fill(0)), w = ns.map(q => inj[q]);
+  wires.forEach(e => [[e.a, e.b], [e.b, e.a]].forEach(([s, t]) => { const i = idx.get(s); if (i < 0) return; W[i][i] += 1; const j = idx.get(t); if (j >= 0) W[i][j] -= 1; }));
+  const x = gauss(W, w), at = q => { const i = idx.get(q); return i < 0 ? 0 : x[i]; };
+  wires.forEach(e => { const I = at(e.a) - at(e.b); out.cur[e.k] = Math.abs(I) < 1e-6*top ? 0 : I; });
+  out.P = power;
+  const inLine = on.every(s => s === on[0] || deadEnd(s, [on[0]])), side = on.every(s => s.x === on[0].x && s.y === on[0].y);
+  if (inLine){
+    const s = on[0], d = s.I > 0 ? 1 : -1;
+    out.bat = { e:s.e, plus:d > 0 ? s.plus : s.minus, minus:d > 0 ? s.minus : s.plus };      // where the current leaves and comes back
+    out.line = on.map(q => q.I > 0 ? q.V : -q.V); out.V = out.line.reduce((p, q) => p + q, 0); out.I = Math.abs(s.I);
+  } else if (side){ out.V = on[0].V; out.I = on.reduce((p, q) => p + q.I, 0); }
+  else { out.V = out.I = null; return out; }
+  out.R = out.V/out.I;
   return out;
 }
 
-/* Every route the current takes from the battery's + end to its − end, as lists of { k, d } (d = 1 for a to b).
-   loops: the routes as separate current loops, only when they can be split up in exactly one way and there are at most four. */
+/* Every route the current takes from the battery and back, as lists of { k, d } (d = 1 for a to b).
+   loops: the routes as separate current loops, only when they can be split up in exactly one way and there are at most four.
+   sig: edges with the same sig are in line, so they carry the same current. batSig: the sig of the main line. */
 function routes(board, s){
-  const none = { all:[], loops:null, sig:{}, many:false };
-  if (s.state !== 'on') return none;
+  if (s.state !== 'on') return { all:[], loops:null, sig:{}, many:false };
+  if (!s.bat){ // batteries on different branches: group the edges that are in line, and leave the loops out
+    const act = EDGES.filter(e => s.cur[e.k]), sig = {}, linked = (gone, a, b) => { const u = [...Array(NODES).keys()], f = x => { while (u[x] !== x) x = u[x]; return x; }; act.forEach(e => { if (!gone.includes(e)) u[f(e.a)] = f(e.b); }); return f(a) === f(b); };
+    act.forEach(e => { if (sig[e.k]) return; sig[e.k] = e.k; act.forEach(q => { if (!sig[q.k] && !linked([e, q], q.a, q.b)) sig[q.k] = e.k; }); });
+    const main = s.I && act.find(e => board[e.k].t !== 's' && Math.abs(Math.abs(s.cur[e.k]) - s.I) < 1e-6*s.I);
+    return { all:[], loops:null, sig, batSig:main ? sig[main.k] : null, many:true };
+  }
   const next = {}; let over = false;
   EDGES.forEach(e => { const I = s.cur[e.k]; if (!I || e === s.bat.e) return; const d = I > 0 ? 1 : -1, from = d > 0 ? e.a : e.b, to = d > 0 ? e.b : e.a; (next[from] = next[from] || []).push({ k:e.k, d, to }); });
   const all = [];
@@ -622,13 +634,13 @@ const RECT = '0,0>4,0 4,0>4,3 4,3>0,3 0,3>0,0';
 
 const B_ = 'v,0,1';
 const PRESETS = [
-  ['One resistor', () => mk(12, B_, RECT, [['v,4,1', 6]])],
-  ['Two in series', () => mk(12, B_, RECT, [['h,1,0', 2], ['v,4,1', 4]])],
-  ['Two in parallel', () => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]])],
-  ['Three in parallel', () => mk(12, B_, RECT + ' 2,0>2,3 3,0>3,3', [['v,2,1', 12], ['v,3,1', 6], ['v,4,1', 4]])],
-  ['Series and parallel', () => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]])],
-  ['Two branches, two parts each', () => mk(12, B_, RECT + ' 2,0>2,3', [['v,2,0', 1], ['v,2,2', 5], ['v,4,0', 2], ['v,4,2', 2]])],
-  ['Three identical bulbs', () => mk(12, B_, RECT + ' 2,0>2,3', [['h,0,0', 6, 'b'], ['v,2,1', 6, 'b'], ['v,4,1', 6, 'b']])]
+  ['One resistor', () => mk(6, B_, RECT, [['v,4,1', 12]])],
+  ['Two in series', () => mk(6, B_, RECT, [['h,1,0', 2], ['v,4,1', 4]])],
+  ['Two in parallel', () => mk(6, B_, RECT + ' 2,0>2,3', [['v,2,1', 6], ['v,4,1', 3]])],
+  ['Three in parallel', () => mk(6, B_, RECT + ' 2,0>2,3 3,0>3,3', [['v,2,1', 12], ['v,3,1', 6], ['v,4,1', 4]])],
+  ['Series and parallel', () => mk(6, B_, RECT + ' 2,0>2,3', [['h,0,0', 2], ['v,2,1', 6], ['v,4,1', 3]])],
+  ['Two branches, two parts each', () => mk(6, B_, RECT + ' 2,0>2,3', [['v,2,0', 1], ['v,2,2', 5], ['v,4,0', 2], ['v,4,2', 2]])],
+  ['Three identical bulbs', () => mk(6, B_, RECT + ' 2,0>2,3', [['h,0,0', 12, 'b'], ['v,2,1', 12, 'b'], ['v,4,1', 12, 'b']])]
 ];
 /* Measure It. type = the boxes the student works out (each worth 1 point); every other V and I box is filled by tapping a meter.
    Boxes are named by column and row: r2 = resistance of R2, vt = battery voltage, it = total current. */
@@ -659,13 +671,14 @@ const LEVELS = [
 
 /* ================= Page state ================= */
 const $ = id => document.getElementById(id), KEY = 'hsi-circuit-builder-v1';
-const SUB = '₀₁₂₃₄₅₆₇₈₉', MAXP = 6, VOLTS = [1.5, 3, 4.5, 6, 9, 12, 24, 120], OHMS = [1, 2, 3, 4, 6, 10, 12];
+const SUB = '₀₁₂₃₄₅₆₇₈₉', MAXP = 6, MAXB = 4, NEWV = 6, NEWR = 12;
 const clone = o => JSON.parse(JSON.stringify(o));
 const startBoard = () => PRESETS[4][1]();
-const fresh = () => ({ tab:'explore', view:'loops', dir:'conv', real:false, lastR:6, ex:startBoard(), name:'',
+const fresh = () => ({ tab:'explore', view:'loops', dir:'conv', real:false, ex:startBoard(), name:'',
   m:{ i:0, got:{}, st:{}, status:{} }, c:{ i:0, st:{}, status:{} } });
 let S = fresh();
-try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex && j.m && j.c) S = Object.assign(fresh(), j); } catch (e){}
+const oldStart = () => { const b = startBoard(); b[B_].V = 12; return JSON.stringify(b); };
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ex && j.m && j.c) { S = Object.assign(fresh(), j); if (JSON.stringify(S.ex) === oldStart()) S.ex = startBoard(); } } catch (e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e){} };
 // not saved: what is selected right now
 let sel = null, hint = null, tool = 'measure', probes = [], note = '', undo = { explore:[], crack:[] }, off = {}, boxOff = {}, fb = [], armed = {};
@@ -694,14 +707,14 @@ const stOf = (bag, k) => bag.status[k] || (bag.status[k] = { done:null, checks:0
 
 /* ================= Drawing ================= */
 function geom(W){
-  const small = W < 480, m = small ? 44 : 66, u = Math.min(128, (W - 2*m)/(COLS - 1)), mx = (W - u*(COLS - 1))/2, my = small ? 42 : 56;
+  const small = W < 480, m = small ? 48 : 66, u = Math.min(128, (W - 2*m)/(COLS - 1)), mx = (W - u*(COLS - 1))/2, my = small ? 52 : 74;
   return { W, H:u*(ROWS - 1) + 2*my, u, mx, my, small, h:Math.min(u*0.32, 40), pw:small ? 26 : 38, lane:small ? 7.5 : 11, dot:small ? 6.5 : 9, tube:small ? 17 : 23, r:small ? 13 : 18, fs:small ? 14 : 18 };
 }
 const nx = (g, n) => g.mx + (n % COLS)*g.u, ny = (g, n) => g.my + Math.floor(n/COLS)*g.u;
 const zig = h => { const s = h/6; let p = `M ${-h} 0 L ${-5*s} 0`; for (let i = 0; i < 6; i++) p += ` L ${(-4*s + i*1.6*s).toFixed(1)} ${i % 2 ? 9 : -9}`; return p + ` L ${5*s} 0 L ${h} 0`; };
-const bright = P => P > 1e-6 ? Math.max(0.06, Math.min(1, (Math.log10(P) + 0.3)/2.1)) : 0;
+const bright = P => P > 1e-6 ? Math.max(0.06, Math.min(1, (Math.log10(P) + 1)/2.6)) : 0;
 const glow = (b, x, y, r) => b ? `<circle cx="${x}" cy="${y}" r="${(r*(1.3 + 1.7*b)).toFixed(1)}" style="fill:url(#gl);opacity:${(0.25 + 0.75*b).toFixed(2)}"/>` : '';
-const bulbArt = (r, b, un) => `<circle r="${r}" style="fill:var(--panel);stroke:var(--ink);stroke-width:2.2"/>${b ? `<circle r="${r - 1.2}" style="fill:var(--glow);opacity:${Math.pow(b, 1.2).toFixed(2)}"/>` : ''}` +
+const bulbArt = (r, b, un) => `<circle r="${r}" style="fill:var(--panel);stroke:var(--ink);stroke-width:2.2"/>${b ? `<circle r="${r - 1.2}" style="fill:var(--glow);opacity:${Math.pow(b, 1.6).toFixed(2)}"/>` : ''}` +
   (un ? `<path d="M ${-r*.5} ${-r*.5} L ${r*.5} ${r*.5} M ${r*.5} ${-r*.5} L ${-r*.5} ${r*.5}" style="stroke:var(--warn);stroke-width:3;stroke-linecap:round"/>`
       : `<path d="M ${-r} 0 L ${-r*.45} 0 C ${-r*.35} ${-r*1.05} ${r*.35} ${-r*1.05} ${r*.45} 0 L ${r} 0" style="fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round"/>`);
 
@@ -722,7 +735,7 @@ function boardSVG(b, W, o){
   // moving dots
   // Every dot is the same distance apart, and its speed is proportional to the current (2 A moves twice as fast as 1 A).
   // Very large and very small total currents are scaled so the dots stay visible, but more current is still always faster.
-  const shown = s.I > 8 ? 8 + 3*Math.log(s.I/8) : s.I < 0.3 ? Math.sqrt(0.3*s.I) : s.I, k = s.I ? shown/s.I : 0, gap = g.small ? 17 : 26, perAmp = 0.3*g.u;
+  const big = s.I || Math.max(0, ...Object.values(s.cur).map(Math.abs)), shown = big > 8 ? 8 + 3*Math.log(big/8) : big < 0.3 ? Math.sqrt(0.3*big) : big, k = big ? shown/big : 0, gap = g.small ? 17 : 26, perAmp = 0.3*g.u;
   const flow = (d, I, w, col, dim, id) => { return `<path data-flow="${id}" data-gap="${gap.toFixed(2)}" data-rate="${(dirn*I*k*perAmp).toFixed(2)}" d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 ${gap.toFixed(2)};opacity:${dim ? .22 : 1}"/>`; };
   const unit = p => { const e = EDGE[p.k]; return e.h ? [p.d, 0] : [0, p.d]; }, endOf = p => p.d > 0 ? EDGE[p.k].b : EDGE[p.k].a;
   const arrows = [], arrow = (p, off2, col, dim) => { const [x, y] = mid(EDGE[p.k]), [dx, dy] = unit(p); arrows.push(`<path d="M -7 -8 L 9 0 L -7 8 Z" transform="translate(${(x + dy*off2).toFixed(1)} ${(y - dx*off2).toFixed(1)}) rotate(${Math.atan2(dy, dx)*180/Math.PI + (dirn < 0 ? 180 : 0)}) scale(${g.small ? .75 : 1})" style="fill:${col};stroke:var(--panel);stroke-width:2;opacity:${dim ? .22 : 1}"/>`); };
@@ -741,12 +754,11 @@ function boardSVG(b, W, o){
       [own, sh].filter(Boolean).forEach(p => arrow(p, lane(p), col, dim));
     });
   } else if (on){
-    const seen = new Set(), bd = s.bat.plus === s.bat.e.a ? -1 : 1, runs = [];
-    R.all.forEach(p0 => { const p = [{ k:s.bat.e.k, d:bd }, ...p0]; let run = [];
-      p.forEach((x, j) => { if (run.length && R.sig[run[0].k] !== R.sig[x.k]){ runs.push(run); run = []; } run.push(x); if (j === p.length - 1) runs.push(run); }); });
-    const lines = runs.filter(r => !seen.has(r[0].k) && seen.add(r[0].k));
-    // anything on more routes than were listed still gets its own dots
-    EDGES.forEach(e => { if (s.cur[e.k] && !lines.some(r => r.some(p => p.k === e.k))) lines.push([{ k:e.k, d:s.cur[e.k] > 0 ? 1 : -1 }]); });
+    // unbroken lines from one junction to the next
+    const act = EDGES.filter(e => s.cur[e.k]).map(e => { const d = s.cur[e.k] > 0 ? 1 : -1; return { k:e.k, d, from:d > 0 ? e.a : e.b, to:d > 0 ? e.b : e.a }; }), used = new Set(), lines = [];
+    const outs = n => act.filter(p => p.from === n), plain = n => outs(n).length === 1 && act.filter(p => p.to === n).length === 1;
+    const trace = p => { const line = []; while (p && !used.has(p.k)){ used.add(p.k); line.push(p); p = plain(p.to) ? outs(p.to)[0] : null; } if (line.length) lines.push(line); };
+    act.filter(p => !plain(p.from)).forEach(trace); act.filter(p => b[p.k].t === 's').forEach(trace); act.forEach(trace);
     lines.forEach((r, i) => { const f = EDGE[r[0].k], n0 = r[0].d > 0 ? f.a : f.b, I = Math.abs(s.cur[r[0].k]);
       put(flow('M ' + [n0, ...r.map(endOf)].map(n => `${nx(g, n)} ${ny(g, n)}`).join(' L '), I, g.dot + 2, 'var(--accent)', false, 't' + i));
       const w = r.find(p => b[p.k].t === 'w'); if (w) arrow(w, 0, 'var(--accent)'); });
@@ -762,9 +774,9 @@ function boardSVG(b, W, o){
     if (p.t === 's'){
       const L = g.small ? 20 : 27, up = p.flip ? 1 : -1;
       put(`<g transform="translate(${cx} ${cy}) rotate(${e.h ? -90 : 0})"><rect x="-22" y="-10" width="44" height="20" style="fill:var(--panel)"/><path d="M ${-L} ${up*10} L ${L} ${up*10}" style="stroke:var(--ink);stroke-width:4"/><path d="M ${-L/2} ${-up*10} L ${L/2} ${-up*10}" style="stroke:var(--ink);stroke-width:7"/></g>`);
-      if (e.h) labels.push(txt(cx + up*22, cy - g.pw/2 - 4, '+', { s:g.fs + 3 }), txt(cx, cy + L + g.fs, fmt(p.V) + ' V', {}));
+      if (e.h) labels.push(txt(cx + up*22, cy - g.pw/2 - 4, '+', { s:g.fs + 3 }), txt(cx, cy + L + g.fs + 7, fmt(p.V) + ' V', {}));
       else labels.push(txt(cx + L + 7, cy + up*15 + 5, '+', { s:g.fs + 3 }), txt(cx + L - 2, cy + (up < 0 ? 14 : -4) + (up < 0 ? 4 : 0), fmt(p.V) + ' V', { a:'start' }));
-      if (isSel || isHint) put(ring(cx, cy, 2*L + 14, 54, isHint));
+      if (isSel || isHint) put(ring(cx, cy, e.h ? 50 : 2*L + 14, e.h ? 2*L + 10 : 50, isHint));
     } else if (isLoad(p)){
       const q = s.parts[p.n], P = on && q ? q.P : 0, un = o.off ? o.off[p.n] : p.off, nm = nameOf(p.n, o.letters), v = o.letters ? '' : (o.hideR && o.hideR.has(p.n) ? '?' : fmt(p.R)) + ' Ω', r = g.pw*.56;
       if (p.t === 'b') put(glow(bright(P), cx, cy, r) + `<g transform="translate(${cx} ${cy}) rotate(${rot})">${bulbArt(r, bright(P), un)}</g>`);
@@ -786,7 +798,7 @@ function boardSVG(b, W, o){
     const e = EDGE[o.sel.k], p = b[e.k], [cx, cy] = mid(e), r = g.r, VC = 'var(--volt)';
     if (o.sel.q === 'v' && p.t !== 'w'){
       const v = o.read ? o.read('v', e.k, s) : fmt(p.t === 's' ? p.V : on && s.parts[p.n] ? s.parts[p.n].V : 0) + ' V';
-      const z = (p.t === 'b' ? g.pw*.56 : p.t === 's' ? (g.small ? 20 : 27) : g.h) + (g.small ? 7 : 10), q = e.h ? [0, -1] : [-1, 0], far = Math.min(g.u/2, g.small ? 31 : 52);
+      const z = (p.t === 'b' ? g.pw*.56 : p.t === 's' ? (g.small ? 20 : 27) : g.h) + (g.small ? 7 : 10), q = e.h ? [0, -1] : [-1, 0], far = p.t === 's' && e.h ? (g.small ? 36 : 53) : Math.min(g.u/2, g.small ? 31 : 52);
       const c = [cx + q[0]*far, cy + q[1]*far], t = e.h ? [1, 0] : [0, 1];
       const pr = f => `M ${c[0] + f*t[0]*r} ${c[1] + f*t[1]*r} L ${c[0] + f*t[0]*z} ${c[1] + f*t[1]*z} L ${cx + f*t[0]*z} ${cy + f*t[1]*z}`;
       put(`<path d="${pr(1)} ${pr(-1)}" style="fill:none;stroke:${VC};stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"/>` + [1, -1].map(f => `<circle cx="${cx + f*t[0]*z}" cy="${cy + f*t[1]*z}" r="${g.small ? 4 : 5}" style="fill:${VC}"/>`).join('') +
@@ -804,7 +816,7 @@ function boardSVG(b, W, o){
     const [a, c] = o.probes, pt = n => [nx(g, n), ny(g, n)];
     if (c != null){
       const [x1, y1] = pt(a), [x2, y2] = pt(c), L = Math.hypot(x2 - x1, y2 - y1), mxp = (x1 + x2)/2 - (y2 - y1)/L*g.u*.42, myp = (y1 + y2)/2 + (x2 - x1)/L*g.u*.42;
-      const cxp = Math.max(g.r + 3, Math.min(g.W - g.r - 3, mxp)), cyp = Math.max(g.r + 3, Math.min(g.H - g.r - g.fs - 6, myp)), v = o.live && a in s.pot && c in s.pot ? fmt(s.pot[a] - s.pot[c]) + ' V' : '0 V';
+      const cxp = Math.max(g.r + 3, Math.min(g.W - g.r - 3, mxp)), cyp = Math.max(g.r + 3, Math.min(g.H - g.r - g.fs - 6, myp)), v = o.live && a in s.pot && c in s.pot && s.grp[a] === s.grp[c] ? fmt(s.pot[a] - s.pot[c]) + ' V' : '0 V';
       put(`<path d="M ${x1} ${y1} L ${cxp} ${cyp}" style="stroke:#D33A2C;stroke-width:4;stroke-linecap:round"/><path d="M ${x2} ${y2} L ${cxp} ${cyp}" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/><circle cx="${cxp}" cy="${cyp}" r="${g.r}" style="fill:var(--panel);stroke:var(--volt);stroke-width:3.5"/>` + txt(cxp, cyp + g.r*.4, 'V', { s:g.r*1.15, c:'var(--volt)' }) + txt(cxp, cyp + g.r + g.fs + 1, v, { c:'var(--volt)' }));
     }
     o.probes.forEach((n, i) => { const [x, y] = pt(n); put(`<circle cx="${x}" cy="${y}" r="7" style="fill:${i ? 'var(--ink)' : '#D33A2C'};stroke:var(--panel);stroke-width:2"/>`); });
@@ -824,7 +836,7 @@ function ampCells(b, R, k){ const g = R.sig[k]; if (g == null) return []; const 
 function selCells(b, R){
   if (!sel || !b[sel.k]) return { strong:[], rows:[] };
   const p = b[sel.k];
-  if (sel.q === 'v') return p.t === 's' ? { strong:['vt'], rows:['t'] } : isLoad(p) ? { strong:['v' + p.n], rows:[String(p.n)] } : { strong:[], rows:[] };
+  if (sel.q === 'v') return p.t === 's' ? Object.values(b).filter(q => q.t === 's').length > 1 ? { strong:[], rows:[] } : { strong:['vt'], rows:['t'] } : isLoad(p) ? { strong:['v' + p.n], rows:[String(p.n)] } : { strong:[], rows:[] };
   const c = ampCells(b, R, sel.k); if (!c.length && isLoad(p)) return { strong:['i' + p.n], rows:[String(p.n)] };
   return { strong:c, rows:c.length === 1 ? [c[0][1]] : [] };
 }
@@ -899,9 +911,13 @@ function message(){
   const C = cur(), s = last.s, R = last.R; let t = note, k = '';
   if (!t && S.tab === 'explore'){
     if (s.state === 'none') t = 'Add a battery to start.';
-    else if (s.state === 'short'){ t = 'Short circuit! Only wire joins the two ends of the battery.'; k = 'warn'; }
+    else if (s.state === 'short'){ t = 'Short circuit! The current has a path with no resistor or bulb in it.'; k = 'warn'; }
     else if (s.state === 'open') t = 'There is a gap, so no current flows.';
-    else { const z = Object.keys(s.parts).filter(n => s.parts[n].same); if (z.length) t = `Wire joins both sides of ${z.map(n => nameOf(+n)).join(' and ')}, so no current goes through it.`; }
+    else if (s.state === 'cancel') t = 'The batteries push equally in opposite directions, so no current flows.';
+    else if (s.V == null) t = 'These batteries are on different branches, so the Total row can only show P.';
+    else { const z = Object.keys(s.parts).filter(n => s.parts[n].same); if (z.length) t = `Wire joins both sides of ${z.map(n => nameOf(+n)).join(' and ')}, so no current goes through it.`;
+      if (!t && s.line && s.line.length > 1) t = 'Batteries: ' + [...s.line].sort((p, q) => (q > 0) - (p > 0)).map((v, i) => (i ? v < 0 ? ' − ' : ' + ' : v < 0 ? '−' : '') + fmt(Math.abs(v))).join('') + ` = ${fmt(s.V)} V`;
+      else if (!t && s.bats.length > 1 && !s.line) t = `Side by side, equal batteries still give ${fmt(s.V)} V. They share the current.`; }
   }
   if (!t && S.tab === 'crack'){
     const L = LEVELS[S.c.i], l = lev(S.c.i);
@@ -915,9 +931,9 @@ function message(){
 function drawPanel(){
   const P = $('panel'), C = cur(), p = sel && C.b[sel.k]; let h = '';
   if (S.tab === 'explore'){
-    if (p && isLoad(p)) h = `<b>${nameOf(p.n)}</b>` + OHMS.map(v => `<button type="button" class="chip" data-ohm="${v}" aria-pressed="${p.R === v}">${v}</button>`).join('') + `<label class="row"><input class="num" id="ohmIn" inputmode="decimal" aria-label="Resistance in ohms" value="${p.R}">Ω</label><button type="button" class="btn" data-act="swap">Make it a ${p.t === 'r' ? 'bulb' : 'resistor'}</button>` + (p.t === 'b' ? `<button type="button" class="btn" data-act="unscrew">${p.off ? 'Screw in' : 'Unscrew'}</button>` : '') + '<button type="button" class="btn" data-act="remove">Remove</button>';
-    else { const k = Object.keys(C.b).find(j => C.b[j].t === 's'), bt = k && C.b[k];
-      h = bt ? '<b>Battery</b>' + VOLTS.map(v => `<button type="button" class="chip" data-volt="${v}" aria-pressed="${bt.V === v}">${v}</button>`).join('') + `<label class="row"><input class="num" id="voltIn" inputmode="decimal" aria-label="Battery voltage in volts" value="${bt.V}">V</label><button type="button" class="btn" data-act="flip">Flip</button>` : ''; }
+    if (p && isLoad(p)) h = `<b>${nameOf(p.n)}</b>` + `<label class="row"><input class="num" id="ohmIn" inputmode="decimal" aria-label="Resistance in ohms" value="${p.R}">Ω</label><button type="button" class="btn" data-act="swap">Make it a ${p.t === 'r' ? 'bulb' : 'resistor'}</button>` + (p.t === 'b' ? `<button type="button" class="btn" data-act="unscrew">${p.off ? 'Screw in' : 'Unscrew'}</button>` : '') + '<button type="button" class="btn" data-act="remove">Remove</button>';
+    else { const all = Object.values(C.b).filter(q => q.t === 's'), bt = p && p.t === 's' ? p : all.length === 1 ? all[0] : null;
+      h = bt ? `<b>Battery</b><label class="row"><input class="num" id="voltIn" inputmode="decimal" aria-label="Battery voltage in volts" value="${bt.V}">V</label><button type="button" class="btn" data-act="flip">Flip</button>` + (p ? '<button type="button" class="btn" data-act="remove">Remove</button>' : '') : all.length ? '<span class="small">Tap a battery to change its voltage.</span>' : ''; }
   } else if (S.tab === 'crack' && bulbLevel() && lev(S.c.i).tested && p && isLoad(p)) h = `<b>Your bulb ${nameOf(p.n, true)}</b><button type="button" class="btn" data-act="unscrew">${off[p.n] ? 'Screw in' : 'Unscrew'}</button>`;
   P.hidden = !h; if (P.innerHTML !== h) P.innerHTML = h;
 }
@@ -991,17 +1007,23 @@ function edit(fn){ // change the board on screen, with undo
   if (l){ l.b = b; l.tested = false; l.won = false; l.say = ''; off = {}; sel = null; } else S.ex = b;
   return true;
 }
+// a new battery points the way that helps the current along; Flip turns it around
+function aim(b, k){
+  const e = EDGE[k], mk2 = flip => flip ? { t:'s', V:NEWV, flip } : { t:'s', V:NEWV }, p = f => { const s = solve({ ...b, [k]:mk2(f) }); return s.state === 'on' ? s.P : -1; }, x = p(false), y = p(true);
+  if (Math.abs(x - y) > 1e-9) return mk2(y > x);
+  return mk2(e.h ? e.r < ROWS/2 : e.c >= (COLS - 1)/2);      // otherwise, clockwise around the grid
+}
 function place(k, fromSwipe){
   const b = cur().b, p = b[k], ex = S.tab === 'explore', L = ex ? null : LEVELS[S.c.i]; note = '';
   if (tool === 'wire'){ if (p && (fromSwipe || p.t !== 'a')){ if (!fromSwipe) return choose(k); return; } edit(x => { x[k] = { t:'w' }; }); }
   else if (tool === 'erase'){ if (!p || (fromSwipe && p.t !== 'w') || (!ex && p.t === 's') || (L && L.spots && p.t === 'w')) return; if (sel && sel.k === k) sel = null; edit(x => { delete x[k]; }); }
-  else if (tool === 's'){ if (p && p.t === 's') return choose(k); edit(x => { const o = Object.keys(x).find(j => x[j].t === 's'), V = o ? x[o].V : 12; if (o) delete x[o]; x[k] = { t:'s', V }; }); sel = { k, q:'v' }; }
+  else if (tool === 's'){ if (p && p.t === 's') return choose(k); if (Object.values(b).filter(q => q.t === 's').length >= MAXB){ note = 'Four batteries is the limit. Erase one first.'; return draw(); } if (p && isLoad(p)) return choose(k); edit(x => { x[k] = aim(x, k); }); sel = { k, q:'v' }; }
   else if (tool === 'a'){ if (p && p.t !== 'w') return choose(k); edit(x => { x[k] = { t:'a' }; }); }
   else if (tool === 'r' || tool === 'b'){
     if (p && isLoad(p)){ if (p.t === tool) return choose(k); edit(x => { x[k].t = tool; delete x[k].off; }); }
     else { if (p && p.t === 's') return choose(k);
       const used = Object.values(b).filter(isLoad).map(q => q.n); if (used.length >= MAXP){ note = 'Six parts is the limit. Erase one first.'; return draw(); }
-      let n = 1; while (used.includes(n)) n++; edit(x => { x[k] = { t:tool, n, R:S.lastR }; }); }
+      let n = 1; while (used.includes(n)) n++; edit(x => { x[k] = { t:tool, n, R:NEWR }; }); }
     sel = { k, q:'v' };
   } else if (/^n\d$/.test(tool)){
     if (p && p.t === 's') return; const n = +tool[1], src = Object.values(L.sol()).find(q => q.n === n);
@@ -1083,7 +1105,8 @@ $('hits').addEventListener('click', e => { if (Date.now() - ($('hits').dataset.s
 $('chart').addEventListener('click', e => {
   const x = e.target.closest('[data-box]'); if (x){ boxOff[x.dataset.box] = !boxOff[x.dataset.box]; draw(); const n = $('chart').querySelector(`[data-box="${x.dataset.box}"]`); if (n) n.focus({ preventScroll:true }); return; }
   const c = e.target.closest('[data-cell]'); if (!c) return; const k = c.dataset.cell, C = cur(), R = last.R; note = '';
-  if (!C.live || (S.tab === 'explore' && S.real)) return; const pk = partKey(C.b, k); if (!pk) return;
+  if (!C.live || (S.tab === 'explore' && S.real)) return; if (k === 'vt' && last.s.bats.length > 1){ sel = hint = null; return draw(); }
+  const pk = partKey(C.b, k); if (!pk) return;
   if (S.tab === 'measure' && k[0] === 'p' && !seen(S.m.i, k) && !MEASURE[S.m.i].type.includes(k)){ note = 'This fills in once you know its V and I.'; return draw(); }
   if (S.tab === 'measure' && (k[0] === 'v' || k[0] === 'i') && k !== 'vt' && !S.m.got[S.m.i + '.' + k] && !MEASURE[S.m.i].type.includes(k)){ sel = null; hint = k[0] === 'v' ? pk : ampSpot(C.b, R, k); note = k[0] === 'v' ? 'Tap the outlined part.' : 'Tap the outlined wire.'; return draw(); }
   hint = null; sel = k[0] === 'i' ? { k:ampSpot(C.b, R, k), q:'i' } : { k:pk, q:'v' }; draw(); });
@@ -1097,18 +1120,19 @@ $('pick').addEventListener('change', e => jump(+e.target.value));
 $('prevBtn').addEventListener('click', () => jump((S.tab === 'measure' ? S.m : S.c).i - 1));
 $('nextBtn').addEventListener('click', () => jump((S.tab === 'measure' ? S.m : S.c).i + 1));
 $('undoBtn').addEventListener('click', () => { const u = undo[S.tab]; if (!u.length) return; const b = JSON.parse(u.pop()); if (S.tab === 'crack'){ const l = lev(S.c.i); l.b = b; l.tested = l.won = false; } else S.ex = b; sel = hint = null; note = ''; draw(); });
-$('clearBtn').addEventListener('click', () => { edit(b => { const n = S.tab === 'crack' ? levelStart(S.c.i) : (() => { const k = Object.keys(b).find(j => b[j].t === 's'); return k ? { [k]:b[k] } : {}; })(); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
-$('preset').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v === '') return; edit(b => { const n = v === 'blank' ? { [B_]:{ t:'s', V:12 } } : PRESETS[+v][1](); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
+$('clearBtn').addEventListener('click', () => { edit(b => { const n = S.tab === 'crack' ? levelStart(S.c.i) : { [B_]:{ t:'s', V:NEWV } }; for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
+$('preset').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v === '') return; edit(b => { const n = v === 'blank' ? { [B_]:{ t:'s', V:NEWV } } : PRESETS[+v][1](); for (const k in b) delete b[k]; Object.assign(b, n); }); sel = null; probes = []; note = ''; draw(); });
 $('allBtn').addEventListener('click', () => { edit(b => { const L = Object.values(b).filter(isLoad), to = L.every(p => p.t === 'b') ? 'r' : 'b'; L.forEach(p => { p.t = to; delete p.off; }); }); draw(); });
 $('meterBtn').addEventListener('click', () => { S.real = !S.real; sel = null; probes = []; note = ''; tool = S.real ? 'a' : 'measure'; if (!S.real) edit(b => { for (const k in b) if (b[k].t === 'a') b[k] = { t:'w' }; }); draw(); });
+const batKey = b => sel && b[sel.k] && b[sel.k].t === 's' ? sel.k : Object.keys(b).find(k => b[k].t === 's');
 const setNum = (what, v) => { if (!(v > 0)){ note = 'Type a number bigger than 0.'; return draw(); }
   v = what === 'volt' ? Math.min(240, Math.max(0.1, v)) : Math.min(10000, Math.max(0.1, v)); note = '';
-  edit(b => { if (what === 'volt') Object.values(b).find(p => p.t === 's').V = v; else { b[sel.k].R = v; } }); if (what === 'ohm') S.lastR = v; draw(); };
+  edit(b => { if (what === 'volt') b[batKey(b)].V = v; else { b[sel.k].R = v; } }); draw(); };
 $('panel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; note = '';
-  if (b.dataset.ohm) return setNum('ohm', +b.dataset.ohm); if (b.dataset.volt) return setNum('volt', +b.dataset.volt);
+
   const a = b.dataset.act, k = sel && sel.k;
   if (S.tab === 'crack'){ const n = cur().b[k].n; off[n] = !off[n]; return draw(); }
-  edit(x => { if (a === 'flip'){ const p = Object.values(x).find(q => q.t === 's'); p.flip = !p.flip; } else if (a === 'swap'){ x[k].t = x[k].t === 'r' ? 'b' : 'r'; delete x[k].off; } else if (a === 'unscrew') x[k].off = !x[k].off; else if (a === 'remove') x[k] = { t:'w' }; });
+  edit(x => { if (a === 'flip'){ const p = x[batKey(x)]; p.flip = !p.flip; } else if (a === 'swap'){ x[k].t = x[k].t === 'r' ? 'b' : 'r'; delete x[k].off; } else if (a === 'unscrew') x[k].off = !x[k].off; else if (a === 'remove') x[k] = { t:'w' }; });
   if (a === 'remove') sel = null; draw(); });
 $('panel').addEventListener('change', e => { if (e.target.id === 'ohmIn') setNum('ohm', parse(e.target.value)); if (e.target.id === 'voltIn') setNum('volt', parse(e.target.value)); });
 $('name').value = S.name; $('name').addEventListener('input', () => { S.name = $('name').value; save(); });
