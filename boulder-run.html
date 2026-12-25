@@ -139,8 +139,8 @@ const lootName=i=>(i>=LOOT.length?'Ancient ':'')+LOOT[i%LOOT.length];
 
 /* ---------- levels ---------- */
 /* Each plan lists the velocities to reach, in units of the acceleration, so every change takes a whole number of seconds.
-   A level is one long graph made of three plans in a row: forward only, more changes, then turning around. He rests between them, at a checkpoint. */
-const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[1,3,1,0],[2,0,1,0],[1,0,2,0],[3,1,0]],[[2,-1,0],[2,0,-1,0],[2,-1,1,0],[1,2,-1,0]]];
+   A level is one long graph made of three plans in a row: one turnaround, then more running backward. Only the very first part of level 1 is forward only. He rests between them, at a checkpoint. */
+const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[2,-1,0],[2,-2,0],[1,-1,1,0],[2,0,-1,0],[1,2,-1,0]],[[1,-2,0],[-1,2,0],[2,-1,1,0],[2,-2,1,0],[-2,0,1,0],[-1,1,-1,0]]];
 const rules=n=>({kind:only||'xva'[(n-1)%3],a0:Math.min(1+n,6),gap:n<6?4:Math.max(3,4-(n-5)*.25),ahead:Math.max(3.6,7.4-n*.4)});
 function makeLevel(n){
   const q=rules(n);
@@ -149,15 +149,15 @@ function makeLevel(n){
     const add=(k,d)=>{const A=k*q.a0,V=v*q.a0;L.pa.push([t,A],[t+d,A]);
       for(let i=0;i<d*100;i++){const w=i/100;L.x.push(x+V*w+A*w*w/2);L.v.push(V+A*w);L.a.push(A);L.s.push(s);s+=Math.abs(V+A*(w+.005))*.01}
       x+=V*d+A*d*d/2;t+=d;v+=k*d;L.pv.push([t,v*q.a0]);L.dots.push([t,x])};
-    for(let i=0;i<3;i++){const plan=pickOne(PLANS[n>3?Math.max(i,Math.floor(Math.random()*3)):i]).map(u=>q.kind==='x'?Math.min(u,2):u);
+    for(let i=0;i<3;i++){const plan=pickOne(PLANS[n===1?i:Math.max(1,i)]).map(u=>q.kind==='x'?Math.min(u,2):u);
       plan.forEach((u,j)=>{if(u!==v)add(Math.sign(u-v),Math.abs(u-v));lo=Math.min(lo,u);hi=Math.max(hi,u);add(0,j===plan.length-1?2:u===0?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2))});
       if(i<2)L.ck.push(t);const k=(n-1)*3+i;L.traps.push(k<5?[k*2,k*2+1]:[0,1,2].map(()=>Math.floor(Math.random()*TRAPS.length)))}
     L.x.push(x);L.v.push(0);L.a.push(0);L.s.push(s);L.end=t;
-    if(t<30||t>42||Math.min(...L.x)<-.01)continue;
+    if(t<30||t>46||Math.min(...L.x)<-.01)continue;
     for(let i=0;i<=t*20;i++)L.px.push([i/20,L.x[i*5]]);
     const at=k=>T=>L[k][clamp(Math.round(T*100),0,L.x.length-1)];L.X=at('x');L.V=at('v');L.S=at('s');
     L.p={x:L.px,v:L.pv,a:L.pa}[q.kind];
-    L.y=q.kind==='x'?[0,15*q.a0,[5,10,15,20].find(z=>15*q.a0/z<=7)||20]:q.kind==='v'?[(lo<0?-1.5:0)*q.a0,(hi+.5)*q.a0,q.a0]:[-1.5*q.a0,1.5*q.a0,q.a0];
+    L.y=q.kind==='x'?[0,15*q.a0,[5,10,15,20].find(z=>15*q.a0/z<=7)||20]:q.kind==='v'?[(lo<0?lo-.5:0)*q.a0,(hi+.5)*q.a0,q.a0]:[-1.5*q.a0,1.5*q.a0,q.a0];
     return L}
 }
 
@@ -427,7 +427,7 @@ function draw(){
   c.textAlign='center';c.textBaseline='middle';c.font=`700 ${clamp(s*.45,14,20)}px ${FONT}`;const ev=s<36?2:1;
   for(let i=Math.floor(cx-W/2/s)-1;i<=cx+W/2/s+1;i++){c.fillStyle=pal[3];c.fillRect(X(i)-1.5,fy,3,9);if(i%ev===0&&mode!=='start')c.fillText(num(i,0),X(i),fy+23)}
   /* way out */
-  const dx=X(L.x[L.x.length-1]+2.6);if(dx<W+90&&mode!=='start'){c.fillStyle=pal[3];c.beginPath();c.roundRect(dx-mh*.5,fy-mh*1.6,mh,mh*1.6,[mh*.5,mh*.5,0,0]);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.roundRect(dx-mh*.37,fy-mh*1.46,mh*.74,mh*1.46,[mh*.37,mh*.37,0,0]);c.fill()}
+  const dx=X(L.x[L.x.length-1]+2.6);const da=mode==='clear'?1:clamp(5-L.end+t,0,1);if(da>0&&dx<W+90&&mode!=='start'){c.globalAlpha=da;c.fillStyle=pal[3];c.beginPath();c.roundRect(dx-mh*.5,fy-mh*1.6,mh,mh*1.6,[mh*.5,mh*.5,0,0]);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.roundRect(dx-mh*.37,fy-mh*1.46,mh*.74,mh*1.46,[mh*.37,mh*.37,0,0]);c.fill();c.globalAlpha=1}
   /* boulder */
   if(mode!=='treasure'&&mode!=='clear'&&mode!=='over'){const r=mh*.72,sx=safe(t),bx=mode==='dead'&&!killer?X(ex.x)-r*.7:X(sx-L.gap-(mode==='start'?.3:1.5))-r+(mode==='start'?s*.8:0);c.save();c.translate(bx,fy-r);c.rotate(sx*s/r);dot(c,'#9a8b7c',0,0,r);line(c,'#5f5247',4,[-r*.6,-r*.3],[-r*.1,0],[-r*.2,r*.6]);line(c,'#5f5247',4,[-r*.1,0],[r*.6,-r*.35]);for(const q of[[.4,.4,.17],[-.45,.25,.12],[.15,-.6,.14]])dot(c,'#766859',q[0]*r,q[1]*r,q[2]*r);c.restore()}
   if(mode!=='treasure'){dot(c,'#0005',X(ex.x),fy+4,mh*.28,5);explorer(c,X(ex.x),fy+3,mh)}
