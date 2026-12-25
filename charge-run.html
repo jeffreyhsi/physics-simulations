@@ -76,6 +76,17 @@ p{margin:8px 0}
 #opts button{font-size:16px}
 #opts button.right{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #opts button.wrong{text-decoration:line-through;opacity:.75}
+#board{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+#board label{flex:1 1 0;min-width:0;font-size:15px;color:var(--sub)}
+#board select,#board input{display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.2 var(--font);user-select:text;-webkit-user-select:text}
+#board select:focus-visible,#board input:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.pickers{margin-top:10px;flex-wrap:nowrap}
+#lbList{list-style:none;margin:12px 0;padding:0;border-top:1px solid var(--line)}
+#lbList li{display:flex;gap:10px;padding:5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 40%,transparent)}
+#lbList .n{width:24px;text-align:right;color:var(--sub)}#lbList .who{flex:1;min-width:0;overflow-wrap:anywhere}#lbList .t{font-weight:700;font-variant-numeric:tabular-nums}
+#lbList .me{background:color-mix(in srgb,var(--btn) 20%,transparent)}#lbList .empty{color:var(--sub);padding:12px 4px}
+.send input{flex:1 1 130px;width:auto!important;margin:0!important}.send .go{flex:1 1 150px;width:auto;min-height:44px;font-size:17px}
+#board .small{margin:6px 0}#board button:disabled{opacity:.5;cursor:default}#board a{color:var(--btn)}#lbMsg:empty{display:none}
 #pause{left:50%;top:50%;transform:translate(-50%,-50%);width:260px;text-align:center}
 @media(min-width:761px){#start{width:600px}#flip{width:112px;height:112px;bottom:6px;font-size:23px}#flip span{font-size:18px;margin-top:2px}#charge{left:100px;bottom:22px}#net{left:50%;transform:translateX(-50%);bottom:34px;font-size:21px}#over{left:auto;right:24px;bottom:auto;top:112px;width:390px;max-height:calc(100dvh - 130px)}#tools{right:auto;left:50%;transform:translateX(-50%);top:26px}}
 @media(max-height:520px){#dist b{font-size:30px;line-height:32px}#bar{top:72px}#lap{top:34px}#lap b,#lap span{display:inline;font-size:16px;line-height:22px;margin-left:8px}#start{width:min(700px,calc(100vw - 24px));padding:12px 18px}#start h1{font-size:26px}#start p{margin:4px 0}#start ul{columns:2;margin:4px 0 8px;font-size:14px;line-height:1.3}#start li{margin:2px 0}#start>p:first-of-type{display:none}#start .small{font-size:13px}#start .go{min-height:46px}#flip{width:78px;height:78px;font-size:18px;bottom:8px;right:12px}#flip span{font-size:15px;margin:0}#charge{left:96px;bottom:12px}#net{left:50%;transform:translateX(-50%);bottom:18px;font-size:16px}#tools{right:auto;left:50%;transform:translateX(-50%);top:18px}#over{top:30px;max-height:calc(100dvh - 40px)}}
@@ -100,7 +111,7 @@ p{margin:8px 0}
   <p>You are a moving charge. Pick a track.</p>
   <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button><button data-k="oil">Oil Drop Run</button><button data-k="mag">Magnetic Run</button><button data-k="pts">Point Charge Run</button></div>
   <ul id="rules"></ul>
-  <button class="go" id="bStart">Start</button>
+  <div class="row"><button class="go" id="bStart" style="flex:2;width:auto">Start</button><button id="bBoard">Leaderboard</button></div>
   <p class="small" id="note"></p>
 </div>
 
@@ -109,7 +120,17 @@ p{margin:8px 0}
   <p id="why" style="margin:4px 0 0"></p>
   <div class="stats" id="stats"></div>
   <div id="q"><p id="qt"></p><div class="row" id="opts"></div><p id="fb" role="status"></p></div>
-  <div class="row"><button class="go" id="bAgain" style="flex:2">Run again</button><button id="bReplay">Replay</button><button id="bTrack">Tracks</button></div>
+  <div class="row"><button class="go" id="bAgain" style="flex:2">Run again</button><button id="bReplay">Replay</button><button id="bTrack">Tracks</button><button id="bBoard2" style="flex:1 1 100%">Leaderboard</button></div>
+</div>
+<div class="panel" id="board" hidden>
+  <h2>Class leaderboard</h2>
+  <div class="row pickers"><label>Track<select id="lbTrack"></select></label><label>Screen<select id="lbKind"><option value="wide">Wide screen</option><option value="tall">Upright phone</option></select></label></div>
+  <ol id="lbList"></ol>
+  <div id="lbMineBox"><p id="lbMine"></p>
+  <div class="row send"><input id="lbNick" maxlength="16" placeholder="Nickname" aria-label="Nickname" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" id="lbSend">Send my best</button></div>
+  <p class="small">Use a nickname, not your full name. Everyone in class can see it.</p></div>
+  <p id="lbMsg" role="status"></p>
+  <div class="row"><button id="lbRefresh">Refresh</button><button id="lbBack">Back</button></div>
 </div>
 <div class="panel" id="pause" hidden><h2>Paused</h2><p></p><button class="go" id="bResume">Keep running</button><button id="bMenu" style="width:100%;margin-top:10px">Menu</button></div>
 
@@ -350,7 +371,8 @@ function size(){
   if(mode==='run'&&k!==run.kind)pause();
   if(mode==='menu'){kind=k;getBest();run=newRun(kind,undefined,trk);step(run,0)}
 }
-const bestKey=()=>({far:'best2-',time:'time1-',oil:'oil2-',mag:'mag1-',pts:'pts1-'})[trk]+kind,getBest=()=>{best=+load(bestKey(),0)||0};
+const keyOf=(k,z)=>({far:'best2-',time:'time1-',oil:'oil2-',mag:'mag1-',pts:'pts1-'})[k]+z;
+const bestKey=()=>keyOf(trk,kind),getBest=()=>{best=+load(bestKey(),0)||0};
 addEventListener('resize',size);
 
 /* ===== Sound ===== */
@@ -600,7 +622,7 @@ function ask(){
 }
 
 /* ===== Flow ===== */
-function show(m){mode=m;$('start').hidden=m!=='menu';$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='replay'||m==='over'&&W<=760}
+function show(m){mode=m;$('start').hidden=m!=='menu';$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('board').hidden=m!=='board';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='board'||m==='replay'||m==='over'&&W<=760}
 function start(){wake();mode='menu';size();run=newRun(kind,undefined,trk);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;if(trk==='pts')for(const l of[-1,0,1])fieldLines(run.seed,l);show('run');document.activeElement?.blur()}
 function flip(){if(mode==='replay')return endReplay();if(mode!=='run')return;wake();run.q=-run.q;burst(8,col(run.q),6);sfx(run.q>0?'up':'down')}
 const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit the edge of a middle plate.',charge:'You hit a charge.'};
@@ -652,6 +674,64 @@ addEventListener('keydown',e=>{const k=e.key;
   else if(e.repeat&&(k===' '||k==='Enter'))e.preventDefault();
   else if(mode==='pause'&&(k==='p'||k==='P'||k==='Escape'))show('run')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* ===== Class leaderboard: scores go in through a Google Form and are read back from its Sheet ===== */
+const LB={form:'https://docs.google.com/forms/d/e/1FAIpQLSeAfxCb0hQXFhUNLWigiiy34cfK_14b3a4cD7OUBY1SWA-bKw/formResponse',
+  sheet:'https://docs.google.com/spreadsheets/d/1mmR1Z99zX-0NEJpf09-hmH-ExPd65dGQfIj2LpzHCv8/gviz/tq?sheet=Form%20Responses%201&headers=1',
+  f:{nick:'entry.714530932',track:'entry.623171817',score:'entry.585691923',code:'entry.1661565927',ver:'entry.1096489540'},
+  rows:null,at:0,busy:false,err:'',msg:'',from:'menu',sent:{}};
+const NAMES={far:'Distance Run',time:'Time Trial',oil:'Oil Drop Run',mag:'Magnetic Run',pts:'Point Charge Run'},KINDS={wide:'wide screen',tall:'upright phone'};
+const inClaude=!!window.claude||/claude/.test(location.hostname);      // the Claude version may not contact Google
+const cleanNick=v=>String(v||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').slice(0,16);
+const lbVer=k=>'v'+keyOf(k,'').match(/\d/)[0];                       // goes up when a track changes, so old scores stop counting
+const lbScore=(k,v)=>k==='time'?(Math.ceil(v*100-1e-6)/100).toFixed(2)+' s':Math.floor(v)+' m';      // sent as words, so the sheet keeps it as text
+const lbCode=(n,k,z,sc)=>{let h=2166136261;for(const ch of['charge run',n.trim().toLowerCase(),k,z,sc,lbVer(k)].join('|')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return'c-'+(h^h>>>13).toString(36).replace('-','')};
+const BOARDS=new Map();for(const k in NAMES)for(const z in KINDS)BOARDS.set((NAMES[k]+', '+KINDS[z]).toLowerCase(),[k,z]);
+/* One row of the sheet, or null if it isn't a real score on today's version of a track */
+function readRow(row){const v=i=>{const x=row.c&&row.c[i];return x&&x.v!=null?String(x.v).trim():''},nick=cleanNick(v(0)).trim(),bd=BOARDS.get(v(1).toLowerCase()),m=/^(\d+(?:\.\d+)?) (m|s)$/.exec(v(2));
+  if(!nick||!bd||!m)return null;const[k,z]=bd,n=+m[1];
+  if((m[2]==='s')!==(k==='time')||(k==='time'?n<30:n>50000)||v(4)!==lbVer(k)||v(3)!==lbCode(nick,k,z,v(2)))return null;return{nick,k,z,n}}
+function topOf(k,z){const best=new Map(),low=k==='time';for(const e of LB.rows||[])if(e.k===k&&e.z===z){const id=e.nick.toLowerCase(),o=best.get(id);if(!o||(low?e.n<o.n:e.n>o.n))best.set(id,e)}return[...best.values()].sort((a,b)=>low?a.n-b.n:b.n-a.n)}
+function loadBoard(then){
+  if(inClaude)return;if(LB.busy){if(then)setTimeout(loadBoard,1000,then);return}
+  LB.busy=true;const sc=document.createElement('script'),id='crBoard'+Date.now();let tm=0;
+  const done=(rows,err)=>{if(!LB.busy)return;LB.busy=false;clearTimeout(tm);sc.remove();window[id]=()=>{};if(rows){LB.rows=rows;LB.at=Date.now();LB.err=''}else LB.err=err;drawBoard();if(then)then(!!rows)};
+  window[id]=d=>{try{if(d.status==='error')throw 0;done(d.table.rows.map(readRow).filter(Boolean))}catch(e){done(null,'The class sheet could not be read.')}};
+  sc.onerror=()=>done(null,navigator.onLine?'Can\u2019t reach the leaderboard. This network may block it.':'You\u2019re offline. The leaderboard needs the internet.');tm=setTimeout(sc.onerror,12000);
+  sc.src=LB.sheet+'&tqx=responseHandler:'+id+'&tq='+encodeURIComponent('select B,C,D,E,F')+'&_='+Date.now();document.head.append(sc);drawBoard();
+}
+const picked=()=>[$('lbTrack').value,$('lbKind').value],nickNow=()=>cleanNick($('lbNick').value).trim();
+function drawBoard(){
+  const[k,z]=picked(),mine=+load(keyOf(k,z),0)||0,nick=nickNow(),sc=mine?lbScore(k,mine):'',ok=/\p{L}/u.test(nick),done=sc&&LB.sent[k+z+nick.toLowerCase()]===sc;
+  const list=$('lbList');list.textContent='';const say=v=>{const li=document.createElement('li');li.className='empty';li.append(v);list.append(li)};
+  $('lbMineBox').hidden=$('lbRefresh').hidden=inClaude;
+  if(inClaude){const a=document.createElement('a');a.href='https://jeffreyhsi.github.io/physics-simulations/charge-run.html';a.target='_blank';a.rel='noopener';a.textContent='class website';const p=document.createElement('span');p.append('The leaderboard works on the ',a,', not in this version.');say(p);return}
+  if(!LB.rows)say(LB.err||'Loading scores\u2026');
+  else{const L=topOf(k,z);if(!L.length)say('No scores on this board yet. Be the first!');
+    L.slice(0,10).forEach((e,i)=>{const li=document.createElement('li');if(e.nick.toLowerCase()===nick.toLowerCase())li.className='me';
+      for(const[cl,tx]of[['n',i+1],['who',e.nick],['t',k==='time'?secs(e.n,2):dist(e.n)]]){const sp=document.createElement('span');sp.className=cl;sp.textContent=tx;li.append(sp)}list.append(li)})}
+  $('lbMine').textContent=mine?'Your best here: '+(k==='time'?secs(parseFloat(sc),2):dist(mine)):'Play this track on this kind of screen to get a score.';
+  $('lbSend').disabled=!mine||!ok||done||LB.sending;$('lbSend').textContent=done?'Sent':'Send my best';$('lbRefresh').disabled=LB.busy;
+  $('lbMsg').textContent=LB.msg||(LB.rows&&LB.err)||'';
+}
+async function sendBest(){
+  const[k,z]=picked(),mine=+load(keyOf(k,z),0)||0,nick=nickNow();if(!mine||!/\p{L}/u.test(nick)||LB.sending)return;
+  const sc=lbScore(k,mine),id=k+z+nick.toLowerCase(),b=new URLSearchParams();
+  b.set(LB.f.nick,nick);b.set(LB.f.track,NAMES[k]+', '+KINDS[z]);b.set(LB.f.score,sc);b.set(LB.f.code,lbCode(nick,k,z,sc));b.set(LB.f.ver,lbVer(k));
+  LB.sending=true;LB.msg='Sending\u2026';drawBoard();
+  try{await fetch(LB.form,{method:'POST',mode:'no-cors',body:b})}catch(e){LB.sending=false;LB.msg='That didn\u2019t go through. Your score is still saved here, so try again when you\u2019re online.';drawBoard();return}
+  LB.msg='Sent. Checking the board\u2026';drawBoard();
+  const check=n=>loadBoard(()=>{const L=topOf(k,z),v=parseFloat(sc),i=L.findIndex(e=>e.nick.toLowerCase()===nick.toLowerCase()&&(k==='time'?e.n<=v:e.n>=v));
+    if(i<0&&n<3)return setTimeout(check,3000,n+1);
+    LB.sending=false;if(i>=0){LB.sent[id]=sc;LB.msg='You\u2019re on the board: place '+(i+1)+' of '+L.length+'.'}else LB.msg='Your score hasn\u2019t shown up yet. Tap Refresh in a minute, or send it again.';drawBoard()});
+  setTimeout(check,1800,0);
+}
+function openBoard(){LB.from=mode;LB.msg='';$('lbTrack').value=trk;$('lbKind').value=kind;show('board');drawBoard();if(Date.now()-LB.at>15000)loadBoard()}
+$('lbTrack').innerHTML=Object.entries(NAMES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('lbNick').value=load('nick','');
+$('bBoard').onclick=$('bBoard2').onclick=openBoard;$('lbBack').onclick=()=>show(LB.from);$('lbRefresh').onclick=()=>{LB.msg='';loadBoard()};$('lbSend').onclick=sendBest;
+$('lbTrack').onchange=$('lbKind').onchange=()=>{LB.msg='';drawBoard()};
+$('lbNick').oninput=e=>{const v=cleanNick(e.target.value);if(v!==e.target.value)e.target.value=v;save('nick',v);if(!LB.sending)LB.msg='';drawBoard()};
+$('lbNick').onkeydown=e=>{if(e.key==='Enter'&&!$('lbSend').disabled)sendBest()};
 
 let last=performance.now(),acc=0;const DT=1/240;
 function tick(dt){
