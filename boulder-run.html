@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Boulder Run</title>
-<meta name="claude:search" content="An endless runner game about reading motion graphs. A helmeted temple explorer reads a position-time, velocity-time or acceleration-time graph on a treasure map, then accelerates from memory to stay in the safe gap ahead of a boulder and away from spikes, flames, arrows, rocks, axes, cobras, bats, mummies and spiders. Every three levels end with a named treasure and a faster run. Illustrated torchlit stone temple.">
+<meta name="claude:search" content="An endless runner game about reading motion graphs. A helmeted temple explorer follows a long position-time, velocity-time or acceleration-time graph that scrolls across a treasure map, speeding up and slowing down to stay in a moving safe gap ahead of a boulder and away from spikes, flames, arrows, rocks, axes, cobras, bats, mummies and spiders. Every level ends with a named treasure, then the run gets faster. Illustrated torchlit stone temple.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Skranji:wght@400;700&display=swap">
@@ -39,7 +39,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #panel h2{font:700 25px/1.1 Skranji,Verdana,serif;margin:0;color:var(--paper)}
 #panel p{margin:0;max-width:68ch}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;max-width:620px}
-.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick button{background:none;font-size:14px;padding:4px}
 .pick button[aria-pressed=true]{background:var(--paper);color:var(--brown)}
 #shelf{width:100%;max-width:620px;height:52px;display:block}
@@ -137,53 +136,52 @@ const LOOT=['Jade Jaguar','Sunstone Disk','Moonwater Chalice','Crown of Embers',
 const lootName=i=>(i>=LOOT.length?'Ancient ':'')+LOOT[i%LOOT.length];
 
 /* ---------- levels ---------- */
-/* Each plan lists the velocities to reach, in units of the acceleration, so every change takes a whole number of seconds. */
+/* Each plan lists the velocities to reach, in units of the acceleration, so every change takes a whole number of seconds.
+   A level is one long graph made of three plans in a row: forward only, more changes, then turning around. He rests between them, at a checkpoint. */
 const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[1,3,1,0],[2,0,1,0],[1,0,2,0],[3,1,0]],[[2,-1,0],[2,0,-1,0],[2,-1,1,0],[1,2,-1,0]]];
-const setOf=n=>Math.floor((n-1)/3);
-const rules=n=>{const s=setOf(n);return{kind:only||'xva'[s%3],a:Math.min(2+s,6),gap:s<5?4:Math.max(3,4-(s-4)*.25),study:Math.max(8,15-s)}};
+const rules=n=>({kind:only||'xva'[(n-1)%3],a0:Math.min(1+n,6),gap:n<6?4:Math.max(3,4-(n-5)*.25),ahead:Math.max(3.6,7.4-n*.4)});
 function makeLevel(n){
-  const q=rules(n),tier=setOf(n)>2?Math.floor(Math.random()*2)+1:(n-1)%3;
+  const q=rules(n);
   for(;;){
-    let v=0,t=0;const segs=[],plan=pickOne(PLANS[tier]);
-    plan.forEach((u,i)=>{const d=Math.abs(u-v);segs.push([Math.sign(u-v),d,v]);v=u;const hold=i===plan.length-1?1:u===0?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2);segs.push([0,hold,u])});
-    const L={...q,a0:q.a,n,segs:[],x:[],v:[],a:[],s:[],dots:[[0,0]],px:[],pv:[[0,0]],pa:[]};let x=0,s=0;
-    for(const[k,d,u]of segs){const A=k*q.a,V=u*q.a;L.pa.push([t,A],[t+d,A]);
+    let v=0,t=0,x=0,s=0,lo=0,hi=0;const L={...q,n,x:[],v:[],a:[],s:[],dots:[[0,0]],px:[],pv:[[0,0]],pa:[],ck:[0],traps:[]};
+    const add=(k,d)=>{const A=k*q.a0,V=v*q.a0;L.pa.push([t,A],[t+d,A]);
       for(let i=0;i<d*100;i++){const w=i/100;L.x.push(x+V*w+A*w*w/2);L.v.push(V+A*w);L.a.push(A);L.s.push(s);s+=Math.abs(V+A*(w+.005))*.01}
-      x+=V*d+A*d*d/2;t+=d;L.pv.push([t,V+A*d]);L.dots.push([t,x])}
+      x+=V*d+A*d*d/2;t+=d;v+=k*d;L.pv.push([t,v*q.a0]);L.dots.push([t,x])};
+    for(let i=0;i<3;i++){const plan=pickOne(PLANS[n>3?Math.max(i,Math.floor(Math.random()*3)):i]).map(u=>q.kind==='x'?Math.min(u,2):u);
+      plan.forEach((u,j)=>{if(u!==v)add(Math.sign(u-v),Math.abs(u-v));lo=Math.min(lo,u);hi=Math.max(hi,u);add(0,j===plan.length-1?2:u===0?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2))});
+      if(i<2)L.ck.push(t);const k=(n-1)*3+i;L.traps.push(k<5?[k*2,k*2+1]:[0,1,2].map(()=>Math.floor(Math.random()*TRAPS.length)))}
     L.x.push(x);L.v.push(0);L.a.push(0);L.s.push(s);L.end=t;
-    if(t>15||t<6||Math.min(...L.x)<-.01)continue;
+    if(t<30||t>42||Math.min(...L.x)<-.01)continue;
     for(let i=0;i<=t*20;i++)L.px.push([i/20,L.x[i*5]]);
     const at=k=>T=>L[k][clamp(Math.round(T*100),0,L.x.length-1)];L.X=at('x');L.V=at('v');L.S=at('s');
     L.p={x:L.px,v:L.pv,a:L.pa}[q.kind];
-    if(q.kind==='x'){const m=Math.max(...L.x),st=[2,4,5,10,20,25,50].find(z=>m/z<=6)||50;L.y=[0,Math.ceil(m/st+.01)*st,st]}
-    else if(q.kind==='v')L.y=[(Math.min(0,...plan)-(Math.min(...plan)<0?0:0))*q.a,(Math.max(...plan)+1)*q.a,q.a];
-    else L.y=[-1.5*q.a,1.5*q.a,q.a];
-    L.traps=n<=5?[n*2-2,n*2-1]:[0,1,2].map(()=>Math.floor(Math.random()*TRAPS.length));return L}
+    L.y=q.kind==='x'?[0,15*q.a0,[5,10,15,20].find(z=>15*q.a0/z<=7)||20]:q.kind==='v'?[(lo<0?-1.5:0)*q.a0,(hi+.5)*q.a0,q.a0]:[-1.5*q.a0,1.5*q.a0,q.a0];
+    return L}
 }
 
 /* ---------- state ---------- */
-let mode='start',back='',L,lvl=1,lives=3,base=0,part=0,only='',open=load('boulder-run-open',false),t=0,left=0,clock=0,shake=0,held=0,keys={},ex,trace=[],traps=[],nextTrap=0,cut=0,killer=null,hold=0,best=load('boulder-run-best1',{}),found=load('boulder-run-found',[]),got=[],record=false;
-const live=()=>mode==='run'||mode==='count',mapMode=()=>open?'open':'rolls',cheering=()=>mode==='clear'||mode==='treasure';
-function place(){ex={x:0,v:0,a:0,ph:0,f:1,dead:0};t=0;trace=[];traps=[];nextTrap=.5;held=0;killer=null}
+let mode='start',back='',L,lvl=1,lives=3,base=0,far=0,sec=0,shift=0,yc=null,only='',t=0,clock=0,shake=0,held=0,keys={},ex,trace=[],traps=[],nextTrap=0,resting=true,cut=0,killer=null,hold=0,best=load('boulder-run-best2',0),found=load('boulder-run-found',[]),got=[],record=false;
+const live=()=>mode==='run'||mode==='count',cheering=()=>mode==='clear'||mode==='treasure';
+const from=()=>L.ck[sec],safe=T=>L.X(Math.max(T,from()))+shift;
+function place(){t=from();shift=0;yc=null;ex={x:L.X(t),v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];nextTrap=t+.4;resting=true;held=0;killer=null}
 function say(s){$('msg').textContent=s}
-function home(){mode='start';lvl=1;L=makeLevel(1);place();base=part=0;lives=3;ui();say('')}
-function begin(){lvl=1;lives=3;base=part=0;got=[];record=false;L=makeLevel(1);study()}
-function study(){place();mode='study';left=L.study;const nw=lvl<=5?`New traps: ${TRAPS[L.traps[0]][1]} and ${TRAPS[L.traps[1]][1]}.`:'';say(`${part?'Same map, one more look.':nw||'Remember the shape and the times.'}`);ui()}
-function go(){mode='count';t=-3;say(L.kind==='x'?'He starts from rest at 0 m.':'He starts from rest.');ui()}
-function die(ahead){
-  part=Math.max(part,L.S(t));cut=t;lives--;mode='dead';ex.dead=.01;shake=calm?0:.4;
-  let who='The boulder';if(ahead){const k=pickOne(L.traps);who=TRAPS[k][2];killer={k,x:ex.x+.5,seed:lvl}}
-  const many=/bats|rocks|arrows|spikes/.test(who);
-  say(`${who} got him at ${num(t)} s. `+(L.kind==='x'?`He was at ${num(ex.x)} m, and the middle of the safe gap was ${num(L.X(t))} m.`:`He was ${num(L.gap)} m too far ${ahead?'forward':'back'}.`));
-  if(!lives){const d=Math.round(base+part);if(!only&&d>(best[mapMode()]||0)){best[mapMode()]=d;save('boulder-run-best1',best);record=true}}
+function newTraps(){const k=(lvl-1)*3+sec;return k<5?`New traps: ${TRAPS[k*2][1]} and ${TRAPS[k*2+1][1]}.`:''}
+function home(){mode='start';lvl=1;sec=0;L=makeLevel(1);place();base=far=0;lives=3;ui();say('')}
+function begin(){lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(1);ready()}
+function ready(){place();mode='ready';say(sec?`Back to the checkpoint at ${from()} s. He starts from rest${L.kind==='x'?` at ${num(ex.x)} m`:''}.`:`Read the first part, then go. ${newTraps()}`);ui()}
+function go(){mode='count';t=from()-3;say(L.kind==='x'?`He starts from rest at ${num(ex.x)} m.`:'He starts from rest.');ui()}
+function die(front){
+  far=Math.max(far,L.S(t));cut=t;lives--;mode='dead';ex.dead=.01;shake=calm?0:.4;
+  let who='The boulder';if(front||ex.v>.5){const k=pickOne(L.traps[sec]);who=TRAPS[k][2];killer={k,x:ex.x+(front?.5:-.5),dir:front?1:-1,seed:lvl}}
+  say(`${who} got him at ${num(t)} s. `+(L.kind==='x'?`He was at ${num(ex.x)} m, and the middle of the safe gap was ${num(safe(t))} m.`:`He was ${num(L.gap)} m too far ${front?'forward':'back'}.`));
+  if(!lives){const d=Math.round(base+far);if(!only&&d>best){best=d;save('boulder-run-best2',best);record=true}}
   ui()}
-function clearLevel(){base+=L.S(L.end);part=0;mode='clear';hold=1.7;say(`Level ${lvl} clear.`);ui()}
-function nextLevel(){
-  if(lvl%3===0){mode='treasure';hold=0;const i=setOf(lvl);got.push(i);if(!only&&!found.includes(i%8)){found.push(i%8);save('boulder-run-found',found)}
-    const up=lives<3;if(up)lives++;const o=rules(lvl),q=rules(lvl+1);
-    say(`${up?'One lantern relit. ':''}Next: ${KIND[q.kind][0].toLowerCase()} maps${q.a>o.a?`, and he accelerates at ${q.a} m/s² instead of ${o.a}`:''}.`);ui()}
-  else{lvl++;L=makeLevel(lvl);study()}}
-function pause(){if(mode==='paused'){mode=back;ui();return}if(['study','count','run','clear'].includes(mode)){back=mode;mode='paused';held=0;ui()}}
+function clearLevel(){base+=L.S(L.end);far=0;mode='clear';hold=1.5;say(`Level ${lvl} clear.`);ui()}
+function treasure(){
+  mode='treasure';hold=0;const i=lvl-1;got.push(i);if(!only&&!found.includes(i%8)){found.push(i%8);save('boulder-run-found',found)}
+  const up=lives<3;if(up)lives++;const o=rules(lvl),q=rules(lvl+1);
+  say(`${up?'One lantern relit. ':''}Next: a ${KIND[q.kind][0].toLowerCase()} graph${q.a0>o.a0?`, and he accelerates at ${q.a0} m/s² instead of ${o.a0}`:''}.`);ui()}
+function pause(){if(mode==='paused'){mode=back;ui();return}if(['count','run','clear'].includes(mode)){back=mode;mode='paused';held=0;ui()}}
 
 /* ---------- update ---------- */
 function update(dt){
@@ -191,18 +189,22 @@ function update(dt){
   clock+=dt;shake=Math.max(0,shake-dt);
   if(mode==='dead'||mode==='over')ex.dead=Math.min(1,ex.dead+dt*3);
   if(mode==='treasure')hold=Math.min(1,hold+dt*1.4);
-  if(mode==='clear'){hold-=dt;if(hold<=0)nextLevel();return}
-  if(mode==='study'){left-=dt;if(left<=0)go();return}
+  if(mode==='clear'){hold-=dt;if(hold<=0)treasure();return}
   for(const p of traps)p.u+=dt/p.life;traps=traps.filter(p=>p.u<1);
   if(!live())return;
-  t+=dt;if(mode==='count'){if(t<0)return;mode='run';say(L.kind==='x'?'Match the position.':L.kind==='v'?'Match the velocity.':'Match the acceleration.')}
+  t+=dt;if(mode==='count'){if(t<from())return;mode='run';say(L.kind==='x'?'Match the position.':L.kind==='v'?'Match the velocity.':'Match the acceleration.')}
   const k=held||((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0));let v=ex.v;
   if(k)v=clamp(v+L.a0*k*dt,-5*L.a0,5*L.a0);else{const w=Math.round(v/L.a0)*L.a0;v+=clamp(w-v,-L.a0*dt,L.a0*dt)}
   ex.a=k*L.a0;ex.x+=(ex.v+v)/2*dt;ex.v=v;if(Math.abs(v)>.1)ex.f=Math.sign(v);ex.ph+=Math.abs(v)*dt*(v>6||v<-6?2.2:3.2);
   trace.push({t,x:ex.x,v:ex.v,a:ex.a});
-  /* traps fire just outside the safe gap and pull back before it reaches them */
-  if(t>nextTrap&&t<L.end-.9){nextTrap=t+.75;const life=clamp(2.4/(Math.abs(L.V(t))+.1),.34,.8);let far=-1e9;for(let u=0;u<=life;u+=.05)far=Math.max(far,L.X(t+u));traps.push({k:L.traps[Math.floor(t*1.34)%L.traps.length],x:far+L.gap+1.1,u:0,life,seed:t})}
-  const off=ex.x-L.X(t);if(off<-L.gap)return die(false);if(off>L.gap)return die(true);
+  if(sec<2&&t>=L.ck[sec+1]){sec++;say(`Checkpoint. ${newTraps()}`)}
+  /* velocity and acceleration graphs don't show position, so there the gap slowly re-centers on him and small timing errors don't pile up */
+  if(L.kind!=='x'){const o=ex.x-safe(t);shift+=clamp(o,-.15*L.a0*dt,.15*L.a0*dt)}
+  /* running sets off a trap behind him; stopping sets one off in front. Both land outside the safe gap and pull back before it gets there. */
+  const still=Math.abs(ex.v)<.25;if(still!==resting){resting=still;nextTrap=Math.min(nextTrap,t+.08)}
+  if(t>nextTrap&&t<L.end-.4){const dir=still?ex.f:-Math.sign(ex.v),life=still?.8:.7;let edge=safe(t);for(let u=0;u<=life;u+=.05)edge=dir>0?Math.max(edge,L.X(t+u)+shift):Math.min(edge,L.X(t+u)+shift);
+    const T=L.traps[sec];traps.push({k:T[Math.floor(t*2.3)%T.length],x:edge+dir*(L.gap+(L.kind==='x'?.8:1.1)),dir,u:0,life,seed:t});nextTrap=t+(still?.95:clamp(3.4/Math.abs(ex.v),.38,.85))}
+  const off=ex.x-safe(t);if(off<-L.gap)return die(false);if(off>L.gap)return die(true);
   if(t>=L.end)clearLevel();
 }
 
@@ -211,12 +213,12 @@ function ui(){
   $('lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 26 30"><path d="M8 7V5a5 5 0 0 1 10 0v2" fill="none" stroke="${i<lives?'#f3dfa8':'#2a5d59'}" stroke-width="2.5"/><rect x="5" y="7" width="16" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/><path d="M6 12h14l2 13H4z" fill="${i<lives?'#ff7350':'#164b48'}"/>${i<lives?'<path d="M13 14c4 4 3 9 0 9s-4-5 0-9z" fill="#fff2b8"/>':''}<rect x="3" y="25" width="20" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/></svg>`).join('');
   $('lives').setAttribute('aria-label',lives+' of 3 lives left');
   const st=mode==='start';$('bar').style.display=st?'none':'';$('msg').style.display=st||mode==='over'?'none':'';
-  $('lev').textContent=st?'':`Level ${lvl} · ${KIND[L.kind][0]}${only?' practice':''}`;
-  $('pause').style.visibility=['study','count','run','paused'].includes(mode)?'':'hidden';$('pause').textContent=mode==='paused'?'Resume':'Pause';
+  $('lev').textContent=st?'':`Level ${lvl} · ${KIND[L.kind][0].split('–')[0]}${only?' practice':''}`;
+  $('pause').style.visibility=['count','run','paused'].includes(mode)?'':'hidden';$('pause').textContent=mode==='paused'?'Resume':'Pause';
   let m='',f=null;
-  if(st)[m,f]=['Play',begin];if(mode==='study')[m,f]=['I’m ready, roll it up',go];if(open&&mode==='study')m='I’m ready';
-  if(mode==='dead')[m,f]=lives?['Try level '+lvl+' again',study]:['See how far he got',()=>{mode='over';ui()}];
-  if(mode==='treasure')[m,f]=['Keep running',()=>{lvl++;L=makeLevel(lvl);study()}];
+  if(st)[m,f]=['Play',begin];if(mode==='ready')[m,f]=['Go',go];
+  if(mode==='dead')[m,f]=lives?[sec?'Back to the checkpoint':'Try again',ready]:['See how far he got',()=>{mode='over';ui()}];
+  if(mode==='treasure')[m,f]=['Keep running',()=>{lvl++;sec=0;L=makeLevel(lvl);ready()}];
   if(mode==='over')[m,f]=['Run again',begin];if(mode==='paused')[m,f]=['Resume',pause];
   $('ctl').innerHTML=live()?`<button class="hold" id="neg" aria-label="Accelerate negative">−a<small>−${L.a0} m/s²</small></button><button class="hold" id="pos" aria-label="Accelerate positive">+a<small>+${L.a0} m/s²</small></button>`:m?`<button class="main" id="main">${m}</button>${mode==='over'?'<button id="menu">Start screen</button>':''}`:'';
   if(f)$('main').onclick=f;if($('menu'))$('menu').onclick=home;
@@ -224,22 +226,19 @@ function ui(){
     e.onpointerdown=v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch{}held=s;e.classList.add('on')};
     e.onpointerup=e.onpointercancel=e.onlostpointercapture=()=>{if(held===s)held=0;e.classList.remove('on')};e.oncontextmenu=v=>v.preventDefault()}
   const P=$('panel');P.hidden=!(st||mode==='over'||mode==='paused');
-  const far=`${best.rolls||0} m with the map rolled up${best.open?`, ${best.open} m with it open`:''}`;
-  if(st){P.innerHTML=`<p>Read the motion graph on the map, then run it from memory. The boulder is behind him and the traps are ahead. Only the graph shows where it’s safe.</p>
+  if(st){P.innerHTML=`<p>The graph scrolls past the “now” line. Match it to stay in the safe gap. Running sets off traps behind him, and stopping sets them off in front.</p>
     <p>Hold <b>+a</b> or <b>−a</b> (→ or ← keys) to change velocity. Let go to keep it. Velocity settles on whole steps of a.</p>
     <div class="pick" role="group" aria-label="Which graphs">${[['','All three'],['x','Position'],['v','Velocity'],['a','Accelera­tion']].map(q=>`<button data-only="${q[0]}" aria-pressed="${only===q[0]}">${q[1]}</button>`).join('')}</div>
-    <div class="pick two" role="group" aria-label="Map">${[[false,'Map rolls up'],[true,'Map stays open']].map(q=>`<button data-open="${q[0]}" aria-pressed="${open===q[0]}">${q[1]}</button>`).join('')}</div>
-    <p>${only?'Practice with one kind of graph. It doesn’t count as a furthest run.':best.rolls||best.open?'Your furthest run: '+far+'.':'Every three levels: a treasure, a new kind of graph and a faster run.'}</p><canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
-  if(mode==='over')P.innerHTML=`<h2>${Math.round(base+part)} m${record?', your furthest run yet':''}</h2><p>He reached level ${lvl}${got.length?` and brought back the ${got.map(lootName).join(', the ')}`:'. The first treasure is at the end of level 3'}.</p>${only?'<p>Practice runs don’t count as a furthest run.</p>':`<p>Your furthest run: ${far}.</p>`}<canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
-  if(mode==='paused')P.innerHTML='<h2>Paused</h2><p>The map stays hidden until you resume.</p>';
+    <p>${only?'Practice with one kind of graph. It doesn’t count as a furthest run.':best?`Your furthest run: ${best} m.`:'Each level is one long graph with a treasure at the end. Then he runs faster.'}</p><canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
+  if(mode==='over')P.innerHTML=`<h2>${Math.round(base+far)} m${record?', your furthest run yet':''}</h2><p>He reached level ${lvl}${got.length?` and brought back the ${got.map(lootName).join(', the ')}`:'. The first treasure is at the end of level 1'}.</p>${only?'<p>Practice runs don’t count as a furthest run.</p>':`<p>Your furthest run: ${best} m.</p>`}<canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
+  if(mode==='paused')P.innerHTML='<h2>Paused</h2><p>The graph stays hidden until you resume.</p>';
   if($('shelf'))drawShelf();
-  P.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{only=b.dataset.only;home()});
-  P.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{open=b.dataset.open==='true';save('boulder-run-open',open);ui()})}
+  P.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{only=b.dataset.only;home()})}
 $('pause').onclick=pause;
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(live())e.preventDefault();keys[e.key]=true}
   if((e.key===' '||e.key==='Enter')&&!e.repeat&&document.activeElement.tagName!=='BUTTON'&&$('main')){e.preventDefault();$('main').click()}if(e.key==='p'||e.key==='P')pause()});
 addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>{keys={};held=0});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&['study','count','run'].includes(mode))pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&['count','run'].includes(mode))pause()});
 
 /* ---------- drawing helpers ---------- */
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
@@ -306,27 +305,35 @@ function drawGem(c,i,x,y,s){c.save();c.translate(x,y);c.scale(s/100,s/100);GEM[i
 function drawShelf(){const[c,W,H]=fit($('shelf')),w=W/8;c.clearRect(0,0,W,H);const has=mode==='over'?got.map(i=>i%8):found;for(let i=0;i<8;i++){const x=w*(i+.5);if(has.includes(i))drawGem(c,i,x,H/2,Math.min(w,H)*.86);else{dot(c,'#17555a',x,H/2,Math.min(w,H)*.3);c.fillStyle='#8fb5ae';c.font='700 18px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('?',x,H/2+1)}}}
 
 /* ---------- drawing: map ---------- */
-function drawMap(c,W,small,bottom){
-  const w=Math.min(W-16,640),H=small?Math.min(bottom,170):Math.min(bottom,350),x0=(W-w)/2,y0=6;
+function drawMap(c,W,bottom){
+  const w=Math.min(W-12,900),H=Math.min(bottom,320),x0=(W-w)/2,y0=6;
   c.save();c.translate(x0,y0);c.fillStyle='#0006';c.fillRect(6,10,w-8,H-4);
   c.fillStyle='#f3dfa8';c.beginPath();const n=26;for(let i=0;i<=n;i++)c.lineTo(w*i/n,rnd(i)*4);for(let i=0;i<=12;i++)c.lineTo(w-rnd(i+40)*4,H*i/12);for(let i=n;i>=0;i--)c.lineTo(w*i/n,H-rnd(i+80)*4);for(let i=12;i>=0;i--)c.lineTo(rnd(i+120)*4,H*i/12);c.fill();
-  c.fillStyle='#e6c981';c.beginPath();c.moveTo(w-3,H*.66);c.quadraticCurveTo(w-50,H*.82,w-76,H-3);c.lineTo(w-3,H-3);c.fill();
-  const l=46,T0=34,gw=w-l-20,gh=H-T0-38,[lo,hi,st]=L.y,px=T=>l+gw*T/L.end,py=v=>T0+gh*(1-(v-lo)/(hi-lo));
+  const l=46,T0=34,gw=w-l-26,gh=H-T0-24,past=mode==='dead'?5:1.6,win=mode==='dead'?7:past+L.ahead,now=mode==='dead'?cut:clamp(t,from(),L.end),t0=now-past,px=T=>l+gw*(T-t0)/win;
+  let[lo,hi,st]=L.y;
+  if(L.kind==='x'){let a=1e9,b=-1e9;for(let T=Math.max(0,t0);T<=Math.min(L.end,t0+win);T+=.1){a=Math.min(a,L.X(T));b=Math.max(b,L.X(T))}const m=Math.max(hi/2-hi*.06,(a+b)/2);yc=yc===null?m:yc+(m-yc)*.06;lo=yc-hi/2;hi=lo+hi}
+  const py=v=>T0+gh*(1-(v-lo)/(hi-lo));
   c.textBaseline='middle';c.lineWidth=1;c.strokeStyle='#3b241326';c.fillStyle='#3b2413';c.font='600 13px '+FONT;
-  for(let v=Math.ceil(lo/st)*st;v<=hi+.01;v+=st){c.beginPath();c.moveTo(l,py(v));c.lineTo(l+gw,py(v));c.stroke();c.textAlign='right';c.fillText(num(v),l-7,py(v))}
-  for(let T=0;T<=L.end;T++){c.beginPath();c.moveTo(px(T),T0);c.lineTo(px(T),T0+gh);c.stroke();c.textAlign='center';c.fillText(T,px(T),T0+gh+11)}
-  line(c,'#3b2413',2,[l,T0-4],[l,T0+gh]);line(c,'#3b2413',2,[l,py(0)],[l+gw,py(0)]);
-  c.font='700 14px '+FONT;c.fillStyle='#3b2413';c.textAlign='left';c.fillText(KIND[L.kind][1],12,16);c.textAlign='right';c.fillText('Time (s)',w-12,H-13);
-  const end=mode==='dead'?cut:L.end;c.save();c.beginPath();c.rect(0,0,px(end)+(end<L.end?0:9),H);c.clip();line(c,'#a3281a',4,...L.p.map(q=>[px(q[0]),py(q[1])]));if(L.kind==='x')for(const d of L.dots)dot(c,'#a3281a',px(d[0]),py(d[1]),5.5);c.restore();
-  if(mode==='dead'){c.fillStyle='#e6c981';c.fillRect(px(cut)+1,T0-3,Math.max(0,l+gw-px(cut)),gh+3);
-    c.save();c.beginPath();c.rect(l,T0-5,gw+6,gh+10);c.clip();c.setLineDash([7,6]);line(c,'#0b6b60',3,...trace.map(q=>[px(q.t),py(q[L.kind])]));c.restore();c.font='700 13px '+FONT;c.textAlign='right';c.fillStyle='#0b6b60';c.fillText('- - his motion',w-12,16);c.fillStyle='#a3281a';c.fillText('map',w-112,16)}
-  if(live()&&t>=0)line(c,'#0b6b60',2.5,[px(Math.min(t,L.end)),T0-4],[px(Math.min(t,L.end)),T0+gh]);
-  if(mode==='study'){const q=(w-24)*left/L.study;c.fillStyle='#3b241333';c.fillRect(12,H-6,w-24,3);c.fillStyle='#e2543a';c.fillRect(12,H-6,q,3);dot(c,'#ffb03a',12+q,H-4.5,5+(calm?0:Math.sin(clock*20)));c.fillStyle='#a3281a';c.textAlign='right';c.fillText(Math.ceil(left)+' s left',w-12,16)}
+  for(let v=Math.ceil(lo/st)*st;v<=hi+.01;v+=st){if(L.kind==='x'&&v<0)continue;c.beginPath();c.moveTo(l,py(v));c.lineTo(l+gw,py(v));c.stroke();c.textAlign='right';if(py(v)<T0+gh+3)c.fillText(num(v),l-7,py(v))}
+  c.save();c.beginPath();c.rect(l,T0-12,gw,H);c.clip();
+  for(let T=Math.max(0,Math.ceil(t0));T<=Math.min(L.end,t0+win);T++){c.strokeStyle='#3b241326';c.lineWidth=1;c.beginPath();c.moveTo(px(T),T0);c.lineTo(px(T),T0+gh);c.stroke();c.fillStyle='#3b2413';c.font='600 13px '+FONT;c.textAlign='center';c.fillText(T,px(T),T0+gh+12)}
+  c.restore();c.save();c.beginPath();c.rect(l,T0-12,gw,gh+15);c.clip();
+  if(lo<=0)line(c,'#3b2413',2,[l,py(0)],[l+gw,py(0)]);
+  for(const k of L.ck.slice(1)){const x=px(k);c.setLineDash([3,5]);line(c,'#0b6b60',2,[x,T0-2],[x,T0+gh]);c.setLineDash([]);shape(c,'#0b6b60',[x,T0-10],[x+15,T0-4],[x,T0+2])}
+  line(c,'#a3281a',4,...L.p.map(q=>[px(q[0]),py(q[1])]));if(L.kind==='x')for(const d of L.dots)dot(c,'#a3281a',px(d[0]),py(d[1]),5);
+  {const e=L.p[L.p.length-1],x=px(L.end),y=py(e[1]);if(x<l+gw+9){line(c,'#a3281a',5,[x-7,y-7],[x+7,y+7]);line(c,'#a3281a',5,[x+7,y-7],[x-7,y+7])}}
+  if(trace.length>1){c.setLineDash([7,6]);line(c,'#0b6b60',3,...trace.filter(q=>q.t>t0-.1).map(q=>[px(q.t),py(q[L.kind])]));c.setLineDash([])}
+  c.restore();line(c,'#3b2413',2,[l,T0-4],[l,T0+gh]);
+  if(mode!=='dead'){c.fillStyle='#0b6b601c';c.fillRect(l+1,T0,px(now)-l,gh)}
+  const nx=px(now);line(c,'#e2543a',3,[nx,T0-3],[nx,T0+gh]);c.fillStyle='#e2543a';c.beginPath();c.roundRect(nx-22,T0+gh+3,44,18,5);c.fill();c.fillStyle='#fff';c.font='700 13px '+FONT;c.textAlign='center';c.fillText(mode==='dead'?'hit':'now',nx,T0+gh+12.5);
+  /* the part still rolled up */
+  const g=c.createLinearGradient(w-24,0,w+2,0);g.addColorStop(0,'#b98f48');g.addColorStop(.45,'#fbeec2');g.addColorStop(1,'#b98f48');c.fillStyle=g;c.beginPath();c.roundRect(w-22,-3,24,H+5,7);c.fill();c.fillStyle='#8a4b22';for(const y of[-6,H-4]){c.beginPath();c.roundRect(w-19,y,18,9,4);c.fill()}
+  c.font='700 14px '+FONT;c.fillStyle='#3b2413';c.textAlign='left';c.fillText(KIND[L.kind][1],12,14);c.textAlign='right';if(trace.length>1){c.fillStyle='#0b6b60';c.font='700 13px '+FONT;c.fillText('- - his motion',w-30,14)}else c.fillText('Time (s) →',w-30,14);
   c.restore();return y0+H}
 
 /* ---------- drawing: temple ---------- */
 function draw(){
-  const[c,W,H]=fit($('scene')),pal=PALS[setOf(lvl)%4],s=clamp(W/14.5,26,60),cx=ex.x+(mode==='start'?0:1.2),fy=mode==='start'?Math.max(118,H-$('panel').offsetHeight-16):H-clamp(H*.17,54,90),X=x=>W/2+(x-cx)*s,mh=mode==='start'?clamp(fy*.55,60,150):clamp(s*2.6,64,Math.min(138,H*.34));
+  const[c,W,H]=fit($('scene')),pal=PALS[(lvl-1)%4],s=clamp(W/14.5,26,60),cx=ex.x,fy=mode==='start'?Math.max(118,H-$('panel').offsetHeight-16):H-clamp(H*.17,54,90),X=x=>W/2+(x-cx)*s,mh=mode==='start'?clamp(fy*.55,60,150):clamp(s*2.6,64,Math.min(138,H*.34));
   c.save();if(shake)c.translate((rnd(clock*60)-.5)*8,(rnd(clock*61)-.5)*8);
   const g=c.createLinearGradient(0,0,0,fy);g.addColorStop(0,pal[1]);g.addColorStop(1,pal[0]);c.fillStyle=g;c.fillRect(-9,-9,W+18,H+18);
   const bw=s*2.4,bh=mh*.42,off=cx*s*.5;c.strokeStyle=pal[3]+'55';c.lineWidth=2;c.beginPath();
@@ -342,32 +349,31 @@ function draw(){
   c.fillStyle=pal[2];c.fillRect(-9,fy,W+18,H);c.fillStyle='#ffffff40';c.fillRect(-9,fy,W+18,3);c.fillStyle=pal[3]+'88';c.fillRect(-9,H-12,W+18,30);
   c.textAlign='center';c.textBaseline='middle';c.font=`700 ${clamp(s*.45,14,20)}px ${FONT}`;const ev=s<36?2:1;
   for(let i=Math.floor(cx-W/2/s)-1;i<=cx+W/2/s+1;i++){c.fillStyle=pal[3];c.fillRect(X(i)-1.5,fy,3,9);if(i%ev===0&&mode!=='start')c.fillText(num(i,0),X(i),fy+23)}
-  const T=clamp(t,0,L.end),dark=live()||mode==='dead'||mode==='paused';
+  const dark=live()||mode==='dead'||mode==='paused';
   /* way out */
   const dx=X(L.x[L.x.length-1]+2.6);if(dx<W+90&&mode!=='start'){c.fillStyle=pal[3];c.beginPath();c.roundRect(dx-mh*.5,fy-mh*1.6,mh,mh*1.6,[mh*.5,mh*.5,0,0]);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.roundRect(dx-mh*.37,fy-mh*1.46,mh*.74,mh*1.46,[mh*.37,mh*.37,0,0]);c.fill()}
   /* boulder */
-  if(mode!=='treasure'&&mode!=='clear'&&mode!=='over'){const r=mh*.72,sx=L.X(T),bx=X(sx-L.gap)-r+(dark?0:s*.6);c.save();c.translate(bx,fy-r);c.rotate(sx*s/r);dot(c,'#9a8b7c',0,0,r);line(c,'#5f5247',4,[-r*.6,-r*.3],[-r*.1,0],[-r*.2,r*.6]);line(c,'#5f5247',4,[-r*.1,0],[r*.6,-r*.35]);for(const q of[[.4,.4,.17],[-.45,.25,.12],[.15,-.6,.14]])dot(c,'#766859',q[0]*r,q[1]*r,q[2]*r);c.restore()}
+  if(mode!=='treasure'&&mode!=='clear'&&mode!=='over'){const r=mh*.72,sx=safe(t),bx=mode==='dead'&&!killer?X(ex.x)-r*.7:X(sx-L.gap-(dark?2.4:.3))-r+(mode==='start'?s*.8:0);c.save();c.translate(bx,fy-r);c.rotate(sx*s/r);dot(c,'#9a8b7c',0,0,r);line(c,'#5f5247',4,[-r*.6,-r*.3],[-r*.1,0],[-r*.2,r*.6]);line(c,'#5f5247',4,[-r*.1,0],[r*.6,-r*.35]);for(const q of[[.4,.4,.17],[-.45,.25,.12],[.15,-.6,.14]])dot(c,'#766859',q[0]*r,q[1]*r,q[2]*r);c.restore()}
   if(mode!=='treasure'){dot(c,'#0005',X(ex.x),fy+4,mh*.28,5);explorer(c,X(ex.x),fy+3,mh)}
   if(dark){const x=X(ex.x),y=fy-mh*.6,r=mode==='dead'?s*7:s*3.1,d=c.createRadialGradient(x,y,s*1.3,x,y,r);d.addColorStop(0,'#04161c00');d.addColorStop(1,mode==='dead'?'#04161c88':'#04161cf4');c.fillStyle=d;c.fillRect(-9,-9,W+18,H+18)}
   /* traps light themselves up in the dark */
-  const pop=(p,e,u)=>{const x=X(p.x),R=mh*1.7;c.globalAlpha=clamp(e*1.6,0,1);const gl=c.createRadialGradient(x,fy-mh*.6,5,x,fy-mh*.6,R);gl.addColorStop(0,'#ffcf7a66');gl.addColorStop(1,'#ffcf7a00');c.fillStyle=gl;c.fillRect(x-R,fy-mh*.6-R,R*2,R*2);c.save();c.beginPath();c.rect(-9,-9,W+18,fy+18);c.clip();DRAW[TRAPS[p.k][0]](c,x,fy,mh,e,u,p.seed);c.restore();c.globalAlpha=1};
+  const pop=(p,e,u)=>{const x=X(p.x),R=mh*1.7;c.globalAlpha=clamp(e*1.6,0,1);const gl=c.createRadialGradient(x,fy-mh*.6,5,x,fy-mh*.6,R);gl.addColorStop(0,'#ffcf7a66');gl.addColorStop(1,'#ffcf7a00');c.fillStyle=gl;c.fillRect(x-R,fy-mh*.6-R,R*2,R*2);c.save();c.beginPath();c.rect(-9,-9,W+18,fy+18);c.clip();c.translate(x,0);c.scale(p.dir||1,1);DRAW[TRAPS[p.k][0]](c,0,fy,mh,e,u,p.seed);c.restore();c.globalAlpha=1};
   for(const p of traps)pop(p,Math.min(1,Math.sin(p.u*Math.PI)*1.5),p.u);if(killer&&mode==='dead')pop(killer,1,.42);
   if(live()&&Math.abs(ex.v)>.1){const x=X(ex.x),y=fy-mh-16,l=Math.sign(ex.v)*(8+Math.min(80,Math.abs(ex.v)*9)),q=Math.sign(l);line(c,'#7ff0c4',5,[x,y],[x+l,y]);shape(c,'#7ff0c4',[x+l+q*11,y],[x+l,y-8],[x+l,y+8])}
   if(mode==='treasure'){const x=W/2,k=1-(1-hold)**3,S=Math.min(H*.44,W*.5,250),y=fy-mh*.75-S*.5-(1-k)*60;c.fillStyle='#04161c99';c.fillRect(-9,-9,W+18,H+18);
     c.save();c.translate(x,y);if(!calm)c.rotate(clock*.15);for(let i=0;i<12;i++){c.rotate(TAU/12);shape(c,'#ffe08a2e',[0,0],[-S*.16,-S*1.5],[S*.16,-S*1.5])}c.restore();
-    c.fillStyle=pal[2];c.fillRect(x-mh*.75,fy-mh*.62,mh*1.5,mh*.14);c.fillStyle=pal[0];c.fillRect(x-mh*.55,fy-mh*.5,mh*1.1,mh*.5);c.fillStyle=pal[1];c.fillRect(x+mh*.25,fy-mh*.5,mh*.3,mh*.5);drawGem(c,setOf(lvl),x,y,S*k);
+    c.fillStyle=pal[2];c.fillRect(x-mh*.75,fy-mh*.62,mh*1.5,mh*.14);c.fillStyle=pal[0];c.fillRect(x-mh*.55,fy-mh*.5,mh*1.1,mh*.5);c.fillStyle=pal[1];c.fillRect(x+mh*.25,fy-mh*.5,mh*.3,mh*.5);drawGem(c,lvl-1,x,y,S*k);
     explorer(c,x-Math.min(W*.33,mh*2),fy+3,mh);
-    c.textAlign='center';c.fillStyle='#ffe9b0';c.font=`700 ${clamp(W*.085,30,54)}px Skranji,Verdana,serif`;c.fillText(lootName(setOf(lvl)),x,Math.max(34,y-S*.5-42))}
+    c.textAlign='center';c.fillStyle='#ffe9b0';c.font=`700 ${clamp(W*.085,30,54)}px Skranji,Verdana,serif`;c.fillText(lootName(lvl-1),x,Math.max(34,y-S*.5-42))}
   if(mode==='dead'){c.fillStyle='#e2202020';c.fillRect(-9,-9,W+18,H+18)}
   c.restore();
-  let y=10;const room=fy-mh-30;
-  if(mode==='study'||mode==='dead')drawMap(c,W,false,Math.max(170,room));else if(live()&&open)y=drawMap(c,W,true,Math.max(140,room-32))+8;
-  if(live()||mode==='dead'&&false){c.font='700 17px '+FONT;c.textAlign='left';let x=10;for(const q of[`t = ${Math.max(0,t).toFixed(1)} s`,`v = ${num(ex.v)} m/s`]){const w=c.measureText(q).width+20;c.fillStyle='#06222ae0';c.beginPath();c.roundRect(x,y,w,30,8);c.fill();c.fillStyle='#fbf0d2';c.fillText(q,x+10,y+16);x+=w+6}}
-  $('big').textContent=mode==='count'?Math.ceil(-t):mode==='clear'?'Clear!':'';
-  $('dist').textContent=Math.round(base+(mode==='run'?Math.max(part,L.S(t)):part))+' m';
+  if(['ready','count','run','dead'].includes(mode)){const y=drawMap(c,W,Math.max(150,fy-mh-78))+8;
+    if(mode!=='dead'){c.font='700 16px '+FONT;c.textAlign='left';let x=8;for(const q of[`t = ${Math.max(from(),t).toFixed(1)} s`,...(L.kind==='x'?[`x = ${num(ex.x)} m`]:[]),`v = ${num(ex.v)} m/s`]){const w=c.measureText(q).width+18;c.fillStyle='#06222ae0';c.beginPath();c.roundRect(x,y,w,29,8);c.fill();c.fillStyle='#fbf0d2';c.fillText(q,x+9,y+15.5);x+=w+5}}}
+  $('big').textContent=mode==='count'?Math.ceil(from()-t):mode==='clear'?'Clear!':'';
+  $('dist').textContent=Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
 }
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
-window.boulderRun={hold:false,update,begin,study,go,get s(){return{mode,t,lvl,lives,L,ex,base,part,got,best}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n){lvl=n;L=makeLevel(n);part=0;study()},makeLevel,DRAW,GEM,TRAPS};
+window.boulderRun={hold:false,update,begin,ready,go,get s(){return{mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();home();requestAnimationFrame(loop);
 }
 </script>

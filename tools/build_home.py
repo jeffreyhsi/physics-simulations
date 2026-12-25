@@ -28,7 +28,7 @@ TOPICS = [
  ]),
  ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
    ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
-   ('boulder-run', 'Boulder Run', 'An endless runner: read a position, velocity or acceleration graph on a treasure map, then run it from memory ahead of a boulder and ten kinds of traps.'),
+   ('boulder-run', 'Boulder Run', 'An endless runner: match a scrolling position, velocity or acceleration graph to stay ahead of a boulder and ten kinds of traps.'),
    ('kinematics-problem-solving', 'Regents Kinematics Problem Solving', 'Pull givens out of the words, list the unknowns, then solve with the reference-table formulas.'),
    ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
    ('projectile-problem-solving', 'Regents Projectile Problem Solving', 'Fill an x | y T-chart from the words, then solve horizontal and angled launches with the reference-table formulas.'),
