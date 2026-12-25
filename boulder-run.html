@@ -170,10 +170,10 @@ function home(){mode='start';lvl=1;sec=0;L=makeLevel(1);place();base=far=0;lives
 function begin(){lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(1);ready()}
 function ready(){place();mode='ready';say(sec?`Back to the checkpoint at ${from()} s. He starts from rest${L.kind==='x'?` at ${num(ex.x)} m`:''}.`:`Read the first part, then go. ${newTraps()}`);ui()}
 function go(){mode='count';t=from()-3;say(L.kind==='x'?`He starts from rest at ${num(ex.x)} m.`:'He starts from rest.');ui()}
-function die(front){
+function die(front,hit){
   far=Math.max(far,L.S(t));cut=t;lives--;mode='dead';ex.dead=.01;shake=calm?0:.4;
-  let who='The boulder';if(front||ex.v>.5){const k=pickOne(L.traps[sec]);who=TRAPS[k][2];killer={k,x:ex.x+(front?.5:-.5),dir:front?1:-1,seed:lvl}}
-  say(`${who} got him at ${num(t)} s. `+(L.kind==='x'?`He was at ${num(ex.x)} m, and the middle of the safe gap was ${num(safe(t))} m.`:`He was ${num(L.gap)} m too far ${front?'forward':'back'}.`));
+  let who='The boulder';if(hit){who=TRAPS[hit.k][2];killer={...hit};traps=[]}else if(front||ex.v>.5){const k=pickOne(L.traps[sec]);who=TRAPS[k][2];killer={k,x:ex.x+(front?.5:-.5),dir:front?1:-1,seed:lvl}}
+  say(`${who} got him at ${num(t)} s. `+(hit?`He ran right into ${/bats|rocks|arrows|spikes/.test(who)?'them':'it'}.`:L.kind==='x'?`He was at ${num(ex.x)} m, and the middle of the safe gap was ${num(safe(t))} m.`:`He was ${num(L.gap)} m too far ${front?'forward':'back'}.`));
   if(!lives){const d=Math.round(base+far);if(!only&&d>best){best=d;save('boulder-run-best2',best);record=true}}
   ui()}
 function clearLevel(){base+=L.S(L.end);far=0;mode='clear';hold=1.5;say(`Level ${lvl} clear.`);ui()}
@@ -200,10 +200,11 @@ function update(dt){
   if(sec<2&&t>=L.ck[sec+1]){sec++;say(`Checkpoint. ${newTraps()}`)}
   /* velocity and acceleration graphs don't show position, so there the gap slowly re-centers on him and small timing errors don't pile up */
   if(L.kind!=='x'){const o=ex.x-safe(t);shift+=clamp(o,-.15*L.a0*dt,.15*L.a0*dt)}
-  /* running sets off a trap behind him; stopping sets one off in front. Both land outside the safe gap and pull back before it gets there. */
+  /* running sets off a trap right behind him; stopping sets one off right in front. Each lands clear of where the graph will take him, so only a wrong move runs into it. */
   const still=Math.abs(ex.v)<.25;if(still!==resting){resting=still;nextTrap=Math.min(nextTrap,t+.08)}
-  if(t>nextTrap&&t<L.end-.4){const dir=still?ex.f:-Math.sign(ex.v),life=still?.8:.7;let edge=safe(t);for(let u=0;u<=life;u+=.05)edge=dir>0?Math.max(edge,L.X(t+u)+shift):Math.min(edge,L.X(t+u)+shift);
-    const T=L.traps[sec];traps.push({k:T[Math.floor(t*2.3)%T.length],x:edge+dir*(L.gap+(L.kind==='x'?.8:1.1)),dir,u:0,life,seed:t});nextTrap=t+(still?.95:clamp(3.4/Math.abs(ex.v),.38,.85))}
+  if(t>nextTrap&&t<L.end-.4){const dir=still?ex.f:-Math.sign(ex.v),life=still?1.2:.7;let near=0;for(let u=0;u<=life+.3;u+=.05)near=Math.max(near,dir*(L.X(t+u)-L.X(t)));
+    const T=L.traps[sec];traps.push({k:T[Math.floor(t*2.3)%T.length],x:ex.x+dir*((still?2.6:1.7)+near),dir,u:0,life,seed:t});nextTrap=t+(still?1.35:clamp(3.4/Math.abs(ex.v),.38,.85))}
+  const hit=traps.find(p=>p.u>.12&&p.u<.85&&Math.abs(p.x-ex.x)<1.2);if(hit)return die(hit.dir>0,hit);
   const off=ex.x-safe(t);if(off<-L.gap)return die(false);if(off>L.gap)return die(true);
   if(t>=L.end)clearLevel();
 }
@@ -371,7 +372,7 @@ function draw(){
   $('dist').textContent=Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
 }
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
-window.boulderRun={hold:false,update,begin,ready,go,get s(){return{mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
+window.boulderRun={hold:false,update,begin,ready,go,get s(){return{killer,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();home();requestAnimationFrame(loop);
 }
 </script>
