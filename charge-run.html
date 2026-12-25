@@ -109,7 +109,7 @@ p{margin:8px 0}
 <div class="panel" id="start">
   <h1>Charge Run</h1>
   <p>You are a moving charge. Pick a track.</p>
-  <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button><button data-k="oil">Oil Drop Run</button><button data-k="mag">Magnetic Run</button><button data-k="pts">Point Charge Run</button></div>
+  <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button><button data-k="oil">Oil Drop Trial</button><button data-k="mag">Magnetic Run</button><button data-k="pts">Point Charge Run</button></div>
   <ul id="rules"></ul>
   <div class="row"><button class="go" id="bStart" style="flex:2;width:auto">Start</button><button id="bBoard">Leaderboard</button></div>
   <p class="small" id="note"></p>
@@ -253,15 +253,18 @@ const TIME=(()=>{const o={lap:5000,end:896,sect:[],free:[[-60,0]],blocks:[],pits
   o.safe=[];for(let x=0;x<880;x+=2){const no=(a,c)=>a<x+8&&c>x-3;
     if(!o.blocks.some(e=>e.k==='f'&&no(e.x,e.x+e.w))&&!o.pits.some(e=>e.k==='f'&&no(e.a,e.b))&&!o.boosts.some(e=>e.k==='f'&&no(e.x,e.x+e.w)))o.safe.push(x)}
   return o})();
-/* Oil Drop Run: gravity is always on. k is the size of Fe compared with Fg for a single charge: 0.5, 1 or 2.
-   Sections with the same i share plates, so the field direction can only change across an uncharged gap. */
-const OIL={lap:372,gate:[358,366],boosts:[],v0:{tall:7,wide:9},dv2:24,g:20,
-  sect:[[0,60,0,2],[60,116,0,1],[120,160,1,2],[160,200,1,.5],[200,236,1,2],[240,270,2,2],[270,330,2,1],[330,352,2,2]].map(([a,b,i,k])=>({a,b,i,k})),
-  free:[[116,120],[236,240],[352,372]],
-  blocks:mkBlocks([[24,2,'f',4],[42,2,'c',4],[100,2,'f',1.8],[100,2,'c',1.8],[146,2,'c',4],[216,2,'f',4.5],[254,2,'f',4],[316,2,'f',1.8],[316,2,'c',1.8]]),
-  pits:mkPits([['f',75,81],['c',75,81],['f',132,136],['f',165,170],['f',286,293],['c',286,293]]),
+/* Oil Drop Trial: a timed track with gravity always on. k is the size of Fe compared with Fg for a single charge: 0.5, 1 or 2.
+   Sections with the same i share plates, so the field direction can only change across an uncharged gap. Same signs every run.
+   safe: where a crash sends you, [x, 'f' on the floor | 'h' hovering at mid-height in a balanced section]. */
+const OIL={lap:5000,end:496,g:14,v0:{tall:6,wide:7},dv2:{tall:9,wide:15},min:{tall:4.5,wide:5},tops:[1,-1,1,-1,1],
+  sect:[[0,70,0,2],[70,130,0,1],[134,190,1,2],[190,230,1,.5],[234,290,2,2],[290,350,2,1],[354,420,3,2],[420,460,3,.5],[464,496,4,2]].map(([a,b,i,k])=>({a,b,i,k})),
+  free:[[-60,0],[130,134],[230,234],[350,354],[460,464],[496,620]],
+  blocks:mkBlocks([[40,2,'f',2],[59,2,'c',2],[112,2,'f',1.5],[112,2,'c',1.5],[264,2,'f',2],[386,2,'f',2],[405,2,'c',2]]),
+  pits:mkPits([['f',88,93],['f',164,168],['f',194,198],['f',304,309],['c',323,327],['f',425,429]]),
   mids:[],
-  picks:[[65,8.9],[275,8.9]].map(([x,y])=>({x,y}))};
+  picks:[[80,8.9],[298,8.9],[438,5]].map(([x,y])=>({x,y})),
+  boosts:[[14,'f',1],[146,'f',1],[146,'c',1],[244,'f',1],[366,'f',-1],[366,'c',-1],[472,'f',-1],[472,'c',-1]].map(([x,k,d])=>({x,w:6,k,d})),
+  safe:[[0,'f'],[22,'f'],[45,'f'],[76,'h'],[98,'h'],[136,'f'],[153,'f'],[174,'f'],[236,'f'],[294,'h'],[312,'h'],[356,'f'],[390,'f'],[409,'f'],[466,'f'],[480,'f']]};
 /* Magnetic Run: the field points into or out of the screen, so the force is always perpendicular to the velocity.
    Speed stays the same and the path is part of a circle: r = mv / qB. w is the turning rate (qB/m) of a single charge when k = 1.
    The floor and ceiling have no charge here. A section's sign is 1 for out of the screen, -1 for into it. */
@@ -280,6 +283,7 @@ const PTS={lap:300,gate:[284,292],A:380,body:.85,boosts:[],v0:{tall:6.5,wide:8},
   pts:[[28,5,1,0],[62,1,1,1],[62,9,-1,1],[96,5,1,2],[110,5,1,2],[136,5,1,3],[150,5,-1,3],[184,5,2,4],[212,2.4,1,5],[225,7.6,-1,5],[256,1,1,6],[256,9,1,6]].map(([x,y,Q,g])=>({x,y,Q,g})),
   blocks:mkBlocks([[44,2,'f',3],[166,2,'c',3],[240,2,'f',3]]),
   pits:mkPits([['f',75,80],['f',101,105],['f',181,187],['c',228,232]])};
+const timed=k=>k==='time'||k==='oil';
 const TRK={far:FAR,time:TIME,oil:OIL,mag:MAG,pts:PTS};
 const ptsMemo=new Map();
 /* The fixed charges of one lap, with their signs */
@@ -296,7 +300,7 @@ const sect=(K,u)=>K.sect.find(s=>u>=s.a&&u<s.b);
 const topsMemo=new Map();
 /* Ceiling signs for one lap of one run */
 function tops(seed,lap,trk){
-  if(trk==='time')return TIME.tops;
+  if(timed(trk))return TRK[trk].tops;
   const key=seed+':'+lap;let t=topsMemo.get(key);if(t)return t;
   let z=(seed^Math.imul(lap+7,0x9E3779B1))>>>0;
   t=FAR.sect.map(()=>{z=(z+0x6D2B79F5)>>>0;let q=Math.imul(z^(z>>>15),1|z);q^=q+Math.imul(q^(q>>>7),61|q);return((q^(q>>>14))>>>31)?1:-1});
@@ -309,7 +313,7 @@ const newRun=(kind='tall',seed=(Math.random()*2**31)|0,trk='far')=>({trk,kind,se
 const surf={f:10,c:0,m:4.6,n:5.4},near=(o,y)=>{const h=(o.k==='f'||o.k==='m')?surf[o.k]-y:y-surf[o.k];return h>0&&h<1.7};
 /* One physics step: sideways speed changes only in the gate; the electric force acts up or down */
 function step(b,dt,pad=0){
-  const K=TRK[b.trk],far=b.trk!=='time',lap=Math.floor(b.x/K.lap),u=b.x-lap*K.lap,s=sect(K,u),py=b.y;
+  const K=TRK[b.trk],far=!timed(b.trk),lap=Math.floor(b.x/K.lap),u=b.x-lap*K.lap,s=sect(K,u),py=b.y;
   b.mag=b.x<b.until?2:1;
   b.fy=s?b.q*tops(b.seed,lap,b.trk)[s.i]:0;        // + charge is pushed away from a + ceiling (down is +)
   b.k=s&&s.k||1;
@@ -327,7 +331,8 @@ function step(b,dt,pad=0){
   }else{
     const z=K.boosts.find(o=>u>=o.x&&u<o.x+o.w&&near(o,b.y));
     b.fx=z?b.q*z.d:0;                        // F = qE: the same field pushes + and - runners opposite ways
-    if(z)b.v=Math.max(TT.min[b.kind],Math.sqrt(b.v*b.v+TT.dv2[b.kind]/z.w*b.fx*b.mag*b.v*dt));   // W = qV
+    const R=K.dv2?K:TT;
+    if(z)b.v=Math.max(R.min[b.kind],Math.sqrt(b.v*b.v+R.dv2[b.kind]/z.w*b.fx*b.mag*b.v*dt));   // W = qV
   }
   if(b.v>b.top)b.top=b.v;
   if(K.mag){b.vy=b.v*Math.sin(b.phi);b.x+=b.v*Math.cos(b.phi)*dt;b.y+=b.vy*dt}
@@ -371,7 +376,7 @@ function size(){
   if(mode==='run'&&k!==run.kind)pause();
   if(mode==='menu'){kind=k;getBest();run=newRun(kind,undefined,trk);step(run,0)}
 }
-const keyOf=(k,z)=>({far:'best2-',time:'time1-',oil:'oil2-',mag:'mag1-',pts:'pts1-'})[k]+z;
+const keyOf=(k,z)=>({far:'best2-',time:'time1-',oil:'oil3-',mag:'mag1-',pts:'pts1-'})[k]+z;
 const bestKey=()=>keyOf(trk,kind),getBest=()=>{best=+load(bestKey(),0)||0};
 addEventListener('resize',size);
 
@@ -415,7 +420,7 @@ function fieldLines(seed,lap){
 const off=(L,s)=>run.trk==='far'&&L>=1&&s.i>=G.hideFrom&&!reveal;          // are this section's signs hidden?
 const fillOf=(sg,hid)=>hid?t.neud:dark(sg),lineOf=(sg,hid)=>hid?t.neu:col(sg);
 function world(now){
-  const K=TRK[run.trk],far=run.trk!=='time',x0=run.x-ax/TS-3,x1=run.x+(W-ax)/TS+3,th=TS*1.05,back=TS*.45;
+  const K=TRK[run.trk],far=!timed(run.trk),x0=run.x-ax/TS-3,x1=run.x+(W-ax)/TS+3,th=TS*1.05,back=TS*.45;
   for(let L=far?Math.floor(x0/K.lap):0;L<=(far?Math.floor(x1/K.lap):0);L++){
     const b=L*K.lap,tp=tops(run.seed,L,run.trk);
     c.fillStyle=t.neud;c.strokeStyle=t.neu;c.lineWidth=2;
@@ -524,9 +529,11 @@ function runner(now){
     arrow(x,y,Math.cos(ph),Math.sin(ph),run.v/MAG.v0[run.kind],0,{color:'#8FF0B0',name:'v',sub:'',len:1.7,tip:1});
     if(s)arrow(x,y,-s*Math.sin(ph),s*Math.cos(ph),run.k*run.mag*run.v/MAG.v0[run.kind],0,{sub:'B',len:1.5,tip:1});
   }else if(run.trk==='oil'){
+    if(mode==='run'&&run.hold<=0){                // where you are headed if you don't flip
+      const g={...run};c.fillStyle=t.ink;for(let i=1;i<=102;i++){step(g,1/60);if(g.dead)break;if(i%6===0){c.globalAlpha=.85-i*.006;c.beginPath();c.arc(X(g.x),Y(g.y),TS*.1,0,7);c.fill()}}c.globalAlpha=1}
     // both forces to the same scale; side by side when they point the same way
     const n=run.k*run.mag,side=run.fy>0?TS*.38:0,FG={color:'#C9A6FF',sub:'g',len:1.5},FE={len:1.5,left:side>0};
-    arrow(x+side,y,0,1,1,0,FG);if(run.fy)arrow(x-side,y,0,run.fy,n,0,FE);if(run.fx)arrow(x,y,1,0,1);
+    arrow(x+side,y,0,1,1,0,FG);if(run.fy)arrow(x-side,y,0,run.fy,n,0,FE);if(run.fx)arrow(x,y,run.fx,0,1);
   }else if(run.fx){if(run.fy)arrow(x,y,0,run.fy,run.mag,1);arrow(x,y,run.fx,0,run.trk!=='time'?1:run.mag)}else if(run.fy)arrow(x,y,0,run.fy,run.mag);
   c.fillStyle=color;c.strokeStyle=t.ink;c.lineWidth=Math.max(2,TS*.09);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
   if(run.trk==='oil'){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=Math.max(1.5,TS*.07);c.beginPath();c.arc(x,y,r*.74,Math.PI*1.08,Math.PI*1.42);c.stroke()}   // a shine, like a drop of oil
@@ -555,7 +562,7 @@ function near1(){const u=run.x-Math.floor(run.x/PTS.lap)*PTS.lap;let z=null,d=9;
   return z?'Nearest charge '+(z.Q*run.q>0?'repels':'attracts')+' you':'No charge nearby: you coast'}
 function hud(){
   if(rep)return;
-  const K=TRK[run.trk],far=run.trk!=='time',lap=Math.floor(run.x/K.lap),p=far?(run.x-lap*K.lap)/K.lap*100:Math.max(0,Math.min(100,run.x/K.end*100));
+  const K=TRK[run.trk],far=!timed(run.trk),lap=Math.floor(run.x/K.lap),p=far?(run.x-lap*K.lap)/K.lap*100:Math.max(0,Math.min(100,run.x/K.end*100));
   set($('dist').children[0],far?dist(reach(run)):secs(run.time,1));set($('dist').children[1],best?'Best '+(far?dist(best):secs(best,2)):'');
   set($('lap').children[0],far?'Lap '+(lap+1):Math.max(0,Math.ceil(K.end-run.x))+' m left');set($('lap').children[1],run.v.toFixed(1)+' m/s');
   const[b,d,s1,s2]=$('bar').children;b.style.width=d.style.left=p+'%';b.style.background=d.style.background=col(run.q);s1.style.background=col(-run.q);s2.style.background=col(run.q);
@@ -567,8 +574,8 @@ function hud(){
 /* ===== Quick question after a crash (not scored) ===== */
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const QS=[
-  r=>r.trk!=='time'&&({q:'Suppose you had flipped just before the crash. Which way would the electric force have pointed?',o:['Up','Down'],a:r.fy>0?0:1,w:'Flipping the charge reverses the force. The field stays the same.'}),
-  r=>r.trk!=='time'&&({q:'Which way does the electric field point where you crashed?',o:['Up','Down'],a:r.q*r.fy>0?1:0,w:'Field lines go from the positive plate to the negative plate.'}),
+  r=>!timed(r.trk)&&({q:'Suppose you had flipped just before the crash. Which way would the electric force have pointed?',o:['Up','Down'],a:r.fy>0?0:1,w:'Flipping the charge reverses the force. The field stays the same.'}),
+  r=>!timed(r.trk)&&({q:'Which way does the electric field point where you crashed?',o:['Up','Down'],a:r.q*r.fy>0?1:0,w:'Field lines go from the positive plate to the negative plate.'}),
   ()=>({q:'A runner with twice your charge is at the same spot. How big is the electric force on it?',o:['Half as big','The same','Twice as big','Four times'],a:2,s:1,w:'Fe = qE, so twice the charge means twice the force.'}),
   ()=>({q:'True or false: the electric force on you is stronger near a plate than halfway between the plates.',o:['True','False'],a:1,w:'The field lines are evenly spaced, so the force is the same everywhere between the plates.'}),
   ()=>({q:'True or false: a negative runner is pushed opposite to the field arrows.',o:['True','False'],a:0,w:'The field shows the push on a positive charge. A negative charge is pushed the other way.'}),
@@ -580,11 +587,11 @@ const QS=[
   r=>r.trk==='oil'&&({q:'A second drop has the same charge but twice the mass. What field strength holds it still?',o:['Half as strong','The same','Twice as strong'],a:2,w:'Fg is twice as big, so Fe = qE must be twice as big too.'}),
   r=>r.trk==='oil'&&({q:'When you flip your charge, which arrows change direction?',o:['Only Fe','Only Fg','Both Fe and Fg','Neither one'],a:0,s:1,w:'Gravity does not depend on charge. Only the electric force reverses.'}),
   r=>r.trk==='oil'&&({q:'True or false: closer field lines mean a bigger electric force on the same charge.',o:['True','False'],a:0,w:'Closer lines mean a stronger field, and Fe = qE.'}),
-  r=>r.trk==='time'&&({q:'The first plate of a booster is negative. Which runner speeds up in it?',o:['Positive','Negative','Both','Neither'],a:1,w:'The first plate pushes a like charge away and the second plate pulls it in.'}),
-  r=>r.trk==='time'&&({q:'A booster\u2019s field points left. What happens to a positive runner moving right through it?',o:['Speeds up','Slows down','Speed stays the same'],a:1,w:'The force on a positive charge is along the field, so it points left, against the motion.'}),
-  r=>r.trk==='time'&&({q:'A +2 runner and a +1 runner cross the same booster. How does the energy gained by the +2 runner compare?',o:['Half as much','The same','Twice as much','Four times as much'],a:2,s:1,w:'W = qV. Twice the charge gains twice the energy.'}),
-  r=>r.trk==='time'&&({q:'True or false: in this game, you slow down between boosters because nothing is pushing you forward.',o:['True','False'],a:1,w:'There is no friction here. With no sideways force, your sideways speed stays the same.'}),
-  r=>r.trk==='time'&&({q:'True or false: a floor booster and a ceiling booster with fields in the same direction can have opposite effects on you.',o:['True','False'],a:0,w:'Your charge is different on the floor than on the ceiling, so the same field pushes you the other way.'}),
+  r=>timed(r.trk)&&({q:'The first plate of a booster is negative. Which runner speeds up in it?',o:['Positive','Negative','Both','Neither'],a:1,w:'The first plate pushes a like charge away and the second plate pulls it in.'}),
+  r=>timed(r.trk)&&({q:'A booster\u2019s field points left. What happens to a positive runner moving right through it?',o:['Speeds up','Slows down','Speed stays the same'],a:1,w:'The force on a positive charge is along the field, so it points left, against the motion.'}),
+  r=>timed(r.trk)&&({q:'A +2 runner and a +1 runner cross the same booster. How does the energy gained by the +2 runner compare?',o:['Half as much','The same','Twice as much','Four times as much'],a:2,s:1,w:'W = qV. Twice the charge gains twice the energy.'}),
+  r=>timed(r.trk)&&({q:'True or false: in this game, you slow down between boosters because nothing is pushing you forward.',o:['True','False'],a:1,w:'There is no friction here. With no sideways force, your sideways speed stays the same.'}),
+  r=>timed(r.trk)&&({q:'True or false: a floor booster and a ceiling booster with fields in the same direction can have opposite effects on you.',o:['True','False'],a:0,w:'Your charge is different on the floor than on the ceiling, so the same field pushes you the other way.'}),
   r=>r.trk!=='oil'&&({q:'The ceiling is positive. What gathers on the top face of a middle plate?',o:['Positive charge','Negative charge','No charge at all'],a:1,s:1,w:'The positive ceiling attracts negative charge to the face closest to it.'}),
   r=>r.trk!=='oil'&&({q:'A middle plate has negative charge on one face and equal positive charge on the other. What is its total charge?',o:['Positive','Negative','Zero'],a:2,w:'Charge only moved from one face to the other. None was added.'}),
   r=>r.trk!=='oil'&&({q:'True or false: in the parts of the floor and ceiling with no charge, you keep moving with no electric force.',o:['True','False'],a:0,w:'With no field there is no electric force, so your velocity does not change.'})
@@ -629,8 +636,9 @@ const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit 
 /* Time Trial: a crash sends you back a few meters at the starting speed, and the clock keeps running */
 function setBack(){
   burst(26,col(run.q),11);if(!calm.matches)shake=10;sfx('dead');
-  const x=TIME.safe.filter(v=>v<=run.x-8).pop()||0;
-  Object.assign(run,{x,y:G.gap-G.r,vy:0,q:TIME.tops[Math.min(14,Math.floor((x+4)/60))],v:TT.v0[run.kind],mag:1,until:-1,dead:null,hold:1,falls:run.falls+1,fx:0,got:TIME.picks.filter(p=>p.x<x).length-1});
+  const K=TRK[run.trk],oil=run.trk==='oil',[x,how]=oil?K.safe.filter(v=>v[0]<=run.x-8).pop()||K.safe[0]:[K.safe.filter(v=>v<=run.x-8).pop()||0,'f'];
+  const top=K.tops[oil?sect(K,x).i:Math.min(14,Math.floor((x+4)/60))],hover=how==='h';
+  Object.assign(run,{x,y:hover?G.gap/2:G.gap-G.r,vy:0,q:hover?-top:top,v:(K.v0||TT.v0)[run.kind],mag:1,until:-1,dead:null,hold:1,falls:run.falls+1,fx:0,got:K.picks.filter(p=>p.x<x).length-1});
   trail=[];pop={s:'Back a few meters',t:0};
 }
 function finish(){
@@ -657,10 +665,10 @@ function pause(){if(mode==='run')show('pause')}
 $('bStart').onclick=$('bAgain').onclick=start;$('bMenu').onclick=()=>{trail=[];bits=[];pop=null;show('menu');size()};$('bReplay').onclick=replay;$('bTrack').onclick=()=>$('bMenu').onclick();
 const RULES={far:['Tap anywhere, or press space, to flip your charge. You can flip in mid-air.','Blocks, spikes and the front edge of a middle plate end the run.','You can run on the top or bottom of a middle plate.','From lap 2 on, the plate signs vanish halfway. Read the field lines.'],
   time:['Tap anywhere, or press space, to flip your charge. You can flip in mid-air.','Land on boosters. Check the field first: the wrong charge gets slowed down.','A double charge (2q) gets twice the energy from a booster.','A crash sends you back a few meters, and the clock keeps running.'],
-  oil:['Gravity is on. Yellow is the electric force and purple is gravity.','Tap or press space to flip your charge. That flips Fe, never Fg.','Closer field lines mean a stronger field and a bigger Fe.','When Fe = Fg, you keep the velocity you have. Two quick taps make you drift down slowly.','Blocks and spikes end the run. A 2q pickup doubles Fe.'],
+  oil:['Race the clock with gravity on. Yellow is the electric force and purple is gravity.','Tap or press space to flip your charge. That flips Fe, never Fg.','Closer field lines mean a stronger field and a bigger Fe.','When Fe = Fg, you keep the velocity you have. The dotted path shows where you are headed.','A crash sends you back a few meters, and the clock keeps running. Boosters and 2q pickups can help you.'],
   mag:['The magnetic field makes you move in a curve. Tap or press space to flip your charge and curve the other way.','\u00d7 means the field points into the screen. A dot means it points out. They can swap.','The green arrow is your velocity. The yellow arrow is the magnetic force.','Hold a curve too long and you will turn around.','Blocks and spikes end the run. The dotted path shows only on lap 1.'],
   pts:['Fixed charges push and pull on you. Tap or press space to flip your charge.','Opposite charges attract and like charges repel. The force grows fast as you get close.','Field lines point away from + and toward \u2212.','Far from every charge, you coast at a constant velocity.','Charges, blocks and spikes end the run. The dotted path shows only on lap 1.']};
-const NOTE={far:'Gravity is left out. Sideways arrows show direction only.',time:'Gravity is left out. Sideways arrows show direction only.',oil:'Based on Millikan\u2019s oil drop experiment. Up and down arrows are to scale.',mag:'Gravity is left out. Your speed changes only in the vertical plates.',pts:'Gravity is left out. Your sideways speed is held steady, so only the up or down part of the force moves you.'};
+const NOTE={far:'Gravity is left out. Sideways arrows show direction only.',time:'Gravity is left out. Sideways arrows show direction only.',oil:'Based on Millikan\u2019s oil drop experiment. Up and down arrows are to scale. Sideways arrows show direction only.',mag:'Gravity is left out. Your speed changes only in the vertical plates.',pts:'Gravity is left out. Your sideways speed is held steady, so only the up or down part of the force moves you.'};
 function pick(k){trk=k;save('track',k);for(const b of $('tracks').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('note').textContent=NOTE[k];$('rules').innerHTML=RULES[k].map(x=>`<li>${x}</li>`).join('');if(mode==='menu')size()}
 $('tracks').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 $('bPause').onclick=pause;$('bResume').onclick=()=>{show('run');document.activeElement?.blur()};
@@ -680,18 +688,18 @@ const LB={form:'https://docs.google.com/forms/d/e/1FAIpQLSeAfxCb0hQXFhUNLWigiiy3
   sheet:'https://docs.google.com/spreadsheets/d/1OqGhQo082CS_666HspK1Ld3XI-EMfAKtryDrcjG7tlw/gviz/tq?sheet=Form%20Responses%201&headers=1',
   f:{nick:'entry.714530932',track:'entry.623171817',score:'entry.585691923',code:'entry.1661565927',ver:'entry.1096489540'},
   rows:null,at:0,busy:false,err:'',msg:'',from:'menu',sent:{}};
-const NAMES={far:'Distance Run',time:'Time Trial',oil:'Oil Drop Run',mag:'Magnetic Run',pts:'Point Charge Run'},KINDS={wide:'wide screen',tall:'upright phone'};
+const NAMES={far:'Distance Run',time:'Time Trial',oil:'Oil Drop Trial',mag:'Magnetic Run',pts:'Point Charge Run'},KINDS={wide:'wide screen',tall:'upright phone'};
 const inClaude=!!window.claude||/claude/.test(location.hostname);      // the Claude version may not contact Google
 const cleanNick=v=>String(v||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').slice(0,16);
 const lbVer=k=>'v'+keyOf(k,'').match(/\d/)[0];                       // goes up when a track changes, so old scores stop counting
-const lbScore=(k,v)=>k==='time'?(Math.ceil(v*100-1e-6)/100).toFixed(2)+' s':Math.floor(v)+' m';      // sent as words, so the sheet keeps it as text
+const lbScore=(k,v)=>timed(k)?(Math.ceil(v*100-1e-6)/100).toFixed(2)+' s':Math.floor(v)+' m';      // sent as words, so the sheet keeps it as text
 const lbCode=(n,k,z,sc)=>{let h=2166136261;for(const ch of['charge run',n.trim().toLowerCase(),k,z,sc,lbVer(k)].join('|')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return'c-'+(h^h>>>13).toString(36).replace('-','')};
 const BOARDS=new Map();for(const k in NAMES)for(const z in KINDS)BOARDS.set((NAMES[k]+', '+KINDS[z]).toLowerCase(),[k,z]);
 /* One row of the sheet, or null if it isn't a real score on today's version of a track */
 function readRow(row){const v=i=>{const x=row.c&&row.c[i];return x&&x.v!=null?String(x.v).trim():''},nick=cleanNick(v(0)).trim(),bd=BOARDS.get(v(1).toLowerCase()),m=/^(\d+(?:\.\d+)?) (m|s)$/.exec(v(2));
   if(!nick||!bd||!m)return null;const[k,z]=bd,n=+m[1];
-  if((m[2]==='s')!==(k==='time')||(k==='time'?n<30:n>50000)||v(4)!==lbVer(k)||v(3)!==lbCode(nick,k,z,v(2)))return null;return{nick,k,z,n}}
-function topOf(k,z){const best=new Map(),low=k==='time';for(const e of LB.rows||[])if(e.k===k&&e.z===z){const id=e.nick.toLowerCase(),o=best.get(id);if(!o||(low?e.n<o.n:e.n>o.n))best.set(id,e)}return[...best.values()].sort((a,b)=>low?a.n-b.n:b.n-a.n)}
+  if((m[2]==='s')!==timed(k)||(timed(k)?n<30:n>50000)||v(4)!==lbVer(k)||v(3)!==lbCode(nick,k,z,v(2)))return null;return{nick,k,z,n}}
+function topOf(k,z){const best=new Map(),low=timed(k);for(const e of LB.rows||[])if(e.k===k&&e.z===z){const id=e.nick.toLowerCase(),o=best.get(id);if(!o||(low?e.n<o.n:e.n>o.n))best.set(id,e)}return[...best.values()].sort((a,b)=>low?a.n-b.n:b.n-a.n)}
 function loadBoard(then){
   if(inClaude)return;if(LB.busy){if(then)setTimeout(loadBoard,1000,then);return}
   LB.busy=true;const sc=document.createElement('script'),id='crBoard'+Date.now();let tm=0;
@@ -709,8 +717,8 @@ function drawBoard(){
   if(!LB.rows)say(LB.err||'Loading scores\u2026');
   else{const L=topOf(k,z);if(!L.length)say('No scores on this board yet. Be the first!');
     L.slice(0,10).forEach((e,i)=>{const li=document.createElement('li');if(e.nick.toLowerCase()===nick.toLowerCase())li.className='me';
-      for(const[cl,tx]of[['n',i+1],['who',e.nick],['t',k==='time'?secs(e.n,2):dist(e.n)]]){const sp=document.createElement('span');sp.className=cl;sp.textContent=tx;li.append(sp)}list.append(li)})}
-  $('lbMine').textContent=mine?'Your best here: '+(k==='time'?secs(parseFloat(sc),2):dist(mine)):'Play this track on this kind of screen to get a score.';
+      for(const[cl,tx]of[['n',i+1],['who',e.nick],['t',timed(k)?secs(e.n,2):dist(e.n)]]){const sp=document.createElement('span');sp.className=cl;sp.textContent=tx;li.append(sp)}list.append(li)})}
+  $('lbMine').textContent=mine?'Your best here: '+(timed(k)?secs(parseFloat(sc),2):dist(mine)):'Play this track on this kind of screen to get a score.';
   $('lbSend').disabled=!mine||!ok||done||LB.sending;$('lbSend').textContent=done?'Sent':'Send my best';$('lbRefresh').disabled=LB.busy;
   $('lbMsg').textContent=LB.msg||(LB.rows&&LB.err)||'';
 }
@@ -721,7 +729,7 @@ async function sendBest(){
   LB.sending=true;LB.msg='Sending\u2026';drawBoard();
   try{await fetch(LB.form,{method:'POST',mode:'no-cors',body:b})}catch(e){LB.sending=false;LB.msg='That didn\u2019t go through. Your score is still saved here, so try again when you\u2019re online.';drawBoard();return}
   LB.msg='Sent. Checking the board\u2026';drawBoard();
-  const check=n=>loadBoard(()=>{const L=topOf(k,z),v=parseFloat(sc),i=L.findIndex(e=>e.nick.toLowerCase()===nick.toLowerCase()&&(k==='time'?e.n<=v:e.n>=v));
+  const check=n=>loadBoard(()=>{const L=topOf(k,z),v=parseFloat(sc),i=L.findIndex(e=>e.nick.toLowerCase()===nick.toLowerCase()&&(timed(k)?e.n<=v:e.n>=v));
     if(i<0&&n<3)return setTimeout(check,3000,n+1);
     LB.sending=false;if(i>=0){LB.sent[id]=sc;LB.msg='You\u2019re on the board: place '+(i+1)+' of '+L.length+'.'}else LB.msg='Your score hasn\u2019t shown up yet. Tap Refresh in a minute, or send it again.';drawBoard()});
   setTimeout(check,1800,0);
@@ -738,17 +746,17 @@ function tick(dt){
   if(mode==='run'){
     acc+=dt;
     while(acc>=DT){acc-=DT;
-      if(run.trk==='time'){run.time+=DT;if(run.hold>0){run.hold-=DT;continue}}
+      if(timed(run.trk)){run.time+=DT;if(run.hold>0){run.hold-=DT;continue}}
       const g=run.fx,ev=step(run,DT);clock+=DT;if(ev===1)sfx('land');
       if(ev===2){sfx('pick');burst(16,t.arrow,8);pop={s:'Double charge, double force!',t:0}}
       if(run.fx!==g){if(run.fx>0)sfx('gate');else if(run.fx<0)sfx('brake')}
-      if(run.trk==='time'){if(run.x>=TIME.end){acc=0;finish();break}if(run.dead)setBack();continue}
+      if(timed(run.trk)){if(run.x>=TRK[run.trk].end){acc=0;finish();break}if(run.dead)setBack();continue}
       if(Math.abs(run.turn)>=2*Math.PI){run.turn=0;pop={s:'Full circle!',t:0}}
       const l=Math.floor(run.x/TRK[run.trk].lap);if(l>laps){laps=l;if(run.trk==='pts')setTimeout(fieldLines,400,run.seed,l+1);pop={s:'Lap '+(l+1)+'!',t:0};told=false}
       if(run.trk==='far'&&l>=1&&!told&&run.x-l*FAR.lap>=FAR.sect[G.hideFrom].a-6){told=true;pop={s:'Signs off! Read the field',t:0}}
       if(run.dead){acc=0;end();break}}
     trail.push([run.x,run.y,run.q]);while(trail.length>2&&Math.abs(run.x-trail[0][0])>(run.trk==='mag'?9:4)||trail.length>90)trail.shift();
-    if(mode==='run'&&run.trk!=='time'){hist.push([clock,{...run}]);while(clock-hist[0][0]>1.3)hist.shift()}
+    if(mode==='run'&&!timed(run.trk)){hist.push([clock,{...run}]);while(clock-hist[0][0]>1.3)hist.shift()}
   }else if(rep){
     rep.t+=dt*.5;let i=hist.findIndex(h=>h[0]>=rep.t);if(i<0)return endReplay();
     const B=hist[i],A=hist[Math.max(0,i-1)],k=B[0]>A[0]?(rep.t-A[0])/(B[0]-A[0]):1;run={...B[1],x:A[1].x+(B[1].x-A[1].x)*k,y:A[1].y+(B[1].y-A[1].y)*k,q:A[1].q};
