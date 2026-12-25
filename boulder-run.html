@@ -15,11 +15,12 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible Next",Verdana,sans-serif;overflow:hidden}
 main{height:100%;max-width:1180px;margin:auto;padding:6px 12px 12px;display:flex;flex-direction:column;gap:7px}
 h1{font:700 26px/1.1 Skranji,Verdana,serif;margin:0;padding-right:150px}
-#bar{display:flex;align-items:center;gap:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#bar{display:flex;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
 #lives{display:flex;gap:3px;flex:none}
 #lives svg{width:23px;height:27px}
-#dist{font:700 24px/1 Skranji,Verdana,serif;color:var(--paper);white-space:nowrap}
-#lev{flex:1;font-size:15px;line-height:1.15}
+#dist{flex:1;font:700 24px/1 Skranji,Verdana,serif;color:var(--paper);white-space:nowrap}
+#lev.in{font-size:20px;line-height:29px;white-space:nowrap}
+.ico{width:46px;padding:0;display:grid;place-items:center;flex:none}.ico svg{width:24px;height:24px;display:block}.ico[aria-pressed=false]{background:var(--deep);color:#8fb5ae}
 #stage{position:relative;flex:1;min-height:250px;border-radius:12px;overflow:hidden;background:var(--deep)}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 #big{position:absolute;inset:0;display:grid;place-items:center;font:700 86px/1 Skranji,Verdana,serif;color:#fff;text-shadow:0 4px 0 #0009;pointer-events:none}
@@ -39,17 +40,18 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #panel h2{font:700 25px/1.1 Skranji,Verdana,serif;margin:0;color:var(--paper)}
 #panel p{margin:0;max-width:68ch}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;max-width:620px}
+.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick button{background:none;font-size:14px;padding:4px}
 .pick button[aria-pressed=true]{background:var(--paper);color:var(--brown)}
 #shelf{width:100%;max-width:620px;height:52px;display:block}
-@media(min-width:700px){h1{font-size:34px}#panel{padding:20px 24px}.pick button{font-size:16px}#ctl button{max-width:330px}#lev{font-size:17px}#msg{min-height:26px}}
+@media(min-width:700px){h1{font-size:34px}#panel{padding:20px 24px}.pick button{font-size:16px}#ctl button{max-width:330px}#lev.in{font-size:28px;line-height:37px}#msg{min-height:26px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 </head>
 <body>
 <main>
-<h1>Boulder Run</h1>
-<div id="bar"><div id="lives" role="img"></div><div id="dist">0 m</div><div id="lev"></div><button id="pause">Pause</button></div>
+<h1 id="lev">Boulder Run</h1>
+<div id="bar"><div id="lives" role="img"></div><div id="dist">0 m</div><button class="ico" data-au="fx"></button><button class="ico" data-au="mu"></button><button class="ico" id="pause"></button></div>
 <div id="stage"><canvas id="scene" role="img" aria-label="Temple corridor with the explorer and his treasure map"></canvas><div id="big"></div><div id="panel"></div></div>
 <p id="msg" role="status"></p>
 <div id="ctl"></div>
@@ -171,20 +173,88 @@ function begin(){lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(
 function ready(){place();mode='ready';say(sec?`Back to the checkpoint at ${from()} s. He starts from rest${L.kind==='x'?` at ${num(ex.x)} m`:''}.`:`Read the first part, then go. ${newTraps()}`);ui()}
 function go(){mode='count';t=from()-3;say(L.kind==='x'?`He starts from rest at ${num(ex.x)} m.`:'He starts from rest.');ui()}
 function die(front,hit){
-  far=Math.max(far,L.S(t));cut=t;lives--;mode='dead';ex.dead=.01;shake=calm?0:.4;
+  let crash='hit';far=Math.max(far,L.S(t));cut=t;lives--;mode='dead';ex.dead=.01;shake=calm?0:.4;
   let who='The boulder';if(hit){who=TRAPS[hit.k][2];killer={...hit};traps=[]}else if(front||ex.v>.5){const k=pickOne(L.traps[sec]);who=TRAPS[k][2];killer={k,x:ex.x+(front?.5:-.5),dir:front?1:-1,seed:lvl}}
+  if(!killer)crash='boulder';AU.play(crash);if(killer)AU.play(TRAPS[killer.k][0]);
   say(`${who} got him at ${num(t)} s. `+(hit?`He ran right into ${/bats|rocks|arrows|spikes/.test(who)?'them':'it'}.`:L.kind==='x'?`He was at ${num(ex.x)} m, and the middle of the safe gap was ${num(safe(t))} m.`:`He was ${num(L.gap)} m too far ${front?'forward':'back'}.`));
   if(!lives){const d=Math.round(base+far);if(!only&&d>best){best=d;save('boulder-run-best2',best);record=true}}
   ui()}
-function clearLevel(){base+=L.S(L.end);far=0;mode='clear';hold=1.5;say(`Level ${lvl} clear.`);ui()}
+function clearLevel(){base+=L.S(L.end);far=0;mode='clear';hold=1.5;AU.play('clear');say(`Level ${lvl} clear.`);ui()}
 function treasure(){
-  mode='treasure';hold=0;const i=lvl-1;got.push(i);if(!only&&!found.includes(i%8)){found.push(i%8);save('boulder-run-found',found)}
+  mode='treasure';hold=0;AU.play('treasure');const i=lvl-1;got.push(i);if(!only&&!found.includes(i%8)){found.push(i%8);save('boulder-run-found',found)}
   const up=lives<3;if(up)lives++;const o=rules(lvl),q=rules(lvl+1);
   say(`${up?'One lantern relit. ':''}Next: a ${KIND[q.kind][0].toLowerCase()} graph${q.a0>o.a0?`, and he accelerates at ${q.a0} m/s² instead of ${o.a0}`:''}.`);ui()}
 function pause(){if(mode==='paused'){mode=back;ui();return}if(['count','run','clear'].includes(mode)){back=mode;mode='paused';held=0;ui()}}
 
+/* ---------- sound effects and music, all made in code (no audio files) ---------- */
+const AU=(()=>{
+  let ac=null,fx,mu,noiseBuf,rum,rumG,panOut=null,timer=0,step=0,nextT=0,on={fx:load('boulder-run-sound',true),mu:load('boulder-run-music',true)};
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  function wire(c){ /* one compressor for everything, one volume for effects, one for music */
+    ac=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-6;comp.knee.value=4;comp.ratio.value=12;comp.connect(c.destination);
+    fx=c.createGain();mu=c.createGain();fx.gain.value=on.fx?.8:0;mu.gain.value=0;fx.connect(comp);mu.connect(comp);
+    noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  function start(){
+    if(!Ctx)return;
+    if(!ac){try{wire(new Ctx())}catch{return}
+      /* rolling boulder: low noise that never stops, only its volume changes */
+      rum=ac.createBufferSource();rum.buffer=noiseBuf;rum.loop=true;rum.playbackRate.value=.35;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;f.Q.value=2;rumG=ac.createGain();rumG.gain.value=0;rum.connect(f).connect(rumG).connect(fx);rum.start();
+      timer=setInterval(band,40)}
+    if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}
+  /* LOUD evens out the effects, measured with the test hook below */
+  const LOUD={step: 4.56, click: 4.74, count: 4.6, go: 3.46, spikes: 2.86, rocks: 1.19, flame: 2.25, arrows: 2.13, cobra: 2.98, axe: 3.99, crusher: 0.93, bats: 5.08, mummy: 1.8, spider: 4.75, hit: 2.57, boulder: 1.99, flag: 1.55, clear: 1.33, treasure: 1.0};let boost=1;
+  const env=(g,t,v,d,a=.004)=>{v*=boost;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(v*.008,t+a+d);g.gain.linearRampToValueAtTime(0,t+a+d+.03)};
+  function tone(f,d,v,{to=f,type='sine',at=0,out=panOut||fx,a}={}){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);env(g,t,v,d,a);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)}
+  function hiss(d,v,f,{to=f,type='bandpass',q=1,at=0,out=panOut||fx,a}={}){const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+d);env(g,t,v,d,a);s.connect(b).connect(g).connect(out);s.start(t,Math.random());s.stop(t+d+.05)}
+  const FX={
+    step(){hiss(.05,.16,700,{to:300,q:.8});tone(130,.05,.12,{to:70})},
+    click(){tone(620,.05,.16,{type:'triangle',to:820})},
+    count(){tone(440,.13,.3,{type:'triangle'})},go(){tone(880,.32,.32,{type:'triangle'});tone(1320,.3,.14,{type:'triangle'})},
+    spikes(){for(let i=0;i<3;i++){tone(1900+i*420,.12,.1,{type:'square',to:1300,at:i*.035});hiss(.07,.22,5200,{at:i*.035,q:3})}},
+    rocks(){for(let i=0;i<4;i++){tone(170-i*14,.16,.36,{to:55,at:.1+i*.08});hiss(.16,.32,620,{to:180,at:.1+i*.08})}},
+    flame(){hiss(.6,.5,320,{to:1500,q:.6,a:.12});hiss(.5,.22,2600,{to:900,q:.7,a:.08})},
+    arrows(){for(let i=0;i<4;i++){hiss(.14,.32,4200,{to:1300,q:4,at:i*.075});tone(270,.06,.2,{type:'triangle',to:140,at:.13+i*.075})}},
+    cobra(){hiss(.55,.32,6200,{q:2.2,a:.06});hiss(.1,.22,3600,{q:3,at:.5})},
+    axe(){hiss(.42,.42,480,{to:2300,q:2.4,a:.16});tone(1500,.4,.07,{type:'triangle',to:1420,at:.26})},
+    crusher(){tone(120,.42,.62,{to:36,at:.12});hiss(.32,.48,480,{to:110,at:.12,q:.6})},
+    bats(){for(let i=0;i<6;i++)tone(2500+rnd(i+clock)*1500,.05,.09,{type:'sawtooth',to:3900,at:i*.07});for(let i=0;i<5;i++)hiss(.05,.18,900,{at:i*.09})},
+    mummy(){tone(105,.65,.24,{type:'sawtooth',to:78,a:.12});tone(158,.6,.13,{type:'sawtooth',to:112,a:.15});hiss(.5,.12,480,{q:3,a:.1})},
+    spider(){for(let i=0;i<7;i++)hiss(.025,.36,3000+(i%2)*1200,{q:7,at:i*.05});tone(720,.28,.09,{type:'sawtooth',to:280})},
+    hit(){tone(230,.32,.5,{type:'square',to:60});hiss(.26,.5,1100,{to:200,q:.6});tone(392,.2,.2,{type:'triangle',at:.32,to:370});tone(311,.42,.2,{type:'triangle',at:.54,to:262})},
+    boulder(){tone(95,.6,.75,{to:32});hiss(.6,.6,420,{to:90,q:.5});FX.hit()},
+    flag(){[659,988].forEach((f,i)=>tone(f,.3,.22,{type:'triangle',at:i*.1}))},
+    clear(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,.22,{type:'triangle',at:i*.09}))},
+    treasure(){[392,523,659,784,1047,1319].forEach((f,i)=>{tone(f,.55,.22,{type:'triangle',at:i*.11});tone(f*2,.4,.07,{at:i*.11})});for(let i=0;i<9;i++)tone(2000+rnd(i)*2600,.25,.05,{at:.7+i*.07});[523,659,784].forEach(f=>tone(f,1.5,.13,{type:'triangle',at:.72,a:.02}))}};
+  function play(name,side){if(!ac||!on.fx||!FX[name]||ac.state!=='running')return;boost=LOUD[name]||1;
+    if(side&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=side*.55;p.connect(fx);panOut=p;FX[name]();panOut=null;setTimeout(()=>p.disconnect(),2500)}else FX[name]();boost=1}
+
+  /* An original tune: drums, plucked bass and a marimba line over four chords. Each kind of graph has its own key, and every level plays faster. */
+  const CH=[[0,3,7],[-4,0,3],[-2,2,5],[0,3,7],[5,8,12],[-4,0,3],[-2,2,5],[-5,-1,2]],RIFF=[0,-1,1,2,-1,1,0,-1,2,-1,1,0,-1,2,1,-1],
+    TUNE={2:[12,-1,-1,15,-1,14,-1,12],3:[7,-1,-1,-1,10,-1,-1,-1],4:[17,-1,-1,15,-1,-1,14,12],5:[15,-1,-1,-1,12,-1,-1,-1],6:[14,-1,12,-1,10,-1,14,-1],7:[11,-1,-1,-1,-1,-1,-1,-1]};
+  const hz=n=>440*2**((n-69)/12);
+  function beat(i,at,L0){
+    const bar=Math.floor(i/16)%8,s=i%16,c=CH[bar],root={x:50,v:52,a:55}[L0.kind],out=mu;
+    if(s===0||s===6||s===10)tone(s?105:125,.2,s?.36:.55,{to:46,at,out});if(s===4||s===12)hiss(.11,.2,1500,{q:.8,at,out});if(s%2===0)hiss(.03,s%4===2?.12:.06,7500,{q:1.5,at,out});if(bar%4===3&&s>11)tone(190-(s-12)*22,.12,.3,{to:80,at,out});
+    if([0,3,6,8,11,14].includes(s))tone(hz(root-12+c[0]),.2,.34,{type:'triangle',at,out});
+    const r=RIFF[s];if(r>=0){const f=hz(root+12+c[r]);tone(f,.2,.13,{at,out});tone(f*4,.05,.035,{at,out})}
+    if(s%2===0&&TUNE[bar]){const n=TUNE[bar][s/2];if(n>=0)tone(hz(root+12+n),.42,.12,{type:'triangle',at,out,a:.012})}}
+  function band(){
+    if(!ac||ac.state!=='running')return;const play=on.mu&&['ready','count','run','clear'].includes(mode);
+    mu.gain.setTargetAtTime(play?(mode==='ready'?.28:.42):0,ac.currentTime,.12);
+    if(!play){step=0;nextT=0;return}
+    const len=60/Math.min(168,108+(lvl-1)*6)/4;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
+    while(nextT<ac.currentTime+.16){beat(step,nextT-ac.currentTime,L);step++;nextT+=len}}
+  function roll(v){if(rumG)rumG.gain.setTargetAtTime(on.fx?v:0,ac.currentTime,.09)}
+  function toggle(k){on[k]=!on[k];save(k==='fx'?'boulder-run-sound':'boulder-run-music',on[k]);start();if(ac&&k==='fx')fx.gain.value=on.fx?.8:0}
+  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
+  for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{capture:true,passive:true});
+  /* test hook: loudest sample of one effect, or of some bars of music, rendered silently */
+  async function test(name,sec=2){const keep=[ac,fx,mu,noiseBuf];const c=new OfflineAudioContext(1,44100*sec,44100);wire(c);fx.gain.value=.8;mu.gain.value=.5;if(name==='music'){const len=60/108/4;for(let i=0;i*len<sec-.5;i++)beat(i,i*len,L)}else{boost=LOUD[name]||1;FX[name]();boost=1}const b=await c.startRendering();[ac,fx,mu,noiseBuf]=keep;const d=b.getChannelData(0);let p=0,q=0;for(const v of d){p=Math.max(p,Math.abs(v));q+=v*v}return[+p.toFixed(2),+Math.sqrt(q/d.length).toFixed(3)]}
+  return{play,roll,toggle,on,test,names:Object.keys(FX),get state(){return ac?ac.state:'off'}}})();
+
 /* ---------- update ---------- */
 function update(dt){
+  AU.roll(mode==='run'?Math.min(.75,.14+Math.abs(L.V(t))*.06):0);
   if(mode==='paused')return;
   clock+=dt;shake=Math.max(0,shake-dt);
   if(mode==='dead'||mode==='over')ex.dead=Math.min(1,ex.dead+dt*3);
@@ -192,30 +262,34 @@ function update(dt){
   if(mode==='clear'){hold-=dt;if(hold<=0)treasure();return}
   for(const p of traps)p.u+=dt/p.life;traps=traps.filter(p=>p.u<1);
   if(!live())return;
-  t+=dt;if(mode==='count'){if(t<from())return;mode='run';say(L.kind==='x'?'Match the position.':L.kind==='v'?'Match the velocity.':'Match the acceleration.')}
+  const b4=Math.ceil(from()-t);t+=dt;if(mode==='count'){if(t<from()){if(Math.ceil(from()-t)!==b4||b4===3&&!ex.beep){ex.beep=1;AU.play('count')}return}mode='run';AU.play('go');say(L.kind==='x'?'Match the position.':L.kind==='v'?'Match the velocity.':'Match the acceleration.')}
   const k=held||((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0));let v=ex.v;
   if(k)v=clamp(v+L.a0*k*dt,-5*L.a0,5*L.a0);else{const w=Math.round(v/L.a0)*L.a0;v+=clamp(w-v,-L.a0*dt,L.a0*dt)}
-  ex.a=k*L.a0;ex.x+=(ex.v+v)/2*dt;ex.v=v;if(Math.abs(v)>.1)ex.f=Math.sign(v);ex.ph+=Math.abs(v)*dt*(v>6||v<-6?2.2:3.2);
+  ex.a=k*L.a0;ex.x+=(ex.v+v)/2*dt;ex.v=v;if(Math.abs(v)>.1)ex.f=Math.sign(v);{const a=Math.floor(ex.ph/Math.PI);ex.ph+=Math.abs(v)*dt*(v>6||v<-6?2.2:3.2);if(Math.floor(ex.ph/Math.PI)!==a&&clock-(ex.st||0)>.12){ex.st=clock;AU.play('step')}}
   trace.push({t,x:ex.x,v:ex.v,a:ex.a});
-  if(sec<2&&t>=L.ck[sec+1]){sec++;say(`Checkpoint. ${newTraps()}`)}
+  if(sec<2&&t>=L.ck[sec+1]){sec++;AU.play('flag');say(`Checkpoint. ${newTraps()}`)}
   /* velocity and acceleration graphs don't show position, so there the gap slowly re-centers on him and small timing errors don't pile up */
   if(L.kind!=='x'){const o=ex.x-safe(t);shift+=clamp(o,-.15*L.a0*dt,.15*L.a0*dt)}
   /* running sets off a trap right behind him; stopping sets one off right in front. Each lands clear of where the graph will take him, so only a wrong move runs into it. */
   const still=Math.abs(ex.v)<.25;if(still!==resting){resting=still;nextTrap=Math.min(nextTrap,t+.08)}
   if(t>nextTrap&&t<L.end-.4){const dir=still?ex.f:-Math.sign(ex.v),life=still?1.2:.7;let near=0;for(let u=0;u<=life+.3;u+=.05)near=Math.max(near,dir*(L.X(t+u)-L.X(t)));
-    const T=L.traps[sec];traps.push({k:T[Math.floor(t*2.3)%T.length],x:ex.x+dir*((still?2.6:1.7)+near),dir,u:0,life,seed:t});nextTrap=t+(still?1.35:clamp(3.4/Math.abs(ex.v),.38,.85))}
+    const T=L.traps[sec];const tk=T[Math.floor(t*2.3)%T.length];AU.play(TRAPS[tk][0],dir);traps.push({k:tk,x:ex.x+dir*((still?2.6:1.7)+near),dir,u:0,life,seed:t});nextTrap=t+(still?1.35:clamp(3.4/Math.abs(ex.v),.38,.85))}
   const hit=traps.find(p=>p.u>.12&&p.u<.85&&Math.abs(p.x-ex.x)<1.2);if(hit)return die(hit.dir>0,hit);
   const off=ex.x-safe(t);if(off<-L.gap)return die(false);if(off>L.gap)return die(true);
   if(t>=L.end)clearLevel();
 }
 
 /* ---------- controls ---------- */
+const ICON={pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  fx:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l6-5v16l-6-5H3z"/>|</svg>',mu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4l11-2v14a3.5 3 0 1 1-2-2.700V7L11 8.300V18.500a3.500 3 0 1 1-2-2.700z"/>|</svg>'};
+function sounds(){document.querySelectorAll('[data-au]').forEach(b=>{const k=b.dataset.au,o=AU.on[k],n=k==='fx'?'Sound effects':'Music';b.setAttribute('aria-pressed',o);
+  if(b.classList.contains('ico')){b.setAttribute('aria-label',n+(o?' on':' off'));b.innerHTML=ICON[k].replace('|',o?(k==='fx'?'<path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':''):'<path d="M3 3l18 18" stroke="#ff7350" stroke-width="3" stroke-linecap="round"/>')}else b.textContent=n+(o?' on':' off')})}
 function ui(){
   $('lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 26 30"><path d="M8 7V5a5 5 0 0 1 10 0v2" fill="none" stroke="${i<lives?'#f3dfa8':'#2a5d59'}" stroke-width="2.5"/><rect x="5" y="7" width="16" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/><path d="M6 12h14l2 13H4z" fill="${i<lives?'#ff7350':'#164b48'}"/>${i<lives?'<path d="M13 14c4 4 3 9 0 9s-4-5 0-9z" fill="#fff2b8"/>':''}<rect x="3" y="25" width="20" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/></svg>`).join('');
   $('lives').setAttribute('aria-label',lives+' of 3 lives left');
   const st=mode==='start';$('bar').style.display=st?'none':'';$('msg').style.display=st||mode==='over'?'none':'';
-  $('lev').textContent=st?'':`Level ${lvl} · ${KIND[L.kind][0].split('–')[0]}${only?' practice':''}`;
-  $('pause').style.visibility=['count','run','paused'].includes(mode)?'':'hidden';$('pause').textContent=mode==='paused'?'Resume':'Pause';
+$('lev').textContent=st?'Boulder Run':`${only?'Practice':'Level'} ${lvl} · ${KIND[L.kind][0].split('–')[0]}`;$('lev').className=st?'':'in';
+  $('pause').style.visibility=['count','run','paused'].includes(mode)?'':'hidden';$('pause').innerHTML=ICON[mode==='paused'?'play':'pause'];$('pause').setAttribute('aria-label',mode==='paused'?'Resume':'Pause');
   let m='',f=null;
   if(st)[m,f]=['Play',begin];if(mode==='ready')[m,f]=['Go',go];
   if(mode==='dead')[m,f]=lives?[sec?'Back to the checkpoint':'Try again',ready]:['See how far he got',()=>{mode='over';ui()}];
@@ -230,12 +304,14 @@ function ui(){
   if(st){P.innerHTML=`<p>The graph scrolls past the “now” line. Match it to stay in the safe gap. Running sets off traps behind him, and stopping sets them off in front.</p>
     <p>Hold <b>+a</b> or <b>−a</b> (→ or ← keys) to change velocity. Let go to keep it. Velocity settles on whole steps of a.</p>
     <div class="pick" role="group" aria-label="Which graphs">${[['','All three'],['x','Position'],['v','Velocity'],['a','Accelera­tion']].map(q=>`<button data-only="${q[0]}" aria-pressed="${only===q[0]}">${q[1]}</button>`).join('')}</div>
+    <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>
     <p>${only?'Practice with one kind of graph. It doesn’t count as a furthest run.':best?`Your furthest run: ${best} m.`:'Each level is one long graph with a treasure at the end. Then he runs faster.'}</p><canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
   if(mode==='over')P.innerHTML=`<h2>${Math.round(base+far)} m${record?', your furthest run yet':''}</h2><p>He reached level ${lvl}${got.length?` and brought back the ${got.map(lootName).join(', the ')}`:'. The first treasure is at the end of level 1'}.</p>${only?'<p>Practice runs don’t count as a furthest run.</p>':`<p>Your furthest run: ${best} m.</p>`}<canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
   if(mode==='paused')P.innerHTML='<h2>Paused</h2><p>The graph stays hidden until you resume.</p>';
-  if($('shelf'))drawShelf();
+  if($('shelf'))drawShelf();sounds();
   P.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{only=b.dataset.only;home()})}
 $('pause').onclick=pause;
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.au){AU.toggle(b.dataset.au);sounds()}if(!b.classList.contains('hold'))AU.play('click')});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(live())e.preventDefault();keys[e.key]=true}
   if((e.key===' '||e.key==='Enter')&&!e.repeat&&document.activeElement.tagName!=='BUTTON'&&$('main')){e.preventDefault();$('main').click()}if(e.key==='p'||e.key==='P')pause()});
 addEventListener('keyup',e=>keys[e.key]=false);addEventListener('blur',()=>{keys={};held=0});
@@ -372,7 +448,7 @@ function draw(){
   $('dist').textContent=Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
 }
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
-window.boulderRun={hold:false,update,begin,ready,go,get s(){return{killer,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
+window.boulderRun={AU,hold:false,update,begin,ready,go,get s(){return{killer,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();home();requestAnimationFrame(loop);
 }
 </script>
