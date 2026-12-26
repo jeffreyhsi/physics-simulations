@@ -304,12 +304,20 @@ function motion(segs,x0){const m={x:[],v:[],a:[],px:[[0,x0]],pv:[],pa:[],ends:[]
   for(const[d,v,a]of segs){m.pv.push([t,v],[t+d,v+a*d]);m.pa.push([t,a],[t+d,a]);for(let i=0;i<d*100;i++){const w=i/100;m.x.push(x+v*w+a*w*w/2);m.v.push(v+a*w);m.a.push(a)}x+=v*d+a*d*d/2;t+=d;m.px.push([t,x]);m.ends.push({t,x,v:v+a*d})}
   m.x.push(x);m.v.push(m.ends[2].v);m.a.push(0);m.end=t;const at=k=>T=>m[k][clamp(Math.round(T*100),0,m.x.length-1)];m.X=at('x');m.V=at('v');m.A=at('a');return m}
 function makeQ(type,set){
+  /* slope questions usually cross the time axis inside a part */
+  const slope=type==='va'||type==='xv',cross=slope&&Math.random()<.75;
   for(let n=0;;n++){
-    const d=[0,0,0].map(()=>between(2,set>1?4:3)),x0=type==='vx'?between(3,12):between(0,8),segs=[];let v=set&&type!=='xv'?pickOne([0,0,2,3,4]):0;const v0=v,acc=[],lim=set>1?4:3;
+    const d=[0,0,0].map(()=>between(2,set>1?4:3)),x0=type==='vx'?between(2,set?10:8):type==='xv'&&cross?between(-6,8):between(0,8),segs=[];let v=set&&type!=='xv'?pickOne([0,0,2,3,4]):0;const v0=v,acc=[],lim=set>1?4:3;
     for(let i=0;i<3;i++){if(type==='xv')segs.push([d[i],between(-lim,lim),0]);else{const a=between(-3,3);segs.push([d[i],v,a]);v+=a*d[i]}acc.push(segs[i][type==='xv'?1:2])}
-    if(acc[0]===acc[1]||acc[1]===acc[2]||acc.filter(a=>a===0).length!==(type==='xv'&&n%2?0:1)||!acc.some(a=>a<0)||!acc.some(a=>a>0)&&type==='xv'||d[0]+d[1]+d[2]>10)continue;
+    if(acc[0]===acc[1]||acc[1]===acc[2]||acc.filter(a=>a===0).length!==(slope&&n%2?0:1)||!acc.some(a=>a<0)||!acc.some(a=>a>0)&&type==='xv'||d[0]+d[1]+d[2]>10)continue;
     const m=motion(segs,x0),V=m.pv.map(q=>q[1]),X=m.ends.map(e=>e.x);
-    if(Math.min(...m.x)<0||Math.max(...V)>(set?9:8)||Math.min(...V)<(set?-6:-4)||X.some(q=>Math.abs(q-Math.round(q))>1e-6)||Math.max(...m.x)>60)continue;
+    /* no mirror images: two slopes are never opposites, and a line never crosses from a number to its opposite */
+    const ends3=[0,1,2].map(i=>type==='xv'?[m.px[i][1],m.px[i+1][1]]:[m.pv[2*i][1],m.pv[2*i+1][1]]);
+    if(slope&&(acc.some((a,i)=>a&&acc.some((b,j)=>j>i&&a===-b))||ends3.some(([a,b])=>a&&a===-b)||cross!==ends3.some(([a,b])=>a*b<0)))continue;
+    if(type==='vx'&&Math.random()<.85&&ends3.some(([a,b])=>a&&a===-b))continue; /* those parts always add up to zero, so keep them rare */
+    /* areas small enough to do in your head */
+    if(type==='vx'&&(m.ends.some((e,i)=>Math.abs(e.x-(i?m.ends[i-1].x:x0))>(set?10:8))||Math.max(...m.x)>(set?25:20)||Math.max(...V.map(Math.abs))>(set?5:4)))continue;
+    if(Math.min(...m.x)<(type==='vx'?0:type==='xv'?(cross?-8:0):-12)||Math.max(...V)>(set?9:8)||Math.min(...V)<(set?-6:-4)||X.some(q=>Math.abs(q-Math.round(q))>1e-6)||Math.max(...m.x)>60)continue;
     if(type!=='xv'&&acc[0]===0&&v0===0)continue;
     /* area questions: where the line crosses the time axis inside a part, it crosses on a whole second, and the area up to there is a whole number */
     if(type==='vx'&&segs.some(([d,v,a],i)=>{const c=-v/a;if(!a||c<=1e-9||c>=d-1e-9)return false;return Math.abs(c-Math.round(c))>1e-9||Math.abs(v*c/2-Math.round(v*c/2))>1e-9}))continue;
@@ -321,7 +329,7 @@ function makeQ(type,set){
 function planHome(){mode='start';P.room=1;P.cleared=0;P.order=QORDER;P.got=[];P.record=false;lives=3;L=makeQ('xv',0);planPlace();ex.x=0;ui();say('')}
 function planPlace(){t=0;ex={x:L.x0,v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];killer=null;held=0;P.ins=['','',''];P.sel=0;P.late=false}
 function planRoom(){L=makeQ(ptype(),pset());planPlace();mode='ready';P.left=QTIME[Math.min(pset(),QTIME.length-1)];
-  say(`${QT[L.type].ask} He starts at ${L.x0} m, ${L.type==='xv'?'and each part is steady':L.v0?`moving at ${num(L.v0)} m/s`:'from rest'}.`);ui()}
+  say(`${QT[L.type].ask} He starts at ${num(L.x0)} m, ${L.type==='xv'?'and each part is steady':L.v0?`moving at ${num(L.v0)} m/s`:'from rest'}.`);ui()}
 function planGo(late){
   const n=P.ins.map(q=>+q.replace('−','-')||0);P.late=late;P.n=n;let v=L.v0;
   P.go=L.type==='vx'?L:motion(L.segs.map(([d],i)=>{if(L.type==='xv')return[d,n[i],0];const a=L.type==='va'?n[i]:(n[i]-v)/d,s=[d,v,a];v+=a*d;return s}),L.x0);
@@ -408,7 +416,7 @@ function planMap(c,W,bottom){
 function planFloor(c,X,fy,mh,s){
   if(L.type==='vx')L.ends.forEach((e,i)=>{if(!/\d/.test(P.ins[i])||mode==='run'&&t>e.t+.5)return;const x=X(+P.ins[i].replace('−','-')),w=s*.95,g=c.createLinearGradient(0,fy-mh*1.3,0,fy);g.addColorStop(0,'#8dffcf00');g.addColorStop(1,'#8dffcf88');c.fillStyle=g;c.fillRect(x-w/2,fy-mh*1.3,w,mh*1.3);c.fillStyle='#7ff0c4';c.fillRect(x-w/2,fy-3,w,7);c.fillStyle='#06222ae0';c.beginPath();c.roundRect(x-20,fy-mh*.5,40,20,6);c.fill();c.fillStyle='#fbf0d2';c.font='700 13px '+FONT;c.textAlign='center';c.fillText(e.t+' s',x,fy-mh*.5+10.5)});
   if(mode==='dead'&&L.type!=='vx'){const x=X(P.target),g=c.createLinearGradient(0,fy-mh*1.3,0,fy);g.addColorStop(0,'#8dffcf00');g.addColorStop(1,'#8dffcf99');c.fillStyle=g;c.fillRect(x-s*.5,fy-mh*1.3,s,mh*1.3);c.fillStyle='#7ff0c4';c.fillRect(x-s*.5,fy-3,s,7)}
-  const x=X(L.x0)-s*.55;line(c,'#5a3416',4,[x,fy],[x,fy-mh*1.12]);shape(c,'#ff7350',[x,fy-mh*1.14],[x-46,fy-mh*1.14],[x-37,fy-mh*1.14+11],[x-46,fy-mh*1.14+22],[x,fy-mh*1.14+22]);c.fillStyle='#2a0d04';c.font='700 13px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(L.x0+' m',x-19,fy-mh*1.14+11.500)}
+  const x=X(L.x0)-s*.55;line(c,'#5a3416',4,[x,fy],[x,fy-mh*1.12]);shape(c,'#ff7350',[x,fy-mh*1.14],[x-46,fy-mh*1.14],[x-37,fy-mh*1.14+11],[x-46,fy-mh*1.14+22],[x,fy-mh*1.14+22]);c.fillStyle='#2a0d04';c.font='700 13px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(num(L.x0)+' m',x-19,fy-mh*1.14+11.500)}
 
 /* ---------- update ---------- */
 function update(dt){
