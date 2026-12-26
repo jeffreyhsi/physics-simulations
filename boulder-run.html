@@ -43,11 +43,13 @@ nav button{background:var(--deep)}nav button[aria-selected=true]{background:var(
 #ctl .card{max-width:none;background:var(--paper);color:var(--brown);padding:5px 3px;font-size:14px;line-height:1.2;display:grid;gap:1px;opacity:1;border:3px solid var(--paper)}
 #ctl .card b{font-size:21px}#ctl .card.sel{border-color:var(--coral);background:#fff3cd}#ctl .card.yes{border-color:#1f9d6b}#ctl .card.no{border-color:#e2543a}
 #keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.45fr);gap:5px}#ctl #keys button{min-height:46px;padding:0;font-size:21px;max-width:none}#ctl #pgo{grid-row:1/3;grid-column:7}#pgo:disabled{background:#5b3a36;color:#d8b7ab;cursor:default}
-#hint{margin:0;color:var(--paper)}#ctl.plan #main{max-width:none;min-height:54px}
+.planner main{overflow-y:auto}.planner #ctl,.planner #msg{flex:none}
+#hint{margin:0;color:var(--paper)}#msg,#hint{font-size:calc(var(--fz,16)*1px)}#ctl .card span{font-size:calc(min(var(--fz,16),14)*1px)}#ctl.plan #main{max-width:none;min-height:54px}
 @media(max-width:699px){h1,#lev.in{padding:calc(max(6px,env(safe-area-inset-top,0px)) + 18px) 0 0}h1:not(.in){font-size:min(34px,8.6vw);line-height:1.15}}
 @media(max-width:699px),(max-height:820px){.playing nav{display:none}}
 #panel{position:absolute;inset:auto 0 0;padding:14px;background:#06222aeb;display:grid;gap:9px;max-height:100%;overflow:auto}
-#panel[hidden]{display:none}
+#panel[hidden]{display:none}#panel.t1 .extra,#panel.t2 #shelf{display:none}#panel.t3 #who canvas{height:44px}#panel.t2{line-height:1.3}
+nav button,h1:not(.in){white-space:nowrap}
 #panel h2{font:700 25px/1.1 Skranji,Verdana,serif;margin:0;color:var(--paper)}
 #panel p{margin:0;max-width:68ch}
 #who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:620px}#who button{background:none;padding:4px 0 5px;font-size:14px;display:grid;gap:2px;justify-items:center;border:2px solid transparent}#who button:hover{background:#17555a}#who button[aria-pressed=true]{background:var(--mid);border-color:var(--paper)}#who canvas{width:100%;height:58px;display:block}
@@ -63,7 +65,7 @@ nav button{background:var(--deep)}nav button[aria-selected=true]{background:var(
 .fs #msg{min-height:0;margin:24px 0 0;background:#06222ad9;border-radius:10px;padding:8px 12px;transition:opacity .4s}.fs #msg.off{opacity:0}.fs #msg:empty{display:none!important}
 .fs #ctl{margin-top:auto}.fs #ctl button{max-width:none}.fs .hold{background:#0b3338b8;border:2px solid #7fc4b4a0}.fs .hold.on{background:var(--paper)}
 .fs #panel{inset:auto 0 104px;margin:auto;width:calc(100% - 24px);max-width:876px;border-radius:12px;max-height:calc(100% - 270px)}
-.fs #big{align-items:start;padding-top:26vh;font-size:clamp(44px,12vw,86px);text-align:center}
+.fs #big{align-items:start;padding-top:26vh;font-size:clamp(44px,12vw,86px);text-align:center}@media(max-width:699px){.fs #big{padding-top:33vh}}
 .hold svg{width:24px;height:20px;vertical-align:-2px;margin:0 7px}
 @media(max-width:699px){.fs #panel{gap:8px;padding:12px}.fs #shelf{height:44px}}
 @media(prefers-reduced-motion:reduce){.fs #msg{transition:none}}
@@ -198,7 +200,7 @@ let mode='start',back='',L,lvl=1,lives=3,base=0,far=0,sec=0,shift=0,yc=null,cam=
 const live=()=>mode==='run'||mode==='count',cheering=()=>mode==='treasure'||mode==='clear'&&(tab==='plan'||ct>.8&&ct<2.2);
 const from=()=>L.ck[sec],safe=T=>L.X(Math.max(T,from()))+shift;
 function place(){t=from();shift=0;yc=null;cam=null;ex={x:L.X(t),v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];nextTrap=t+.4;resting=true;held=0;killer=null}
-function say(s){$('msg').textContent=tx(s);said=clock}
+function say(s){$('msg').textContent=tx(s);said=clock;fitText()}
 const list=()=>L.vert?VTRAPS:TRAPS;
 function newTraps(){const k=(lvl-1)*3+sec;return L.vert?'':k<5?`New traps: ${TRAPS[k*2][1]} and ${TRAPS[k*2+1][1]}.`:''}
 function home(){mode='start';lvl=1;sec=0;L=makeLevel(1);place();base=far=0;lives=3;ui();say('')}
@@ -384,7 +386,7 @@ function planUI(){
     C.innerHTML=`<button class="main" id="main">${m}</button>${over?'<button id="menu">Start screen</button>':''}`;$('main').onclick=f;if($('menu'))$('menu').onclick=planHome}
   const N=$('panel');N.hidden=!(st||over||mode==='paused');
   if(st)N.innerHTML=`${pickHTML()}<p>Each room has one motion graph. Work out a number for each part before the fuse burns out. Then he does exactly what you loaded, and a wrong number runs him into a trap.</p>
-    <p>Every four rooms: a treasure and a shorter fuse. The first four give you ${QTIME[0]} s each. Every answer is a whole number.</p>
+    <p class="extra">Every four rooms: a treasure and a shorter fuse. The first four give you ${QTIME[0]} s each. Every answer is a whole number.</p>
     <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>
     ${P.best?`<p>Your best: ${P.best} rooms cleared.</p>`:''}<canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`;
   if(over)N.innerHTML=`<h2>${P.cleared} ${P.cleared===1?'room':'rooms'} cleared${P.record?', your best yet':''}</h2><p>${P.got.length?`He brought back the ${P.got.map(lootName).join(', the ')}.`:'The first treasure is at the end of room 4.'}</p><p>Your best: ${P.best} rooms.</p><canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
@@ -451,7 +453,8 @@ const ICON={pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4
   fx:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l6-5v16l-6-5H3z"/>|</svg>',mu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4l11-2v14a3.5 3 0 1 1-2-2.700V7L11 8.300V18.500a3.500 3 0 1 1-2-2.700z"/>|</svg>'};
 function sounds(){document.querySelectorAll('[data-au]').forEach(b=>{const k=b.dataset.au,o=AU.on[k],n=k==='fx'?'Sound effects':'Music';b.setAttribute('aria-pressed',o);
   if(b.classList.contains('ico')){b.setAttribute('aria-label',n+(o?' on':' off'));b.innerHTML=ICON[k].replace('|',o?(k==='fx'?'<path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':''):'<path d="M3 3l18 18" stroke="#ff7350" stroke-width="3" stroke-linecap="round"/>')}else b.textContent=n+(o?' on':' off')})}
-function ui(){
+function ui(){drawUI();layout()}
+function drawUI(){
   $('lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 26 30"><path d="M8 7V5a5 5 0 0 1 10 0v2" fill="none" stroke="${i<lives?'#f3dfa8':'#2a5d59'}" stroke-width="2.5"/><rect x="5" y="7" width="16" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/><path d="M6 12h14l2 13H4z" fill="${i<lives?'#ff7350':'#164b48'}"/>${i<lives?'<path d="M13 14c4 4 3 9 0 9s-4-5 0-9z" fill="#fff2b8"/>':''}<rect x="3" y="25" width="20" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/></svg>`).join('');
   $('lives').setAttribute('aria-label',lives+' of 3 lives left');
   document.body.className=(['start','over','paused'].includes(mode)?'':'playing')+(tab==='plan'?' planner':' fs');for(const k of['run','plan'])$('t-'+k).setAttribute('aria-selected',tab===k);
@@ -470,7 +473,7 @@ $('lev').textContent=st?'Temple Graph Run':`Level ${lvl} · ${KIND[L.kind][0].sp
     e.onpointerdown=v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch{}held=s;e.classList.add('on')};
     e.onpointerup=e.onpointercancel=e.onlostpointercapture=()=>{if(held===s)held=0;e.classList.remove('on')};e.oncontextmenu=v=>v.preventDefault()}
   const N=$('panel');N.hidden=!(st||mode==='over'||mode==='paused');
-  if(st){N.innerHTML=`${pickHTML()}<p>Match the graph: keep the dot inside the ring on the “now” line. Three runs from the boulder, then three climbs above the lava, each time faster.</p>
+  if(st){N.innerHTML=`${pickHTML()}<p>Match the graph: keep the dot inside the ring on the “now” line.<span class="extra"> Three runs from the boulder, then three climbs above the lava, each time faster.</span></p>
     <p>Hold <b>+a</b> or <b>−a</b> (or the arrow keys) to change velocity. Let go to keep it. Three lanterns must last the whole run.</p>
     <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>${best?`<p>Your furthest run: ${best} m.</p>`:''}<canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
   if(mode==='over')N.innerHTML=`<h2>${Math.round(base+far)} m${record?', your furthest run yet':''}</h2><p>He reached level ${lvl}${got.length?` and brought back the ${got.map(lootName).join(', the ')}`:'. The first treasure is at the end of level 3'}.</p><p>Your furthest run: ${best} m.</p><canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
@@ -710,10 +713,10 @@ function draw(){
   if(!plan&&lastOf(lvl)&&mode!=='treasure'){const vx=X(L.top+2.9),da=mode==='clear'?1:clamp(5-L.end+t,0,1);if(da&&vx<W+90){c.globalAlpha=da;c.fillStyle=pal[2];c.fillRect(vx-mh*.42,fy-mh*.5,mh*.84,mh*.12);c.fillStyle=pal[1];c.fillRect(vx-mh*.3,fy-mh*.4,mh*.6,mh*.4);drawGem(c,setOf(lvl),vx,fy-mh*.92,mh*.85);c.globalAlpha=1}}
   else {  const dx=X(L.x[L.x.length-1]+2.6);const da=mode==='clear'?1:plan?0:clamp(5-L.end+t,0,1);if(da>0&&dx<W+90&&mode!=='start'){c.globalAlpha=da;c.fillStyle=pal[3];c.beginPath();c.roundRect(dx-mh*.5,fy-mh*1.6,mh,mh*1.6,[mh*.5,mh*.5,0,0]);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.roundRect(dx-mh*.37,fy-mh*1.46,mh*.74,mh*1.46,[mh*.37,mh*.37,0,0]);c.fill();c.globalAlpha=1}}
   /* boulder */
-  if(!plan&&mode!=='treasure'&&mode!=='clear'&&mode!=='over'){const r=mh*.72,sx=safe(t),bx=mode==='dead'&&!killer?X(ex.x)-r*.7:X(sx-L.gap-1.5)-r+(mode==='start'?s*1.4:0);c.save();c.translate(bx,fy-r);c.rotate(sx*s/r);dot(c,'#9a8b7c',0,0,r);line(c,'#5f5247',4,[-r*.6,-r*.3],[-r*.1,0],[-r*.2,r*.6]);line(c,'#5f5247',4,[-r*.1,0],[r*.6,-r*.35]);for(const q of[[.4,.4,.17],[-.45,.25,.12],[.15,-.6,.14]])dot(c,'#766859',q[0]*r,q[1]*r,q[2]*r);c.restore()}
+  if(!plan&&!cramped&&mode!=='treasure'&&mode!=='clear'&&mode!=='over'){const r=mh*.72,sx=safe(t),bx=mode==='dead'&&!killer?X(ex.x)-r*.7:X(sx-L.gap-1.5)-r+(mode==='start'?s*1.4:0);c.save();c.translate(bx,fy-r);c.rotate(sx*s/r);dot(c,'#9a8b7c',0,0,r);line(c,'#5f5247',4,[-r*.6,-r*.3],[-r*.1,0],[-r*.2,r*.6]);line(c,'#5f5247',4,[-r*.1,0],[r*.6,-r*.35]);for(const q of[[.4,.4,.17],[-.45,.25,.12],[.15,-.6,.14]])dot(c,'#766859',q[0]*r,q[1]*r,q[2]*r);c.restore()}
   if(plan&&['ready','run','dead'].includes(mode))planFloor(c,X,fy,mh,s);
   if(mode==='clear'&&!plan){const party=cheering(),x=X(ex.x),into=clamp((ct-2.35)/.6,0,1);dot(c,'#0005',x,fy+4,mh*.28*(1-into),5);c.globalAlpha=1-into;explorer(c,x,fy+3-hop(mh),mh*(1-into*.12));c.globalAlpha=1;if(party)confetti(c,x,fy-mh,mh)}
-  else if(mode!=='treasure'){dot(c,'#0005',X(ex.x),fy+4,mh*.28,5);explorer(c,X(ex.x),fy+3,mh)}
+  else if(mode!=='treasure'&&!cramped){dot(c,'#0005',X(ex.x),fy+4,mh*.28,5);explorer(c,X(ex.x),fy+3,mh)}
   /* traps flash as they fire */
   const pop=(p,e,u)=>{const x=X(p.x),R=mh*1.7;c.globalAlpha=clamp(e*1.6,0,1);const gl=c.createRadialGradient(x,fy-mh*.6,5,x,fy-mh*.6,R);gl.addColorStop(0,'#ffcf7a66');gl.addColorStop(1,'#ffcf7a00');c.fillStyle=gl;c.fillRect(x-R,fy-mh*.6-R,R*2,R*2);c.save();c.beginPath();c.rect(-9,-9,W+18,fy+18);c.clip();c.translate(x,0);c.scale(p.dir||1,1);DRAW[TRAPS[p.k][0]](c,0,fy,mh,e,u,p.seed);c.restore();c.globalAlpha=1};
   for(const p of traps)pop(p,Math.min(1,Math.sin(p.u*Math.PI)*1.5),p.u);if(killer&&mode==='dead')pop(killer,1,.42);
@@ -735,6 +738,32 @@ function draw(){
 function hud(){
   const plan=tab==='plan';  $('dist').textContent=plan?`${P.cleared} cleared`:Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
 }
+/* Phones can enlarge text, so nothing here trusts a font size: measure, then make things fit. */
+let cramped=false;
+const wide=e=>{const q=document.createRange();q.selectNodeContents(e);return q.getBoundingClientRect().width};
+function shrink(els,max,min,room){els.forEach(e=>e.style.removeProperty('font-size'));for(let z=max;z>=min&&els.some(e=>wide(e)>room(e));z--)els.forEach(e=>e.style.setProperty('font-size',z+'px'))}
+function layout(){
+  const h=$('lev'),N=$('panel'),st=mode==='start',small=innerWidth<700,badge=document.querySelector('.hsi-save');
+  h.style.paddingTop='';if(small&&badge){h.style.paddingTop='0px';h.style.paddingTop=Math.max(0,badge.getBoundingClientRect().bottom+1-h.getBoundingClientRect().top)+'px'}
+  shrink([h],h.className?(small?20:28):34,14,e=>e.clientWidth-(small?0:150));
+  shrink([$('t-run'),$('t-plan')],17,11,e=>e.clientWidth-16);
+  shrink([...document.querySelectorAll('#who button')],14,9,e=>e.clientWidth+.5);
+  fitText();
+  N.className='';N.style.maxHeight=N.style.bottom='';cramped=false;if(N.hidden)return;
+  let room=$('stage').clientHeight;
+  if(tab==='run'){const top=Math.max(...[h,document.querySelector('nav'),$('bar')].map(e=>e.getBoundingClientRect().bottom)),c=$('ctl').getBoundingClientRect().top;
+    room=c-top-18;N.style.bottom=innerHeight-c+10+'px';N.style.maxHeight=room+'px'}
+  for(const k of['t1','t2','t3']){if(N.scrollHeight<=room)break;N.classList.add(k)}
+  if($('shelf')&&!N.classList.contains('t2'))drawShelf();if($('who'))drawPick();
+  cramped=st&&tab==='run'&&room-N.offsetHeight<78}
+/* The message and, in Temple Planner, the cards and hint shrink only as far as needed; the scene gives up height too. */
+function fitText(){
+  const m=$('msg'),S=$('stage'),B=document.body.style,set=z=>B.setProperty('--fz',z);
+  B.removeProperty('--fz');m.style.minHeight=S.style.minHeight='';
+  if(tab!=='plan'){for(let z=15;z>=12&&m.offsetHeight>66;z--)set(z);return}
+  const last=$('ctl').lastElementChild;if(!last||!$('ctl').classList.contains('plan'))return;
+  for(const[z,h]of[[16,235],[15,225],[14,215],[13,205],[12,195],[12,180],[12,165]]){if(last.getBoundingClientRect().bottom<=innerHeight-8)break;set(z);m.style.minHeight='0';S.style.minHeight=h+'px'}}
+addEventListener('resize',layout);document.fonts?.ready.then(layout);document.fonts?.addEventListener?.('loadingdone',layout);
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
 window.boulderRun={AU,HEROES,explorer,climber,still,P,makeQ,planGo,planRoom,setTab,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get kinds(){return kinds},get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();setTab(location.hash==='#planner'?'plan':'run');requestAnimationFrame(loop);
