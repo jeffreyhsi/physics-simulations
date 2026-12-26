@@ -161,14 +161,16 @@ const LOOT=['Jade Jaguar','Sunstone Disk','Moonwater Chalice','Crown of Embers',
 const lootName=i=>(i>=LOOT.length?'Ancient ':'')+LOOT[i%LOOT.length];
 
 /* ---------- levels ---------- */
-/* Levels come in sets of three (position, velocity, acceleration). Sets alternate: a set of runs, then a set of climbs. A treasure ends each set.
+/* Levels come in sets of three: position, velocity and acceleration once each, in a new random order every set. Sets alternate: a set of runs, then a set of climbs. A treasure ends each set.
    Each plan lists the velocities to reach, in units of the acceleration, so every change takes a whole number of seconds.
    A level is one long graph made of three plans in a row, with a rest and a checkpoint between them. Only the very first part of level 1 is forward only. */
 const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[2,-1,0],[2,-2,0],[1,-1,1,0],[2,0,-1,0],[1,2,-1,0]],[[1,-2,0],[-1,2,0],[2,-1,1,0],[2,-2,1,0],[-2,0,1,0],[-1,1,-1,0]]];
 /* climbs always finish at their highest point */
 const CLIMBS=[[[2,0],[1,2,0]],[[-1,2,0],[2,-1,1,0],[2,-1,0]],[[-1,2,0],[1,-1,2,0],[-2,2,0]]];
 const setOf=n=>Math.floor((n-1)/3),lastOf=n=>n%3===0,vert=n=>setOf(n)%2===1;
-const rules=n=>{const k=Math.floor(setOf(n)/2),i=(n-1)%3,up=vert(n);return{kind:'xva'[i],vert:up,a0:up?Math.min(2+k,3):Math.min(3+i+2*k,7),gap:up?Math.max(2.2,2.6-.2*k):k<2?4:3.4,ahead:Math.max(3.8,7.3-n*.25)}};
+let kinds=[];
+function kindOf(n){const s=setOf(n);while(kinds.length<=s){const before=kinds.length?kinds[kinds.length-1][2]:'';let o;do o=['x','v','a'].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);while(o[0]===before);kinds.push(o)}return kinds[s][(n-1)%3]}
+const rules=n=>{const k=Math.floor(setOf(n)/2),i=(n-1)%3,up=vert(n);return{kind:kindOf(n),vert:up,a0:up?Math.min(2+k,3):Math.min(3+i+2*k,7),gap:up?Math.max(2.2,2.6-.2*k):k<2?4:3.4,ahead:Math.max(3.8,7.3-n*.25)}};
 function makeLevel(n){
   const q=rules(n);
   for(;;){
@@ -198,7 +200,7 @@ function say(s){$('msg').textContent=s;said=clock}
 const list=()=>L.vert?VTRAPS:TRAPS;
 function newTraps(){const k=(lvl-1)*3+sec;return L.vert?'':k<5?`New traps: ${TRAPS[k*2][1]} and ${TRAPS[k*2+1][1]}.`:''}
 function home(){mode='start';lvl=1;sec=0;L=makeLevel(1);place();base=far=0;lives=3;ui();say('')}
-function begin(){lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(1);ready()}
+function begin(){kinds=[];lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(1);ready()}
 function ready(){place();mode='ready';say(sec?`Back to the ${L.vert?'ledge':'checkpoint'} at ${from()} s. He starts from rest${L.kind==='x'?` at ${num(ex.x)} m`:''}.`:L.vert&&(lvl-1)%3===0?'Now he climbs. Up is positive. Stay above the lava and below the traps.':`Read the first part, then go. ${newTraps()}`);ui()}
 function go(){mode='count';t=from()-3;say(L.kind==='x'?`He starts from rest at ${num(ex.x)} m.`:'He starts from rest.');ui()}
 function die(front,hit){
@@ -690,7 +692,7 @@ function hud(){
   const plan=tab==='plan';  $('dist').textContent=plan?`${P.cleared} cleared`:Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
 }
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
-window.boulderRun={AU,P,makeQ,planGo,planRoom,setTab,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
+window.boulderRun={AU,P,makeQ,planGo,planRoom,setTab,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get kinds(){return kinds},get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();setTab(location.hash==='#planner'?'plan':'run');requestAnimationFrame(loop);
 }
 </script>
