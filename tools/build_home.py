@@ -70,7 +70,7 @@ TOPICS = [
  ]),
  ('oscillation', 'Oscillations and Waves', 'Springs, simple harmonic motion and waves.', [
    ('spring-oscillators', 'Spring Oscillators', 'Horizontal and vertical springs with graphs and energy.'),
-   ('ray-run', 'Ray Run', 'A mirrors and lenses game with two modes: steer a light ray through endless tunnels, or plan a whole route and test it. Each has a class leaderboard.'),
+   ('ray-run', 'Light Ray Run', 'A mirrors and lenses game with two modes: steer a light ray through endless tunnels, or plan a whole route and test it. Each has a class leaderboard.'),
    ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
  ]),
  ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
