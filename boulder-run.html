@@ -130,7 +130,7 @@ nav button,h1:not(.in){white-space:nowrap}
 <main>
 <h1 id="lev">Temple Graph Run</h1>
 <div id="bar"><div id="lives" role="img"></div><div id="dist">0 m</div><button class="ico" data-au="fx"></button><button class="ico" data-au="mu"></button><button class="ico" id="pause"></button></div>
-<div id="stage"><canvas id="scene" role="img" aria-label="Temple corridor with the explorer and his treasure map"></canvas><div id="big"></div><div id="panel"></div></div>
+<div id="stage"><canvas id="scene" role="img" aria-label="Temple corridor with the explorer and a treasure map"></canvas><div id="big"></div><div id="panel"></div></div>
 <p id="msg" role="status"></p>
 <div id="ctl"></div>
 </main>
@@ -875,7 +875,7 @@ function drawHill(){
   if(show){const q=c.createLinearGradient(0,0,0,90);q.addColorStop(0,'#04161cb8');q.addColorStop(1,'#04161c00');c.fillStyle=q;c.fillRect(-9,-9,W+18,99);wallGraph(c,W,fy,ctl-18)}
   if(mode==='treasure'){const z=1-(1-hold)**3,S=Math.min(H*.36,W*.55,260),x=W/2,y=Math.max(H*.45,below(S));c.fillStyle='#04161ca8';c.fillRect(-9,-9,W+18,H+18);c.save();c.translate(x,y);if(!calm)c.rotate(clock*.15);for(let i=0;i<12;i++){c.rotate(TAU/12);shape(c,'#ffe08a2e',[0,0],[-S*.16,-S*1.5],[S*.16,-S*1.5])}c.restore();drawGem(c,set,x,y,S*z);c.textAlign='center';c.fillStyle='#ffe9b0';c.font=`700 ${clamp(W*.085,30,50)}px Skranji,Verdana,serif`;c.fillText(lootName(set),x,y-S*.5-46)}
   if(mode==='dead'){c.fillStyle='#e2202018';c.fillRect(-9,-9,W+18,H+18)}c.restore();
-  $('big').textContent=mode==='count'?Math.ceil(from()-t):mode==='clear'&&cheering()&&!last3?'He got away!':'';hud()}
+  $('big').textContent=mode==='count'?Math.ceil(from()-t):mode==='clear'&&cheering()&&!last3?tx('He got away!'):'';hud()}
 /* ---------- falling rocks ----------
    One chamber with a floor from 0 to 10 m. The map says where he must be. Rocks land everywhere else, at the times marked on the map.
    Nothing in the chamber shows which spot is safe until the rocks have landed, so the number has to come from the graph. */
@@ -1171,7 +1171,7 @@ function draw(){
   $('big').textContent=mode==='count'?Math.ceil(from()-t):mode==='clear'&&(plan||cheering())?(plan?'Clear!':lastOf(lvl)||demo?'':`Next: ${stageName(lvl+1)}`):'';
   hud()}
 function hud(){
-  const plan=tab==='plan';  $('dist').textContent=plan&&!inRun?`${P.cleared} cleared`:Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
+  const plan=tab==='plan';  $('dist').textContent=plan&&!inRun?`${P.cleared} cleared`:Math.round(base+(mode==='run'&&!plan?Math.max(far,L.S(t)):far))+' m';
 }
 /* Phones can enlarge text, so nothing here trusts a font size: measure, then make things fit. */
 let cramped=false;
@@ -1197,7 +1197,7 @@ function fitText(){
   const last=$('ctl').lastElementChild;if(!last||!$('ctl').classList.contains('plan'))return;
   for(const[z,h]of[[16,235],[15,225],[14,215],[13,205],[12,195],[12,180],[12,165]]){if(last.getBoundingClientRect().bottom<=innerHeight-8)break;set(z);m.style.minHeight='0';S.style.minHeight=h+'px'}}
 addEventListener('resize',layout);document.fonts?.ready.then(layout);document.fonts?.addEventListener?.('loadingdone',layout);
-let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
+let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw()}
 window.boulderRun={goHome,startMode,choose,nextLevel,startLevel,makeRoom,room,escape,treasure,get demo(){return demo},set tg(v){ex.tg=v},set gtype(v){gtype=v},AU,diver,seaTrap,SEA,HEROES,explorer,climber,still,P,makeQ,planGo,planRoom,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get kinds(){return kinds},set kinds(v){kinds=v},get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,bests,traps,spears,safe,tab,inRun,gtype}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0,g){demo=null;if(g){gtype=g;kinds=[]}lvl=n;tab='run';inRun=false;far=0;if(sort(n)==='rocks'&&kindOf(n)==='a')return planStage();sec=k;L=makeLevel(n);ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();if(location.hash==='#planner')pick='plan';L=makeLevel(1);place();if(!tryStage())goHome();requestAnimationFrame(loop);
 }
