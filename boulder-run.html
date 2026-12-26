@@ -166,10 +166,6 @@ function makeLevel(n){
     L.x.push(x);L.v.push(0);L.a.push(0);L.s.push(s);L.end=t;
     if(t<30||t>46||Math.min(...L.x)<-.01)continue;
     for(let i=0;i<=t*20;i++)L.px.push([i/20,L.x[i*5]]);
-    /* torn map: strips over the spots where the motion changes. Each tears open L.lead seconds before he gets there. */
-    L.lead=L.ahead*.45;L.holes=[];const many=n===1?[0,1,1]:n===2?[1,1,2]:n<6?[2,2,2]:[3,3,3],wide=Math.min(3.4,1.8+n*.2),stops=[...L.ck,L.end];
-    for(let i=0;i<3;i++){let left=many[i];const spots=L.dots.map(q=>q[0]).filter(q=>q>stops[i]+L.lead+.9&&q<stops[i+1]-1.5).sort(()=>Math.random()-.5);
-      for(const q of spots){if(!left)break;const h=[q-.7,q-.7+wide];if(L.holes.every(o=>h[0]>o[1]+1.2||h[1]<o[0]-1.2)){L.holes.push(h);left--}}}
     const at=k=>T=>L[k][clamp(Math.round(T*100),0,L.x.length-1)];L.X=at('x');L.V=at('v');L.S=at('s');
     L.p={x:L.px,v:L.pv,a:L.pa}[q.kind];
     L.y=q.kind==='x'?[0,15*q.a0,[5,10,15,20].find(z=>15*q.a0/z<=7)||20]:q.kind==='v'?[(lo<0?lo-.5:0)*q.a0,(hi+.5)*q.a0,q.a0]:[-1.5*q.a0,1.5*q.a0,q.a0];
@@ -177,14 +173,14 @@ function makeLevel(n){
 }
 
 /* ---------- state ---------- */
-let mode='start',back='',L,lvl=1,lives=3,base=0,far=0,sec=0,shift=0,yc=null,tab='run',t=0,clock=0,shake=0,held=0,keys={},ex,trace=[],traps=[],nextTrap=0,resting=true,cut=0,killer=null,hold=0,best=load('boulder-run-best3',0),found=load('boulder-run-found',[]),got=[],record=false,warned=false;
+let mode='start',back='',L,lvl=1,lives=3,base=0,far=0,sec=0,shift=0,yc=null,tab='run',t=0,clock=0,shake=0,held=0,keys={},ex,trace=[],traps=[],nextTrap=0,resting=true,cut=0,killer=null,hold=0,best=load('boulder-run-best3',0),found=load('boulder-run-found',[]),got=[],record=false;
 const live=()=>mode==='run'||mode==='count',cheering=()=>mode==='clear'||mode==='treasure';
 const from=()=>L.ck[sec],safe=T=>L.X(Math.max(T,from()))+shift;
-function place(){t=from();shift=0;yc=null;ex={x:L.X(t),v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];L.holes.forEach(h=>h.torn=false);nextTrap=t+.4;resting=true;held=0;killer=null}
+function place(){t=from();shift=0;yc=null;ex={x:L.X(t),v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];nextTrap=t+.4;resting=true;held=0;killer=null}
 function say(s){$('msg').textContent=s}
 function newTraps(){const k=(lvl-1)*3+sec;return k<5?`New traps: ${TRAPS[k*2][1]} and ${TRAPS[k*2+1][1]}.`:''}
 function home(){mode='start';lvl=1;sec=0;L=makeLevel(1);place();base=far=0;lives=3;ui();say('')}
-function begin(){warned=false;lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(1);ready()}
+function begin(){lvl=1;sec=0;lives=3;base=far=0;got=[];record=false;L=makeLevel(1);ready()}
 function ready(){place();mode='ready';say(sec?`Back to the checkpoint at ${from()} s. He starts from rest${L.kind==='x'?` at ${num(ex.x)} m`:''}.`:`Read the first part, then go. ${newTraps()}`);ui()}
 function go(){mode='count';t=from()-3;say(L.kind==='x'?`He starts from rest at ${num(ex.x)} m.`:'He starts from rest.');ui()}
 function die(front,hit){
@@ -217,7 +213,7 @@ const AU=(()=>{
       timer=setInterval(band,40)}
     if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}
   /* LOUD evens out the effects, measured with the test hook below */
-  const LOUD={tear: 2.2, step: 4.56, click: 4.74, count: 4.6, go: 3.46, spikes: 2.86, rocks: 1.19, flame: 2.25, arrows: 2.13, cobra: 2.98, axe: 3.99, crusher: 0.93, bats: 5.08, mummy: 1.8, spider: 4.75, hit: 2.57, boulder: 1.99, flag: 1.55, clear: 1.33, treasure: 1.0};let boost=1;
+  const LOUD={step: 4.56, click: 4.74, count: 4.6, go: 3.46, spikes: 2.86, rocks: 1.19, flame: 2.25, arrows: 2.13, cobra: 2.98, axe: 3.99, crusher: 0.93, bats: 5.08, mummy: 1.8, spider: 4.75, hit: 2.57, boulder: 1.99, flag: 1.55, clear: 1.33, treasure: 1.0};let boost=1;
   const env=(g,t,v,d,a=.004)=>{v*=boost;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(v*.008,t+a+d);g.gain.linearRampToValueAtTime(0,t+a+d+.03)};
   function tone(f,d,v,{to=f,type='sine',at=0,out=panOut||fx,a}={}){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);env(g,t,v,d,a);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)}
   function hiss(d,v,f,{to=f,type='bandpass',q=1,at=0,out=panOut||fx,a}={}){const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+d);env(g,t,v,d,a);s.connect(b).connect(g).connect(out);s.start(t,Math.random());s.stop(t+d+.05)}
@@ -237,7 +233,6 @@ const AU=(()=>{
     spider(){for(let i=0;i<7;i++)hiss(.025,.36,3000+(i%2)*1200,{q:7,at:i*.05});tone(720,.28,.09,{type:'sawtooth',to:280})},
     hit(){tone(230,.32,.5,{type:'square',to:60});hiss(.26,.5,1100,{to:200,q:.6});tone(392,.2,.2,{type:'triangle',at:.32,to:370});tone(311,.42,.2,{type:'triangle',at:.54,to:262})},
     boulder(){tone(95,.6,.75,{to:32});hiss(.6,.6,420,{to:90,q:.5});FX.hit()},
-    tear(){hiss(.34,.4,1700,{to:4200,q:1.1,a:.05});for(let i=0;i<5;i++)hiss(.03,.3,3000+i*500,{q:3,at:i*.06})},
     flag(){[659,988].forEach((f,i)=>tone(f,.3,.22,{type:'triangle',at:i*.1}))},
     clear(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,.22,{type:'triangle',at:i*.09}))},
     treasure(){[392,523,659,784,1047,1319].forEach((f,i)=>{tone(f,.55,.22,{type:'triangle',at:i*.11});tone(f*2,.4,.07,{at:i*.11})});for(let i=0;i<9;i++)tone(2000+rnd(i)*2600,.25,.05,{at:.7+i*.07});[523,659,784].forEach(f=>tone(f,1.5,.13,{type:'triangle',at:.72,a:.02}))}};
@@ -406,7 +401,6 @@ function update(dt){
   ex.a=k*L.a0;ex.x+=(ex.v+v)/2*dt;ex.v=v;if(Math.abs(v)>.1)ex.f=Math.sign(v);{const a=Math.floor(ex.ph/Math.PI);ex.ph+=Math.abs(v)*dt*(v>6||v<-6?2.2:3.2);if(Math.floor(ex.ph/Math.PI)!==a&&clock-(ex.st||0)>.12){ex.st=clock;AU.play('step')}}
   trace.push({t,x:ex.x,v:ex.v,a:ex.a});
   if(sec<2&&t>=L.ck[sec+1]){sec++;AU.play('flag');say(`Checkpoint. ${newTraps()}`)}
-  for(const h of L.holes)if(!h.torn&&t>=h[0]-L.lead&&t<h[1]){h.torn=true;AU.play('tear');if(!warned){warned=true;say('The map is tearing. Remember what was there.')}}
   /* velocity and acceleration graphs don't show position, so there the gap slowly re-centers on him and small timing errors don't pile up */
   if(L.kind!=='x'){const o=ex.x-safe(t);shift+=clamp(o,-.15*L.a0*dt,.15*L.a0*dt)}
   /* running sets off a trap right behind him; stopping sets one off right in front. Each lands clear of where the graph will take him, so only a wrong move runs into it. */
@@ -442,7 +436,7 @@ $('lev').textContent=st?'Boulder Run':`Level ${lvl} · ${KIND[L.kind][0].split('
     e.onpointerdown=v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch{}held=s;e.classList.add('on')};
     e.onpointerup=e.onpointercancel=e.onlostpointercapture=()=>{if(held===s)held=0;e.classList.remove('on')};e.oncontextmenu=v=>v.preventDefault()}
   const N=$('panel');N.hidden=!(st||mode==='over'||mode==='paused');
-  if(st){N.innerHTML=`<p>The graph scrolls past the “now” line. Match it to stay in the safe gap. Parts of the map tear away, so read ahead and remember. Traps go off behind him as he runs and in front when he stops.</p>
+  if(st){N.innerHTML=`<p>The graph scrolls past the “now” line. Match it to stay in the safe gap. Traps go off behind him as he runs and in front when he stops.</p>
     <p>Hold <b>+a</b> or <b>−a</b> (→ or ← keys) to change velocity. Let go to keep it. Velocity settles on whole steps of a.</p>
     <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>
     <p>${best?`Your furthest run: ${best} m.`:'Each level ends with a treasure, then he runs faster. Three lanterns must last the whole run.'}</p><canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
@@ -541,8 +535,6 @@ function drawMap(c,W,bottom){
   for(const k of L.ck.slice(1)){const x=px(k);c.setLineDash([3,5]);line(c,'#0b6b60',2,[x,T0-2],[x,T0+gh]);c.setLineDash([]);shape(c,'#0b6b60',[x,T0-10],[x+15,T0-4],[x,T0+2])}
   line(c,'#a3281a',4,...L.p.map(q=>[px(q[0]),py(q[1])]));if(L.kind==='x')for(const d of L.dots)dot(c,'#a3281a',px(d[0]),py(d[1]),5);
   {const e=L.p[L.p.length-1],x=px(L.end),y=py(e[1]);if(x<l+gw+9){line(c,'#a3281a',5,[x-7,y-7],[x+7,y+7]);line(c,'#a3281a',5,[x+7,y-7],[x-7,y+7])}}
-  if(mode!=='dead')for(const h of L.holes){const o=clamp((now-h[0]+L.lead)/.4,0,1);if(!o||now>h[1])continue;const m=(h[0]+h[1])/2,a=px(m+(h[0]-m)*o),b=px(m+(h[1]-m)*o),rag=(e,f,g)=>{const q=[];for(let i=0;i<=11;i++)q.push([a+(rnd(i+h[0]*7)-.5)*9-e,T0-14+(gh+26)*i/11]);for(let i=11;i>=0;i--)q.push([b+(rnd(i+h[1]*5)-.5)*9+e,T0-14+(gh+26)*i/11]);shape(c,f,...q)};
-    if(o<1)rag(7,'#ff9a2b');rag(4,'#fff6da');rag(0,PALS[(lvl-1)%4][3])}
   if(trace.length>1){c.setLineDash([7,6]);line(c,'#0b6b60',3,...trace.filter(q=>q.t>t0-.1).map(q=>[px(q.t),py(q[L.kind])]));c.setLineDash([])}
   c.restore();line(c,'#3b2413',2,[l,T0-4],[l,T0+gh]);
   if(mode!=='dead'){c.fillStyle='#0b6b601c';c.fillRect(l+1,T0,px(now)-l,gh)}
