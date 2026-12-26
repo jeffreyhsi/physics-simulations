@@ -372,6 +372,23 @@ body.drive .cgroup:last-child{grid-area:p;flex-direction:column;align-items:stre
 body.drive .gauges{grid-area:g;justify-content:space-evenly}body.drive .wheel{width:calc(var(--gz)*.8);height:calc(var(--gz)*.8)}body.drive #leftBtn,body.drive #rightBtn{align-self:center;min-width:52px}
 #dashMini{display:flex!important;height:calc(var(--gz)*.62)}#dashMini .minimap{max-width:72px}}
 @media(max-height:520px) and (min-width:621px){body.drive .controls{padding:4px 12px;border-top-width:8px;--gz:98px}body.drive .pad{height:60px}body.drive .pad.small{min-height:44px;font-size:12.5px}body.drive .ov.tl{top:68px}body.drive .ov.tl #raChip .mph,body.drive #fnChip .mph,body.drive .lapchip .st{display:none}body.drive .speed{padding:3px 10px;min-width:130px}#dashMini{display:none!important}}
+#moreBtn,#morePop,#sOpt{display:none}
+body.menu .stage:focus-visible{outline:none}
+@media(max-width:620px){
+/* start screen: the page itself scrolls, so a swipe works right away, and the road choices fold into one line */
+html:has(body.menu){background:#161C1A}
+body.menu{overflow:visible}#startView{position:relative;inset:auto;min-height:100dvh}#sGrid{overflow:visible}
+#sLeft h1{font-size:28px}#sHint{display:none}#sBest:not(.has){display:none}#sName{font-size:28px}
+#sOpt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left}#sOpt svg{flex:none;transition:transform .15s}#sOpt[aria-expanded="true"] svg{transform:rotate(180deg)}
+#sOpts:not(.open){display:none}
+body.drive .wheelwrap .wl{font-size:8px;white-space:nowrap}.side .explain{min-height:0}
+/* driving: one row of controls on top, everything else folded away */
+body.drive .nav{top:36px}body.drive .ov.tr{top:36px;flex-direction:row;align-items:center;gap:8px}
+body.drive .ov.tl{top:92px}body.drive #fnChip,body.drive #raChip.idle,body.drive #raChip .mph,body.drive .lapchip .l,body.drive .lapchip .mph,body.drive .lapchip .st:not(.warn){display:none}
+body.drive .lapchip,body.drive #raChip{min-width:0;padding:6px 11px}body.drive .lapchip{display:block;text-align:right}body.drive .lapchip .v{display:block}body.drive .lapchip .st{white-space:normal;max-width:130px;line-height:1.2}
+body.drive #readBtn,body.drive #soundBtn,body.drive #resetBtn{display:none}
+body.drive #moreBtn{display:grid}body.drive #morePop:not([hidden]){display:flex;flex-direction:column;gap:8px;position:absolute;z-index:4;top:88px;right:10px;width:min(260px,calc(100% - 20px));padding:10px;border-radius:16px;background:#161C1A;border:2px solid var(--d-line)}
+}
 /* Overlays: how to drive, lap times */
 .sheet{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);color:var(--ink);padding:max(34px,env(safe-area-inset-top,0px)) 16px 24px}
 .sheet .in1{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.sheet .barx{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.barx .btn{min-height:44px;font-weight:600}.barx h1{font-size:36px}
@@ -387,7 +404,8 @@ body.drive .gauges{grid-area:g;justify-content:space-evenly}body.drive .wheel{wi
       <div id="sCard"><div id="pvBox"></div>
         <div id="sInfo"><div id="sMain"><h2 id="sName"></h2><p id="sHint"></p><p id="sBest"></p>
           <div class="sgs" role="group" aria-label="Vehicle" data-twin="vehSeg"><button type="button" data-v="car" aria-pressed="false">Car</button><button type="button" data-v="truck" aria-pressed="false">Pickup</button><button type="button" data-v="f1" aria-pressed="false">Formula 1</button></div>
-          <div class="sgr"><div class="sgs" role="group" aria-label="Road surface" data-twin="surfSeg"><button type="button" data-v="dry" aria-pressed="false">Dry</button><button type="button" data-v="wet" aria-pressed="false">Wet</button><button type="button" data-v="icy" aria-pressed="false">Icy</button></div><div class="sgs" role="group" aria-label="Driving direction" data-twin="dirSeg"><button type="button" data-v="fwd" aria-pressed="false">Forward</button><button type="button" data-v="rev" aria-pressed="false">Reverse</button></div><div class="sgs cityrow" role="group" aria-label="Traffic" data-twin="trafSeg" hidden><button type="button" data-v="on" aria-pressed="false">Traffic on</button><button type="button" data-v="off" aria-pressed="false">Traffic off</button></div></div>
+          <button type="button" class="b" id="sOpt" aria-expanded="false" aria-controls="sOpts"><span id="sOptT"></span><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.2L6 7.8L9.5 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="sgr" id="sOpts"><div class="sgs" role="group" aria-label="Road surface" data-twin="surfSeg"><button type="button" data-v="dry" aria-pressed="false">Dry</button><button type="button" data-v="wet" aria-pressed="false">Wet</button><button type="button" data-v="icy" aria-pressed="false">Icy</button></div><div class="sgs" role="group" aria-label="Driving direction" data-twin="dirSeg"><button type="button" data-v="fwd" aria-pressed="false">Forward</button><button type="button" data-v="rev" aria-pressed="false">Reverse</button></div><div class="sgs cityrow" role="group" aria-label="Traffic" data-twin="trafSeg" hidden><button type="button" data-v="on" aria-pressed="false">Traffic on</button><button type="button" data-v="off" aria-pressed="false">Traffic off</button></div></div>
           <div id="sGo"><button type="button" class="go" id="sStart">Start driving</button><button type="button" class="b" id="sResume" hidden>Resume my lap</button></div></div>
           <div id="sTop"><h3>Class top 3</h3><ol id="sTop3"></ol><button type="button" class="b" id="sLaps">See all laps</button></div></div></div>
     </div>
@@ -453,6 +471,7 @@ body.drive .gauges{grid-area:g;justify-content:space-evenly}body.drive .wheel{wi
       <div class="stage" id="stage" tabindex="0" aria-label="Driving view from behind the car. Use the arrow keys to drive.">
         <canvas id="scene" role="img" aria-label="A red car seen from behind on a road with curves. An arrow on the car shows the net force."></canvas>
         <div class="ov nav dk"><button type="button" class="b" id="navMenu" aria-label="Tracks and setup">Tracks<span class="long"> and setup</span></button><button type="button" class="b" id="navLab">Lab Questions</button></div>
+        <div class="dk" id="morePop" hidden><button type="button" class="b" id="mRead">Readings and settings</button><button type="button" class="b" id="mSound"></button><button type="button" class="b" id="mReset">Back to the start line</button><button type="button" class="b" id="mLab">Lab Questions</button></div>
         <div class="ov tl"><div class="chipbox speed" aria-hidden="true">
           <span class="l">Speed</span><span class="v"><span id="spV">0.0</span> <small>m/s</small></span>
           <span class="bar"><i id="spBar"></i></span>
@@ -467,7 +486,7 @@ body.drive .gauges{grid-area:g;justify-content:space-evenly}body.drive .wheel{wi
           <span class="l" id="lapL">Lap</span><span class="v" id="lapV">0:00.0</span>
           <span class="mph" id="lapB">Best —</span>
           <span class="st" id="lapS">Cross the line to start</span>
-        </div><div class="btns"><button type="button" class="iconbtn" id="readBtn" aria-expanded="false">Readings</button><button type="button" class="iconbtn" id="soundBtn" aria-label="Sound" aria-pressed="true"></button><button type="button" class="iconbtn" id="pauseBtn" aria-label="Pause"></button></div></div>
+        </div><div class="btns"><button type="button" class="iconbtn" id="moreBtn" aria-label="More" aria-expanded="false" aria-controls="morePop"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></button><button type="button" class="iconbtn" id="readBtn" aria-expanded="false">Readings</button><button type="button" class="iconbtn" id="soundBtn" aria-label="Sound" aria-pressed="true"></button><button type="button" class="iconbtn" id="pauseBtn" aria-label="Pause"></button></div></div>
         <div class="ov tc"><div class="chipbox alert go" id="alert">Press <kbd>↑</kbd> or Gas to drive</div></div>
         <div class="ov br"><div class="chipbox minibox" aria-hidden="true"><canvas class="minimap" id="mini"></canvas></div></div>
       </div>
@@ -2022,7 +2041,7 @@ function updateUI() {
   setText('rV', v.toFixed(1)); setText('rMph', Math.round(mph) + ' mph');
   if (v < .3 || r === Infinity) { setText('rR', 'straight'); setText('rRs', v < .3 ? 'not moving' : 'no turn'); setText('raV', '—'); R.raU.hidden = true; setText('raS', v < .3 ? 'not moving' : 'straight path'); }
   else { setText('rR', r > 999 ? '> 999 m' : Math.round(r) + ' m'); setText('rRs', 'turning ' + side(d) + (car.slide ? ', sliding' : '')); setText('raV', r > 999 ? '> 999' : String(Math.round(r))); R.raU.hidden = false; setText('raS', 'turning ' + side(d) + (car.slide ? ', sliding' : '')); }
-  R.raS.classList.toggle('warn', car.slide);
+  R.raS.classList.toggle('warn', car.slide); el('raChip').classList.toggle('idle', R.raU.hidden);
   if (TR.banked) bankReadings();
   setText('rF', fmt(turning ? car.F : 0)); setText('rFd', turning ? 'toward the center, ' + side(d) : car.a !== 0 && v > 0 ? 'no sideways force' : 'balanced');
   if (HILLS) hillReadings();
@@ -2068,7 +2087,7 @@ function updateUI() {
   else if (car.slide) { al = 'Sliding: friction is at its limit'; cls = 'slide'; }
   else if (toastT > 0) { al = toastMsg; cls = toastCls; }
   else if (car.off) { al = 'Off the road'; cls = 'off'; }
-  else if (!car.driven) { al = 'Press <kbd>↑</kbd> or Gas to drive'; cls = 'go'; }
+  else if (!car.driven) { al = matchMedia('(pointer:coarse)').matches ? 'Hold Gas to drive' : 'Press <kbd>↑</kbd> or Gas to drive'; cls = 'go'; }
   else if (TR.city && mode === 'sim') { al = nextTurn(); cls = 'go'; }
   R.alert.hidden = !al; setText('alert', al); R.alert.className = 'chipbox alert ' + cls;
   // steering wheel
@@ -2212,7 +2231,7 @@ el('centerBtn').addEventListener('click', straighten);
 // Put the shared parts where each screen needs them. Driving: wheel, gauges and map in the dashboard. Lab Questions: wheel in the corner of the view (under it on phones).
 const wheelWrap = document.querySelector('.wheelwrap'), smallMQ = matchMedia('(max-width:760px)'), miniBox = document.querySelector('.minibox');
 function arrange() {
-  if (mode === 'menu') { el('pvBox').append(stageEl); return; }
+  stageEl.tabIndex = mode === 'menu' ? -1 : 0; if (mode === 'menu') { el('pvBox').append(stageEl); return; }
   const lab = mode === 'lab'; document.querySelector('.controls').before(stageEl);
   if (lab && !smallMQ.matches) stageEl.append(wheelWrap); else el('rightBtn').before(wheelWrap);
   (lab ? miniBox : el('dashMini')).append(miniCv); miniBox.parentElement.hidden = !lab;
@@ -2220,7 +2239,7 @@ function arrange() {
 }
 smallMQ.addEventListener('change', arrange);
 // fold the side view away, or bring it back
-{ const chip = el('sideChip'), b = el('sideBtn'), set = m => { chip.classList.toggle('min', m); b.setAttribute('aria-expanded', String(!m)); }; try { set(localStorage.getItem('dac-side') === 'min'); } catch (_) {}
+{ const chip = el('sideChip'), b = el('sideBtn'), set = m => { chip.classList.toggle('min', m); b.setAttribute('aria-expanded', String(!m)); }; try { const m = localStorage.getItem('dac-side'); set(m ? m === 'min' : innerWidth <= 620); } catch (_) {}
   b.addEventListener('click', e => { e.stopPropagation(); const m = !chip.classList.contains('min'); set(m); try { localStorage.setItem('dac-side', m ? 'min' : 'open'); } catch (_) {} focusDrive(); }); }
 // drag the steering wheel to turn it
 (() => { const w = R.wheel; let on = false, a0 = 0, s0 = 0;
@@ -2929,7 +2948,7 @@ function setMode(m, qn) {
   }
   showScreen(); focusDrive();
 }
-function showScreen() { el('startView').hidden = mode !== 'menu'; el('simView').hidden = mode !== 'sim'; el('labView').hidden = mode !== 'lab'; quiet(); size(); }
+function showScreen() { if (mode !== 'lab') scrollTo(0, 0); setMore(false); el('startView').hidden = mode !== 'menu'; el('simView').hidden = mode !== 'sim'; el('labView').hidden = mode !== 'lab'; quiet(); size(); }
 /* ---------- Start screen: the preview is the simulation itself on auto-steer ---------- */
 // steady preview speeds in m/s for each road surface, slow enough to stay on the road, and the curve or hill where the preview begins
 const DEMO = { road: { v: [12, 9.6, 5], c: 0 }, speedway: { v: [18, 14, 12.5], c: 2 }, canyon: { v: [13, 10, 5.5], h: 0 }, city: { v: [8, 6.5, 3.8], c: 0 }, pass: { v: [7.5, 6.5, 3.8], c: 1 } };
@@ -2962,6 +2981,7 @@ const tagFor = k => k + (rev ? '-rev' : '') + (TRACKS[k].city && TRAF.on ? '-tra
 function fillMenu() {
   for (const b of el('sTracks').children) { const k = b.dataset.k, v = store.best[bestKey(surface, tagFor(k))]; b.setAttribute('aria-pressed', String(k === track)); b.querySelector('.bs').textContent = v ? 'Best ' + fmtCs(v) : 'No lap yet'; }
   const v = store.best[bestKey(surface)]; el('sName').textContent = TR.name; el('sHint').textContent = innerWidth <= 720 ? el('sTracks').querySelector(`[data-k="${track}"] .ds`).textContent + '.' : TR.hint; el('sBest').textContent = (v ? 'Your best' : 'No lap yet') + `, ${surface} road${rev ? ', reverse' : ''}` + (v ? ': ' + fmtCs(v) : '');
+  el('sBest').classList.toggle('has', !!v); el('sOptT').textContent = surface[0].toUpperCase() + surface.slice(1) + ' road, ' + (rev ? 'reverse' : 'forward') + (TR.city ? TRAF.on ? ', traffic' : ', no traffic' : '');
   el('sResume').hidden = !canResume(); setSeg('vehSeg', vehicle); setSeg('surfSeg', surface); setSeg('dirSeg', rev ? 'rev' : 'fwd'); setSeg('trafSeg', TRAF.on ? 'on' : 'off'); fillTop();
 }
 function fillTop() {
@@ -2970,11 +2990,17 @@ function fillTop() {
   else if (!LB.rows) say(LB.err || 'Loading laps…');
   else { const L = topOf(bestKey(surface)).slice(0, 3); if (!L.length) say('No laps yet. Be the first!'); L.forEach((q, i) => { const li = document.createElement('li'); for (const [c, t] of [['n', i + 1], ['who', q.nick], ['t', fmtCs(q.cs)]]) { const z = document.createElement('span'); z.className = c; z.textContent = t; li.append(z); } o.append(li); }); }
 }
-el('sTracks').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.k === track) return; pickTrack(b.dataset.k, false, rev); demoPlace(); fillMenu(); if (!b.offsetParent) { el('sGrid').scrollTo({ top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth' }); el('sStart').focus({ preventScroll: true }); } });
+el('sTracks').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.k === track) return; pickTrack(b.dataset.k, false, rev); demoPlace(); fillMenu(); if (!b.offsetParent) { for (const z of [el('sGrid'), window]) z.scrollTo({ top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth' }); el('sStart').focus({ preventScroll: true }); } });
 document.querySelectorAll('[data-twin]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.getAttribute('aria-pressed') === 'true') return; el(g.dataset.twin).querySelector(`[data-v="${b.dataset.v}"]`).click(); if (g.dataset.twin !== 'vehSeg') demoPlace(); fillMenu(); }));
 el('sStart').addEventListener('click', () => { resumeSnap = null; leaveMenu(); lap.last = null; lap.n = 0; focusDrive(); });
 el('sResume').addEventListener('click', resumeLap); el('sLab').addEventListener('click', () => setMode('lab')); el('navLab').addEventListener('click', () => setMode('lab')); el('navMenu').addEventListener('click', openMenu);
 el('labX').addEventListener('click', () => { if (labFrom === 'menu') openMenu(); else setMode('sim'); });
+el('sOpt').addEventListener('click', () => { const on = el('sOpts').classList.toggle('open'); el('sOpt').setAttribute('aria-expanded', String(on)); });
+/* On phones, the less-used buttons sit behind one More button */
+function setMore(on) { el('morePop').hidden = !on; el('moreBtn').setAttribute('aria-expanded', String(on)); }
+el('moreBtn').addEventListener('click', e => { e.stopPropagation(); setMore(el('morePop').hidden); });
+for (const [a, b] of [['mRead', 'readBtn'], ['mSound', 'soundBtn'], ['mReset', 'resetBtn'], ['mLab', 'navLab']]) el(a).addEventListener('click', e => { e.stopPropagation(); setMore(false); el(b).click(); });
+document.addEventListener('pointerdown', e => { if (!el('morePop').hidden && !e.target.closest('#morePop,#moreBtn')) setMore(false); }, true);
 /* Overlays */
 let sheetFocus = null;
 function openSheet(id) { sheetFocus = document.activeElement; sheet = id; if (mode === 'sim') { sheetPaused = paused; setPause(true); } el(id).hidden = false; el(id).scrollTop = 0; el(id).querySelector('.btn').focus({ preventScroll: true }); if (id === 'lapsView') { lapsDirty = true; if (Date.now() - LB.at > 30000) loadBoard(); } quiet(); }
@@ -2994,7 +3020,7 @@ try { SND.on = localStorage.getItem('dac-sound') !== 'off'; } catch (_) {}
 const SPK_ON = '<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const SPK_OFF = '<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 6l4 4M15 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const soundBtn = el('soundBtn');
-function showSoundBtn() { soundBtn.innerHTML = SND.on ? SPK_ON : SPK_OFF; soundBtn.setAttribute('aria-pressed', String(SND.on)); soundBtn.setAttribute('aria-label', SND.on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); soundBtn.title = SND.on ? 'Sound on' : 'Sound off'; el('sSound').textContent = SND.on ? 'Sound on' : 'Sound off'; }
+function showSoundBtn() { soundBtn.innerHTML = SND.on ? SPK_ON : SPK_OFF; soundBtn.setAttribute('aria-pressed', String(SND.on)); soundBtn.setAttribute('aria-label', SND.on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); soundBtn.title = SND.on ? 'Sound on' : 'Sound off'; el('sSound').textContent = el('mSound').textContent = SND.on ? 'Sound on' : 'Sound off'; }
 el('sSound').addEventListener('click', () => setSound(!SND.on));
 function initAudio() {
   if (SND.ctx) { if (SND.ctx.state === 'suspended' && !document.hidden) SND.ctx.resume().catch(() => {}); return; }
