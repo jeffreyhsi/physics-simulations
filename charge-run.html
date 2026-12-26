@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charge Run</title>
-<meta name="claude:search" content="Charge Run is a one-button physics runner game about electric fields. The player is a charge running between charged parallel plates and flips its sign to reverse the electric force and dodge blocks. Vertical plates speed the runner up at the end of each lap. There are pits, middle plates to run on and a double-charge pickup, boosters on a second, timed track, and later the plate signs vanish so the player must read the field lines. A neon endless runner similar to gravity-flip platformers.">
+<title>Electric Charge Run</title>
+<meta name="claude:search" content="Electric Charge Run (formerly Charge Run) is a one-button physics runner game. The player is a moving charge and flips its sign to steer past blocks and spikes. Five tracks: an endless run between charged plates, with a switch that hides the plate signs, and four time trials with boosters, an oil drop under gravity, a magnetic field and point charges. Neon look, crash questions and a class leaderboard; similar to gravity-flip platformers.">
 <!--
-Charge Run. Running feel (speed, pull strength, spacing of the pieces) adapted from the open-source starter game
+Electric Charge Run. Running feel (speed, pull strength, spacing of the pieces) adapted from the open-source starter game
 Gravity Run by Multiplayer Agent, used under this license:
 
 MIT License
@@ -108,7 +108,7 @@ p{margin:8px 0}
 <button id="flip" hidden>FLIP<span></span></button>
 
 <div class="panel" id="start">
-  <h1>Charge Run</h1>
+  <h1>Electric Charge Run</h1>
   <p>You are a moving charge. Pick a track.</p>
   <div class="row tracks" id="tracks"><button data-k="far">Distance Run</button><button data-k="time">Time Trial</button><button data-k="oil">Oil Drop Trial</button><button data-k="mag">Magnetic Trial</button><button data-k="pts">Point Charge Trial</button></div>
   <button id="bSigns" aria-pressed="false" style="width:100%;margin-top:8px"></button>
@@ -708,7 +708,7 @@ const inClaude=!!window.claude||/claude/.test(location.hostname);      // the Cl
 const cleanNick=v=>String(v||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').slice(0,16);
 const lbVer=k=>'v'+keyOf(k,'').match(/\d/)[0];                       // goes up when a track changes, so old scores stop counting
 const lbScore=(k,v)=>timed(k)?(Math.ceil(v*100-1e-6)/100).toFixed(2)+' s':Math.floor(v)+' m';      // sent as words, so the sheet keeps it as text
-const lbCode=(n,k,z,sc)=>{let h=2166136261;for(const ch of['charge run',n.trim().toLowerCase(),k,z,sc,lbVer(k)].join('|')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return'c-'+(h^h>>>13).toString(36).replace('-','')};
+const lbCode=(n,k,z,sc)=>{let h=2166136261;for(const ch of['charge run' /* old name; keep it, or saved leaderboard codes stop matching */,n.trim().toLowerCase(),k,z,sc,lbVer(k)].join('|')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return'c-'+(h^h>>>13).toString(36).replace('-','')};
 const BOARDS=new Map();for(const k in NAMES)for(const z in KINDS)BOARDS.set((NAMES[k]+', '+KINDS[z]).toLowerCase(),[k,z]);
 /* One row of the sheet, or null if it isn't a real score on today's version of a track */
 function readRow(row){const v=i=>{const x=row.c&&row.c[i];return x&&x.v!=null?String(x.v).trim():''},nick=cleanNick(v(0)).trim(),bd=BOARDS.get(v(1).toLowerCase()),m=/^(\d+(?:\.\d+)?) (m|s)$/.exec(v(2));
