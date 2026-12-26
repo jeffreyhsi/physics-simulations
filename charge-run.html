@@ -123,6 +123,8 @@ p{margin:8px 0}
 @media(min-width:621px) and (max-height:520px){:root{--pl:20px}#start{gap:16px;padding:3px 18px}#mL{gap:4px}#mL h1{font-size:21px;line-height:24px}#mL .lead,#tracks button .ds,#tkD,#tI{display:none!important}
 #tracks{gap:4px;grid-auto-rows:minmax(44px,1fr)}#tracks button,#tracks button[aria-pressed=true]{font-size:16px;padding:4px 12px}#tracks .bs{font-size:13px}#aux{gap:6px}#aux button{min-height:44px;padding:4px 8px;font-size:14px;flex:1 1 0}#aux [data-aud]{display:none}.onpv{display:flex}#aux #bBoard3{display:block}
 #info{padding:6px 14px 10px}#tkN{font-size:20px;display:inline}#tkB{display:inline;margin-left:10px;font-size:15px}#mI .row{margin-top:6px}#mI .go{min-height:46px;font-size:18px}#card{align-self:start;position:sticky;top:0;height:calc(100dvh - 2*var(--pl) - 6px)}#pvw{min-height:60px;flex-basis:60px}}
+#start h1,#tkN,#ovT,#net{white-space:nowrap}
+.pickers{flex-wrap:wrap}.pickers label{flex:1 1 8.5em;min-width:0}.pickers select{width:100%}.send{flex-wrap:wrap}#lbNick{min-width:0;max-width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -786,7 +788,7 @@ function ask(){
 }
 
 /* ===== Flow ===== */
-function show(m){mode=m;$('start').hidden=m!=='menu';$('how').hidden=m!=='how';for(const i of['dist','lap','bar'])$(i).hidden=inMenu();if(m==='menu'){demo=null;fillMenu();if($('tI').offsetParent&&Date.now()-LB.at>60000)loadBoard()}$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('board').hidden=m!=='board';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='how'||m==='board'||m==='replay'||m==='over'&&W<=760}
+function show(m){mode=m;$('start').hidden=m!=='menu';$('how').hidden=m!=='how';for(const i of['dist','lap','bar'])$(i).hidden=inMenu();if(m==='menu'){demo=null;fillMenu();if($('tI').offsetParent&&Date.now()-LB.at>60000)loadBoard()}$('over').hidden=m!=='over';$('pause').hidden=m!=='pause';$('board').hidden=m!=='board';$('flip').hidden=m!=='run';$('tools').hidden=m!=='run';$('charge').hidden=m==='menu'||m==='how'||m==='board'||m==='replay'||m==='over'&&W<=760;fit()}
 function start(){wake();mode='menu';size();run=newRun(kind,undefined,trk);trail=[];bits=[];hist=[];rep=null;reveal=false;clock=0;laps=0;pop=null;shake=0;told=false;near0=-1;song=null;sfx('go');if(trk==='pts')fieldLines();show('run');document.activeElement?.blur()}
 function flip(){if(mode==='replay')return endReplay();if(mode!=='run')return;wake();run.q=-run.q;burst(8,col(run.q),6);sfx(run.q>0?'up':'down')}
 const WHY={block:'You hit a block.',pit:'You fell on the spikes.',edge:'You hit the edge of a middle plate.'};
@@ -844,7 +846,7 @@ function fillMenu(){
   else if(!LB.rows)say(LB.err||'Loading scores\u2026');
   else{const L=topOf(board(),kind).slice(0,3);if(!L.length)say('No scores yet. Be the first!');L.forEach((e,i)=>{const li=document.createElement('li');for(const[cl,tx]of[['n',i+1],['who',e.nick],['t',timed(trk)?secs(e.n,2):dist(e.n)]]){const sp=document.createElement('span');sp.className=cl;sp.textContent=tx;li.append(sp)}o.append(li)})}
 }
-function pick(k){trk=k;save('track',k);demo=null;if(mode==='menu')size();fillMenu()}
+function pick(k){trk=k;save('track',k);demo=null;if(mode==='menu')size();fillMenu();fit()}
 $('bSigns').onclick=()=>{noSigns=!noSigns;save('signs',noSigns?'off':'on');pick('far')};
 $('tracks').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==trk){pick(b.dataset.k);if(!b.offsetParent)$('start').scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}};
 $('bHow').onclick=()=>show('how');$('bHowX').onclick=()=>show('menu');
@@ -922,6 +924,30 @@ $('lbTrack').onchange=$('lbKind').onchange=()=>{LB.msg='';drawBoard()};
 $('lbNick').oninput=e=>{const v=cleanNick(e.target.value);if(v!==e.target.value)e.target.value=v;save('nick',v);if(!LB.sending)LB.msg='';drawBoard()};
 $('lbNick').onkeydown=e=>{if(e.key==='Enter'&&!$('lbSend').disabled)sendBest()};
 
+/* Phones can enlarge text, so nothing here trusts a font size: measure, then shrink only what doesn't fit. */
+function shrink(el,ok,min=.5){
+  el.style.fontSize='';if(!el.getClientRects().length||ok())return;
+  const px=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize='100px';const z=parseFloat(getComputedStyle(el).fontSize)/100||1;      // z: how much the phone enlarges text
+  for(let k=.97;k>=min;k-=.03){el.style.fontSize=px*k/z+'px';if(ok())return}
+}
+const box=e=>{const q=document.createRange();q.selectNodeContents(e);return q.getBoundingClientRect()},hits=(a,b,g=8)=>b.width&&a.left<b.right+g&&b.left<a.right+g&&a.top<b.bottom&&b.top<a.bottom;
+const oneLine=e=>()=>box(e).right<=e.getBoundingClientRect().right+1;
+function fit(){
+  for(const e of[document.querySelector('#start h1'),$('tkN'),$('ovT')])shrink(e,oneLine(e));
+  const rows=[...document.querySelectorAll('#tracks .nm,#tracks .bs')];for(const e of rows)e.style.fontSize='';
+  if(H<=520&&mode==='menu')for(const b of $('tracks').children){const n=b.querySelector('.nm'),o=b.querySelector('.bs');n.style.whiteSpace=o.style.whiteSpace='nowrap';const ok=()=>b.scrollWidth<=b.clientWidth+1&&!hits(box(n),box(o),4);shrink(o,ok,.7);shrink(n,ok)}
+  else for(const e of rows)e.style.whiteSpace='';
+  hudKey='';
+}
+/* The numbers on top must not touch each other or the saved badge; the message at the bottom stays on one line */
+let hudKey='';
+function fitHud(){
+  const d=$('dist').querySelector('b'),l=$('lap'),n=$('net'),k=[mode,W,H,d.textContent.length,l.textContent.length,n.textContent.length].join();if(k===hudKey)return;hudKey=k;
+  const badge=document.querySelector('.hsi-save'),bb=badge?badge.getBoundingClientRect():{};
+  shrink(d,()=>{const a=box(d);return!hits(a,bb)&&![...l.children].some(x=>hits(a,box(x)))});
+  if(!n.hidden)shrink(n,()=>{const a=box(n);return a.right<=W-10&&a.left>=8&&!hits(a,box($('charge')),6)&&!($('flip').getClientRects().length&&hits(a,$('flip').getBoundingClientRect(),4))});
+}
+addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
 let last=performance.now(),acc=0;const DT=1/240;
 /* Point Charge Trial: a short sound when you pass close to a charge. Attracting and repelling sound different. */
 let near0=-1;
@@ -951,7 +977,7 @@ function tick(dt){
   for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)bits.splice(i,1)}
   shake*=.88;if(pop&&mode!=='pause'&&(pop.t+=dt)>1.6)pop=null;
 }
-function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tick(dt);draw(n);hud();playMusic()}
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;tick(dt);draw(n);hud();fitHud();playMusic()}
 size();pick(trk);show('menu');SAVEBADGE.init();requestAnimationFrame(frame);
 window.CR={band,SONGS,SCALE,get ac(){return ac},get bd(){return bd},get song(){return song},get sn(){return sn},DEMO,newDemo,playDemo,G,OIL,MAG,PTS,field,fieldLines,normal,TIME,TT,pick,setBack,step,newRun,lapSpeed,get run(){return run},set run(v){run=v},flip,get mode(){return mode},get kind(){return kind},tops,start};
 }
