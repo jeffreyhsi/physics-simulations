@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ocean Wave Run</title>
+<meta name="claude:search" content="An endless surfing game about waves. Waves travel right to left while a surfer bobs up and down in one spot. The player changes the amplitude and the wavelength (and so the frequency) to ride over sharks, duck under seagulls and collect stars. Bright cartoon ocean, v = f times wavelength shown live. A physics runner game for high school.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+:root{--k:1;--navy:#0b2f4e;--sun:#ffd23f;--coral:#ff5a4e}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(16px*var(--k))}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#0b4a73;color:#fff;font:500 1rem/1.4 Outfit,Verdana,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:700 1rem/1.15 Outfit,Verdana,sans-serif;color:var(--navy);background:#fff;border:0;border-radius:14px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2{font:400 2.6rem/1 "Lilita One",Outfit,Verdana,sans-serif;margin:0}
+h1{font-size:min(2.6rem,9.8vw);white-space:nowrap}
+i.v{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400}
+.hide{display:none!important}
+#hud{position:fixed;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));top:calc(34px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;pointer-events:none;color:var(--navy)}
+#hud b{font:400 1.7rem/1 "Lilita One",Outfit,Verdana,sans-serif}
+#beach{flex:1;font-size:.9rem;font-weight:700;line-height:1.15}
+#pauseB{pointer-events:auto;width:48px;padding:0}
+#read{position:fixed;display:flex;gap:6px;justify-content:center;left:12px;right:12px;pointer-events:none;bottom:calc(178px + env(safe-area-inset-bottom))}
+#read div{background:rgba(5,34,58,.78);border-radius:10px;padding:4px 9px;text-align:center;font-size:.8rem;line-height:1.2;white-space:nowrap}
+#read b{display:block;font-size:1.05rem}
+#read .op{background:none;padding:10px 0;font-size:1.1rem}
+#pads{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:12px}
+.pad{flex:1;display:grid;gap:8px;max-width:290px}
+.pad button{min-height:74px;display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 8px;text-align:left;box-shadow:0 4px 0 rgba(3,25,45,.45)}
+.pad button:active,.pad button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,25,45,.45)}
+.pad svg{width:42px;height:30px;flex:none}
+.pad small{display:block;font-weight:500;font-size:.78rem}
+#padA button{background:var(--sun)}
+#msg{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));width:min(92vw,560px);text-align:center;pointer-events:none}
+#msg span{display:inline-block;background:#fff;color:var(--navy);border-radius:14px;padding:8px 14px;font-weight:700;box-shadow:0 3px 0 rgba(3,25,45,.25)}
+#msg.bad span{background:var(--coral);color:#2a0500}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,470px);max-height:calc(100% - 64px);overflow:auto;background:#fff;color:var(--navy);border-radius:22px;padding:20px;box-shadow:0 10px 0 rgba(3,25,45,.35)}
+.card p{margin:.55rem 0}
+.card .row{display:flex;gap:8px;margin-top:12px}
+.card .row button{flex:1;background:#d9eef9}
+.card button.go{background:var(--coral);color:#2a0500;font-size:1.25rem;width:100%;min-height:56px;margin-top:10px}
+.rules{display:grid;gap:8px;margin:12px 0}
+.rules div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;line-height:1.25}
+.rules svg{width:52px;height:36px}
+#home{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+.big{font:400 3.4rem/1 "Lilita One",Outfit,sans-serif;color:#c4302a}
+@media (min-width:700px),(max-height:480px){
+ #pads{pointer-events:none}.pad{flex:none;width:min(34vw,290px);grid-template-columns:1fr 1fr}.pad button{pointer-events:auto}
+ #read{bottom:calc(20px + env(safe-area-inset-bottom));left:36vw;right:36vw}
+}
+@media (max-height:480px){
+ #hud{top:calc(6px + env(safe-area-inset-top));right:calc(150px + env(safe-area-inset-right))}
+ #msg{top:58px}
+ .pad{width:31vw}.pad button{min-height:54px;padding:4px;gap:4px;font-size:.85rem}.pad small{display:none}.pad svg{width:30px}
+ #read{left:32vw;right:32vw;gap:3px;bottom:12px}#read div{padding:3px 6px;font-size:.7rem}#read b{font-size:.88rem}#read .op{font-size:.9rem;padding:8px 0}
+ .card{padding:12px 18px;width:min(94vw,640px);max-height:calc(100% - 20px)}.card h1,.card h2{font-size:1.7rem}
+ .rules{grid-template-columns:repeat(3,1fr);font-size:.82rem}.rules div{grid-template-columns:1fr;gap:2px;align-content:start}.card button.go{min-height:46px;margin-top:4px}.card .row{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Surfing game"></canvas>
+<div id="hud" class="hide"><b id="score">0</b><span id="beach"></span><button id="pauseB" aria-label="Pause"><svg width="18" height="18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="#0b2f4e"/></svg></button></div>
+<div id="msg" class="hide" role="status"><span></span></div>
+<div id="read" class="hide">
+ <div><b id="rv"></b>speed <i class="v">v</i></div><div class="op">=</div>
+ <div><b id="rf"></b>frequency <i class="v">f</i></div><div class="op">×</div>
+ <div><b id="rl"></b>wavelength <i class="v">λ</i></div>
+</div>
+<div id="pads" class="hide">
+ <div class="pad" id="padA">
+  <button id="aU" aria-label="Raise amplitude"><svg viewBox="0 0 42 30"><path d="M2 15C8-3 14-3 21 15S34 33 40 15" fill="none" stroke="#0b2f4e" stroke-width="3.5"/></svg><span>Taller<small>amplitude +</small></span></button>
+  <button id="aD" aria-label="Lower amplitude"><svg viewBox="0 0 42 30"><path d="M2 15C8 7 14 7 21 15S35 23 40 15" fill="none" stroke="#0b2f4e" stroke-width="3.5"/></svg><span>Flatter<small>amplitude −</small></span></button>
+ </div>
+ <div class="pad" id="padL">
+  <button id="lU" aria-label="Longer wavelength, lower frequency"><svg viewBox="0 0 42 30"><path d="M2 15C8-1 15-1 21 15S35 31 40 15" fill="none" stroke="#0b2f4e" stroke-width="3.5"/></svg><span>Longer λ<small>lower <i class="v">f</i></small></span></button>
+  <button id="lD" aria-label="Shorter wavelength, higher frequency"><svg viewBox="0 0 42 30"><path d="M2 15C4 1 6 1 8.500 15S13 29 15 15 19 1 21.500 15 26 29 28 15 32 1 34 15 38 29 40 15" fill="none" stroke="#0b2f4e" stroke-width="3.5"/></svg><span>Shorter λ<small>higher <i class="v">f</i></small></span></button>
+ </div>
+</div>
+<div id="home" class="card">
+ <h1>Ocean Wave Run</h1>
+ <div class="rules">
+  <div><svg viewBox="0 0 52 36"><path d="M12 34C14 16 22 5 34 2 33 14 37 26 43 34Z" fill="#4c6579"/></svg><span>Sharks: be on a <b>crest</b>.</span></div>
+  <div><svg viewBox="0 0 52 36"><path d="M2 12Q15 2 26 18 37 2 50 12 38 12 26 26 14 12 2 12Z" fill="#fff" stroke="#0b2f4e" stroke-width="2.5"/></svg><span>Seagulls: be in a <b>trough</b>.</span></div>
+  <div><svg viewBox="0 0 52 36"><path d="M26 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.500"/></svg><span>Stars mark the perfect ride.</span></div>
+ </div>
+ <p id="bestLine" class="hide"></p>
+ <button class="go" id="startB">Surf</button>
+ <div class="row"><button class="fxB"></button><button class="muB"></button></div>
+</div>
+<div id="pause" class="card hide"><h2>Paused</h2>
+ <p>Laptop keys: ↑ ↓ change the amplitude, → ← change the wavelength, space pauses.</p>
+ <button class="go" id="resumeB">Keep surfing</button>
+ <div class="row"><button class="fxB"></button><button class="muB"></button></div>
+ <div class="row"><button id="quitB">Start screen</button></div></div>
+<div id="over" class="card hide"><h2>Wipeout!</h2>
+ <div class="big" id="oScore"></div><p id="oLine"></p><p id="oWhy"></p>
+ <button class="go" id="againB">Surf again</button>
+ <div class="row"><button id="homeB">Start screen</button></div></div>
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+
+'use strict';
+{
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
+const TAU=Math.PI*2, clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ---------- rules ----------
+   s is distance along the sea (m). D is how far the wave has moved. The surfer sits at s = D.
+   Sharks, gulls and stars drift with the wave, at the wave speed v, so the water drawn under each one now
+   is the water the surfer will be on when it reaches him. The first crest (or trough) of each set is lined up
+   with the first shark (or gull), so the player only has to get wavelength and amplitude right. */
+const KEY='ocean-wave-run-best1', HEAD=1.7, M=.75, AHEAD=20;
+const LS=[4,6,8,10,12,14], AMAX={4:1,6:1.5,8:2,10:2.5,12:3,14:3};
+const SPEED=[5,6.5,8,9.5,11,12,13,14], GAP=[3.8,3.1,2.6,2.2,1.9,1.7,1.55,1.4];
+const BEACH=['Sandy Shallows','Turtle Lagoon','Coral Bay','Kelp Point','Blue Drop-off','Whale Channel','Deep Trench','Open Ocean'];
+const FIRST=[
+ {L:8,A:2,hint:'Taller waves! Raise the amplitude to clear the sharks.'},
+ {L:12,A:2,hint:'These sharks are farther apart. Make the wavelength longer.'},
+ {L:6,A:1.5,hint:'Closer together now. Shorter wavelength, higher frequency.'},
+ {L:10,A:2.5,hint:'Shark to shark is one wavelength.'},
+ {L:10,A:1,lim:1,hint:'Gulls over the crests too. Not so tall!'}];
+const PER=5;
+let S;
+function fresh(seedDemo){
+ S={demo:!!seedDemo,D:0,t:0,v:SPEED[0],A:1,L:8,Ae:1,Le:8,off:0,sets:[],n:0,cur:null,score:0,stars:0,lives:3,round:0,cleared:0,over:false,wipe:0,slow:0,why:'',pops:[],msgT:0,surfY:0,crest:0};
+ spawn();spawn();S.cur=S.sets[0];
+}
+function spawn(){
+ const n=S.n++, r=Math.floor(n/PER), ri=Math.min(r,7), p=S.sets[S.sets.length-1];
+ let L,A,lim,hint;
+ if(n<PER)({L,A,lim,hint}=FIRST[n]);
+ else{
+  const pL=p.L,pA=p.A,maxSteps=r<2?3:r<4?5:7; let k;
+  do{L=LS[Math.random()*6|0];A=(1+(Math.random()*((AMAX[L]-1)*2+1)|0)/2);k=Math.abs(L-pL)/2+Math.abs(A-pA)*2;}while(L===pL||k>maxSteps);
+  lim=Math.random()<.6;
+ }
+ const v=SPEED[ri], newR=n%PER===0&&n>0;
+ let s0,ph;
+ if(!p){s0=22;ph=0;}
+ else{ // keep the last set's rhythm, so the wave needs no jump if the player rode it well
+  const h=p.L/2, m=Math.ceil((GAP[ri]+(newR?1.6:0))*v/h);
+  s0=p.last+m*h; ph=(p.lastPh+m)%2;
+ }
+ const N=L<=6?7:5, gates=[], stars=[];
+ for(let i=0;i<N;i++){
+  const crest=(ph+i)%2===0, s=s0+i*L/2, o={s,crest,done:false,shark:null,gull:null,seed:Math.random()*9};
+  if(crest){o.shark=A-M; if(lim&&A<3)o.gull=A+M+HEAD;}
+  else{o.gull=-A+M+HEAD; if(lim&&A<3)o.shark=-A-M;}
+  gates.push(o);
+  stars.push({s,y:(crest?A:-A)+.95,big:true,got:0});
+  if(i<N-1)stars.push({s:s+L/4,y:.95,big:false,got:0});
+ }
+ S.sets.push({n,r,v,L,A,ph,first:s0,last:s0+(N-1)*L/2,lastPh:(ph+N-1)%2,gates,stars,hint,gone:0,hit:false,said:false});
+}
+const phase=s=>S.cur.ph*Math.PI+TAU*(s-S.cur.first)/S.Le+S.off;
+const waveY=rel=>S.Ae*Math.cos(phase(S.D+rel));
+const wrap=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+function nextSet(){
+ const old=S.cur, nx=S.sets[S.sets.indexOf(old)+1];
+ if(!old.hit){S.cleared++;const all=old.stars.every(x=>x.got);add(all?100:25,all?'Perfect set +100':'Set cleared +25');fx(all?'perfect':'clear');}
+ const now=phase(nx.first); S.cur=nx; S.off=wrap(now-nx.ph*Math.PI);
+ while(S.sets[0]!==old)S.sets.shift();
+ spawn();
+ if(nx.r>S.round){S.round=nx.r;
+  const nm=BEACH[Math.min(S.round,7)];
+  if(nx.v>old.v)say(nm+': deeper water, so waves travel at '+nx.v+' m/s',3.6); else say(nm+' again. Keep going!',2.5);
+  fx('round');}
+}
+function add(p,txt){S.score+=p;if(txt)S.pops.push({t:0,txt,y:S.surfY+2.6});}
+function reason(o,isShark){
+ const c=S.cur,L=S.L,A=S.A;
+ if(L!==c.L)return `Your wavelength was ${L} m. This set needed ${c.L} m, ${L<c.L?'a longer wave with a lower frequency':'a shorter wave with a higher frequency'}.`;
+ if(A!==c.A)return `Right wavelength! Your amplitude was ${A.toFixed(1)} m. This set needed about ${c.A.toFixed(1)} m.`;
+ return 'The wave was still changing. Set it before the first one arrives.';
+}
+function step(dt){
+ if(S.over)return;
+ S.t+=dt;
+ if(S.slow>0){S.slow-=dt;dt*=.3;}
+ const e=1-Math.exp(-dt/.11); S.Ae+=(S.A-S.Ae)*e; S.Le+=(S.L-S.Le)*e;
+ if(Math.abs(S.Le-S.L)<.002)S.Le=S.L;
+ S.off*=Math.exp(-dt/.3);
+ S.v+=(S.cur.v-S.v)*(1-Math.exp(-dt/.5));
+ S.D+=S.v*dt;
+ const y=S.surfY=waveY(0);
+ const cr=Math.floor((phase(S.D)+.4)/TAU); if(cr>S.crest)fx('crest'); S.crest=cr;
+ if(S.wipe>0)S.wipe-=dt;
+ const c=S.cur;
+ if(!c.said&&S.D>c.first-Math.max(16,2.6*S.v)){c.said=true;if(c.hint&&!S.demo)say(c.hint,3.4);}
+ if(!c.hit){
+  for(const o of c.gates){const d=o.s-S.D;
+   if(o.done)continue;
+   if(Math.abs(d)<=.55){const sh=o.shark!==null&&y<o.shark, gu=o.gull!==null&&y+HEAD>o.gull;
+    if(sh||gu){hit(sh);break;}}
+   else if(d<-.55){o.done=true;add(5);}
+  }
+  if(!c.hit)for(const q of c.stars)if(!q.got&&Math.abs(q.s-S.D)<.3&&Math.abs(q.y-y-.95)<(q.big?.35:1)){q.got=S.t;S.stars++;add(q.big?20:10);fx('star',q.big);}
+ }else c.gone+=dt;
+ if(S.D>c.last+.7&&!S.over)nextSet();
+ for(const p of S.pops)p.t+=dt; S.pops=S.pops.filter(p=>p.t<1.3);
+}
+function hit(sh){
+ const c=S.cur; c.hit=true; S.wipe=1.1; S.slow=.9; S.why=reason(null,sh);
+ S.lives--; fx(sh?'shark':'gull');
+ if(S.demo){S.lives=3;return}
+ say((sh?'Shark! ':'Seagull! ')+S.why,5,true);
+ if(S.lives<=0){S.over=true;setTimeout(finish,1500);}
+}
+/* a simple player: used for the start screen and for testing */
+function auto(b,dt){ // b: {lag, every, seen, wait}
+ const c=S.cur; if(b.c!==c){b.c=c;b.w=b.lag;b.p=0;}
+ if((b.w-=dt)>0)return; if((b.p-=dt)>0)return;
+ if(S.L!==c.L){change('L',Math.sign(c.L-S.L));b.p=b.every}
+ else if(S.A!==c.A){change('A',Math.sign(c.A-S.A));b.p=b.every}
+}
+function change(w,d){
+ if(w==='A')S.A=clamp(S.A+d*.5,.5,3); else S.L=clamp(S.L+d*2,4,14);
+ if(!S.demo)fx('tap',w==='A'?S.A*3:10-S.L/2);
+}
+/* ---------- drawing ---------- */
+let W=0,H=0,P=20,X0=100,Y0=300,dpr=1,land=false;
+function layout(){
+ // some phones enlarge web text; keep the enlargement but cap it so everything fits
+ const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;font:100px/1 monospace;white-space:pre';pr.textContent='M';document.body.append(pr);
+ const z=(parseFloat(getComputedStyle(pr).fontSize)||100)/100*(pr.offsetHeight/100>1.02?pr.offsetHeight/100:1);pr.remove();
+ const zz=Math.max(z,1);
+ W=innerWidth;H=innerHeight;
+ let k=Math.min(1,1.15/zz); if(W<380)k*=.92; if(H<660&&W<700)k*=.94;
+ document.documentElement.style.setProperty('--k',k.toFixed(3));
+ dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+ land=W>=700||H<=480;
+ P=Math.min(W/23.5,H/(land?14:21)); X0=Math.max(3.2*P,W-AHEAD*P-8); if(X0>W*.42)X0=W*.42;
+ Y0=land?H*.5:H*.45;
+ fitRead();
+}
+function fitRead(){const r=$('read');r.style.zoom='';if(r.offsetWidth&&r.scrollWidth>r.clientWidth+1)r.style.zoom=(r.clientWidth/r.scrollWidth*.97).toFixed(3);}
+const X=rel=>X0+rel*P, Y=y=>Y0-y*P;
+function sky(){
+ const q=g.createLinearGradient(0,0,0,Y0+2*P);const h=[[ '#58c4f2','#d8f5ff'],['#4fc0dc','#e6fbef'],['#ff9e6b','#ffe9b8'],['#5aa9ee','#d9ecff'],['#7d7ce0','#ffd0c2']][S.round%5];
+ q.addColorStop(0,h[0]);q.addColorStop(1,h[1]);g.fillStyle=q;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,244,190,.95)';g.beginPath();g.arc(W*.8,Y0-6.4*P,1.3*P,0,TAU);g.fill();
+ g.fillStyle='rgba(255,255,255,.75)';
+ for(let i=0;i<4;i++){const cx=((i*.31+.08)*W*1.2-S.t*4)%(W*1.2);const x=(cx+W*1.2)%(W*1.2)-W*.1,y=Y0-(5.2+(i*37%5)*.8)*P-(land?0:P);
+  g.beginPath();g.ellipse(x,y,1.7*P,.42*P,0,0,TAU);g.ellipse(x-.5*P,y-.35*P,.7*P,.5*P,0,0,TAU);g.ellipse(x+.45*P,y-.25*P,.6*P,.4*P,0,0,TAU);g.fill();}
+ // a far island that never moves: proof that the surfer stays put
+ const ix=W*.62,iy=Y0+.2*P;g.fillStyle='#e8c98a';g.beginPath();g.ellipse(ix,iy,4*P,.9*P,0,Math.PI,TAU);g.fill();
+ g.fillStyle='#4f9e6a';g.beginPath();g.ellipse(ix+.4*P,iy-.3*P,2.5*P,1.3*P,0,Math.PI,TAU);g.fill();
+ for(const [a,b] of [[-2.2,1.9],[-1.2,2.5]]){g.strokeStyle='#8a5a34';g.lineWidth=.16*P;g.beginPath();g.moveTo(ix+a*P,iy-.5*P);g.quadraticCurveTo(ix+(a+.1)*P,iy-b*.6*P,ix+(a+.4)*P,iy-b*P);g.stroke();
+  g.strokeStyle='#2f7f4f';g.lineWidth=.17*P;for(let j=0;j<5;j++){const t=Math.PI*(.95+j*.28);g.beginPath();g.moveTo(ix+(a+.4)*P,iy-b*P);g.quadraticCurveTo(ix+(a+.4+Math.cos(t)*.5)*P,iy-(b+.5)*P,ix+(a+.4+Math.cos(t))*P,iy-(b-.2+.3*Math.sin(-t))*P);g.stroke();}}
+}
+function pole(){ // height marker behind the surfer
+ const x=X0-1.5*P;g.lineWidth=1;
+ for(let m=-3;m<3;m++){g.fillStyle=m&1?'#fff':'#ff5a4e';g.fillRect(x-.12*P,Y(m+1),.24*P,P);}
+ g.fillStyle='#0b2f4e';g.font=`700 ${Math.max(11,.55*P)}px Outfit,Verdana,sans-serif`;g.textAlign='right';g.textBaseline='middle';
+ for(const m of [3,2,1,0,-1,-2,-3]){g.fillStyle=m<0?'#fff':'#0b2f4e';if(Y(m)>Y(waveY(-2)))g.fillStyle='#fff';g.fillText(m>0?'+'+m:m===0?'0':'−'+-m,x-.25*P,Y(m));}
+}
+function wavePath(){g.beginPath();const st=4;g.moveTo(-5,Y(waveY((-5-X0)/P)));for(let x=-1;x<=W+st;x+=st)g.lineTo(x,Y(waveY((x-X0)/P)));}
+function sea(front){
+ wavePath();g.lineTo(W+5,H);g.lineTo(-5,H);g.closePath();
+ const q=g.createLinearGradient(0,Y0-3*P,0,H);
+ if(front){q.addColorStop(0,'rgba(47,190,214,.55)');q.addColorStop(.45,'rgba(14,120,176,.62)');q.addColorStop(1,'rgba(8,60,105,.9)');}
+ else{q.addColorStop(0,'#5fd6e2');q.addColorStop(.4,'#1f94c4');q.addColorStop(1,'#0a4a78');}
+ g.fillStyle=q;g.fill();
+ if(front){wavePath();g.strokeStyle='#fff';g.lineWidth=Math.max(3,.2*P);g.lineJoin='round';g.stroke();
+  // bits of water: they go up and down but never sideways
+  for(let i=-Math.ceil(X0/P);i<(W-X0)/P;i++)for(let j=1;j<4;j++){const y=waveY(i+.5)*(1-j*.2)-j*.75;g.fillStyle=`rgba(255,255,255,${.42-j*.09})`;g.beginPath();g.arc(X(i+.5),Y(y),.075*P,0,TAU);g.fill();}}
+}
+function shark(rel,top,o,sink){
+ const x=X(rel),h=Math.max(3.4,top+4.2),y=top-sink*6,w=.8;
+ g.save();g.translate(x,Y(y)+Math.sin(S.t*5+o.seed)*.06*P);g.scale(P,P);
+ const fd=(a,b)=>{const q=g.createLinearGradient(0,h*.5,0,h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ g.fillStyle=fd('#4c6579','rgba(76,101,121,0)');g.beginPath();g.moveTo(-.1,0);g.bezierCurveTo(-w*.9,.7,-w*1.05,1.8,-w*.75,h);g.lineTo(w*.7,h);g.bezierCurveTo(w*1.1,2,w*.8,.7,.15,0);g.fill();
+ g.beginPath();g.moveTo(w*.8,1.7);g.lineTo(w*1.75,2.7);g.lineTo(w*.8,2.7);g.fill(); // fin
+ g.fillStyle=fd('#e9f1f5','rgba(233,241,245,0)');g.beginPath();g.moveTo(-.2,.9);g.bezierCurveTo(-w*.95,1.4,-w,2.2,-w*.72,h);g.lineTo(0,h);g.bezierCurveTo(.15,2.2,.1,1.6,-.2,.9);g.fill();
+ g.fillStyle='#8e1f2b';g.beginPath();g.moveTo(-.42,.42);g.quadraticCurveTo(.35,.75,.3,1.2);g.quadraticCurveTo(-.2,1.05,-.72,1.15);g.quadraticCurveTo(-.65,.7,-.42,.42);g.fill();
+ g.fillStyle='#fff';for(let i=0;i<4;i++){g.beginPath();g.moveTo(-.68+i*.24,1.13-(i>2?-.03:0));g.lineTo(-.58+i*.24,.88);g.lineTo(-.46+i*.24,1.1);g.fill();}
+ for(let i=0;i<3;i++){g.beginPath();g.moveTo(-.34+i*.2,.47+i*.1);g.lineTo(-.28+i*.2,.72+i*.09);g.lineTo(-.16+i*.2,.56+i*.1);g.fill();}
+ g.fillStyle='#fff';g.beginPath();g.arc(.27,.62,.13,0,TAU);g.fill();g.fillStyle='#111';g.beginPath();g.arc(.24,.63,.065,0,TAU);g.fill();
+ g.strokeStyle='#4c6579';g.lineWidth=.08;g.beginPath();g.moveTo(.1,.48);g.lineTo(.42,.5);g.stroke();
+ g.restore();
+}
+function gull(rel,bot,o,rise){
+ for(let k=0;k<3;k++){const b=bot+k*1.25+rise*7;if(Y(b)<-P)break;
+  const f=Math.sin(S.t*9+o.seed+k*1.7);
+  g.save();g.translate(X(rel+(k?Math.sin(o.seed+k)*.25:0)),Y(b+.35));g.scale(P,P);
+  g.strokeStyle='#0b2f4e';g.lineWidth=.06;g.lineJoin='round';
+  g.fillStyle='#fff';g.beginPath();g.moveTo(-.15,-.08);g.quadraticCurveTo(-.6,-.55-f*.3,-1.15,-.15-f*.4);g.quadraticCurveTo(-.6,-.12-f*.1,-.15,.14);g.fill();g.stroke();
+  g.beginPath();g.moveTo(.15,-.08);g.quadraticCurveTo(.6,-.55-f*.3,1.15,-.15-f*.4);g.quadraticCurveTo(.6,-.12-f*.1,.15,.14);g.fill();g.stroke();
+  g.fillStyle='#3b4a57';g.beginPath();g.arc(-1.08,-.15-f*.39,.1,0,TAU);g.arc(1.08,-.15-f*.39,.1,0,TAU);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.ellipse(0,.03,.42,.3,0,0,TAU);g.fill();g.stroke();
+  g.fillStyle='#ff9d1c';g.beginPath();g.moveTo(-.38,-.02);g.lineTo(-.72,.1);g.lineTo(-.36,.16);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(-.2,-.06,.055,0,TAU);g.fill();
+  g.lineWidth=.07;g.beginPath();g.moveTo(-.33,-.22);g.lineTo(-.1,-.13);g.stroke();
+  g.restore();}
+}
+function star(x,y,r,col,rot){g.save();g.translate(x,y);g.rotate(rot);g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.48:r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q);}g.closePath();g.fillStyle=col;g.fill();g.lineWidth=Math.max(1.2,r*.13);g.strokeStyle='#a86a00';g.lineJoin='round';g.stroke();g.restore();}
+function surfer(){
+ const y=S.surfY, sl=(waveY(.35)-waveY(-.35))/.7, w=S.wipe>0||S.over, spin=w?(1.1-Math.max(0,S.wipe))*7:0;
+ g.save();g.translate(X0,Y(y+(w?1.1:0)));g.scale(P,P);
+ const tilt=clamp(-Math.atan(sl),-.7,.7);
+ // board
+ g.save();g.rotate(w?spin*.6:tilt);g.translate(0,w?.9:-.06);
+ g.fillStyle='#ff5a4e';g.beginPath();g.ellipse(0,0,1.25,.17,0,0,TAU);g.fill();g.strokeStyle='#7d1712';g.lineWidth=.05;g.stroke();
+ g.strokeStyle='#ffe9a8';g.lineWidth=.07;g.beginPath();g.moveTo(-1.1,0);g.lineTo(1.1,0);g.stroke();g.restore();
+ g.rotate(w?spin:tilt*.45);
+ // he crouches when he is moving up fast, stretches at the top
+ const b=.1*clamp(sl,-1,1), hipY=-.72+Math.abs(b), skin='#e2a06b', L=(pts,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();};
+ L([[0.02,hipY],[.42,-.45],[.5,-.14]],skin,.17);L([[-.02,hipY],[-.4,-.5],[-.52,-.14]],skin,.17);
+ L([[0,hipY],[.3,hipY+.18]],'#1c6fd1',.27);L([[0,hipY],[-.28,hipY+.16]],'#1c6fd1',.27);
+ L([[0,hipY],[.1,hipY-.42]],skin,.32);
+ const wv=Math.sin(S.t*6)*.06;
+ L([[.12,hipY-.45],[.52,hipY-.42+wv],[.86,hipY-.62-wv]],skin,.13);L([[.08,hipY-.45],[-.34,hipY-.5-wv],[-.7,hipY-.36+wv]],skin,.13);
+ // head, long sun-bleached hair, shades
+ const hx=.17,hy=hipY-.76;
+ g.fillStyle='#f6d365';g.beginPath();g.ellipse(hx-.1,hy+.02,.27,.27,0,0,TAU);g.fill();
+ g.beginPath();g.moveTo(hx-.2,hy-.2);g.quadraticCurveTo(hx-.75,hy+wv*2,hx-.62,hy+.38);g.quadraticCurveTo(hx-.3,hy+.3,hx-.05,hy+.18);g.fill();
+ g.fillStyle=skin;g.beginPath();g.arc(hx+.05,hy+.03,.21,0,TAU);g.fill();
+ g.fillStyle='#f6d365';g.beginPath();g.ellipse(hx,hy-.15,.25,.12,-.15,0,TAU);g.fill();
+ g.fillStyle='#14202b';g.fillRect(hx+.02,hy-.06,.26,.1);
+ g.strokeStyle='#7a2b1b';g.lineWidth=.04;g.beginPath();if(w)g.arc(hx+.14,hy+.14,.05,0,TAU);else g.arc(hx+.12,hy+.08,.09,.2,2.3);g.stroke();
+ g.restore();
+ if(w){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.1*P;for(let i=0;i<7;i++){const a=-Math.PI*(.1+i*.13),r=(1.2-Math.max(0,S.wipe))*2*P;g.beginPath();g.arc(X0+Math.cos(a)*r,Y(y)+Math.sin(a)*r,.12*P,0,TAU);g.stroke();}}
+}
+function pill(t,x,y,a){g.font=`700 ${clamp(.62*P,12,20)}px Outfit,Verdana,sans-serif`;const w=g.measureText(t).width+12,h=clamp(.95*P,18,30);x=a==='l'?x:x-w/2;g.fillStyle='rgba(5,34,58,.85)';g.beginPath();g.roundRect(x,y-h/2,w,h,h/2);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+w/2,y+1);}
+function measures(){
+ // rest line
+ g.setLineDash([.35*P,.3*P]);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(X0-1.3*P,Y0);g.lineTo(W,Y0);g.stroke();g.setLineDash([]);
+ // wavelength arrow, trough to trough, riding with the wave below the surface
+ const th=phase(S.D), rel=((Math.PI-th)%TAU+TAU)%TAU/TAU*S.Le+.01, a=X(rel), b=X(rel+S.Le), y=Y(-S.Ae-.75);
+ if(S.wipe<=0&&b<W+S.Le*P*.7){g.strokeStyle='#ffd23f';g.lineWidth=Math.max(2,.12*P);g.beginPath();g.moveTo(a,y);g.lineTo(b,y);
+  for(const [x,d] of [[a,1],[b,-1]]){g.moveTo(x+d*.35*P,y-.25*P);g.lineTo(x,y);g.lineTo(x+d*.35*P,y+.25*P);}g.stroke();
+  pill('λ = '+S.L+' m',clamp((a+b)/2,X0+2*P,W-2.2*P),y);}
+ // amplitude arrow beside the marker pole
+ const ax=X0-2.75*P>14?X0-1.05*P:X0-1.05*P;g.strokeStyle='#ffd23f';g.lineWidth=Math.max(2.500,.14*P);g.beginPath();g.moveTo(ax,Y0);g.lineTo(ax,Y(S.Ae));g.moveTo(ax-.2*P,Y(S.Ae)+.28*P);g.lineTo(ax,Y(S.Ae));g.lineTo(ax+.2*P,Y(S.Ae)+.28*P);g.stroke();
+ pill('A = '+S.A.toFixed(1)+' m',Math.max(6,X0-3.2*P),Y(3.85),'l');
+}
+function draw(){
+ g.setTransform(dpr,0,0,dpr,0,0);sky();sea(false);pole();
+ const right=(W-X0)/P+2,left=-X0/P-2,vis=[];
+ for(const c of S.sets)for(const o of c.gates){const r=o.s-S.D;if(r>left&&r<Math.min(right,AHEAD+4))vis.push([r,o,c.hit&&c===S.cur?Math.min(1,c.gone*1.1):c.hit?1:0]);}
+ for(const [r,o,q] of vis)if(o.shark!==null&&q<1)shark(r,o.shark,o,q);
+ sea(true);
+ // sharks sticking out of the water are redrawn sharp above the surface
+ g.save();wavePath();g.lineTo(W+5,-5);g.lineTo(-5,-5);g.closePath();g.clip();for(const [r,o,q] of vis)if(o.shark!==null&&q<1)shark(r,o.shark,o,q);g.restore();
+ measures();
+ for(const [r,o,q] of vis)if(o.gull!==null&&q<1)gull(r,o.gull,o,q);
+ for(const c of S.sets)if(!c.hit)for(const q of c.stars){const r=q.s-S.D;if(r<left||r>right)continue;const R=(q.big?.5:.34)*P;
+  if(!q.got)star(X(r),Y(q.y),R,q.big?'#ffd23f':'#fff3b8',Math.sin(S.t*2+q.s)*.25);
+  else{const u=(S.t-q.got)*2.2;if(u<1){g.globalAlpha=1-u;star(X0,Y(q.y+u*1.5),R*(1+u),'#ffd23f',u*3);g.globalAlpha=1;}}}
+ surfer();
+ for(const p of S.pops){g.globalAlpha=clamp(1.3-p.t,0,1);pill(p.txt,Math.max(X0,4*P),Y(p.y+p.t));g.globalAlpha=1;}
+ if(!S.demo)for(let i=0;i<3;i++){const x=20+i*26,y=$('hud').getBoundingClientRect().bottom+14;g.save();g.translate(x,y);g.rotate(-.5);g.fillStyle=i<S.lives?'#ff5a4e':'rgba(11,47,78,.25)';g.beginPath();g.ellipse(0,0,12,4.500,0,0,TAU);g.fill();if(i<S.lives){g.strokeStyle='#fff';g.lineWidth=1.500;g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.stroke();}g.restore();}
+}
+let last={};
+function setT(id,t){if(last[id]!==t){last[id]=t;$(id).textContent=t;return true}}
+function hud(){
+ setT('score',String(S.score));setT('beach',BEACH[Math.min(S.round,7)]);
+ const v=S.v; setT('rv',v.toFixed(1)+' m/s');setT('rf',(v/S.L).toFixed(2)+' Hz');setT('rl',S.L+' m');
+}
+let mT=0;
+function say(t,sec,bad){const m=$('msg');m.firstElementChild.textContent=t;m.className=bad?'bad':'';mT=sec;}
+/* ---------- screens ---------- */
+let mode='home',bot={lag:.3,every:.22};
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+function ui(){show('home',mode==='home');show('pause',mode==='pause');show('over',mode==='over');for(const i of ['hud','read','pads'])show(i,mode==='play'||mode==='pause');if(mode!=='play'&&mode!=='pause')show('msg',false);fitRead();MU.set(mode);}
+function home(){mode='home';fresh(true);const b=store.get(KEY);show('bestLine',!!b);if(b)$('bestLine').textContent='Your best: '+b+' points';ui();}
+function start(){AUon();mode='play';fresh(false);held=null;last={};ui();layout();}
+function pause(){if(mode==='play'&&!S.over){mode='pause';held=null;ui();}}
+function finish(){
+ if(!S.over||mode!=='play')return;mode='over';const b=+(store.get(KEY)||0),nb=S.score>b;if(nb)store.set(KEY,S.score);
+ $('oScore').textContent=S.score+' points';
+ $('oLine').textContent=(nb?'New best! ':'Your best: '+b+'. ')+`You cleared ${S.cleared} set${S.cleared===1?'':'s'}, caught ${S.stars} star${S.stars===1?'':'s'} and reached ${BEACH[Math.min(S.round,7)]}.`;
+ $('oWhy').textContent='Last wipeout: '+S.why;ui();fx('over');}
+$('startB').onclick=start;$('againB').onclick=start;$('homeB').onclick=$('quitB').onclick=home;$('pauseB').onclick=pause;$('resumeB').onclick=()=>{AUon();mode='play';ui();};
+let held=null;
+const press=(w,d,id)=>{if(mode!=='play'||S.over)return;change(w,d);held={w,d,t:.32,id};};
+for(const [id,w,d] of [['aU','A',1],['aD','A',-1],['lU','L',1],['lD','L',-1]]){const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();press(w,d,id);b.classList.add('on');});
+ for(const n of ['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{b.classList.remove('on');if(held&&held.id===id)held=null;});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',e=>{if(e.detail===0&&mode==='play')change(w,d);});}
+const KEYS={ArrowUp:['A',1],ArrowDown:['A',-1],ArrowRight:['L',1],ArrowLeft:['L',-1],w:['A',1],s:['A',-1],d:['L',1],a:['L',-1]};
+addEventListener('keydown',e=>{const k=KEYS[e.key];if(k&&mode==='play'){e.preventDefault();if(!e.repeat)press(...k,e.key);}
+ else if((e.key===' '||e.key==='Escape'||e.key==='p')&&(mode==='play'||(mode==='pause'&&e.target===document.body))){e.preventDefault();mode==='play'?pause():$('resumeB').click();}});
+addEventListener('keyup',e=>{if(held&&held.id===e.key)held=null;});
+/* ---------- sound: all made in code ---------- */
+let ac=null,mg,fg,noise,fxOn=store.get('ocean-wave-run-fx')!=='0',muOn=store.get('ocean-wave-run-music')!=='0';
+function AUon(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.connect(ac.destination);mg=ac.createGain();fg=ac.createGain();mg.gain.value=.3;fg.gain.value=.55;mg.connect(c);fg.connect(c);
+  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}ac.resume();}catch(e){ac=null}}
+function tone(o,t,f,d,v,ty,f2){const a=ac.createOscillator(),q=ac.createGain();a.type=ty||'sine';a.frequency.setValueAtTime(f,t);if(f2)a.frequency.exponentialRampToValueAtTime(f2,t+d);q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+.008);q.gain.exponentialRampToValueAtTime(.0001,t+d);a.connect(q).connect(o);a.start(t);a.stop(t+d+.02);}
+function hiss(o,t,d,v,f,ty){const b=ac.createBufferSource(),l=ac.createBiquadFilter(),q=ac.createGain();b.buffer=noise;b.loop=true;l.type=ty||'bandpass';l.frequency.value=f;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(l).connect(q).connect(o);b.start(t,Math.random()*.5);b.stop(t+d+.02);}
+let starN=0;
+function fx(n,x){if(!ac||!fxOn||S.demo||mode==='home')return;const t=ac.currentTime,o=fg;
+ if(n==='crest')hiss(o,t,.35,.1,900);           // a splash on every crest, so students hear the frequency
+ else if(n==='star'){starN=(starN+1)%6;tone(o,t,660*Math.pow(1.122,starN*(x?1.5:1)),.22,.22,'triangle');if(x)tone(o,t+.05,1320*Math.pow(1.122,starN),.25,.12);}
+ else if(n==='tap')tone(o,t,240+x*45,.09,.2,'triangle');
+ else if(n==='clear'){[523,659,784].forEach((f,i)=>tone(o,t+i*.07,f,.25,.2,'triangle'));}
+ else if(n==='perfect'){[523,659,784,1047,1319].forEach((f,i)=>tone(o,t+i*.07,f,.35,.22,'triangle'));}
+ else if(n==='round'){[392,523,659,784].forEach((f,i)=>tone(o,t+i*.1,f,.5,.14,'sawtooth'));}
+ else if(n==='shark'){hiss(o,t,.8,.7,500,'lowpass');tone(o,t,160,.5,.5,'sawtooth',45);}
+ else if(n==='gull'){for(let i=0;i<3;i++)tone(o,t+i*.14,1500,.13,.25,'sawtooth',850);hiss(o,t+.1,.6,.4,700);}
+ else if(n==='over'){[440,392,330,262].forEach((f,i)=>tone(o,t+i*.16,f,.35,.22,'triangle'));}
+}
+// an original surf-rock loop: plucked lead with fast repeats, walking bass, drums; faster on each beach
+const MU={on:false,i:0,next:0,set(m){this.on=m==='play';if(this.on&&ac)this.next=Math.max(this.next,ac.currentTime+.05);},
+ bass:[40,40,47,40,45,45,52,45,43,43,50,43,47,47,42,47],
+ lead:[64,0,67,64,71,0,69,67, 69,69,72,69,76,0,74,72, 67,0,71,67,74,74,71,67, 66,66,71,66,75,0,71,0],
+ tick(){if(!ac||!this.on||!muOn)return;const s8=60/(136+Math.min(S.round,7)*5)/2,hz=m=>440*Math.pow(2,(m-69)/12);
+  if(this.next<ac.currentTime-.3)this.next=ac.currentTime+.05;
+  while(this.next<ac.currentTime+.15){const t=this.next,i=this.i++%64,b=i%8;
+   if(i%2===0)tone(mg,t,hz(this.bass[(i%32)/2]),s8*1.8,.5,'triangle');
+   if(b===0||b===5)tone(mg,t,130,.16,.8,'sine',45);
+   if(b===2||b===6){hiss(mg,t,.13,.35,1900);if(b===2)hiss(mg,t+s8/2,.08,.2,1900);}
+   hiss(mg,t,.04,.12,8000,'highpass');
+   const n=this.lead[i%32];if(n&&(i<32||S.round>0||i%4<2)){tone(mg,t,hz(n),s8*1.3,.16,'sawtooth');tone(mg,t+s8/2,hz(n),s8*.8,.08,'sawtooth');}
+   this.next+=s8;}}};
+function labels(){document.querySelectorAll('.fxB').forEach(b=>b.textContent='Sound: '+(fxOn?'on':'off'));document.querySelectorAll('.muB').forEach(b=>b.textContent='Music: '+(muOn?'on':'off'));}
+document.querySelectorAll('.fxB').forEach(b=>b.onclick=()=>{fxOn=!fxOn;store.set('ocean-wave-run-fx',fxOn?1:0);labels();});
+document.querySelectorAll('.muB').forEach(b=>b.onclick=()=>{muOn=!muOn;store.set('ocean-wave-run-music',muOn?1:0);labels();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend();}else if(ac)ac.resume();});
+/* ---------- loop ---------- */
+let pt=0,frozen=false;
+function sim(dt){let n=Math.ceil(dt*120);for(let i=0;i<n;i++){if(S.demo)auto(bot,dt/n);step(dt/n);}}
+function frame(t){
+ const dt=Math.min(.05,(t-pt)/1000||0);pt=t;
+ if(!frozen){
+  if(mode==='play'&&held&&(held.t-=dt)<=0){change(held.w,held.d);held.t=.14;}
+  if(mode==='play'||mode==='home')sim(dt);
+  if(mT>0&&mode==='play'&&(mT-=dt)<=0)show('msg',false);
+  MU.tick();draw();if(mode!=='home')hud();}
+ requestAnimationFrame(frame);
+}
+addEventListener('resize',layout);
+labels();fresh(true);home();layout();SAVEBADGE.init();requestAnimationFrame(frame);
+if(document.fonts)document.fonts.ready.then(layout);
+window.waveRun={get S(){return S},fresh,step,auto,change,draw,hud,start,home,finish,layout,sim,freeze(v){frozen=v},waveY,get mode(){return mode}};
+}
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body>
+</html>
