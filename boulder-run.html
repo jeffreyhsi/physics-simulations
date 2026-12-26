@@ -123,7 +123,7 @@ nav button,h1:not(.in){white-space:nowrap}
 <dialog id="how" aria-labelledby="howt"><h2 id="howt" tabindex="-1">How to play</h2>
 <p><b>Each round has five stages:</b> Boulder Run, Falling Rocks, Vine Climb, Scuba Dive and Jungle Escape. The dive ends at a treasure. Then get past the trees with it, and the next round is faster.</p>
 <p><b>Running, climbing and diving:</b> hold +a or −a (or the arrow keys) to change velocity. Let go to keep it. Keep the dot inside the ring on the “now” line.</p>
-<p><b>Falling Rocks:</b> read where to be each time rocks land, and drag the explorer there. With acceleration graphs, you solve three Temple Planner rooms instead.</p>
+<p><b>Falling Rocks:</b> read where to be each time rocks land, and drag the explorer there. With acceleration graphs, you solve a Temple Planner room instead.</p>
 <p><b>Lanterns:</b> you have three for the whole run. Each hit costs one.</p>
 <p><b>Temple Planner on its own:</b> type a number for each part before the fuse burns down. Every four rooms there is a treasure, and one lantern relights.</p>
 <button id="howx">Close</button></dialog>
@@ -387,7 +387,7 @@ const QT={
   vx:{kind:'v',sym:'x',unit:'m',ask:'Load his position at the end of each part.',hint:'The area of a velocity–time graph is the change in position. Area below zero is negative. Start from his marker.'}};
 const QORDER=['xv','va','av','vx'],QTIME=[90,75,60,50,40,32,25];
 const P={room:1,cleared:0,order:QORDER,ins:['','',''],sel:0,left:0,go:null,late:false,best:load('boulder-run-planner-best1',0),got:[],record:false};
-/* inRun: three acceleration rooms stand in for Falling Rocks when the run uses acceleration graphs */
+/* inRun: one acceleration room stands in for Falling Rocks when the run uses acceleration graphs */
 let inRun=false;
 const pset=()=>inRun?setOf(lvl):Math.floor((P.room-1)/4),ptype=()=>inRun?'av':P.order[(P.room-1)%4],ptime=()=>QTIME[Math.min(inRun?setOf(lvl)*2:pset(),QTIME.length-1)],ptraps=()=>[0,1,2].map(i=>((P.room-1)*3+i)%TRAPS.length);
 const between=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -418,10 +418,10 @@ function makeQ(type,set){
     return{...m,type,kind,segs,x0,v0,ans,p:{x:m.px,v:m.pv,a:m.pa}[kind],y:[lo<0?lo-st:0,hi+st,st],starts:[0,m.ends[0].t,m.ends[1].t]}}}
 
 function planHome(){inRun=false;P.room=1;P.cleared=0;P.order=QORDER;P.got=[];P.record=false;lives=3;L=makeQ('xv',0);planPlace()}
-function planStage(){tab='plan';inRun=true;P.step=0;P.room=setOf(lvl)*3+1;planRoom()}
+function planStage(){tab='plan';inRun=true;P.step=0;P.room=setOf(lvl)+1;planRoom()}
 function planPlace(){t=0;ex={x:L.x0,v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];killer=null;held=0;P.ins=['','',''];P.sel=0;P.late=false}
 function planRoom(){L=makeQ(ptype(),pset());planPlace();mode='ready';P.left=ptime();
-  say(`${inRun?`Room ${P.step+1} of 3. `:''}${QT[L.type].ask} He starts at ${num(L.x0)} m, ${L.type==='xv'?'and each part is steady':L.v0?`moving at ${num(L.v0)} m/s`:'from rest'}.`);ui()}
+  say(`${QT[L.type].ask} He starts at ${num(L.x0)} m, ${L.type==='xv'?'and each part is steady':L.v0?`moving at ${num(L.v0)} m/s`:'from rest'}.`);ui()}
 function planGo(late){
   const n=P.ins.map(q=>+q.replace('−','-')||0);P.late=late;P.n=n;let v=L.v0;
   P.go=L.type==='vx'?L:motion(L.segs.map(([d],i)=>{if(L.type==='xv')return[d,n[i],0];const a=L.type==='va'?n[i]:(n[i]-v)/d,s=[d,v,a];v+=a*d;return s}),L.x0);
@@ -431,7 +431,7 @@ function planDie(target){
   say(`${who} got him at ${num(t)} s. He was at ${num(ex.x)} m, and the safe ${L.type==='vx'?'tile you set':'spot'} was ${num(target)} m.`);
   if(inRun)keepBest();else if(!lives&&P.cleared>P.best){P.best=P.cleared;save('boulder-run-planner-best1',P.best);P.record=true}ui()}
 function planNext(){ /* after the "Clear!" moment */
-  if(inRun){base+=10;P.step++;P.room++;if(P.step<3)planRoom();else{inRun=false;nextLevel()}return}
+  if(inRun){base+=10;P.step++;P.room++;inRun=false;nextLevel();return}
   if(P.room%4){P.room++;planRoom();return}
   mode='treasure';hold=0;AU.play('treasure');const i=pset();P.got.push(i);if(!found.includes(i%8)){found.push(i%8);save('boulder-run-found',found)}
   const up=lives<3;if(up)lives++;const a=QTIME[Math.min(i,6)],b=QTIME[Math.min(i+1,6)];
@@ -906,9 +906,9 @@ function makeRoom(kind,i,fast,slant=false){
     if(hits.some((u,j)=>Math.abs(X(u)-(j?X(hits[j-1]):kind==='vel'?x0:5))/(u-(j?hits[j-1]:0))>3.6))continue;
     return{kind,slant,seg,X,V,hits,x0}}}
 const RK={line:0,curve:1,vel:2};
-/* position: lines in round 1, curves in round 2, then both. velocity: horizontal lines only in rounds 1 and 2 (Mr. Hsi's rule) */
+/* one room in each round (Mr. Hsi's rule). position: lines in round 1, curves in round 2, then both. velocity: horizontal lines only in rounds 1 and 2 (Mr. Hsi's rule) */
 function makeRocks(n){
-  const g=kindOf(n),q=setOf(n),fast=q>0,k=i=>g==='v'?'vel':q===0?'line':q===1?'curve':i%2?'line':'curve',rooms=[0,1,2].map(i=>makeRoom(k(i),i,fast,q>1)),L={n,kind:g,rk:g==='v'?'vel':'pos',rooms,vert:false,dive:false,a0:1,gap:9,ahead:RT,ck:[0,12.01,24.02],end:24.02+RT,traps:[[0],[0],[0]],dots:[],x:[0],v:[0],a:[0],y:[0,10,2],top:5,tol:q>1?1.15:1.35};
+  const g=kindOf(n),q=setOf(n),fast=q>0,rooms=[makeRoom(g==='v'?'vel':q===0?'line':q===1?'curve':pickOne(['line','curve']),q,fast,q>1)],L={n,kind:g,rk:g==='v'?'vel':'pos',rooms,vert:false,dive:false,a0:1,gap:9,ahead:RT,ck:[0],end:RT,traps:[[0]],dots:[],x:[0],v:[0],a:[0],y:[0,10,2],top:5,tol:q>1?1.15:1.35};
   const len=(r,u)=>{let d=0;for(let w=0;w<u-.01;w+=.25)d+=Math.abs(r.X(Math.min(RT,w+.25))-r.X(w));return d};
   L.X=()=>5;L.V=()=>0;L.S=()=>rooms.slice(0,sec).reduce((q,r)=>q+len(r,RT),0)+len(rooms[sec],clamp(t-from(),0,RT));L.p=[];rooms.forEach((r,i)=>{const o=i*12.01+.005;if(L.kind==='v')for(const q of r.seg)L.p.push([o+q.t,q.v],[o+q.t+q.d,q.v+q.a*q.d]);else for(let u=0;u<=RT;u+=.25)L.p.push([o+u,r.X(u)])});return L}
 const room=()=>L.rooms[sec];
@@ -927,7 +927,7 @@ function crush(r,h){
 function rocksUpdate(dt,old){
   const r=room(),u=t-from(),o=old-from();
   for(const h of r.hits){if(o<h-.62&&u>=h-.62)AU.play('rumble');if(o<h&&u>=h){shake=calm?0:.16;AU.play(['rocks','stal','crusher'][RK[r.kind]]);if(Math.abs(ex.x-r.X(h))>L.tol)return crush(r,h);ex.marks.push([h,ex.x])}}
-  if(u>=RT+.9){far=Math.max(far,L.S());if(sec<2){sec++;AU.play('clear');place();mode='ready';ex.x=L.rk==='vel'?room().x0:ex.x;say(`Room ${sec} of 3 clear. Here is the next map.`);ui()}else{ex.x1=ex.x;clearLevel()}}}
+  if(u>=RT+.9){far=Math.max(far,L.S());if(sec<L.rooms.length-1){sec++;AU.play('clear');place();mode='ready';ex.x=L.rk==='vel'?room().x0:ex.x;say(`Room ${sec} of 3 clear. Here is the next map.`);ui()}else{ex.x1=ex.x;clearLevel()}}}
 function faller(c,k,x,y,r,seed){
   if(k===0)return rock(c,x,y,r,seed);
   if(k===1){c.save();c.translate(x,y);shape(c,'#7d8ea3',[-r*.72,-r*1.5],[r*.72,-r*1.5],[r*.1,r*.9]);shape(c,'#a9bacb',[-r*.72,-r*1.5],[-r*.05,-r*1.5],[r*.02,r*.9]);shape(c,'#5c6c80',[r*.4,-r*1.5],[r*.72,-r*1.5],[r*.1,r*.9]);c.restore();return}
@@ -972,7 +972,7 @@ function rocksMap(c,W,bot,r,u,m){
     c.lineWidth=1.2;for(let T=0;T<=RT;T++){c.strokeStyle='#3b241324';c.beginPath();c.moveTo(px(T),y1);c.lineTo(px(T),y0);c.stroke()}for(let q=lo;q<=hi;q+=v?1:1){c.strokeStyle=v&&q===0?'#3b2413c0':q%st?'#3b241314':'#3b241334';c.beginPath();c.moveTo(p0,py(q));c.lineTo(p1,py(q));c.stroke()}
     line(c,ink,2.4,[p0,y1-2],[p0,y0]);if(!v)line(c,ink,2.4,[p0,y0],[p1+4,y0]);
     c.fillStyle=ink;c.textBaseline='middle';c.textAlign='right';c.font='700 14px '+FONT;for(let q=lo;q<=hi;q+=st)c.fillText(num(q),p0-7,py(q));c.textAlign='center';for(let T=0;T<=RT;T+=W<560?2:1)c.fillText(T,px(T),y0+18);
-    c.textAlign='left';c.fillText(v?'Velocity (m/s) vs. time (s)':'Position (m) vs. time (s)',l+10,top+13);c.textAlign='right';c.fillStyle='#8a4520';c.fillText(v?`starts at ${num(r.x0)} m`:`room ${sec+1} of 3`,l+w-10,top+13);
+    c.textAlign='left';c.fillText(v?'Velocity (m/s) vs. time (s)':'Position (m) vs. time (s)',l+10,top+13);c.textAlign='right';c.fillStyle='#8a4520';c.fillText(v?`starts at ${num(r.x0)} m`:'',l+w-10,top+13);
     if(v){c.fillStyle='#c2301c1c';for(const q of r.seg){c.beginPath();c.moveTo(px(q.t),py(0));c.lineTo(px(q.t),py(q.v));c.lineTo(px(q.t+q.d),py(q.v+q.a*q.d));c.lineTo(px(q.t+q.d),py(0));c.fill()}}
     const pts=[];for(const q of r.seg){if(v){pts.push([px(q.t),py(q.v)],[px(q.t+q.d),py(q.v+q.a*q.d)])}else for(let a=0;a<=q.d+.001;a+=q.a?.1:q.d)pts.push([px(q.t+a),py(q.x+q.v*a+q.a*a*a/2)])}line(c,'#c2301c',4,...pts);if(!v)for(const q of r.seg)dot(c,'#c2301c',px(q.t),py(q.x),4.5);
     for(const z of r.hits){c.setLineDash([3,5]);line(c,'#3b241358',1.6,[px(z),y1],[px(z),y0]);c.setLineDash([]);rock(c,px(z),y0,Math.min(7,w/56),z)}
