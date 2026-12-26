@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Boulder Run</title>
-<meta name="claude:search" content="A full-screen endless game about reading motion graphs. A helmeted explorer runs along temple corridors ahead of a boulder, then climbs a vine above rising lava, while a large faint position, velocity or acceleration graph scrolls across the wall behind him. Traps fire around him and every three levels end with a named treasure. A second tab, Temple Planner, is a timed puzzle about slopes and areas of motion graphs.">
+<meta name="claude:search" content="A full-screen endless game about reading motion graphs. The player picks one of six explorers, runs along temple corridors ahead of a boulder, then climbs a vine above rising lava, while a large faint position, velocity or acceleration graph scrolls over the scene. Traps fire all around and every three levels end with a named treasure. A second tab, Temple Planner, is a timed puzzle about slopes and areas of motion graphs.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Skranji:wght@400;700&display=swap">
@@ -49,6 +49,7 @@ nav button{background:var(--deep)}nav button[aria-selected=true]{background:var(
 #panel[hidden]{display:none}
 #panel h2{font:700 25px/1.1 Skranji,Verdana,serif;margin:0;color:var(--paper)}
 #panel p{margin:0;max-width:68ch}
+#who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:620px}#who button{background:none;padding:4px 0 5px;font-size:14px;display:grid;gap:2px;justify-items:center;border:2px solid transparent}#who button:hover{background:#17555a}#who button[aria-pressed=true]{background:var(--mid);border-color:var(--paper)}#who canvas{width:100%;height:58px;display:block}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;max-width:620px}
 .pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick button{background:none;font-size:14px;padding:4px}
@@ -196,7 +197,7 @@ let mode='start',back='',L,lvl=1,lives=3,base=0,far=0,sec=0,shift=0,yc=null,cam=
 const live=()=>mode==='run'||mode==='count',cheering=()=>mode==='treasure'||mode==='clear'&&(tab==='plan'||ct>.8&&ct<2.2);
 const from=()=>L.ck[sec],safe=T=>L.X(Math.max(T,from()))+shift;
 function place(){t=from();shift=0;yc=null;cam=null;ex={x:L.X(t),v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];nextTrap=t+.4;resting=true;held=0;killer=null}
-function say(s){$('msg').textContent=s;said=clock}
+function say(s){$('msg').textContent=tx(s);said=clock}
 const list=()=>L.vert?VTRAPS:TRAPS;
 function newTraps(){const k=(lvl-1)*3+sec;return L.vert?'':k<5?`New traps: ${TRAPS[k*2][1]} and ${TRAPS[k*2+1][1]}.`:''}
 function home(){mode='start';lvl=1;sec=0;L=makeLevel(1);place();base=far=0;lives=3;ui();say('')}
@@ -372,13 +373,13 @@ function planUI(){
   else{const[m,f]=st?['Play',()=>{planHome();planRoom()}]:mode==='treasure'?['Next four rooms',()=>{P.room++;P.order=[...QORDER].sort(()=>Math.random()-.5);planRoom()}]:over?['Plan again',()=>{planHome();planRoom()}]:['Resume',pause];
     C.innerHTML=`<button class="main" id="main">${m}</button>${over?'<button id="menu">Start screen</button>':''}`;$('main').onclick=f;if($('menu'))$('menu').onclick=planHome}
   const N=$('panel');N.hidden=!(st||over||mode==='paused');
-  if(st)N.innerHTML=`<p>Each room has one motion graph. Work out a number for each part before the fuse burns out. Then he does exactly what you loaded, and a wrong number runs him into a trap.</p>
-    <p>Every four rooms: all four kinds of question, a treasure and a shorter fuse. You have ${QTIME[0]} s for each of the first four.</p>
+  if(st)N.innerHTML=`${pickHTML()}<p>Each room has one motion graph. Work out a number for each part before the fuse burns out. Then he does exactly what you loaded, and a wrong number runs him into a trap.</p>
+    <p>Every four rooms: a treasure and a shorter fuse. The first four give you ${QTIME[0]} s each. Every answer is a whole number.</p>
     <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>
-    <p>${P.best?`Your best: ${P.best} rooms cleared.`:'Every answer is a whole number, so no calculator is needed.'}</p><canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`;
+    ${P.best?`<p>Your best: ${P.best} rooms cleared.</p>`:''}<canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`;
   if(over)N.innerHTML=`<h2>${P.cleared} ${P.cleared===1?'room':'rooms'} cleared${P.record?', your best yet':''}</h2><p>${P.got.length?`He brought back the ${P.got.map(lootName).join(', the ')}.`:'The first treasure is at the end of room 4.'}</p><p>Your best: ${P.best} rooms.</p><canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
   if(mode==='paused')N.innerHTML='<h2>Paused</h2><p>The map stays hidden until you resume.</p>';
-  if($('shelf'))drawShelf();sounds()}
+  if($('shelf'))drawShelf();if($('who'))drawPick();sounds();pron(N);pron(C)}
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||tab!=='plan')return;if(b.dataset.key)planKey(b.dataset.key);if(b.dataset.card&&mode==='ready'){P.sel=+b.dataset.card;planCards()}});
 addEventListener('keydown',e=>{if(tab!=='plan'||mode!=='ready')return;if(/^[0-9]$/.test(e.key))planKey(e.key);else if(e.key==='-')planKey('−');else if(e.key==='Backspace')planKey('back');
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){P.sel=clamp(P.sel+(e.key==='ArrowRight'?1:-1),0,2);planCards()}else if(e.key==='Enter'&&filled()&&!e.repeat){e.preventDefault();planGo(false)}});
@@ -399,7 +400,7 @@ function planMap(c,W,bottom){
   if(mode==='run'||mode==='dead')line(c,'#e2543a',2.5,[px(clamp(t,0,L.end)),T0-3],[px(clamp(t,0,L.end)),T0+gh]);
   c.font='700 14px '+FONT;c.fillStyle='#3b2413';c.textAlign='left';c.fillText(KIND[L.kind][1]+(mode==='ready'?' vs. time (s)':''),11,13);
   c.textAlign='right';if(mode==='ready'){const k=P.left/QTIME[Math.min(pset(),6)],q=(w-24)*k;c.fillStyle='#a3281a';c.font='700 16px '+FONT;c.fillText(Math.ceil(P.left)+' s left',w-12,14);c.fillStyle='#3b241333';c.fillRect(12,H-6,w-24,3);c.fillStyle='#e2543a';c.fillRect(12,H-6,q,3);dot(c,'#ffb03a',12+q,H-4.5,5+(calm?0:Math.sin(clock*20)))}
-  else if(trace.length>1&&L.type!=='vx'){c.fillStyle='#0b6b60';c.fillText('- - his motion',w-12,13)}else c.fillText('Time (s)',w-12,13);
+  else if(trace.length>1&&L.type!=='vx'){c.fillStyle='#0b6b60';c.fillText(tx('- - his motion'),w-12,13)}else c.fillText('Time (s)',w-12,13);
   c.restore();return 5+H}
 /* start marker, and the safe tiles the student has set */
 function planFloor(c,X,fy,mh,s){
@@ -459,13 +460,12 @@ $('lev').textContent=st?'Boulder Run':`Level ${lvl} · ${KIND[L.kind][0].split('
     e.onpointerdown=v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch{}held=s;e.classList.add('on')};
     e.onpointerup=e.onpointercancel=e.onlostpointercapture=()=>{if(held===s)held=0;e.classList.remove('on')};e.oncontextmenu=v=>v.preventDefault()}
   const N=$('panel');N.hidden=!(st||mode==='over'||mode==='paused');
-  if(st){N.innerHTML=`<p>Match the graph on the wall: keep the dot inside the ring on the “now” line. Three runs from the boulder, then three climbs above the lava, each time faster.</p>
-    <p>Hold <b>+a</b> or <b>−a</b> (or the arrow keys) to change velocity. Let go to keep it.</p>
-    <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>
-    <p>${best?`Your furthest run: ${best} m.`:'A treasure waits after every third level. Three lanterns must last the whole run.'}</p><canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
+  if(st){N.innerHTML=`${pickHTML()}<p>Match the graph: keep the dot inside the ring on the “now” line. Three runs from the boulder, then three climbs above the lava, each time faster.</p>
+    <p>Hold <b>+a</b> or <b>−a</b> (or the arrow keys) to change velocity. Let go to keep it. Three lanterns must last the whole run.</p>
+    <div class="pick two" role="group" aria-label="Audio"><button data-au="fx"></button><button data-au="mu"></button></div>${best?`<p>Your furthest run: ${best} m.</p>`:''}<canvas id="shelf" role="img" aria-label="${found.length} of 8 treasures found"></canvas>`}
   if(mode==='over')N.innerHTML=`<h2>${Math.round(base+far)} m${record?', your furthest run yet':''}</h2><p>He reached level ${lvl}${got.length?` and brought back the ${got.map(lootName).join(', the ')}`:'. The first treasure is at the end of level 3'}.</p><p>Your furthest run: ${best} m.</p><canvas id="shelf" role="img" aria-label="Treasures found"></canvas>`;
   if(mode==='paused')N.innerHTML='<h2>Paused</h2><p>The graph stays hidden until you resume.</p>';
-  if($('shelf'))drawShelf();sounds();
+  if($('shelf'))drawShelf();if($('who'))drawPick();sounds();pron(N);pron($('ctl'));
 }
 $('pause').onclick=pause;
 function setTab(k){tab=k;try{history.replaceState(null,'',k==='plan'?'#planner':'#run')}catch{}k==='plan'?planHome():home()}
@@ -482,31 +482,75 @@ const shape=(c,col,...p)=>{c.fillStyle=col;c.beginPath();p.forEach(q=>c.lineTo(q
 const dot=(c,col,x,y,r,ry)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,ry||r,0,0,TAU);c.fill()};
 const line=(c,col,w,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach(q=>c.lineTo(q[0],q[1]));c.stroke()};
 function limb(c,x,y,a,l,b,m,w,col){const x1=x+Math.sin(a)*l,y1=y+Math.cos(a)*l;c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);const x2=x1+Math.sin(b)*m,y2=y1+Math.cos(b)*m;c.lineTo(x2,y2);c.stroke();return[x2,y2]}
-function explorer(c,x,y,h){
-  const go=clamp(Math.abs(ex.v)/3,0,1)*(ex.dead?0:1),p=ex.ph,run=Math.sin(p)*(.25+.55*go)*go;
-  c.save();c.translate(x,y);c.scale(ex.f*h/100,h/100);
-  if(ex.dead){c.translate(0,-6*ex.dead);c.rotate(-1.45*ex.dead)}
-  const bob=calm?0:go?-Math.abs(Math.cos(p))*4*go:Math.sin(clock*2)*.8;c.translate(0,bob);c.rotate(.1*go);
-  const cheer=cheering()?1:0;
-  const leg=(q,col,boot)=>{const a=q,b=a-Math.max(0,-Math.cos(p)*(q>=0?1:-1)*go*.9)-.12*go;const f=limb(c,0,-41,a,20,b,19,10,col);c.fillStyle=boot;c.beginPath();c.roundRect(f[0]-5,f[1]-4,15,8,3);c.fill()};
-  limb(c,2,-68,cheer?2.6:-run*1.1-.1,14,cheer?2.9:-run*1.1+.7,13,7,'#c79a34');
-  leg(-run,'#4d3a2b','#2a1a10');
-  c.fillStyle='#8c4a24';c.beginPath();c.roundRect(-23,-73,15,30,5);c.fill();c.fillStyle='#b8683a';c.beginPath();c.roundRect(-21,-60,8,12,3);c.fill();
-  leg(run,'#66503c','#3a2517');
-  c.fillStyle='#f0bd45';c.beginPath();c.moveTo(-10,-74);c.quadraticCurveTo(0,-79,10,-73);c.lineTo(9,-38);c.lineTo(-9,-38);c.closePath();c.fill();
-  c.fillStyle='#c9922a';c.beginPath();c.moveTo(-10,-74);c.lineTo(-3,-76);c.lineTo(-4,-38);c.lineTo(-9,-38);c.fill();
-  c.fillStyle='#4a2c17';c.fillRect(-10,-44,20,5);
-  const w=calm?0:Math.sin(clock*9)*3*go+Math.sin(clock*2)*1.5;c.fillStyle='#ff5d3a';c.beginPath();c.moveTo(-4,-78);c.quadraticCurveTo(-22,-80+w-6*go,-32-6*go,-68+w-12*go);c.lineTo(-27-6*go,-61+w-12*go);c.quadraticCurveTo(-18,-70+w,-2,-71);c.fill();
-  c.fillStyle='#a8663d';c.beginPath();c.ellipse(4,-85,10,11,0,0,TAU);c.fill();c.beginPath();c.arc(14,-84,2.6,0,TAU);c.fill();
-  c.fillStyle='#24140c';c.beginPath();c.ellipse(-5,-84,5,8,.2,0,TAU);c.fill();c.fillStyle='#1b0e08';c.beginPath();if(ex.dead)c.rect(7,-87,5,1.6);else c.arc(9.5,-86,1.7,0,TAU);c.fill();
-  c.strokeStyle='#5a2c18';c.lineWidth=1.5;c.beginPath();c.moveTo(8,-79);c.quadraticCurveTo(11,cheer?-76:-79,13,-80);c.stroke();
-  c.fillStyle='#ff5d3a';c.beginPath();c.roundRect(-8,-77,18,7,3.5);c.fill();
-  c.fillStyle='#e8f3ec';c.beginPath();c.arc(3,-89,12.5,Math.PI,0);c.lineTo(19,-88);c.lineTo(-10,-88);c.fill();c.fillStyle='#b9cfc4';c.beginPath();c.arc(3,-89,12.5,Math.PI,Math.PI*1.35);c.lineTo(-3,-88);c.lineTo(-10,-88);c.fill();
-  c.fillStyle='#2b4a48';c.beginPath();c.roundRect(12,-98,6,8,2);c.fill();c.fillStyle='#fff6bf';c.beginPath();c.arc(18,-94,3.4,0,TAU);c.fill();
-  const hnd=limb(c,-1,-68,cheer?2.3:run*1.1+.1,14,cheer?2.6:run*1.1+.9,13,7.5,'#e5ae37');c.fillStyle='#a8663d';c.beginPath();c.arc(hnd[0],hnd[1],4,0,TAU);c.fill();
-  c.restore()}
 function rock(c,x,y,r,seed){c.save();c.translate(x,y);c.rotate(rnd(seed)*6);const p=[];for(let i=0;i<8;i++){const a=i/8*TAU,q=r*(.8+rnd(seed+i)*.3);p.push([Math.cos(a)*q,Math.sin(a)*q])}
   c.fillStyle='#8d7a6c';c.beginPath();p.forEach(q=>c.lineTo(...q));c.fill();c.fillStyle='#5e4e45';c.beginPath();c.moveTo(...p[0]);c.lineTo(...p[1]);c.lineTo(...p[2]);c.lineTo(...p[3]);c.lineTo(0,0);c.fill();c.fillStyle='#b8a595';c.beginPath();c.moveTo(...p[5]);c.lineTo(...p[6]);c.lineTo(...p[7]);c.lineTo(-r*.1,-r*.2);c.fill();c.restore()}
+
+/* ---------- the six explorers ----------
+   hair: short, puffs, pony, hijab or turban. blade: a running blade for one lower leg. coat, scarf and pants are [light, shade]. */
+const HEROES=[
+ {name:'Rio',she:false,skin:'#a8663d',hair:'short',hc:'#24140c',coat:['#f0bd45','#c9922a'],scarf:'#ff5d3a',pants:['#66503c','#4d3a2b'],lid:['#e8f3ec','#b9cfc4']},
+ {name:'Amara',she:true,skin:'#6b3f26',hair:'puffs',hc:'#1c0f0a',coat:['#e8553f','#b83a2a'],scarf:'#ffd257',pants:['#3f4f7a','#2d3a5c'],lid:['#ffe28a','#d9b24c']},
+ {name:'Mei',she:true,skin:'#e9bd93',hair:'pony',hc:'#17131a',coat:['#5bb0e8','#3a86bd'],scarf:'#f2f2ea',pants:['#5a4a66','#43364e'],lid:['#ff7d66','#cf5744'],glasses:true},
+ {name:'Arjan',she:false,skin:'#b87a4c',hair:'turban',hc:'#1f120b',coat:['#6f7fe0','#4f5cb8'],scarf:'#8fe0c0',pants:['#5c5048','#443a34'],wrap:['#ff9a2e','#d9761a'],beard:true},
+ {name:'Layla',she:true,skin:'#cf9566',hair:'hijab',hc:'#d64f8c',coat:['#f2ead8','#cfc3a8'],scarf:'#d64f8c',shade:'#a93468',pants:['#4a6a5c','#365044'],lid:['#e8f3ec','#b9cfc4']},
+ {name:'Finn',she:false,skin:'#f3cdaf',hair:'short',hc:'#c2521f',coat:['#58b98a','#3a8f68'],scarf:'#ffb03a',pants:['#4f5a6b','#3b4452'],lid:['#8fd0ff','#5fa3d6'],blade:true}];
+let me=HEROES[clamp(load('boulder-run-explorer',0),0,5)]||HEROES[0];
+/* the messages are written with he, him and his */
+const tx=s=>me.she?s.replace(/\bhe\b/g,'she').replace(/\bHe\b/g,'She').replace(/\bhim\b/g,'her').replace(/\bhis\b/g,'her').replace(/\bHis\b/g,'Her'):s;
+function pron(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode()){const a=w.currentNode.data,b=tx(a);if(a!==b)w.currentNode.data=b}}
+const still={v:0,ph:0,f:1,dead:0};
+/* side view: feet at x,y */
+function explorer(c,x,y,h,o=me,p0=ex){
+  const pose=p0===still,go=clamp(Math.abs(p0.v)/3,0,1)*(p0.dead?0:1),p=p0.ph,run=Math.sin(p)*(.25+.55*go)*go;
+  c.save();c.translate(x,y);c.scale(p0.f*h/100,h/100);
+  if(p0.dead){c.translate(0,-6*p0.dead);c.rotate(-1.45*p0.dead)}
+  const bob=calm||pose?0:go?-Math.abs(Math.cos(p))*4*go:Math.sin(clock*2)*.8;c.translate(0,bob);c.rotate(.1*go);
+  const cheer=!pose&&cheering()?1:0,sw=calm||pose?0:Math.sin(clock*9)*3*go+Math.sin(clock*2)*1.5;
+  const leg=(q,col,boot,blade)=>{const b=q-Math.max(0,-Math.cos(p)*(q>=0?1:-1)*go*.9)-.12*go;
+    if(blade){const k=[Math.sin(q)*20,-41+Math.cos(q)*20];line(c,col,10,[0,-41],k);line(c,'#2b3640',9,k,[k[0]+Math.sin(b)*5,k[1]+Math.cos(b)*5]);c.save();c.translate(k[0],k[1]);c.rotate(-b);c.strokeStyle='#38424d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(0,4);c.quadraticCurveTo(-11,13,-3,19);c.quadraticCurveTo(2,22,11,20);c.stroke();c.strokeStyle='#8fa3b5';c.lineWidth=1.6;c.stroke();c.restore();return}
+    const f=limb(c,0,-41,q,20,b,19,10,col);c.fillStyle=boot;c.beginPath();c.roundRect(f[0]-5,f[1]-4,15,8,3);c.fill()};
+  limb(c,2,-68,cheer?2.6:-run*1.1-.1,14,cheer?2.9:-run*1.1+.7,13,7,o.coat[1]);
+  leg(-run,o.pants[1],'#2a1a10');
+  c.fillStyle='#8c4a24';c.beginPath();c.roundRect(-23,-73,15,30,5);c.fill();c.fillStyle='#b8683a';c.beginPath();c.roundRect(-21,-60,8,12,3);c.fill();
+  leg(run,o.pants[0],'#3a2517',o.blade);
+  c.fillStyle=o.coat[0];c.beginPath();c.moveTo(-10,-74);c.quadraticCurveTo(0,-79,10,-73);c.lineTo(9,-38);c.lineTo(-9,-38);c.closePath();c.fill();
+  c.fillStyle=o.coat[1];c.beginPath();c.moveTo(-10,-74);c.lineTo(-3,-76);c.lineTo(-4,-38);c.lineTo(-9,-38);c.fill();c.fillStyle='#4a2c17';c.fillRect(-10,-44,20,5);
+  c.fillStyle=o.scarf;c.beginPath();c.moveTo(-4,-78);c.quadraticCurveTo(-22,-80+sw-6*go,-32-6*go,-68+sw-12*go);c.lineTo(-27-6*go,-61+sw-12*go);c.quadraticCurveTo(-18,-70+sw,-2,-71);c.fill();
+  /* hair behind the head */
+  if(o.hair==='pony'){c.strokeStyle=o.hc;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-7,-86);c.quadraticCurveTo(-20-4*go,-84,-20-8*go,-66+sw-8*go);c.stroke();dot(c,'#ff7d66',-9,-86,3)}
+  if(o.hair==='puffs'){dot(c,o.hc,-12,-83,10.500);dot(c,'#3a231a',-14,-86,4)}
+  dot(c,o.skin,4,-85,10,11);dot(c,o.skin,14,-84,2.600);
+  if(o.hair==='hijab'){c.fillStyle=o.hc;c.beginPath();c.moveTo(8,-97);c.quadraticCurveTo(3,-88,6,-77);c.quadraticCurveTo(11,-72,12,-68);c.lineTo(-12,-66);c.quadraticCurveTo(-14,-92,-4,-97);c.closePath();c.fill();c.fillStyle=o.shade;c.beginPath();c.moveTo(-9,-92);c.quadraticCurveTo(-14,-78,-12,-66);c.lineTo(-5,-66);c.quadraticCurveTo(-9,-80,-9,-92);c.fill()}
+  else{c.fillStyle=o.hc;c.beginPath();c.ellipse(-5,-84,5,8,.2,0,TAU);c.fill();if(o.hair==='puffs')dot(c,o.hc,-3,-90,5)}
+  if(o.beard){c.fillStyle=o.hc;c.beginPath();c.moveTo(-2,-84);c.quadraticCurveTo(-1,-70,8,-71);c.quadraticCurveTo(14,-72,13,-78);c.quadraticCurveTo(8,-76,4,-81);c.closePath();c.fill()}
+  c.fillStyle='#1b0e08';c.beginPath();if(p0.dead)c.rect(7,-87,5,1.600);else c.arc(9.500,-86,1.700,0,TAU);c.fill();
+  if(o.glasses){c.strokeStyle='#2a2230';c.lineWidth=1.600;c.beginPath();c.arc(9.500,-86,4.200,0,TAU);c.moveTo(5.300,-86.500);c.lineTo(-3,-87.500);c.stroke()}
+  c.strokeStyle=o.beard?'#e9b9a0':'#5a2c18';c.lineWidth=1.500;c.beginPath();c.moveTo(8,-79);c.quadraticCurveTo(11,cheer||pose?-76:-79,13,-80);c.stroke();
+  c.fillStyle=o.scarf;c.beginPath();c.roundRect(-8,-77,18,7,3.500);if(o.hair!=='hijab'&&!o.beard)c.fill();else if(o.beard){c.beginPath();c.roundRect(-8,-74,17,6,3);c.fill()}
+  if(o.wrap){c.fillStyle=o.wrap[0];c.beginPath();c.ellipse(2,-95,14.500,10.500,-.12,0,TAU);c.fill();c.strokeStyle=o.wrap[1];c.lineWidth=2;for(const q of[-4,0,4]){c.beginPath();c.moveTo(-11,-93+q);c.quadraticCurveTo(3,-104+q*1.300,15.500,-94+q);c.stroke()}}
+  else{c.fillStyle=o.lid[0];c.beginPath();c.arc(3,-89,12.500,Math.PI,0);c.lineTo(19,-88);c.lineTo(-10,-88);c.fill();c.fillStyle=o.lid[1];c.beginPath();c.arc(3,-89,12.500,Math.PI,Math.PI*1.350);c.lineTo(-3,-88);c.lineTo(-10,-88);c.fill()}
+  c.fillStyle='#2b4a48';c.beginPath();c.roundRect(12,-98,6,8,2);c.fill();dot(c,'#fff6bf',18,-94,3.400);
+  const hnd=limb(c,-1,-68,cheer?2.3:run*1.1+.1,14,cheer?2.6:run*1.1+.9,13,7.500,o.coat[0]);dot(c,o.skin,hnd[0],hnd[1],4);
+  c.restore()}
+/* back view on the vine: x,y is the middle of the body */
+function climber(c,x,y,h,o=me){const p=ex.ph,m=clamp(Math.abs(ex.v),0,1),s=Math.sin(p)*m+(m?0:.35),d=ex.dead,w=calm?0:Math.sin(clock*4)*3;c.save();c.translate(x,y+d*d*h*1.6);c.rotate(d*1.2);c.scale(h/100,h/100);
+  const seg=(col,k,...q)=>line(c,col,k,...q),hl=-60-s*13,hr=-60+s*13;
+  seg(o.pants[1],11,[-7,14],[-17,30+s*8],[-3,42+s*9]);dot(c,'#2a1a10',-2,45+s*9,8,5);
+  if(o.blade){seg(o.pants[0],11,[7,14],[17,30-s*8]);seg('#38424d',5,[17,32-s*8],[13,41-s*9],[2,46-s*9]);seg('#8fa3b5',1.600,[17,32-s*8],[13,41-s*9],[2,46-s*9])}else{seg(o.pants[0],11,[7,14],[17,30-s*8],[3,42-s*9]);dot(c,'#2a1a10',2,45-s*9,8,5)}
+  seg(o.coat[1],9,[-12,-20],[-21,-38-s*7],[-2,hl]);seg(o.coat[0],9,[12,-20],[21,-38+s*7],[2,hr]);dot(c,o.skin,0,hl,5.500);dot(c,o.skin,0,hr,5.500);
+  c.fillStyle=o.coat[0];c.beginPath();c.roundRect(-15,-27,30,46,9);c.fill();c.fillStyle='#4a2c17';c.fillRect(-15,12,30,5);
+  c.fillStyle='#8c4a24';c.beginPath();c.roundRect(-12,-23,24,32,6);c.fill();c.fillStyle='#b8683a';c.beginPath();c.roundRect(-9,-8,18,13,4);c.fill();c.fillStyle='#6d3718';c.fillRect(-12,-14,24,3);
+  if(o.hair==='puffs'){dot(c,o.hc,-13,-37,9);dot(c,o.hc,13,-37,9);dot(c,'#3a231a',-15,-40,3.500);dot(c,'#3a231a',11,-40,3.500)}
+  dot(c,o.hair==='hijab'?o.hc:o.hc,0,-36,11,10);
+  if(o.hair==='hijab'){shape(c,o.hc,[-11,-38],[11,-38],[17,-19],[0,-13],[-17,-19]);line(c,o.shade,2,[-6,-36],[-9,-20]);line(c,o.shade,2,[6,-36],[9,-20])}
+  else{c.fillStyle=o.scarf;c.beginPath();c.roundRect(-11,-31,22,7,3.500);c.fill();c.beginPath();c.moveTo(4,-28);c.quadraticCurveTo(20,-24+w,24,-8+w-ex.v*4);c.lineTo(16,-6+w-ex.v*4);c.quadraticCurveTo(12,-20,0,-25);c.fill()}
+  if(o.hair==='pony'){c.strokeStyle=o.hc;c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(0,-35);c.quadraticCurveTo(-3+w*.5,-20,-2+w,-6);c.stroke();dot(c,'#ff7d66',0,-33,4,3)}
+  if(o.wrap){dot(c,o.wrap[0],0,-43,15,11);for(const q of[-4,0,4]){c.strokeStyle=o.wrap[1];c.lineWidth=2;c.beginPath();c.moveTo(-13,-44+q);c.quadraticCurveTo(0,-36+q,13,-44+q);c.stroke()}}
+  else{c.fillStyle=o.lid[0];c.beginPath();c.arc(0,-40,13.500,Math.PI,0);c.lineTo(15,-37);c.lineTo(-15,-37);c.fill();c.fillStyle=o.lid[1];c.beginPath();c.arc(0,-40,13.500,Math.PI,Math.PI*1.350);c.lineTo(-5,-37);c.lineTo(-15,-37);c.fill()}
+  c.fillStyle='#fff6bf';c.beginPath();c.arc(0,-53,3.500,Math.PI,0);c.fill();c.restore()}
+/* the picker on both start screens */
+const pickHTML=()=>`<div id="who" role="group" aria-label="Choose an explorer">${HEROES.map((q,i)=>`<button data-who="${i}" aria-pressed="${q===me}"><canvas></canvas>${q.name}</button>`).join('')}</div>`;
+function drawPick(){document.querySelectorAll('[data-who]').forEach(b=>{const k=b.querySelector('canvas'),[c,W,H]=fit(k);c.clearRect(0,0,W,H);explorer(c,W/2+2,H-1,H*.93,HEROES[+b.dataset.who],still);b.onclick=()=>{const i=+b.dataset.who;me=HEROES[i];save('boulder-run-explorer',i);tab==='plan'?planHome():home();document.querySelector(`[data-who="${i}"]`)?.focus()}})}
 
 /* ---------- traps: x,fy = spot on the floor, h = explorer's height, u = 0 to 1 through the pop ---------- */
 const DRAW={
@@ -541,15 +585,6 @@ function drawGem(c,i,x,y,s){c.save();c.translate(x,y);c.scale(s/100,s/100);GEM[i
 function drawShelf(){const[c,W,H]=fit($('shelf')),w=W/8;c.clearRect(0,0,W,H);const has=mode==='over'?(tab==='plan'?P.got:got).map(i=>i%8):found;for(let i=0;i<8;i++){const x=w*(i+.5);if(has.includes(i))drawGem(c,i,x,H/2,Math.min(w,H)*.86);else{dot(c,'#17555a',x,H/2,Math.min(w,H)*.3);c.fillStyle='#8fb5ae';c.font='700 18px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('?',x,H/2+1)}}}
 
 /* ---------- drawing: the vine climb ---------- */
-/* seen from behind, holding the vine; 0,0 is the middle of his body, 100 units tall */
-function climber(c,x,y,h){const p=ex.ph,m=clamp(Math.abs(ex.v),0,1),s=Math.sin(p)*m+(m?0:.35),d=ex.dead;c.save();c.translate(x,y+d*d*h*1.6);c.rotate(d*1.2);c.scale(h/100,h/100);
-  const seg=(col,w,...q)=>line(c,col,w,...q),hl=-60-s*13,hr=-60+s*13;
-  seg('#4d3a2b',11,[-7,14],[-17,30+s*8],[-3,42+s*9]);seg('#66503c',11,[7,14],[17,30-s*8],[3,42-s*9]);dot(c,'#2a1a10',-2,45+s*9,8,5);dot(c,'#2a1a10',2,45-s*9,8,5);
-  seg('#d9a233',9,[-12,-20],[-21,-38-s*7],[-2,hl]);seg('#e5ae37',9,[12,-20],[21,-38+s*7],[2,hr]);dot(c,'#a8663d',0,hl,5.500);dot(c,'#a8663d',0,hr,5.500);
-  c.fillStyle='#f0bd45';c.beginPath();c.roundRect(-15,-27,30,46,9);c.fill();c.fillStyle='#4a2c17';c.fillRect(-15,12,30,5);
-  c.fillStyle='#8c4a24';c.beginPath();c.roundRect(-12,-23,24,32,6);c.fill();c.fillStyle='#b8683a';c.beginPath();c.roundRect(-9,-8,18,13,4);c.fill();c.fillStyle='#6d3718';c.fillRect(-12,-14,24,3);
-  c.fillStyle='#24140c';c.beginPath();c.ellipse(0,-36,11,10,0,0,TAU);c.fill();const w=calm?0:Math.sin(clock*4)*3;c.fillStyle='#ff5d3a';c.beginPath();c.roundRect(-11,-31,22,7,3.500);c.fill();c.beginPath();c.moveTo(4,-28);c.quadraticCurveTo(20,-24+w,24,-8+w-ex.v*4);c.lineTo(16,-6+w-ex.v*4);c.quadraticCurveTo(12,-20,0,-25);c.fill();
-  c.fillStyle='#e8f3ec';c.beginPath();c.arc(0,-40,13.500,Math.PI,0);c.lineTo(15,-37);c.lineTo(-15,-37);c.fill();c.fillStyle='#b9cfc4';c.beginPath();c.arc(0,-40,13.500,Math.PI,Math.PI*1.35);c.lineTo(-5,-37);c.lineTo(-15,-37);c.fill();c.fillStyle='#fff6bf';c.beginPath();c.arc(0,-53,3.500,Math.PI,0);c.fill();c.restore()}
 /* wall traps. l and r are the inside faces of the walls, y the height on screen, h his size */
 function wallTrap(c,p,l,r,y,h,e){const u=p.u??.42,mid=(l+r)/2,w=(r-l)/2,s=p.side,wall=s>0?r:l,n=VTRAPS[p.k][0],side=(g)=>{c.save();c.translate(wall,y);c.scale(-s,1);g();c.restore()};
   if(n==='spikes'){for(const q of[-1,1]){const W=q>0?r:l;for(let i=-2;i<=2;i++){const Y=y+i*h*.17,R=w*(i%2?.93:.84)*e;shape(c,'#eef2f4',[W,Y-h*.08],[W-q*R,Y],[W,Y+h*.08]);shape(c,'#8d9aa8',[W,Y],[W-q*R,Y],[W,Y+h*.08])}}}
@@ -619,34 +654,32 @@ function drawClimb(){
   if(mode==='dead'){c.fillStyle='#e2202018';c.fillRect(-9,-9,W+18,H+18)}c.restore();
   $('big').textContent=mode==='count'?Math.ceil(from()-t):mode==='clear'&&cheering()&&!last3?`Level ${lvl} clear!`:'';hud()}
 /* ---------- drawing: the graph on the wall ---------- */
-function wallGraph(c,W,floorTop,mh){
-  const top=$('bar').getBoundingClientRect().bottom+10,g1=top+22,g2=floorTop-34,gh=g2-g1,mid=W/2,edge=6,now=mode==='dead'?cut:clamp(t,from(),L.end),pps=(W-edge-mid)/L.ahead,px=T=>mid+(T-now)*pps,T1=now-(mid-edge)/pps,T2=now+L.ahead;let[lo,hi,st]=L.y;
+/* drawn over everything in the corridor, so the explorer stands inside the graph and the "now" line runs through the middle */
+function wallGraph(c,W,fy){
+  const top=$('bar').getBoundingClientRect().bottom+10,g1=top+22,g2=fy-8,gh=g2-g1,mid=W/2,edge=6,now=mode==='dead'?cut:clamp(t,from(),L.end),pps=(W-edge-mid)/L.ahead,px=T=>mid+(T-now)*pps,T1=now-(mid-edge)/pps,T2=now+L.ahead;let[lo,hi,st]=L.y;
   if(L.kind==='x'){let a=1e9,b=-1e9;for(let T=Math.max(0,now-2);T<=Math.min(L.end,T2);T+=.1){a=Math.min(a,L.X(T));b=Math.max(b,L.X(T))}const m=Math.max(hi/2-hi*.06,(a+b)/2);yc=yc===null?m:yc+(m-yc)*.06;lo=yc-hi/2;hi=lo+hi}
   const py=v=>g1+gh*(1-(v-lo)/(hi-lo));
-  /* a soft veil quiets the wall so the graph can be read on it */
-  const g=c.createLinearGradient(0,g2-10,0,g2+30);g.addColorStop(0,'#04161c78');g.addColorStop(1,'#04161c00');c.fillStyle=g;c.fillRect(-9,-9,W+18,g2+39);
   c.save();c.beginPath();c.rect(edge,g1-8,W-edge*2,gh+16);c.clip();c.lineWidth=1.5;const tk=[];
   for(let v=Math.ceil(lo/st)*st;v<=hi+.01;v+=st){if(L.kind==='x'&&v<0)continue;tk.push(v);c.strokeStyle=Math.abs(v)<.01?'#fff3c8a8':'#fff3c82e';c.beginPath();c.moveTo(edge,py(v));c.lineTo(W-edge,py(v));c.stroke()}
   for(let T=Math.max(0,Math.ceil(T1));T<=Math.min(L.end,T2);T++){c.strokeStyle='#fff3c82e';c.beginPath();c.moveTo(px(T),g1);c.lineTo(px(T),g2);c.stroke()}
   for(const k of L.ck.slice(1)){const x=px(k);c.setLineDash([3,6]);line(c,'#7ff0c4b0',2,[x,g1],[x,g2]);c.setLineDash([]);shape(c,'#7ff0c4',[x,g1],[x+15,g1+7],[x,g1+14])}
-  const pts=L.p.filter(q=>L.kind!=='x'||q[0]>T1-1&&q[0]<T2+1).map(q=>[px(q[0]),py(q[1])]);if(pts.length>1){line(c,'#06222a88',9,...pts);line(c,'#ffeaa8d8',4.5,...pts)}
+  const pts=L.p.filter(q=>L.kind!=='x'||q[0]>T1-1&&q[0]<T2+1).map(q=>[px(q[0]),py(q[1])]);if(pts.length>1){line(c,'#06222a66',9,...pts);line(c,'#ffeaa8d0',4.5,...pts)}
   if(L.kind==='x')for(const d of L.dots)dot(c,'#ffeaa8',px(d[0]),py(d[1]),5.5);
   {const x=px(L.end),y=py(L.p[L.p.length-1][1]);if(x<W+9){line(c,'#ff7350',5,[x-8,y-8],[x+8,y+8]);line(c,'#ff7350',5,[x+8,y-8],[x-8,y+8])}}
   if(trace.length>1){c.setLineDash([7,7]);line(c,'#7ff0c4e8',3.5,...trace.filter(q=>q.t>T1-.1).map(q=>[px(q.t),py(q[L.kind])]));c.setLineDash([])}c.restore();
-  /* "now" rises from him to the graph */
   const q=L.kind==='x'?L.X(now):L.kind==='v'?L.V(now):L.a[clamp(Math.round(now*100),0,L.a.length-1)];
-  c.setLineDash([2,7]);line(c,'#ff7350',3,[mid,g2+20],[mid,floorTop]);c.setLineDash([]);line(c,'#ff7350',2.5,[mid,g1-2],[mid,g2]);
+line(c,'#ff7350b0',2.5,[mid,g1-2],[mid,fy+34]);
   c.fillStyle='#ffeaa840';c.beginPath();c.arc(mid,py(q),17,0,TAU);c.fill();c.strokeStyle='#ffeaa8';c.lineWidth=3.5;c.beginPath();c.arc(mid,py(q),11,0,TAU);c.stroke();if(live())dot(c,'#7ff0c4',mid,clamp(py(ex[L.kind]),g1,g2),6);
   const tag=(s,x,y,al,bg='#06222ac8',fg='#ffeaa8',f='700 13px ')=>{c.font=f+FONT;c.textAlign='left';c.textBaseline='middle';const w=c.measureText(s).width+12,X=al==='l'?x:al==='r'?x-w:x-w/2;c.fillStyle=bg;c.beginPath();c.roundRect(X,y-10,w,20,6);c.fill();c.fillStyle=fg;c.fillText(s,X+6,y+.5)};
   for(const v of tk)if(py(v)>g1+14&&py(v)<g2+4)tag(num(v),edge,py(v),'l');
-  for(let T=Math.max(0,Math.ceil(T1));T<=Math.min(L.end,T2);T++){const x=px(T);if(x>edge+34&&x<W-edge-8&&Math.abs(x-mid)>31)tag(T,x,g2+12,'c')}tag(mode==='dead'?'hit':'now',mid,g2+12,'c','#e2543a','#fff');
+  for(let T=Math.max(0,Math.ceil(T1));T<=Math.min(L.end,T2);T++){const x=px(T);if(T%(pps<40?2:1)===0&&x>edge+16&&x<W-edge-16&&Math.abs(x-mid)>36)tag(T+' s',x,fy+45,'c')}tag(mode==='dead'?'hit':'now',mid,fy+45,'c','#e2543a','#fff');
   tag(KIND[L.kind][1]+' vs. time (s)',edge,top+4,'l');if(live())tag((L.kind==='x'?`x = ${num(ex.x)} m, `:'')+`v = ${num(ex.v)} m/s`,W-edge,top+4,'r','#06222ae0','#7ff0c4','700 14px ')}
 
 /* ---------- drawing: temple ---------- */
 function draw(){
   $('msg').className=tab==='run'&&live()&&clock-said>2.8?'off':'';
   if(tab==='run'&&L.vert)return drawClimb();
-  const[c,W,H]=fit($('scene')),plan=tab==='plan',lv=plan?pset():setOf(lvl),pal=PALS[(plan&&mode!=='start'?P.room+1:plan?2:lvl-1)%4],s=clamp(W/15,24,60),cx=ex.x-(plan&&mode!=='start'?.8:0),fy=plan?(mode==='start'?Math.max(118,H-$('panel').offsetHeight-16):H-clamp(H*.13,38,80)):(mode==='start'?$('panel'):$('ctl')).getBoundingClientRect().top-(mode==='start'?14:42),X=x=>W/2+(x-cx)*s,mh=mode==='start'?clamp((plan?fy:fy-60)*.55,56,150):clamp(s*2.6,plan?54:64,Math.min(138,H*(plan?.2:.34)));
+  const[c,W,H]=fit($('scene')),plan=tab==='plan',lv=plan?pset():setOf(lvl),pal=PALS[(plan&&mode!=='start'?P.room+1:plan?2:lvl-1)%4],s=clamp(W/15,24,60),cx=ex.x-(plan&&mode!=='start'?.8:0),fy=plan?(mode==='start'?Math.max(118,H-$('panel').offsetHeight-16):H-clamp(H*.13,38,80)):(mode==='start'?$('panel'):$('ctl')).getBoundingClientRect().top-(mode==='start'?14:62),X=x=>W/2+(x-cx)*s,mh=mode==='start'?clamp((plan?fy:fy-60)*.55,56,150):clamp(s*2.6,plan?54:64,Math.min(138,H*(plan?.2:.34)));
   c.save();if(shake)c.translate((rnd(clock*60)-.5)*8,(rnd(clock*61)-.5)*8);
   const g=c.createLinearGradient(0,0,0,fy);g.addColorStop(0,pal[1]);g.addColorStop(1,pal[0]);c.fillStyle=g;c.fillRect(-9,-9,W+18,H+18);
   const bw=s*2.4,bh=mh*.42,off=cx*s*.5;c.strokeStyle=pal[3]+'55';c.lineWidth=2;c.beginPath();
@@ -662,7 +695,7 @@ function draw(){
   c.fillStyle=pal[2];c.fillRect(-9,fy,W+18,H);c.fillStyle='#ffffff40';c.fillRect(-9,fy,W+18,3);c.fillStyle=pal[3]+'88';c.fillRect(-9,H-12,W+18,30);
   c.textAlign='center';c.textBaseline='middle';c.font=`700 ${clamp(s*.45,14,20)}px ${FONT}`;const ev=s<36?2:1;
   for(let i=Math.floor(cx-W/2/s)-1;i<=cx+W/2/s+1;i++){c.fillStyle=pal[3];c.fillRect(X(i)-1.5,fy,3,9);if(i%ev===0&&mode!=='start')c.fillText(num(i,0),X(i),fy+23)}
-  if(!plan&&['ready','count','run','dead'].includes(mode))wallGraph(c,W,fy-mh*1.12,mh);
+  if(!plan&&['ready','count','run','dead'].includes(mode)){c.fillStyle='#04161c5c';c.fillRect(-9,-9,W+18,fy+9)}
   /* way out, or the vault at the end of a set */
   if(!plan&&lastOf(lvl)&&mode!=='treasure'){const vx=X(L.top+2.9),da=mode==='clear'?1:clamp(5-L.end+t,0,1);if(da&&vx<W+90){c.globalAlpha=da;c.fillStyle=pal[2];c.fillRect(vx-mh*.42,fy-mh*.5,mh*.84,mh*.12);c.fillStyle=pal[1];c.fillRect(vx-mh*.3,fy-mh*.4,mh*.6,mh*.4);drawGem(c,setOf(lvl),vx,fy-mh*.92,mh*.85);c.globalAlpha=1}}
   else {  const dx=X(L.x[L.x.length-1]+2.6);const da=mode==='clear'?1:plan?0:clamp(5-L.end+t,0,1);if(da>0&&dx<W+90&&mode!=='start'){c.globalAlpha=da;c.fillStyle=pal[3];c.beginPath();c.roundRect(dx-mh*.5,fy-mh*1.6,mh,mh*1.6,[mh*.5,mh*.5,0,0]);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.roundRect(dx-mh*.37,fy-mh*1.46,mh*.74,mh*1.46,[mh*.37,mh*.37,0,0]);c.fill();c.globalAlpha=1}}
@@ -675,6 +708,7 @@ function draw(){
   const pop=(p,e,u)=>{const x=X(p.x),R=mh*1.7;c.globalAlpha=clamp(e*1.6,0,1);const gl=c.createRadialGradient(x,fy-mh*.6,5,x,fy-mh*.6,R);gl.addColorStop(0,'#ffcf7a66');gl.addColorStop(1,'#ffcf7a00');c.fillStyle=gl;c.fillRect(x-R,fy-mh*.6-R,R*2,R*2);c.save();c.beginPath();c.rect(-9,-9,W+18,fy+18);c.clip();c.translate(x,0);c.scale(p.dir||1,1);DRAW[TRAPS[p.k][0]](c,0,fy,mh,e,u,p.seed);c.restore();c.globalAlpha=1};
   for(const p of traps)pop(p,Math.min(1,Math.sin(p.u*Math.PI)*1.5),p.u);if(killer&&mode==='dead')pop(killer,1,.42);
   if(plan&&mode==='start'){pop({k:8,x:4.2,dir:1,seed:1},1,.5);pop({k:4,x:-3.6,dir:-1,seed:2},1,.5)}
+  if(!plan&&['ready','count','run','dead'].includes(mode))wallGraph(c,W,fy);
   if(live()&&Math.abs(ex.v)>.1){const x=X(ex.x),y=fy-mh-16,l=Math.sign(ex.v)*(8+Math.min(80,Math.abs(ex.v)*9)),q=Math.sign(l);line(c,'#7ff0c4',5,[x,y],[x+l,y]);shape(c,'#7ff0c4',[x+l+q*11,y],[x+l,y-8],[x+l,y+8])}
   if(mode==='treasure'){const x=W/2,k=1-(1-hold)**3,S=Math.min(H*.44,W*.5,250),y=fy-mh*.75-S*.5-(1-k)*60;c.fillStyle='#04161c99';c.fillRect(-9,-9,W+18,H+18);
     c.save();c.translate(x,y);if(!calm)c.rotate(clock*.15);for(let i=0;i<12;i++){c.rotate(TAU/12);shape(c,'#ffe08a2e',[0,0],[-S*.16,-S*1.5],[S*.16,-S*1.5])}c.restore();
@@ -692,7 +726,7 @@ function hud(){
   const plan=tab==='plan';  $('dist').textContent=plan?`${P.cleared} cleared`:Math.round(base+(mode==='run'?Math.max(far,L.S(t)):far))+' m';
 }
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw();requestAnimationFrame(loop)}
-window.boulderRun={AU,P,makeQ,planGo,planRoom,setTab,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get kinds(){return kinds},get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
+window.boulderRun={AU,HEROES,explorer,climber,still,P,makeQ,planGo,planRoom,setTab,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get kinds(){return kinds},get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,best,traps,safe}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0){lvl=n;sec=k;L=makeLevel(n);far=0;ready()},makeLevel,DRAW,GEM,TRAPS};
 SAVEBADGE.init();setTab(location.hash==='#planner'?'plan':'run');requestAnimationFrame(loop);
 }
 </script>
