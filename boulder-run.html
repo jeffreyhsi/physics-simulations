@@ -161,7 +161,7 @@ const LOOT=['Jade Jaguar','Sunstone Disk','Moonwater Chalice','Crown of Embers',
 const lootName=i=>(i>=LOOT.length?'Ancient ':'')+LOOT[i%LOOT.length];
 
 /* ---------- levels ---------- */
-/* Levels come in sets of three: position, velocity and acceleration once each, in a new random order every set. Sets alternate: a set of runs, then a set of climbs. A treasure ends each set.
+/* Levels come in sets of three: position, velocity and acceleration once each. The first set of runs and the first set of climbs keep that order; every later set is shuffled. Sets alternate: a set of runs, then a set of climbs. A treasure ends each set.
    Each plan lists the velocities to reach, in units of the acceleration, so every change takes a whole number of seconds.
    A level is one long graph made of three plans in a row, with a rest and a checkpoint between them. Only the very first part of level 1 is forward only. */
 const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[2,-1,0],[2,-2,0],[1,-1,1,0],[2,0,-1,0],[1,2,-1,0]],[[1,-2,0],[-1,2,0],[2,-1,1,0],[2,-2,1,0],[-2,0,1,0],[-1,1,-1,0]]];
@@ -169,7 +169,7 @@ const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[2,-1,0],[2,-2,0],[1,-1,1,0],[2,0,-1,0],[1
 const CLIMBS=[[[2,0],[1,2,0]],[[-1,2,0],[2,-1,1,0],[2,-1,0]],[[-1,2,0],[1,-1,2,0],[-2,2,0]]];
 const setOf=n=>Math.floor((n-1)/3),lastOf=n=>n%3===0,vert=n=>setOf(n)%2===1;
 let kinds=[];
-function kindOf(n){const s=setOf(n);while(kinds.length<=s){const before=kinds.length?kinds[kinds.length-1][2]:'';let o;do o=['x','v','a'].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);while(o[0]===before);kinds.push(o)}return kinds[s][(n-1)%3]}
+function kindOf(n){const s=setOf(n);while(kinds.length<=s){const before=kinds.length?kinds[kinds.length-1][2]:'';let o=['x','v','a'];if(kinds.length>1)do o=['x','v','a'].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);while(o[0]===before);kinds.push(o)}return kinds[s][(n-1)%3]}
 const rules=n=>{const k=Math.floor(setOf(n)/2),i=(n-1)%3,up=vert(n);return{kind:kindOf(n),vert:up,a0:up?Math.min(2+k,3):Math.min(3+i+2*k,7),gap:up?Math.max(2.2,2.6-.2*k):k<2?4:3.4,ahead:Math.max(3.8,7.3-n*.25)}};
 function makeLevel(n){
   const q=rules(n);
