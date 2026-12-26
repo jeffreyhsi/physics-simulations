@@ -311,6 +311,8 @@ function makeQ(type,set){
     const m=motion(segs,x0),V=m.pv.map(q=>q[1]),X=m.ends.map(e=>e.x);
     if(Math.min(...m.x)<0||Math.max(...V)>(set?9:8)||Math.min(...V)<(set?-6:-4)||X.some(q=>Math.abs(q-Math.round(q))>1e-6)||Math.max(...m.x)>60)continue;
     if(type!=='xv'&&acc[0]===0&&v0===0)continue;
+    /* area questions: where the line crosses the time axis inside a part, it crosses on a whole second, and the area up to there is a whole number */
+    if(type==='vx'&&segs.some(([d,v,a],i)=>{const c=-v/a;if(!a||c<=1e-9||c>=d-1e-9)return false;return Math.abs(c-Math.round(c))>1e-9||Math.abs(v*c/2-Math.round(v*c/2))>1e-9}))continue;
     const kind=QT[type].kind,vals=kind==='x'?[x0,...X]:kind==='v'?[0,...V]:[0,...acc],lo=Math.min(0,...vals),hi=Math.max(...vals,1),st=hi-lo>11?2:1;
     if(hi-lo>20||vals.some(q=>q%st))continue;
     const ans=m.ends.map((e,i)=>Math.round(type==='xv'?segs[i][1]:type==='va'?segs[i][2]:type==='av'?e.v:e.x));
