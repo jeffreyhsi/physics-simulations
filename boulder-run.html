@@ -59,7 +59,7 @@ nav button,h1:not(.in){white-space:nowrap}
 .pick button[aria-pressed=true]{background:var(--paper);color:var(--brown)}
 #shelf{width:100%;max-width:620px;height:52px;display:block}
 @media(min-width:700px){h1{font-size:34px}#panel{padding:20px 24px}.pick button{font-size:16px}#ctl button{max-width:330px}#lev.in{font-size:28px;line-height:37px}#msg{min-height:26px}}
-/* Temple Graph Run fills the screen; Temple Planner keeps its boxed layout */
+/* Temple Graph Run fills the screen, and so does Temple Planner */
 .fs #stage{position:fixed;inset:0;border-radius:0}.fs main{position:fixed;inset:0;max-width:900px;padding:8px 12px 14px;pointer-events:none;gap:6px}
 .fs main button,.fs #panel{pointer-events:auto}.fs h1,.fs #bar,.fs nav,.fs #msg,.fs #ctl{position:relative;z-index:1}.fs h1,.fs #dist{text-shadow:0 2px 4px #000a}
 .fs #msg{min-height:0;margin:24px 0 0;background:#06222ad9;border-radius:10px;padding:8px 12px;transition:opacity .4s}.fs #msg.off{opacity:0}.fs #msg:empty{display:none!important}
@@ -69,6 +69,11 @@ nav button,h1:not(.in){white-space:nowrap}
 .hold svg{width:24px;height:20px;vertical-align:-2px;margin:0 7px}
 @media(max-width:699px){.fs #panel{gap:8px;padding:12px}.fs #shelf{height:44px}}
 @media(prefers-reduced-motion:reduce){.fs #msg{transition:none}}
+/* Temple Planner over the full-screen graph */
+.fs.planner #msg{margin-top:4px;padding:6px 11px;line-height:1.3}.fs.planner #ctl.plan{margin:auto auto 0}
+.fs.planner #hint{background:#06222ad9;border-radius:10px;padding:8px 12px}
+@media(max-height:560px) and (min-width:700px){.fs.planner #ctl.plan{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;max-width:none}.fs.planner #ctl.plan #cards:only-child,.fs.planner #ctl.plan #main{grid-column:1/-1}}
+@media(max-height:700px){.fs.planner #ctl #keys button{min-height:42px}.fs.planner #ctl .card{padding:3px;gap:0;line-height:1.12}}
 /* Control Room */
 #home{display:none}.home main{display:none!important}
 .home{--gold:#ffcf5a;overflow:auto;height:auto;min-height:100%;background:#0a2529}
@@ -400,10 +405,10 @@ const AU=(()=>{
    Four kinds of question. The student loads one number for each of the three parts of the graph, then watches it happen.
    xv: position map -> velocity.  va: velocity map -> acceleration.  av: acceleration map -> velocity reached.  vx: velocity map and a start marker -> new positions. */
 const QT={
-  xv:{kind:'x',sym:'v',unit:'m/s',ask:'Load his constant velocity for each part.',hint:'Velocity is the slope of a position–time graph: change in position ÷ time.'},
-  va:{kind:'v',sym:'a',unit:'m/s²',ask:'Load his acceleration for each part.',hint:'Acceleration is the slope of a velocity–time graph: change in velocity ÷ time.'},
-  av:{kind:'a',sym:'v',unit:'m/s',ask:'Load the velocity he reaches at the end of each part.',hint:'The area of an acceleration–time graph is the change in velocity. Add it to the velocity he already has.'},
-  vx:{kind:'v',sym:'x',unit:'m',ask:'Load his position at the end of each part.',hint:'The area of a velocity–time graph is the change in position. Area below zero is negative. Start from his marker.'}};
+  xv:{kind:'x',sym:'v',unit:'m/s',ask:'Find his velocity in each part.',hint:'Velocity is the slope of a position–time graph: change in position ÷ time.'},
+  va:{kind:'v',sym:'a',unit:'m/s²',ask:'Find his acceleration in each part.',hint:'Acceleration is the slope of a velocity–time graph: change in velocity ÷ time.'},
+  av:{kind:'a',sym:'v',unit:'m/s',ask:'Find his velocity after each part.',hint:'The area of an acceleration–time graph is the change in velocity. Add it to the velocity he already has.'},
+  vx:{kind:'v',sym:'x',unit:'m',ask:'Find his position after each part.',hint:'The area of a velocity–time graph is the change in position. Area below zero is negative. Start from his marker.'}};
 const QORDER=['xv','va','av','vx'],QTIME=[90,75,60,50,40,32,25];
 const P={room:1,cleared:0,order:QORDER,ins:['','',''],sel:0,left:0,go:null,late:false,best:load('boulder-run-planner-best1',0),got:[],record:false};
 /* inRun: one acceleration room stands in for Falling Rocks when the run uses acceleration graphs */
@@ -440,11 +445,11 @@ function planHome(){inRun=false;P.room=1;P.cleared=0;P.order=QORDER;P.got=[];P.r
 function planStage(){tab='plan';inRun=true;P.step=0;P.room=setOf(lvl)+1;planRoom()}
 function planPlace(){t=0;ex={x:L.x0,v:0,a:0,ph:0,f:1,dead:0};trace=[];traps=[];killer=null;held=0;P.ins=['','',''];P.sel=0;P.late=false}
 function planRoom(){L=makeQ(ptype(),pset());planPlace();mode='ready';P.left=ptime();
-  say(`${QT[L.type].ask} He starts at ${num(L.x0)} m, ${L.type==='xv'?'and each part is steady':L.v0?`moving at ${num(L.v0)} m/s`:'from rest'}.`);ui()}
+  say(`${QT[L.type].ask} Start: ${L.type==='av'?L.v0?num(L.v0)+' m/s':'at rest':num(L.x0)+' m'}`);ui()}
 function planGo(late){
   const n=P.ins.map(q=>+q.replace('−','-')||0);P.late=late;P.n=n;let v=L.v0;
   P.go=L.type==='vx'?L:motion(L.segs.map(([d],i)=>{if(L.type==='xv')return[d,n[i],0];const a=L.type==='va'?n[i]:(n[i]-v)/d,s=[d,v,a];v+=a*d;return s}),L.x0);
-  mode='run';t=-1;AU.play('go');say(late?'The fuse burned out! He goes with what you loaded.':L.type==='vx'?'He follows the map. Will he land on your tiles?':'He does exactly what you loaded.');ui()}
+  mode='run';t=-1;AU.play('go');say(late?'The fuse burned out! He goes with what you loaded.':L.type==='vx'?'He follows the graph. Will he land on your tiles?':'He does exactly what you loaded.');ui()}
 function planDie(target){
   lives--;mode='dead';ex.dead=.01;shake=calm?0:.4;const k=pickOne(ptraps()),who=TRAPS[k][2];killer={k,x:ex.x+.3,dir:1,seed:P.room};P.target=target;AU.play('hit');AU.play(TRAPS[k][0]);
   say(`${who} got him at ${num(t)} s. He was at ${num(ex.x)} m, and the safe ${L.type==='vx'?'tile you set':'spot'} was ${num(target)} m.`);
@@ -496,36 +501,42 @@ function planUI(){
     C.innerHTML=`<button class="main" id="main">${m}</button>${over||mode==='paused'?'<button id="menu">Control Room</button>':''}`;$('main').onclick=f;if($('menu'))$('menu').onclick=goHome}
   const N=$('panel');N.hidden=!(st||over||mode==='paused');
   if(over)N.innerHTML=`<h2>${P.cleared} ${P.cleared===1?'room':'rooms'} cleared${P.record?', your best yet':''}</h2><p>${P.got.length?`He brought back the ${P.got.map(lootName).join(', the ')}.`:'The first treasure is at the end of room 4.'}</p><p>Your best: ${P.best} rooms.</p><canvas id="shelf" role="img" aria-label="Treasures found"></canvas><button id="pboard" data-b="plan">Class leaderboard</button>`;
-  if(mode==='paused')N.innerHTML='<h2>Paused</h2><p>The map stays hidden until you resume.</p>';
+  if(mode==='paused')N.innerHTML='<h2>Paused</h2><p>The graph stays hidden until you resume.</p>';
   if($('shelf'))drawShelf();sounds();pron(N);pron(C)}
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||tab!=='plan')return;if(b.dataset.key)planKey(b.dataset.key);if(b.dataset.card&&mode==='ready'){P.sel=+b.dataset.card;planCards()}});
 addEventListener('keydown',e=>{if(tab!=='plan'||mode!=='ready')return;if(/^[0-9]$/.test(e.key))planKey(e.key);else if(e.key==='-')planKey('−');else if(e.key==='Backspace')planKey('back');
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){P.sel=clamp(P.sel+(e.key==='ArrowRight'?1:-1),0,2);planCards()}else if(e.key==='Enter'&&filled()&&!e.repeat){e.preventDefault();planGo(false)}});
 
-function paper(c,w,H){c.fillStyle='#0006';c.fillRect(6,10,w-8,H-4);c.fillStyle='#f3dfa8';c.beginPath();const n=26;for(let i=0;i<=n;i++)c.lineTo(w*i/n,rnd(i)*4);for(let i=0;i<=12;i++)c.lineTo(w-rnd(i+40)*4,H*i/12);for(let i=n;i>=0;i--)c.lineTo(w*i/n,H-rnd(i+80)*4);for(let i=12;i>=0;i--)c.lineTo(rnd(i+120)*4,H*i/12);c.fill()}
-function planMap(c,W,bottom){
-  const w=Math.min(W-12,760),H=Math.min(bottom,340);c.save();c.translate((W-w)/2,5);paper(c,w,H);
-  const l=40,T0=27,gw=w-l-18,gh=H-T0-27,[lo,hi,st]=L.y,px=T=>l+gw*T/L.end,py=v=>T0+gh*(1-(v-lo)/(hi-lo)),skip=gh*st/(hi-lo)<14.5?2:1;
-  c.textBaseline='middle';c.lineWidth=1;c.font='600 13px '+FONT;
-  for(let v=lo;v<=hi;v+=st){c.strokeStyle='#3b24132e';c.beginPath();c.moveTo(l,py(v));c.lineTo(l+gw,py(v));c.stroke();if(Math.round(v/st)%skip===0){c.fillStyle='#3b2413';c.textAlign='right';c.fillText(num(v),l-6,py(v))}}
-  for(let T=0;T<=L.end;T++){c.strokeStyle='#3b24132e';c.beginPath();c.moveTo(px(T),T0);c.lineTo(px(T),T0+gh);c.stroke();c.fillStyle='#3b2413';c.textAlign='center';c.fillText(T,px(T),T0+gh+11)}
-  /* the part whose card is selected */
-  if(mode==='ready'){c.fillStyle='#0b6b6024';c.fillRect(px(L.starts[P.sel]),T0,px(L.ends[P.sel].t)-px(L.starts[P.sel]),gh)}
-  /* the numbers that part needs: its values on the y axis and its two times, with dashed guides from the ends of the line (as in Ice Sled) */
+/* The planner graph fills the wall. Layer 0 (tint, grid, selected part) goes behind the explorer; layer 1 (line, numbers, highlights) is see-through over him. */
+function planTop(){const m=$('msg');return demo?barB()+6:Math.max(barB(),m.offsetHeight?m.getBoundingClientRect().bottom:0)+6}
+function planGraph(c,W,fy,layer){
+  const top=planTop(),T0=top+46,B=fy-10,gh=B-T0,ty=fy+45,l=46,gw=W-l-20,[lo,hi,st]=L.y,px=T=>l+gw*T/L.end,py=v=>T0+gh*(1-(v-lo)/(hi-lo)),pps=gw/L.end,step=gh*st/(hi-lo),skip=step<8?5:step<17?2:1,big=step>=24?16:14;
   const on=mode==='ready'?P.sel:-1,ends=on<0?[]:L.kind==='x'?[L.px[on],L.px[on+1]]:L.kind==='v'?[L.pv[2*on],L.pv[2*on+1]]:[[L.starts[on],L.segs[on][2]]];
-  for(const q of ends)if(px(q[0])>l+4){c.setLineDash([7,6]);line(c,'#8a5a00',2.5,[l,py(q[1])],[px(q[0]),py(q[1])]);c.setLineDash([])}
-  line(c,'#3b2413',2,[l,T0-3],[l,T0+gh]);line(c,'#3b2413',2,[l,py(0)],[l+gw,py(0)]);
-  if(L.kind==='a')for(let i=0;i<3;i++){const y=py(L.segs[i][2]);line(c,'#a3281a',4.5,[px(L.starts[i]),y],[px(L.ends[i].t),y]);if(i<2){c.setLineDash([4,5]);line(c,'#a3281a',2,[px(L.ends[i].t),y],[px(L.ends[i].t),py(L.segs[i+1][2])]);c.setLineDash([])}}
-  else{line(c,'#a3281a',4,...L.p.map(q=>[px(q[0]),py(q[1])]));for(const q of L.p)dot(c,'#a3281a',px(q[0]),py(q[1]),5)}
-  if(on>=0){const chip=(x,y,w,h,q,f)=>{c.fillStyle='#3b2413';c.beginPath();c.roundRect(x-w/2-2,y-h/2-2,w+4,h+4,6);c.fill();c.fillStyle='#ffd23e';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,4);c.fill();c.fillStyle='#2a1608';c.font=`700 ${f}px ${FONT}`;c.textAlign='center';c.fillText(q,x,y+1)};
-    const vs=[...new Set(ends.map(q=>q[1]))].sort((p,q)=>q-p),ys=vs.map(py),gap=ys.length>1?Math.max(0,24-(ys[1]-ys[0]))/2:0;vs.forEach((v,i)=>chip(18,ys[i]+(i?gap:-gap),32,20,num(v),18)); /* close values are nudged apart so both can be read */
-    for(const T of[L.starts[on],L.ends[on].t])chip(px(T),T0+gh+11,22,16,T,15)}
-  if(trace.length>1&&L.type!=='vx'){c.save();c.beginPath();c.rect(l,T0-4,gw+4,gh+8);c.clip();c.setLineDash([7,6]);line(c,'#0b6b60',3,...trace.map(q=>[px(q.t),py(q[L.kind])]));c.restore()}
-  if(mode==='run'||mode==='dead')line(c,'#e2543a',2.5,[px(clamp(t,0,L.end)),T0-3],[px(clamp(t,0,L.end)),T0+gh]);
-  c.font='700 14px '+FONT;c.fillStyle='#3b2413';c.textAlign='left';c.fillText(KIND[L.kind][1]+(mode==='ready'?' vs. time (s)':''),11,13);
-  c.textAlign='right';if(mode==='ready'){const k=P.left/ptime(),q=(w-24)*k;c.fillStyle='#a3281a';c.font='700 16px '+FONT;c.fillText(Math.ceil(P.left)+' s left',w-12,14);c.fillStyle='#3b241333';c.fillRect(12,H-6,w-24,3);c.fillStyle='#e2543a';c.fillRect(12,H-6,q,3);dot(c,'#ffb03a',12+q,H-4.5,5+(calm?0:Math.sin(clock*20)))}
-  else if(trace.length>1&&L.type!=='vx'){c.fillStyle='#0b6b60';c.fillText(tx('- - his motion'),w-12,13)}else c.fillText('Time (s)',w-12,13);
-  c.restore();return 5+H}
+  c.save();c.textBaseline='middle';
+  if(!layer){
+    c.fillStyle='#04161c7a';c.fillRect(-9,-9,W+18,fy+9);
+    if(on>=0){c.fillStyle='#ffd23e26';c.fillRect(px(L.starts[on]),T0,px(L.ends[on].t)-px(L.starts[on]),gh)}
+    c.lineWidth=1.5;for(let v=lo;v<=hi+.001;v+=st){c.strokeStyle=Math.round(v/st)%skip?'#fff3c81e':'#fff3c840';c.beginPath();c.moveTo(l-6,py(v));c.lineTo(l+gw,py(v));c.stroke()}
+    for(let T=0;T<=L.end;T++){c.strokeStyle='#fff3c833';c.beginPath();c.moveTo(px(T),T0);c.lineTo(px(T),B);c.stroke()}
+    line(c,'#fff3c8',2.5,[l,T0-4],[l,B]);if(lo<=0&&hi>=0)line(c,'#fff3c8c0',2.5,[l,py(0)],[l+gw,py(0)]);c.restore();return}
+  for(const q of ends)if(px(q[0])>l+4){c.setLineDash([7,6]);line(c,'#ffd23e',2.5,[l,py(q[1])],[px(q[0]),py(q[1])]);c.setLineDash([])}
+  const stroke=(...p)=>{line(c,'#06222a80',9,...p);line(c,'#ffeaa8e6',4.5,...p)};
+  if(L.kind==='a')for(let i=0;i<3;i++){const y=py(L.segs[i][2]);stroke([px(L.starts[i]),y],[px(L.ends[i].t),y]);if(i<2){c.setLineDash([4,5]);line(c,'#ffeaa8c0',2,[px(L.ends[i].t),y],[px(L.ends[i].t),py(L.segs[i+1][2])]);c.setLineDash([])}}
+  else{stroke(...L.p.map(q=>[px(q[0]),py(q[1])]));for(const q of L.p)dot(c,'#ffeaa8',px(q[0]),py(q[1]),6)}
+  if(trace.length>1&&L.type!=='vx'){c.save();c.beginPath();c.rect(l,T0-4,gw+8,gh+8);c.clip();c.setLineDash([7,6]);line(c,'#7ff0c4',3.5,...trace.map(q=>[px(q.t),py(q[L.kind])]));c.restore()}
+  if(mode==='run'||mode==='dead')line(c,'#ff7350',2.5,[px(clamp(t,0,L.end)),T0-3],[px(clamp(t,0,L.end)),ty-11]);
+  const tag=(s,x,y,al,fg='#ffeaa8',f=13,bg='#06222ad0',pad=5)=>{c.font=`700 ${f}px ${FONT}`;c.textAlign='left';const w=c.measureText(s).width+pad*2,X=al==='l'?x:al==='r'?x-w:x-w/2;c.fillStyle=bg;c.beginPath();c.roundRect(X,y-10,w,20,6);c.fill();c.fillStyle=fg;c.fillText(s,X+pad,y+.5);return w};
+  const vs=[...new Set(ends.map(q=>q[1]))].sort((p,q)=>q-p),ys=vs.map(py),gap=ys.length>1?Math.max(0,28-(ys[1]-ys[0]))/2:0;
+  c.font=`700 ${big}px ${FONT}`;c.textAlign='right';for(let v=lo;v<=hi+.001;v+=st)if(Math.round(v/st)%skip===0&&!ys.some((y,i)=>Math.abs(y+(i?gap:-gap)-py(v))<20)){c.lineWidth=4;c.lineJoin='round';c.strokeStyle='#06222ac0';c.strokeText(num(v),l-10,py(v)+1);c.fillStyle='#ffeaa8';c.fillText(num(v),l-10,py(v)+1)}
+  const every=pps<25?2:1;for(let T=0;T<=L.end;T+=every)tag(T+' s',px(T),ty,'c','#ffeaa8',pps<34?12:13,'#06222ad0',pps<34?2.5:5);
+  if(on>=0){const chip=(x,y,w,h,q,f)=>{c.fillStyle='#2a1608';c.beginPath();c.roundRect(x-w/2-2,y-h/2-2,w+4,h+4,7);c.fill();c.fillStyle='#ffd23e';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,5);c.fill();c.fillStyle='#2a1608';c.font=`700 ${f}px ${FONT}`;c.textAlign='center';c.fillText(q,x,y+1)};
+    vs.forEach((v,i)=>chip(22,ys[i]+(i?gap:-gap),36,23,num(v),19)); /* close values are nudged apart so both can be read */
+    for(const T of[L.starts[on],L.ends[on].t])chip(px(T),ty,T>9?34:28,20,T+' s',14)}
+  tag(KIND[L.kind][1]+' vs. time (s)',6,top+10,'l');
+  if(mode==='ready'){const k=P.left/ptime(),q=(W-24)*k,y=top+25;tag(Math.ceil(P.left)+' s left',W-6,top+10,'r','#ffb08f',15);c.fillStyle='#fff3c833';c.fillRect(12,y,W-24,3);c.fillStyle='#ff7350';c.fillRect(12,y,q,3);dot(c,'#ffb03a',12+q,y+1.5,5+(calm?0:Math.sin(clock*20)))}
+  else if(mode==='run')tag((W<340?'':`t = ${Math.max(0,t).toFixed(1)} s, `)+`x = ${num(ex.x)} m, v = ${num(ex.v)} m/s`,W<560?6:W-6,W<560?top+32:top+10,W<560?'l':'r','#7ff0c4',14);
+  else if(trace.length>1&&L.type!=='vx')tag(tx('- - his motion'),W-6,top+10,'r','#7ff0c4',14);
+  c.restore()}
 /* start marker, and the safe tiles the student has set */
 function planFloor(c,X,fy,mh,s){
   if(L.type==='vx')L.ends.forEach((e,i)=>{if(!/\d/.test(P.ins[i])||mode==='run'&&t>e.t+.5)return;const x=X(+P.ins[i].replace('−','-')),w=s*.95,g=c.createLinearGradient(0,fy-mh*1.3,0,fy);g.addColorStop(0,'#8dffcf00');g.addColorStop(1,'#8dffcf88');c.fillStyle=g;c.fillRect(x-w/2,fy-mh*1.3,w,mh*1.3);c.fillStyle='#7ff0c4';c.fillRect(x-w/2,fy-3,w,7);c.fillStyle='#06222ae0';c.beginPath();c.roundRect(x-20,fy-mh*.5,40,20,6);c.fill();c.fillStyle='#fbf0d2';c.font='700 13px '+FONT;c.textAlign='center';c.fillText(e.t+' s',x,fy-mh*.5+10.5)});
@@ -573,7 +584,7 @@ function ui(){if(demo)return;drawUI();layout()}
 function drawUI(){
   $('lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 26 30"><path d="M8 7V5a5 5 0 0 1 10 0v2" fill="none" stroke="${i<lives?'#f3dfa8':'#2a5d59'}" stroke-width="2.5"/><rect x="5" y="7" width="16" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/><path d="M6 12h14l2 13H4z" fill="${i<lives?'#ff7350':'#164b48'}"/>${i<lives?'<path d="M13 14c4 4 3 9 0 9s-4-5 0-9z" fill="#fff2b8"/>':''}<rect x="3" y="25" width="20" height="4" rx="1.5" fill="${i<lives?'#f3dfa8':'#2a5d59'}"/></svg>`).join('');
   $('lives').setAttribute('aria-label',lives+' of 3 lives left');
-  $('big').className=mode==='count'?'':'sm';document.body.className='playing'+(tab==='plan'?' planner':' fs');
+  $('big').className=mode==='count'?'':'sm';document.body.className='playing fs'+(tab==='plan'?' planner':'');
   if(tab==='plan')return planUI();$('ctl').className='';
   const st=false;$('bar').style.display=st?'none':'';$('msg').style.display=st||mode==='over'?'none':'';
 $('lev').textContent=`Round ${setOf(lvl)+1} · ${stageName(lvl)}`;$('lev').className='in';
@@ -1218,7 +1229,7 @@ line(c,'#ff7350b0',2.5,[mid,g1-2],[mid,ty-11]);
 function draw(){
   $('msg').className=tab==='run'&&live()&&clock-said>2.8?'off':'';
   if(tab==='run'){if(mode==='escape')return drawEscape();if(L.vert)return drawClimb();if(L.hill)return drawHill();if(L.rk)return drawRocks()}
-  const[c,W,H]=fit(SC()),plan=tab==='plan',lv=plan?pset():setOf(lvl),pal=PALS[(plan?P.room+1:setOf(lvl))%4],s=clamp(W/15,24,60),cx=ex.x-(plan&&mode!=='start'?.8:0),fy=plan?(mode==='start'?Math.max(118,H-$('panel').offsetHeight-16):H-clamp(H*.13,38,80)):ctlT()-62,X=x=>W/2+(x-cx)*s,mh=mode==='start'?clamp((plan?fy:fy-60)*.55,56,150):clamp(s*2.6,plan?54:64,Math.min(138,H*(plan?.2:.34)));
+  const[c,W,H]=fit(SC()),plan=tab==='plan',lv=plan?pset():setOf(lvl),pal=PALS[(plan?P.room+1:setOf(lvl))%4],s=clamp(W/15,24,60),cx=ex.x-(plan&&mode!=='start'?.8:0),fy=ctlT()-62,X=x=>W/2+(x-cx)*s,mh=mode==='start'?clamp((plan?fy:fy-60)*.55,56,150):clamp(s*2.6,plan?54:64,Math.min(138,H*(plan?.2:.34)));
   c.save();if(shake)c.translate((rnd(clock*60)-.5)*8,(rnd(clock*61)-.5)*8);
   const g=c.createLinearGradient(0,0,0,fy);g.addColorStop(0,pal[1]);g.addColorStop(1,pal[0]);c.fillStyle=g;c.fillRect(-9,-9,W+18,H+18);
   const bw=s*2.4,bh=mh*.42,off=cx*s*.5;c.strokeStyle=pal[3]+'55';c.lineWidth=2;c.beginPath();
@@ -1235,6 +1246,7 @@ function draw(){
   c.textAlign='center';c.textBaseline='middle';c.font=`700 ${clamp(s*.45,14,20)}px ${FONT}`;const ev=s<36?2:1;
   for(let i=Math.floor(cx-W/2/s)-1;i<=cx+W/2/s+1;i++){c.fillStyle=pal[3];c.fillRect(X(i)-1.5,fy,3,9);if(i%ev===0&&mode!=='start')c.fillText(num(i,0),X(i),fy+23)}
   if(!plan&&['ready','count','run','dead'].includes(mode)){c.fillStyle='#04161c5c';c.fillRect(-9,-9,W+18,fy+9)}
+  if(plan&&['ready','run','dead'].includes(mode))planGraph(c,W,fy,0);
   /* way out, or the vault at the end of a set */
   if(!plan&&lastOf(lvl)&&mode!=='treasure'){const vx=X(L.top+2.9),da=mode==='clear'?1:clamp(5-L.end+t,0,1);if(da&&vx<W+90){c.globalAlpha=da;c.fillStyle=pal[2];c.fillRect(vx-mh*.42,fy-mh*.5,mh*.84,mh*.12);c.fillStyle=pal[1];c.fillRect(vx-mh*.3,fy-mh*.4,mh*.6,mh*.4);drawGem(c,setOf(lvl),vx,fy-mh*.92,mh*.85);c.globalAlpha=1}}
   else {  const dx=X(L.x[L.x.length-1]+2.6);const da=mode==='clear'?1:plan?0:clamp(5-L.end+t,0,1);if(da>0&&dx<W+90&&mode!=='start'){c.globalAlpha=da;c.fillStyle=pal[3];c.beginPath();c.roundRect(dx-mh*.5,fy-mh*1.6,mh,mh*1.6,[mh*.5,mh*.5,0,0]);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.roundRect(dx-mh*.37,fy-mh*1.46,mh*.74,mh*1.46,[mh*.37,mh*.37,0,0]);c.fill();c.globalAlpha=1}}
@@ -1247,18 +1259,16 @@ function draw(){
   const pop=(p,e,u)=>{const x=X(p.x),R=mh*1.7;c.globalAlpha=clamp(e*1.6,0,1);const gl=c.createRadialGradient(x,fy-mh*.6,5,x,fy-mh*.6,R);gl.addColorStop(0,'#ffcf7a66');gl.addColorStop(1,'#ffcf7a00');c.fillStyle=gl;c.fillRect(x-R,fy-mh*.6-R,R*2,R*2);c.save();c.beginPath();c.rect(-9,-9,W+18,fy+18);c.clip();c.translate(x,0);c.scale(p.dir||1,1);DRAW[TRAPS[p.k][0]](c,0,fy,mh,e,u,p.seed);c.restore();c.globalAlpha=1};
   for(const p of traps)pop(p,Math.min(1,Math.sin(p.u*Math.PI)*1.5),p.u);if(killer&&mode==='dead')pop(killer,1,.42);
   if(plan&&mode==='start'){pop({k:8,x:4.2,dir:1,seed:1},1,.5);pop({k:4,x:-3.6,dir:-1,seed:2},1,.5)}
-  if(!plan&&['ready','count','run','dead'].includes(mode))wallGraph(c,W,fy);
+  if(['ready','count','run','dead'].includes(mode))plan?planGraph(c,W,fy,1):wallGraph(c,W,fy);
   if(live()&&Math.abs(ex.v)>.1){const x=X(ex.x),y=fy-mh-16,l=Math.sign(ex.v)*(8+Math.min(80,Math.abs(ex.v)*9)),q=Math.sign(l);line(c,'#7ff0c4',5,[x,y],[x+l,y]);shape(c,'#7ff0c4',[x+l+q*11,y],[x+l,y-8],[x+l,y+8])}
-  if(mode==='treasure'){const x=W/2,k=1-(1-hold)**3,S=Math.min(H*.44,W*.5,250),y=plan?fy-mh*.75-S*.5-(1-k)*60:Math.max(fy-mh*.75-S*.5-(1-k)*60,below(S));c.fillStyle='#04161c99';c.fillRect(-9,-9,W+18,H+18);
+  if(mode==='treasure'){const x=W/2,k=1-(1-hold)**3,S=Math.min(H*.44,W*.5,250),y=Math.max(fy-mh*.75-S*.5-(1-k)*60,below(S));c.fillStyle='#04161c99';c.fillRect(-9,-9,W+18,H+18);
     c.save();c.translate(x,y);if(!calm)c.rotate(clock*.15);for(let i=0;i<12;i++){c.rotate(TAU/12);shape(c,'#ffe08a2e',[0,0],[-S*.16,-S*1.5],[S*.16,-S*1.5])}c.restore();
     c.fillStyle=pal[2];c.fillRect(x-mh*.75,fy-mh*.62,mh*1.5,mh*.14);c.fillStyle=pal[0];c.fillRect(x-mh*.55,fy-mh*.5,mh*1.1,mh*.5);c.fillStyle=pal[1];c.fillRect(x+mh*.25,fy-mh*.5,mh*.3,mh*.5);drawGem(c,lv,x,y,S*k);
     explorer(c,x-Math.min(W*.33,mh*2),fy+3,mh);
     c.textAlign='center';c.fillStyle='#ffe9b0';c.font=`700 ${clamp(W*.085,30,54)}px Skranji,Verdana,serif`;c.fillText(lootName(lv),x,Math.max(34,y-S*.5-42))}
   if(mode==='dead'){c.fillStyle='#e2202020';c.fillRect(-9,-9,W+18,H+18)}
   c.restore();
-  if(!plan&&mode!=='start'){const q=c.createLinearGradient(0,0,0,90);q.addColorStop(0,'#04161cb0');q.addColorStop(1,'#04161c00');c.fillStyle=q;c.fillRect(-9,-9,W+18,99)}
-  if(plan&&['ready','run','dead'].includes(mode)){const y=planMap(c,W,Math.max(135,fy-mh*1.14-(mode==='run'?44:14)))+8;
-    if(mode!=='dead'&&!(plan&&mode!=='run')){c.font='700 16px '+FONT;c.textAlign='left';let x=8;for(const q of[`t = ${Math.max(plan?0:from(),t).toFixed(1)} s`,...(L.kind==='x'||plan?[`x = ${num(ex.x)} m`]:[]),`v = ${num(ex.v)} m/s`]){const w=c.measureText(q).width+18;c.fillStyle='#06222ae0';c.beginPath();c.roundRect(x,y,w,29,8);c.fill();c.fillStyle='#fbf0d2';c.fillText(q,x+9,y+15.5);x+=w+5}}}
+  if(mode!=='start'){const q=c.createLinearGradient(0,0,0,90);q.addColorStop(0,'#04161cb0');q.addColorStop(1,'#04161c00');c.fillStyle=q;c.fillRect(-9,-9,W+18,99)}
   $('big').textContent=mode==='count'?Math.ceil(from()-t):mode==='clear'&&(plan||cheering())?(plan?'Clear!':lastOf(lvl)||demo?'':`Next: ${stageName(lvl+1)}`):'';
   hud()}
 function hud(){
@@ -1275,18 +1285,17 @@ function layout(){if(demo)return homeFit();
   fitText();
   N.className='';N.style.maxHeight=N.style.bottom='';cramped=false;if(N.hidden)return;
   let room=$('stage').clientHeight;
-  if(tab==='run'){const top=Math.max(...[h,$('bar')].map(e=>e.getBoundingClientRect().bottom)),c=$('ctl').getBoundingClientRect().top;
+  {const top=Math.max(...[h,$('bar')].map(e=>e.getBoundingClientRect().bottom)),c=$('ctl').getBoundingClientRect().top;
     room=c-top-18;N.style.bottom=innerHeight-c+10+'px';N.style.maxHeight=room+'px'}
   for(const k of['t1','t2','t3']){if(N.scrollHeight<=room)break;N.classList.add(k)}
   if($('shelf')&&!N.classList.contains('t2'))drawShelf();
 }
-/* The message and, in Temple Planner, the cards and hint shrink only as far as needed; the scene gives up height too. */
+/* The message and, in Temple Planner, the cards and hint shrink only as far as needed; the graph behind them gets the rest. */
 function fitText(){
   const m=$('msg'),S=$('stage'),B=document.body.style,set=z=>B.setProperty('--fz',z);
   B.removeProperty('--fz');m.style.minHeight=S.style.minHeight='';
   if(tab!=='plan'){for(let z=15;z>=12&&m.offsetHeight>66;z--)set(z);return}
-  const last=$('ctl').lastElementChild;if(!last||!$('ctl').classList.contains('plan'))return;
-  for(const[z,h]of[[16,235],[15,225],[14,215],[13,205],[12,195],[12,180],[12,165]]){if(last.getBoundingClientRect().bottom<=innerHeight-8)break;set(z);m.style.minHeight='0';S.style.minHeight=h+'px'}}
+  for(let z=16;z>=12;z--){set(z);if($('ctl').getBoundingClientRect().top-Math.max(m.getBoundingClientRect().bottom,$('bar').getBoundingClientRect().bottom)>=330&&m.offsetHeight<=66)break}}
 addEventListener('resize',layout);document.fonts?.ready.then(layout);document.fonts?.addEventListener?.('loadingdone',layout);
 let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.boulderRun.hold)update(dt);draw()}
 window.boulderRun={goHome,startMode,choose,nextLevel,startLevel,makeRoom,room,escape,treasure,get demo(){return demo},set tg(v){ex.tg=v},set gtype(v){gtype=v},AU,diver,seaTrap,SEA,HEROES,explorer,climber,still,P,makeQ,planGo,planRoom,planSet:a=>{P.ins=a.map(q=>String(q).replace('-','−'));planCards()},planJump(n){P.room=n;planRoom()},hold:false,update,begin,ready,go,get kinds(){return kinds},set kinds(v){kinds=v},get s(){return{killer,ct,mode,t,lvl,sec,lives,L,ex,base,far,got,bests,traps,spears,safe,tab,inRun,gtype}},held:h=>held=h,trap:(k,x)=>{killer={k,x,seed:3}},jump(n,k=0,g){demo=null;if(g){gtype=g;kinds=[]}lvl=n;tab='run';inRun=false;far=0;if(sort(n)==='rocks'&&kindOf(n)==='a')return planStage();sec=k;L=makeLevel(n);ready()},makeLevel,DRAW,GEM,TRAPS};
