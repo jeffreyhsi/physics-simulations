@@ -209,7 +209,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 /* ---------- Newton's Sled Dogs (first called Force Sled) ----------
    A 10 kg sled: F + (friction or downhill pull) = (10 kg)(a). The clock stops at every bend. The sled never stops or turns inside a graph.
    Forward is positive. Only the Iditarod has a way back: he turns around by himself, and then every velocity is negative. */
-const M=10,AMAX=3,FMAX=40,VMAX=12,N=7,HALF=8;
+const M=10,AMAX=3,FMAX=40,VMAX=15,VMIN=3,N=7,HALF=8,PX=.36;
 /* the kinds of trail. f is the size of the force that is already on the sled */
 const ICE={k:'',f:0},friction=f=>({k:'friction',f}),hill=f=>({k:'hill',f}),nameOf=(q,d=1)=>!q.k?'No friction':q.k==='friction'?`Friction ${q.f} N`:q.f*d>0?`Downhill ${Math.abs(q.f)} N`:`Uphill ${Math.abs(q.f)} N`;
 const LEVELS=[ICE,friction(5),hill(5),hill(-10)],tiltOf=q=>q.k==='hill'?Math.sign(q.f)*(.05+Math.abs(q.f)*.007):0;
@@ -429,16 +429,16 @@ const count=(S,q)=>S.filter(s=>s.b===q).length;
 function ride(trs,dir,u,amax,ok){
   for(;;){const S=[];let T=0,X=0,w=u,last=null;
     for(let i=0;i<trs.length;i++){const tr=trs[i],out=tr.k==='hill'?tr.f:tr.k?-tr.f*dir:0,o=[];
-      for(const a of[-3,-2,-2,-1,-1,0,0,0,1,1,2,2,3])if(Math.abs(a)<=amax&&a!==last)for(const d of!a?[2,3,4]:Math.abs(a)===1?[3,4,5]:Math.abs(a)===2?[2,3,4]:[2,3]){const e=w+a*d;if(e>=2&&e<=VMAX&&(!i||d+S[i-1].d<9.5)&&Math.abs(M*a*dir-out)<=FMAX)o.push([a,d])}
+      for(const a of[-3,-2,-2,-1,-1,0,0,0,1,1,2,2,3])if(Math.abs(a)<=amax&&a!==last)for(const d of!a?[2,3,4]:Math.abs(a)===1?[3,4,5]:Math.abs(a)===2?[2,3,4]:[2,3]){const e=w+a*d;if(e>=VMIN&&e<=VMAX&&(!i||d+S[i-1].d<9.5)&&Math.abs(M*a*dir-out)<=FMAX)o.push([a,d])}
       if(!o.length)break;const as=[...new Set(o.map(q=>q[0]))],A=pickOne(as),[,d]=pickOne(o.filter(q=>q[0]===A)),s={T,d,a:A*dir,v:w*dir,i,x:X,tr,out,b:Math.sign(A)};s.F=M*s.a-out||0;S.push(s);T+=d;X+=dir*(w*d+A*d*d/2);w+=A*d;last=A}
     if(S.length<trs.length||count(S,1)<2||count(S,0)<2||count(S,-1)<2||!ok(S,w))continue;
     const at=q=>{let s=S[0];for(const k of S)if(k.T<=q+1e-6)s=k;return s},V=q=>{const s=at(q);return s.v+s.a*clamp(q-s.T,0,s.d)};
     return{S,at,V,dir,end:T,X,P:[...S.map(s=>[s.T,s.v]),[T,w*dir]],pg:null,ck:[],ps:S.filter(s=>s.b>0),help:true}}}
 const top=S=>Math.max(...S.map(s=>Math.abs(s.v+s.a*s.d)));
-const makeLevel=()=>ride(Array(N).fill(LEVELS[lvl-1]),1,ri(2,5),3,S=>S.some(s=>Math.abs(s.a)===3)&&top(S)>=9);
+const makeLevel=()=>ride(Array(N).fill(LEVELS[lvl-1]),1,ri(4,7),3,S=>S.some(s=>Math.abs(s.a)===3)&&top(S)>=13);
 /* The Iditarod: 8 sections out, two on each trail, starting from rest. Then he turns around by himself, and 8 sections back over the same trails, from rest again.
    A hill keeps its force on the way back, so a downhill becomes an uphill. Friction flips, because it points against the motion */
-function makeRace(n){const R=RACE(n),two=a=>a.flatMap(q=>[q,q]),mk=(tr,dir)=>{const q=ride(two(tr),dir,0,R.amax,(S,w)=>w>=4&&top(S)>=(R.amax<3?8:9)&&S.some(s=>Math.abs(s.a)===R.amax));q.help=R.help;q.ck=tr.map((k,j)=>({T:q.S[j*2].T,x:q.S[j*2].x,i:j*2,tr:k,n:j+(dir<0?4:0)}));return q},A=mk(R.tr,1),B=mk([...R.tr].reverse(),-1);A.back=B;B.front=A;A.half=A.X+A.P[HALF][1]*SLOW/2;return A}
+function makeRace(n){const R=RACE(n),two=a=>a.flatMap(q=>[q,q]),mk=(tr,dir)=>{const q=ride(two(tr),dir,0,R.amax,(S,w)=>w>=5&&top(S)>=(R.amax<3?11:13)&&S.some(s=>Math.abs(s.a)===R.amax));q.help=R.help;q.ck=tr.map((k,j)=>({T:q.S[j*2].T,x:q.S[j*2].x,i:j*2,tr:k,n:j+(dir<0?4:0)}));return q},A=mk(R.tr,1),B=mk([...R.tr].reverse(),-1);A.back=B;B.front=A;A.half=A.X+A.P[HALF][1]*SLOW/2;return A}
 /* he brakes to a stop in SLOW seconds at the halfway village, then the dogs turn around */
 const SLOW=2.4,TURN=4.6;
 const teams=()=>L.ps.length+(L.back||L.front).ps.length,passed=()=>(L.front?L.front.ps.length:0)+L.ps.filter(q=>t>=q.T+q.d*.7).length,placeNow=()=>Math.max(1,teams()+1-passed()),stretch=()=>{let n=0;L.ck.forEach((q,i)=>{if(idx>=q.i)n=i});return n};
@@ -478,11 +478,11 @@ function pose(dt){const s=L.S[idx],q=vals(),E=1-Math.exp(-dt*9),on=mode==='run'|
   brk+=(b-brk)*E;sit+=(sl-sit)*(1-Math.exp(-dt*6));pullK+=((on&&kindF(q.F,v,s)==='pull'?1:0)-pullK)*E;if(brk+sit>1)sit=1-brk;if(mode!=='turn'&&Math.abs(v)>.04)f=sgn(v);ft=calm?f:ft+clamp(f-ft,-dt*1.6,dt*1.6);const q1=tiltOf(s.tr);tl=calm?q1:tl+clamp(q1-tl,-dt*.3,dt*.3)}
 function update(dt){
   clock+=dt;if(mode==='home'||mode==='paused'||mode==='over')return;if(race&&!demo&&canSet()){const w=left;left-=dt;if(left<=0)return timeUp();if(left<10&&Math.ceil(w)!==Math.ceil(left))AU.play('count')}if(mode==='trophy'){ct+=dt;return}shake=Math.max(0,shake-dt);pose(dt);
-  if(mode==='turn'){ct+=dt;const u=v;v=L.vh*Math.max(0,1-ct/SLOW);x+=(u+v)/2*dt;gait+=v*21/stride(v*.7)*dt;if(ct>SLOW+.5)f=-1;if(ct>TURN)wayBack();return}
-  if(mode==='clear'){ct+=dt;v*=Math.exp(-dt*(race?.45:.8));x+=v*dt;gait+=Math.abs(v)*21/stride(Math.abs(v)*.7)*dt;if(race&&ct>3.6){mode='trophy';ct=0;AU.play('cheer');ui()}return}if(mode==='dead'){fall+=dt;return}if(!live())return;
+  if(mode==='turn'){ct+=dt;const u=v;v=L.vh*Math.max(0,1-ct/SLOW);x+=(u+v)/2*dt;gait+=v*100*PX/stride(v*PX/.3)*dt;if(ct>SLOW+.5)f=-1;if(ct>TURN)wayBack();return}
+  if(mode==='clear'){ct+=dt;v*=Math.exp(-dt*(race?.45:.8));x+=v*dt;gait+=Math.abs(v)*100*PX/stride(Math.abs(v)*PX/.3)*dt;if(race&&ct>3.6){mode='trophy';ct=0;AU.play('cheer');ui()}return}if(mode==='dead'){fall+=dt;return}if(!live())return;
   if(mode==='count'){const w=t;t+=dt;if(Math.ceil(-w)!==Math.ceil(-t)&&t<0)AU.play('count');if(t<0)return;t=0;mode='run';AU.play('go');start(0);ui();return}
   const s=L.S[idx],e=s.T+s.d,h=Math.min(dt,e-t),fr=s.tr.k==='friction',FR=s.tr.f,o=outside(v,cur.F,s.tr),a=fr&&!sgn(v)&&Math.abs(cur.F)<=FR?0:(cur.F+(fr&&!sgn(v)?-FR*sgn(cur.F):o))/M,u=v;v+=a*h;
-  if(fr&&sgn(u)&&sgn(v)!==sgn(u)&&Math.abs(cur.F)<=FR)v=0;x+=(u+v)/2*h;gait+=Math.abs(v)*21/stride(Math.abs(v)*.7)*h*(1-brk);run2+=Math.abs(v)*21/stride(Math.abs(v)*.7)*h;t+=h;trace.push([t,v]);if(sgn(u)!==sgn(v))law();
+  if(fr&&sgn(u)&&sgn(v)!==sgn(u)&&Math.abs(cur.F)<=FR)v=0;x+=(u+v)/2*h;gait+=Math.abs(v)*100*PX/stride(Math.abs(v)*PX/.3)*h*(1-brk);run2+=Math.abs(v)*100*PX/stride(Math.abs(v)*PX/.3)*h;t+=h;trace.push([t,v]);if(sgn(u)!==sgn(v))law();
   if(Math.abs(v-L.V(t))>1||t>=e-1e-9&&Math.abs(v-(s.v+s.a*s.d))>.3)return lose(s);
   if(t>=e-1e-9){v=s.v+s.a*s.d;x=s.x+s.v*s.d+s.a*s.d*s.d/2;done=Math.max(done,idx+1+(L.front?HALF:0));if(idx===L.S.length-1)return win();idx++;set={F:0,a:0};mode='hold';AU.play(L.ck.some((q,i)=>i&&q.i===idx)?'cheer':'flag');said1(news(L.S[idx]));ui()}}
 
@@ -637,14 +637,16 @@ function rig(c,h,who,D,cols){const{dead}=D;c.save();c.scale(h/100,h/100);if(dead
 const PAL=['#f49a8a','#ffd0b0','#ffeedd','#d9a6b8','#b98aa8','#fff3ee','#fbe6e4'];
 /* o: lvl, x, v, f (which way he faces, 1 to -1), F, brk, sit, pullK, gait, T, fy ground height, h sled size, ax sled's place, m */
 function scene(c,W,H,o){
-  const P=PAL,{fy,h,ax}=o,s=h*.21,D=L.dir,off=o.x*s,tilt=o.tilt;{const q=c.createLinearGradient(0,0,0,fy);q.addColorStop(0,P[0]);q.addColorStop(.7,P[1]);q.addColorStop(1,P[2]);c.fillStyle=q;c.fillRect(-9,-9,W+18,H+18)}
+  const P=PAL,{fy,h,ax}=o,s=h*PX,D=L.dir,off=o.x*s,tilt=o.tilt;{const q=c.createLinearGradient(0,0,0,fy);q.addColorStop(0,P[0]);q.addColorStop(.7,P[1]);q.addColorStop(1,P[2]);c.fillStyle=q;c.fillRect(-9,-9,W+18,H+18)}
   dot(c,'#fff2c8',W*.78,fy*.42,h*.42);dot(c,'#fff2c855',W*.78,fy*.42,h*.62);const cam=off-ax;
   for(const[z,a,k]of[[.06,P[3],1.9],[.16,P[4],1.05]]){const w=h*2.7*(k>1.5?1.5:1),B=cam*z;for(let i=Math.floor((B-W)/w);i<(B+W)/w+1;i++){const X=i*w-B+W/2,q=h*k*(.85+rnd(i+z*50)*.6)*(k>1.5?1.25:1);shape(c,a,[X-w*.62,fy+30],[X,fy-q],[X+w*.62,fy+30]);shape(c,P[5],[X-w*.14,fy-q*.77],[X,fy-q],[X+w*.17,fy-q*.72],[X+w*.06,fy-q*.78],[X-w*.02,fy-q*.68])}}
+  /* pine trees beside the trail. They pass a little slower than the snow at his feet */
+  {const P2=.72,gap=h*1.15,B2=cam*P2,n0=Math.floor((B2-h)/gap);for(let i=n0;i<n0+W/gap+4;i++)if(rnd(i+31)>.35){const X=i*gap-B2+rnd(i+77)*gap*.5,z=h*(.75+rnd(i+12)*.55),y=fy+(X-ax)*Math.tan(tilt)-h*.05;line(c,'#7a5a52',h*.05,[X,y],[X,y-z*.3]);for(let j=0;j<3;j++){const Y=y-z*(.16+j*.24),w=z*(.3-j*.07);shape(c,['#6f8f96','#7b9ba0','#88a8ab'][j],[X-w,Y],[X,Y-z*.4],[X+w,Y]);shape(c,'#ffffffd0',[X-w*.42,Y-z*.23],[X,Y-z*.4],[X+w*.42,Y-z*.23])}}}
   const tilted=()=>{c.save();c.translate(ax,fy);c.rotate(tilt)};tilted();
   c.fillStyle=P[6];c.fillRect(-W*2,0,W*4,H);c.fillStyle='#fff';c.fillRect(-W*2,-2,W*4,5);
   /* trail markers and streaks stay on the snow while the sled moves past them */
   const slide=(n,w)=>((n*w-off)%w+w)%w-w*.5;
-  for(let i=0;i<22;i++)box4(c,'#e9b9b4',slide(rnd(i),W*2+160),9+rnd(i+4)*34,26+rnd(i+2)*34,3,1);
+  for(let i=0;i<22;i++)box4(c,'#e9b9b4',slide(rnd(i),W*2+160),9+rnd(i+4)*34,(26+rnd(i+2)*34)*(1+(calm?0:Math.abs(o.v)*.09)),3,1);
   {const gap=h*2.6,n=Math.floor(off/gap);for(let i=n-5;i<n+7;i++){const X=i*gap-off+h*.9;line(c,'#7a4a24',4,[X,2],[X,-h*.42]);shape(c,'#ff5f45',[X,-h*.42],[X+h*.2,-h*.35],[X,-h*.28])}}
   /* friction level: rough gravel in the snow. Otherwise: shiny ice */
   if(o.rough!==undefined&&(o.rough-o.x)*s<W)for(let i=0;i<70;i++){const X=slide(rnd(i+70),W*2+80);if(X/s+o.x>=o.rough)dot(c,i%3?'#7b6a5c':'#a08c7b',X,3+rnd(i+9)*7,1.6+rnd(i+3)*2.2,1.3+rnd(i+5)*1.2)}
@@ -660,20 +662,22 @@ function scene(c,W,H,o){
     const at=X(L.X)+D*h*2.02;if(D<0&&at>-W-h*3){const broke=o.m==='clear'||o.m==='trophy',u=broke?ct:0;[[-1.6,.62],[-1.05,.66],[.55,.6],[1.05,.66],[1.55,.6],[2.05,.65]].forEach(([p,z],j)=>person(c,at+p*h,-1,h*z,j+7,2));for(const d of[0]){line(c,'#5a3a1c',6,[at,2],[at,-h*1.75])}
       const w=calm?0:Math.sin(clock*4)*2;box4(c,'#c8202f',at-h*.95,-h*1.95+w,h*1.9,h*.36,5);c.font=`700 ${h*.24}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('FINISH',at,-h*1.76+w);
       if(!broke){line(c,'#8f1420',5,[at-h*.16,-h*.34],[at+h*.2,-h*.42]);line(c,'#ff4b5c',7,[at-h*.16,-h*.38],[at+h*.2,-h*.46])}else if(u<2.6)for(const d of[-1,1]){const k=Math.min(1,u*2);c.strokeStyle='#ff4b5c';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(at,-h*.42);c.quadraticCurveTo(at+h*(.35+k*.3),-h*.42+d*h*.16*k-Math.sin(u*9+d)*5,at+h*(.3+k*.75),-h*.3+d*h*.2*k+k*h*.12+Math.sin(u*11)*4);c.stroke()}}}
-  /* another team: it shows up ahead whenever he speeds up, then falls behind. After a mistake in the race, one goes past him */
+  /* another team: it fades in beside him whenever he speeds up, runs in place at his own speed, and fades out. After a mistake in the race, one goes past him */
   if(go){const team=(rel,al,n,fast)=>{if(al<=.01)return;c.save();c.globalAlpha=al;c.translate(rel*D,-h*.6);c.scale(.66*D,.66);{const q=c.createLinearGradient(-h*1.1,0,h*2.5,0);q.addColorStop(0,'#fff0');q.addColorStop(.25,'#fff');q.addColorStop(.75,'#fff');q.addColorStop(1,'#fff0');c.fillStyle=q;c.fillRect(-h*1.1,-1,h*3.6,h*.1)}rig(c,h,HEROES.filter(q=>q!==me)[n%5],{v:fast,gait:(o.m==='dead'?clock*30*fast/stride(fast):run2)+n*.3,brk:0,sit:0,pullK:1,go:false},[['#b0835a','#8a6a50','#6b7a88','#4a4f58','#a89070'][n%5],['#7d5a3d','#46525e','#8b98a5','#6b5644','#5d6b78'][n%5]]);c.restore()};
-    const room=(D>0?W-ax:ax)/h;for(const q of L.ps){const u=(o.T-q.T-.1)/(q.d-.2);if(u>0&&u<1)team(lerp(Math.max(1.5,room-1.2),-4.2,u**1.35)*h,.85*Math.min(1,u*5),q.i+(D<0?3:0),Math.max(3,Math.abs(o.v)*.6))}if(race&&o.m==='dead'&&fall<2.6){const u=fall/2.6;team(lerp(-3.4,4.6,u)*h,.7*Math.min(1,u*4,(1-u)*4),miss+2,9)}}
+    for(const q of L.ps){const u=(o.T-q.T-.1)/(q.d-.2);if(u>0&&u<1)team(h*1.02,.8*Math.min(1,u*4,(1-u)*4),q.i+(D<0?3:0),Math.max(3,Math.abs(o.v)*PX/.3))}if(race&&o.m==='dead'&&fall<2.6){const u=fall/2.6;team(lerp(-3.4,4.6,u)*h,.7*Math.min(1,u*4,(1-u)*4),miss+2,9)}}
   /* a polar bear walks across the trail ahead whenever he slows down, and is gone when that part ends */
   if(go)for(const q of L.S)if(q.b<0){const T=o.T-q.T-q.d,mad=o.mad&&q.i===idx;if(T<-2.5||T>=0)continue;const k=[[-2.5,0],[-1.45,.46],[-.75,.75],[0,1.5]];let z=0;for(let i=1;i<k.length;i++)if(T>k[i-1][0])z=lerp(k[i-1][1],k[i][1],clamp((T-k[i-1][0])/(k[i][0]-k[i-1][0]),0,1));if(mad)z=.6;
-    const e=q.x+q.v*q.d+q.a*q.d*q.d/2,gap=mad?h*2:h*2.1+Math.min(Math.abs(e-o.x)*s*.3,h*.9);c.globalAlpha=mad?1:clamp(Math.min((T+2.5)*3,(1.5-z)*3),0,1);bear(c,D*gap,z<.5?lerp(-h*.26,2,z*2):2+(z-.5)*h*1.6,h*(z<.5?lerp(.45,.85,z*2):.85+(z-.5)*.45),mad?0:T*8,mad);c.globalAlpha=1}
+    const e=q.x+q.v*q.d+q.a*q.d*q.d/2,gap=mad?h*2:h*2.1+Math.min(Math.abs(e-o.x)*s*.18,h*.9);c.globalAlpha=mad?1:clamp(Math.min((T+2.5)*3,(1.5-z)*3),0,1);bear(c,D*gap,z<.5?lerp(-h*.26,2,z*2):2+(z-.5)*h*1.6,h*(z<.5?lerp(.45,.85,z*2):.85+(z-.5)*.45),mad?0:T*8,mad);c.globalAlpha=1}
   if(dead)hole(c,h*.1*o.f,5,h*2,Math.min(1,fall));
   /* a cloud of snow while the team swings around */
   const swirl=()=>{const u=(ct-SLOW-.35)/1.7;if(o.m==='turn'&&u>0&&u<1)for(let i=0;i<46;i++){const w=rnd(i)*TAU+u*7,z=h*(.35+rnd(i+9)*1.25);dot(c,i%3?'#fffffff0':'#dcecf5f0',Math.cos(w)*z,-h*(.12+rnd(i+4)*.75)+Math.sin(w)*h*.14,h*(.13+rnd(i+2)*.17)*Math.sin(u*Math.PI)**.6)}};
-  c.save();c.scale(o.m==='turn'?clamp(o.f*7,-1,1):o.f,1);const B=o.brk;rig(c,h,me,{v:av*.7,gait:o.gait,brk:B,sit:o.sit,pullK:o.pullK,go:mv,dead},['#6b7a88','#46525e']);
+  c.save();c.scale(o.m==='turn'?clamp(o.f*7,-1,1):o.f,1);const B=o.brk;rig(c,h,me,{v:av*PX/.3,gait:o.gait,brk:B,sit:o.sit,pullK:o.pullK,go:mv,dead},['#6b7a88','#46525e']);
   if(mv&&!calm){const q=clamp(av/3,.4,2.2);for(let i=0;i<10+q*5;i++){const m=10+q*5,u=(clock*2.4+i/m)%1;dot(c,`rgba(255,255,255,${1-u})`,-h*.5-u*h*(.4+q*.4),-u*(6+rnd(i)*16*q),1.6+u*4)}
     if(B>.3)for(let i=0;i<22;i++){const u=(clock*2.8+rnd(i))%1;dot(c,`rgba(${i%2?'255,255,255':'190,225,240'},${1-u})`,-h*.6-u*h*(.3+rnd(i+3)*.7),-Math.sin(u*Math.PI)*h*(.15+rnd(i+6)*.45),2+rnd(i)*3)}}
   c.restore();swirl();
   c.restore();
+  /* wind lines, more and longer the faster he goes */
+  if(!calm&&mv&&av>5)for(let i=0,n=(av-4)*2.2;i<n;i++){const l=h*(.35+av*.09)*(.6+rnd(i+8)*.8),w=W+h*5,X=((rnd(i)*w-off*(1.15+rnd(i+3)*.7))%w+w)%w-h*2.5,Y=fy-h*(.08+rnd(i+20)*1.9);line(c,`rgba(255,255,255,${clamp((av-5)/14,.12,.6)})`,2,[X,Y],[X+l,Y])}
   if(!calm)for(let i=0;i<26;i++){const w=W+30;dot(c,'#ffffffc8',((rnd(i)*w-cam*.5+Math.sin(clock+i)*4)%w+w)%w-15,(rnd(i+7)*H+clock*(18+rnd(i)*22))%Math.max(1,fy),1.4+rnd(i+3)*1.4)}}
 
 /* the forces on the sled, drawn last so nothing covers them */
