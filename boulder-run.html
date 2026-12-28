@@ -144,7 +144,7 @@ nav button,h1:not(.in){white-space:nowrap}
 <p class="small">Use a nickname, not your full name. Everyone in class can see it.</p></div>
 <p id="lbMsg" role="status"></p><div id="lbBtns"><button id="lbRefresh">Refresh</button><button id="lbX">Close</button></div></dialog>
 <dialog id="how" aria-labelledby="howt"><h2 id="howt" tabindex="-1">How to play</h2>
-<p><b>Each round has five stages:</b> Boulder Run, Falling Rocks, Vine Climb, Scuba Dive and Jungle Escape. The dive ends at a treasure. Then get past the trees with it, and the next round is faster.</p>
+<p><b>Each round has five stages:</b> Boulder Run, Vine Climb, Falling Rocks, Scuba Dive and Jungle Escape. The dive ends at a treasure. Then get past the trees with it, and the next round is faster.</p>
 <p><b>Running, climbing and diving:</b> hold +a or −a (or the arrow keys) to change velocity. Let go to keep it. Keep the dot inside the ring on the “now” line.</p>
 <p><b>Falling Rocks:</b> read where to be each time rocks land, and drag the explorer there. With acceleration graphs, you solve a Temple Planner room instead.</p>
 <p><b>Lanterns:</b> you have three for the whole run. Each hit costs one.</p>
@@ -247,7 +247,7 @@ const lootName=i=>(i>=LOOT.length?'Ancient ':'')+LOOT[i%LOOT.length];
 const PLANS=[[[2,0],[1,2,0],[2,1,0]],[[2,-1,0],[2,-2,0],[1,-1,1,0],[2,0,-1,0],[1,2,-1,0]],[[1,-2,0],[-1,2,0],[2,-1,1,0],[2,-2,1,0],[-2,0,1,0],[-1,1,-1,0]]];
 /* climbs always finish at their highest point */
 const CLIMBS=[[[2,0],[1,2,0]],[[-1,2,0],[2,-1,1,0],[2,-1,0]],[[-1,2,0],[1,-1,2,0],[-2,2,0]]];
-const STAGES=['run','rocks','climb','dive','hill'],SNAME={run:'Boulder Run',rocks:'Falling Rocks',climb:'Vine Climb',dive:'Scuba Dive',hill:'Jungle Escape'};
+const STAGES=['run','climb','rocks','dive','hill'],SNAME={run:'Boulder Run',rocks:'Falling Rocks',climb:'Vine Climb',dive:'Scuba Dive',hill:'Jungle Escape'};
 /* a round is five stages. setOf gives the round, starting at 0. The treasure is at the end of the dive */
 const setOf=n=>Math.floor((n-1)/5),sort=n=>STAGES[(n-1)%5],lastOf=n=>sort(n)==='dive',vert=n=>sort(n)==='climb'||sort(n)==='dive',stageName=n=>sort(n)==='rocks'&&kindOf(n)==='a'?'Temple Planner':SNAME[sort(n)];
 let gtype='x';
@@ -1041,7 +1041,7 @@ function rocksMap(c,W,bot,r,u,m){
    The preview is the real game playing itself, one stage after another. While it is open, demo is set: no sounds, no scores, no messages. */
 const MODES={
   x:{name:'Position Graphs',row:'Read where to be.',about:'Every stage uses position graphs.',thumb:0},
-  v:{name:'Velocity Graphs',row:'Read how fast, and which way.',about:'Every stage uses velocity graphs.',thumb:2},
+  v:{name:'Velocity Graphs',row:'Read how fast, and which way.',about:'Every stage uses velocity graphs.',thumb:1},
   a:{name:'Acceleration Graphs',row:'Read when to speed up or slow down.',about:'Every stage uses acceleration graphs.',thumb:3},
   r:{name:'Random Graphs',row:'A new kind of graph each stage.',about:'Find out at the start of each stage.',thumb:4},
   plan:{name:'Temple Planner',row:'Work it out before the fuse burns down.',about:'Find slopes and areas, and type your numbers.'}};
@@ -1060,7 +1060,7 @@ function startMode(k=pick){demo=null;scrollTo(0,0);if(k==='plan'){tab='plan';inR
 /* one stage of the demo: k is 0 to 4, or a Temple Planner room */
 function demoStage(k){
   const d=demo;lives=3;base=far=0;got=[];sec=0;traps=[];killer=null;gTop=null;d.k=k;d.u=0;const want=pick==='r'?d.order[k%5]:pick;
-  if(pick==='plan'||k===1&&want==='a'){tab='plan';inRun=pick!=='plan';lvl=2;P.step=0;P.room=pick==='plan'?1+k%4:1;P.order=QORDER;planRoom();return}
+  if(pick==='plan'||k===2&&want==='a'){tab='plan';inRun=pick!=='plan';lvl=3;P.step=0;P.room=pick==='plan'?1+k%4:1;P.order=QORDER;planRoom();return}
   tab='run';inRun=false;lvl=k+1;kinds[lvl-1]=want;L=makeLevel(lvl);sec=L.rk?0:1;place();mode='run';t=from();ex.t0=-9}
 function demoStart(){demo.order=['x','v','x','a','v'];demoStage(pick==='plan'?0:MODES[pick].thumb%5===0?0:0);if(calm)for(let i=0;i<200&&!demo.still;i++)update(1/60);demo.still=calm}
 function demoStep(dt){
