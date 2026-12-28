@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Force Sled</title>
+<title>Newton’s Sled Dogs</title>
 <meta name="claude:search" content="Physics game about Newton's second law. Students read the acceleration from a velocity-time graph and use sliders to set a pulling or braking force on a 10 kg dog sled, with friction, a downhill pull or an uphill pull, or run all four in a long, timed dog sled race with a class leaderboard. Control Room start screen with a live preview. The sled speeds up, stops for polar bears and turns back at breaking ice. Illustrated canvas game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,13 +92,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 #modes button[data-mode="I"] svg{stroke:#ff8f72}
 @media(max-width:759px){#modes button[data-mode="I"]{grid-column:1/3}}
 @media(min-width:760px){#modes{grid-auto-rows:minmax(60px,1fr);gap:8px}}
+@media(min-width:760px) and (max-height:620px){#hfoot{align-self:end}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 </head>
 <body>
 <div id="home">
 <canvas id="big2" aria-hidden="true"></canvas>
-<h1 id="htitle">Force Sled</h1>
+<h1 id="htitle">Newton’s Sled Dogs</h1>
 <p id="hsub">Read the acceleration from the graph. Then set the force.</p>
 <div id="modes"></div>
 <section id="card" aria-label="Preview">
@@ -123,7 +124,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 <p><b>Score:</b> 1 point for each right force. Each race adds 10 points for 1st place, 6 for 2nd or 3 for 3rd.</p>
 <button id="howx">Close</button></dialog>
 <div id="game"><canvas id="scene" role="img" aria-label="A dog sled with its velocity graph and force arrows"></canvas>
-<div id="bar"><h2 id="lev">Force Sled</h2><div id="row"><div id="lvls" role="group" aria-label="Level"></div><div id="prog"></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause"></button></div></div></div>
+<div id="bar"><h2 id="lev">Newton’s Sled Dogs</h2><div id="row"><div id="lvls" role="group" aria-label="Level"></div><div id="prog"></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause"></button></div></div></div>
 <div id="msg" role="status"></div><div id="big" aria-hidden="true"></div>
 <div id="eq" role="group" aria-label="Newton's second law"><div class="bx"><span id="kF" class="cap">Force</span><div id="bF" class="box"></div></div><div id="law"><div id="ask"></div><div id="mid"></div><div id="why"></div></div><div class="bx"><span class="cap">Accel.</span><div id="bA" class="box"></div></div>
 <div id="sls"><div class="sl"><button data-f="-5" aria-label="Force minus 5 newtons">−</button><span class="tr"><input id="sF" type="range" min="-40" max="40" step="5" aria-label="Force in newtons"><i class="tk"><em>−40</em><em>−20</em><em>0</em><em>20</em><em>40</em></i></span><button data-f="5" aria-label="Force plus 5 newtons">+</button></div><div class="sl"><button data-a="-1" aria-label="Acceleration minus 1">−</button><span class="tr"><input id="sA" type="range" min="-3" max="3" step="1" aria-label="Acceleration in meters per second squared"><i class="tk"><em>−3</em><em>−2</em><em>−1</em><em>0</em><em>1</em><em>2</em><em>3</em></i></span><button data-a="1" aria-label="Acceleration plus 1">+</button></div></div><button id="go">Go</button></div>
@@ -204,7 +205,7 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b)=>a+Math.floor(Ma
 const num=(v,d=1)=>(Math.abs(v)<.05?0:v).toFixed(d).replace('-','−').replace(/\.0$/,''),sg=v=>(v>.05?'+':'')+num(v),par=v=>v<0?`(${num(v)})`:num(v);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-/* ---------- Force Sled ----------
+/* ---------- Newton's Sled Dogs (first called Force Sled) ----------
    A 10 kg sled: F + (friction or downhill pull) = (10 kg)(a). The clock stops at every bend, and wherever friction changes direction. */
 const M=10,AMAX=3,FMAX=40,VMAX=6,N=7;
 /* the kinds of trail. f is the size of the force that is already on the sled */
@@ -707,6 +708,7 @@ function graph(c,W,g1,g2,m,part){
 const LB={form:'https://docs.google.com/forms/d/e/1FAIpQLSeAfxCb0hQXFhUNLWigiiy34cfK_14b3a4cD7OUBY1SWA-bKw/formResponse',
   sheet:'https://docs.google.com/spreadsheets/d/1OqGhQo082CS_666HspK1Ld3XI-EMfAKtryDrcjG7tlw/gviz/tq?sheet=Form%20Responses%201&headers=1',
   f:{nick:'entry.714530932',track:'entry.623171817',score:'entry.585691923',code:'entry.1661565927',ver:'entry.1096489540'},
+  /* the game used to be called Force Sled. These names stay as they are, so scores already in the Sheet still count */
   names:{I:'Force Sled, Iditarod'},
   rows:null,at:0,busy:false,sending:false,err:'',msg:'',m:'I',sent:{}};
 const SITE='https://jeffreyhsi.github.io/physics-simulations/force-sled.html',inClaude=!!window.claude||/claude/.test(location.hostname); /* the Claude version may not contact Google */
