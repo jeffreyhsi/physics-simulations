@@ -285,7 +285,7 @@ const AU=(()=>{
   const Ctx=window.AudioContext||window.webkitAudioContext;
   function wire(c){ /* one compressor for everything, one volume for effects, one for music */
     ac=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-6;comp.knee.value=4;comp.ratio.value=12;comp.connect(c.destination);
-    fx=c.createGain();mu=c.createGain();fx.gain.value=on.fx?.8:0;mu.gain.value=0;fx.connect(comp);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;mu.connect(lp).connect(comp);sea=lp;
+    fx=c.createGain();mu=c.createGain();fx.gain.value=on.fx?.8:0;mu.gain.value=0;fx.connect(comp);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;mu.connect(lp).connect(comp);sea=lp;chill(c);
     noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   function start(){
     if(!Ctx)return;
@@ -345,29 +345,61 @@ const AU=(()=>{
   function play(name,side){if(demo&&name!=='click'||!ac||!on.fx||!FX[name]||ac.state!=='running')return;boost=LOUD[name]||1;
     if(side&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=side*.55;p.connect(fx);panOut=p;FX[name]();panOut=null;setTimeout(()=>p.disconnect(),2500)}else FX[name]();boost=1}
 
-  /* An original tune: drums, plucked bass and a marimba line over four chords. Each kind of graph has its own key, and every level plays faster. */
-  const CH=[[0,3,7],[-4,0,3],[-2,2,5],[0,3,7],[5,8,12],[-4,0,3],[-2,2,5],[-5,-1,2]],RIFF=[0,-1,1,2,-1,1,0,-1,2,-1,1,0,-1,2,1,-1],
-    TUNE={2:[12,-1,-1,15,-1,14,-1,12],3:[7,-1,-1,-1,10,-1,-1,-1],4:[17,-1,-1,15,-1,-1,14,12],5:[15,-1,-1,-1,12,-1,-1,-1],6:[14,-1,12,-1,10,-1,14,-1],7:[11,-1,-1,-1,-1,-1,-1,-1]};
+  /* Three original winter tunes, one for each sled. Notes are steps of the scale: 0 is the home note, 7 is an octave up. '.' lets the last note ring.
+     ice: a bright sleigh ride in A major. snow: a stormy chase in D minor. train: a music-box waltz in E flat for the night deliveries. */
+  const T=q=>q.trim().split('|').map(b=>b.trim().split(/\s+/).map(n=>n==='.'?null:+n));
+  const SONGS={
+    ice:{bpm:112,key:57,scale:[0,2,4,5,7,9,11],len:16,ch:[0,5,3,4,0,2,1,4,3,4,2,5,1,4,0,0],
+      tune:T(`4 . 7 6 . 4 2 . | 5 . 7 5 . 4 . . | 3 . 5 7 . 5 3 . | 4 . 6 8 . . 6 4 | 9 . 7 4 . 7 9 . | 9 . 6 8 . 6 4 . | 3 . 5 8 . 7 5 . | 6 . 4 1 . . . .
+        | 5 . . 7 9 . 7 . | 8 . . 6 4 . . . | 6 . . 8 9 . 8 . | 7 . . 5 2 . . . | 3 4 5 . 8 . 5 . | 6 5 4 . 8 . 6 . | 7 . 4 . 2 . 4 . | 7 . . . . . . .`)},
+    snow:{bpm:122,key:50,scale:[0,2,3,5,7,8,10],len:16,ch:[0,5,3,4,0,6,5,4,3,3,0,0,5,6,4,4],
+      tune:T(`0 . . 2 4 . . . | 5 . . 4 2 . . . | 3 . . 5 7 . . . | 6 . . 5 4 . . . | 7 . . 9 11 . 9 . | 10 . . 8 6 . 8 . | 9 . . 7 5 . 7 . | 8 . . . 6 . . .
+        | 10 . 7 . 5 . 7 . | 10 . 7 . 5 . 3 . | 9 . 7 . 4 . 7 . | 9 . 7 . 4 . 2 . | 5 . 7 . 9 . 7 . | 6 . 8 . 10 . 8 . | 11 . . . 8 . . . | 6 . . . . . . .`)},
+    train:{bpm:92,key:51,scale:[0,2,4,5,7,9,11],len:12,ch:[0,5,3,4,0,2,3,4,5,2,3,0,1,4,0,0],
+      tune:T(`4 . . 2 4 . | 7 . . . 5 . | 5 . . 3 5 . | 8 . . . 6 . | 9 . . 8 7 . | 6 . . . 4 . | 5 . 7 . 10 . | 8 . . . . .
+        | 9 . . 10 9 . | 9 . . 8 6 . | 7 . . 8 7 . | 4 . . . 2 . | 3 . 5 . 8 . | 6 . . 7 8 . | 7 . . . 4 . | 7 . . . . .`)}};
   const hz=n=>440*2**((n-69)/12);
-  function beat(i,at,L0){
-    const bar=Math.floor(i/16)%8,s=i%16,c=CH[bar],root={temple:50,space:45,train:55,ice:57,snow:52}[g]||50,out=mu;
-    if(s===0||s===6||s===10)tone(s?105:125,.2,s?.36:.55,{to:46,at,out});if(s===4||s===12)hiss(.11,.2,1500,{q:.8,at,out});if(s%2===0)hiss(.03,s%4===2?.12:.06,7500,{q:1.5,at,out});if(bar%4===3&&s>11)tone(190-(s-12)*22,.12,.3,{to:80,at,out});
-    if([0,3,6,8,11,14].includes(s))tone(hz(root-12+c[0]),.2,.34,{type:'triangle',at,out});
-    const r=RIFF[s];if(r>=0){const f=hz(root+12+c[r]);tone(f,.2,.13,{at,out});tone(f*4,.05,.035,{at,out})}
-    if(s%2===0&&TUNE[bar]){const n=TUNE[bar][s/2];if(n>=0)tone(hz(root+12+n),.42,.12,{type:'triangle',at,out,a:.012})}}
+  /* the note for a scale step. In the minor tune the seventh step is raised over the fifth chord, which gives it its pull home */
+  const pitch=(S,n,c)=>S.key+12*Math.floor(n/7)+S.scale[((n%7)+7)%7]+(S===SONGS.snow&&c===4&&((n%7)+7)%7===6?1:0);
+  /* instruments */
+  const bells=(at,v)=>{for(const[f,k]of[[4230,1],[5410,.8],[6790,.65],[8350,.45]])tone(f*(1+(rnd(step+f)-.5)*.012),.11,v*k*.3,{at,out:mu,a:.002});hiss(.05,v*1.1,8800,{q:2.5,at,out:mu,a:.002})};
+  const celesta=(n,at,v,d=.7)=>{const f=hz(n);tone(f,d,v,{at,out:air,a:.003});tone(f*2,d*.55,v*.22,{at,out:air,a:.003});tone(f*4,.16,v*.2,{at,out:air,a:.002})};
+  const box=(n,at,v)=>{const f=hz(n);tone(f,1.5,v,{at,out:air,a:.003});tone(f*3.01,.5,v*.16,{at,out:air,a:.002});tone(f*5.4,.14,v*.1,{at,out:air,a:.002})};
+  const strings=(n,at,v,d)=>{for(const q of[.997,1.003])tone(hz(n)*q,d,v*.6,{type:'triangle',at,out:mu,a:d*.22})};
+  const horn=(n,at,v,d)=>{tone(hz(n),d,v,{type:'triangle',at,out:air,a:.035});tone(hz(n)*2,d*.7,v*.24,{at,out:air,a:.045})};
+  const pluck=(n,at,v,d=.24)=>tone(hz(n),d,v,{type:'triangle',at,out:mu});
+  const drum=(at,v,f=104)=>{tone(f,.5,v,{to:f*.84,at,out:mu,a:.004});tone(f*1.5,.3,v*.4,{to:f*1.4,at,out:mu,a:.004});hiss(.07,v*.2,420,{q:.7,at,out:mu})};
+  let air=null;
+  /* a little echo, like open snow at night */
+  function chill(c){air=c.createGain();const d=c.createDelay(1),f=c.createGain(),l=c.createBiquadFilter(),w=c.createGain();d.delayTime.value=.27;f.gain.value=.34;w.gain.value=.42;l.type='lowpass';l.frequency.value=3200;air.connect(mu);air.connect(d);d.connect(l).connect(f).connect(d);l.connect(w).connect(mu)}
+  function beat(i,at,song,beatLen){
+    const S=SONGS[song],bar=Math.floor(i/S.len)%16,s=i%S.len,c=S.ch[bar],P=n=>pitch(S,n,c),B=beatLen*4,n=s%2?null:S.tune[bar][s/2];
+    if(song==='ice'){
+      if(s%2===0)bells(at,s%4===2?.24:.14);else if(bar%4===3&&s>8)bells(at,.09); /* sleigh bells */
+      if(s===0||s===8)pluck(P(s?c+4:c)-12-(s?12:0),at,.34,.3);if(s===4||s===12){for(const q of[c,c+2,c+4])pluck(P(q),at,.07,.12);hiss(.06,.09,2600,{q:.8,at,out:mu})}if(s===0)tone(92,.16,.3,{to:50,at,out:mu});
+      if(n!=null)celesta(P(n)+12,at,.17);if(bar>7&&n!=null&&s%8===0)horn(P(n),at,.06,B*1.6);
+      if(bar%8===7&&s>=8&&s%2===0)celesta(P(c+[0,2,4,7][(s-8)/2])+12,at,.08,.4)}
+    else if(song==='snow'){
+      const k=[0,2,1,2][s%4];tone(hz(P(c+k*2)+12),.1,s%4?.07:.11,{type:'triangle',at,out:mu}); /* driving snow */
+      if([0,3,6,8,11,14].includes(s))pluck(P(c),at,s?.15:.2,.2);if(s===0||s===10||bar%4===3&&s>11)drum(at,s?.17:.26,s>11?122:104);if(s%4===0)bells(at,.17);if(s===4||s===12)hiss(.1,.13,1700,{q:.8,at,out:mu});
+      if(n!=null)horn(P(n)+12,at,.23,n!=null&&S.tune[bar][s/2+1]==null?B*1.2:B*.6);if(bar>7&&s%8===4)celesta(P(c+7)+12,at,.07,.9)}
+    else{
+      if(s===0){strings(P(c)-12,at,.16,B*3.2);strings(P(c+2),at,.05,B*3);strings(P(c+4),at,.05,B*3);bells(at,.09)}
+      if(s===4||s===8)for(const q of[c+2,c+4])celesta(P(q),at,.045,.5);if(bar%4===3&&s===8)bells(at,.07);
+      if(n!=null)box(P(n)+12,at,.19);if(bar>7&&s===6)box(P(c+4)+24,at,.03)}}
+  let song='',songLvl=0;
   function band(){
     if(!ac||ac.state!=='running')return;const play=on.mu&&['ready','count','run','clear'].includes(mode);
-    sea.frequency.setTargetAtTime(tab==='run'&&L.dive&&mode!=='ready'?1100:18000,ac.currentTime,.25);
     mu.gain.setTargetAtTime(play?(mode==='ready'?.28:.42):0,ac.currentTime,.12);
-    if(!play){step=0;nextT=0;return}
-    const len=60/Math.min(168,(demo?100:108)+(lvl-1)*6)/4;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
-    while(nextT<ac.currentTime+.16){beat(step,nextT-ac.currentTime,L);step++;nextT+=len}}
+    const now=demo?(pick==='sup'?'train':'ice'):g;if(!play){step=0;nextT=0;return}if(now!==song){song=now;step=0;nextT=ac.currentTime+.25}
+    const len=60/Math.min(SONGS[song].bpm+(demo?0:Math.min(lvl-1,8)*4),156)/4;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
+    while(nextT<ac.currentTime+.16){beat(step,nextT-ac.currentTime,song,len);step++;nextT+=len}}
   function roll(v){if(rumG)rumG.gain.setTargetAtTime(on.fx?v:0,ac.currentTime,.09)}
   function toggle(k){on[k]=!on[k];save(k==='fx'?'mushing-sound':'mushing-music',on[k]);start();if(ac&&k==='fx')fx.gain.value=on.fx?.8:0}
   document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
   for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{capture:true,passive:true});
   /* test hook: loudest sample of one effect, or of some bars of music, rendered silently */
-  async function test(name,sec=2){const keep=[ac,fx,mu,noiseBuf];const c=new OfflineAudioContext(1,44100*sec,44100);wire(c);fx.gain.value=.8;mu.gain.value=.5;if(name==='music'){const len=60/108/4;for(let i=0;i*len<sec-.5;i++)beat(i,i*len,L)}else{boost=LOUD[name]||1;FX[name]();boost=1}const b=await c.startRendering();[ac,fx,mu,noiseBuf]=keep;const d=b.getChannelData(0);let p=0,q=0;for(const v of d){p=Math.max(p,Math.abs(v));q+=v*v}return[+p.toFixed(2),+Math.sqrt(q/d.length).toFixed(3)]}
+  async function test(name,sec=2){const keep=[ac,fx,mu,noiseBuf];const c=new OfflineAudioContext(1,44100*sec,44100);wire(c);fx.gain.value=.8;mu.gain.value=.5;if(SONGS[name]){const len=60/SONGS[name].bpm/4;for(let i=0;i*len<sec-.5;i++)beat(i,i*len,name,len)}else{boost=LOUD[name]||1;FX[name]();boost=1}const b=await c.startRendering();[ac,fx,mu,noiseBuf]=keep;const d=b.getChannelData(0);if(window.KEEP)window.KEEP=Array.from(d,v=>Math.round(v*32767));let p=0,q=0;for(const v of d){p=Math.max(p,Math.abs(v));q+=v*v}return[+p.toFixed(2),+Math.sqrt(q/d.length).toFixed(3)]}
   return{play,roll,toggle,on,test,names:Object.keys(FX),get state(){return ac?ac.state:'off'}}})();
 
 
@@ -886,7 +918,7 @@ function setupBoard(){
   $('hboard').onclick=$('hall').onclick=()=>openBoard(pick)}
 
 let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.mock.hold){if(demo){if(!demo.still){demoStep(dt);update(dt)}}else update(dt)}draw()}
-window.mock={set tg(v){ex.tg=v},set left(v){left=v},set lives(v){lives=v},update,go,setV,ready,startRun,goHome,nextStage,pause,TN:turns,PG:pages,PA:pageAt,stage:n=>{stage=n;base=far=0;setStage()},plan:a=>{plan=a},click:()=>$('main').click(),get s(){return{g,mode,t,L,ex,lives,lvl,stage,tv,nx,plan,cards,kind,box,left,base,far,pick,bests,demo,score:score()}}};
+window.mock={AU,set tg(v){ex.tg=v},set left(v){left=v},set lives(v){lives=v},update,go,setV,ready,startRun,goHome,nextStage,pause,TN:turns,PG:pages,PA:pageAt,stage:n=>{stage=n;base=far=0;setStage()},plan:a=>{plan=a},click:()=>$('main').click(),get s(){return{g,mode,t,L,ex,lives,lvl,stage,tv,nx,plan,cards,kind,box,left,base,far,pick,bests,demo,score:score()}}};
 SAVEBADGE.init();setupHome();goHome();document.fonts?.ready.then(()=>{if(demo){thumbs();homeFit()}else ui()});requestAnimationFrame(loop);
 
 }
