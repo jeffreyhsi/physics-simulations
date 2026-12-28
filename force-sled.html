@@ -349,9 +349,10 @@ const AU=(()=>{
 /* ---------- velocity graphs: straight pieces with whole-number accelerations, forward, backward and stopped ---------- */
 let bag=[];const mix=a=>a.map(q=>[Math.random(),q]).sort((p,q)=>p[0]-q[0]).map(q=>q[1]);
 /* n sections on one kind of trail, starting at velocity u. Gives nothing back when the try breaks a rule */
+const cruise=S=>S.filter(s=>!s.a&&s.v>0).length; /* sections at a steady speed going forward */
 function piece(n,tr,u,amax){
   const S=[],tn=[],fr=tr.k==='friction';let T=0,dir=1,last=null,rest=0,X=0,lo=0,hi=0;
-  for(let i=0;i<n;i++){const same=fr&&!u&&i&&!S[i-1].rest,a=pickOne([-3,-2,-2,-1,-1,0,1,1,2,2,3].filter(q=>Math.abs(q)<=amax&&(same||q!==last))),m=Math.abs(a),d=!a?u?pickOne([3,4]):3:m===3?pickOne([2,2,3,4]):m===2?pickOne([2,3,4]):pickOne([3,4,5]),e=u+a*d,z=u&&a?-u/a:0,cross=z>0&&z<d;
+  for(let i=0;i<n;i++){const same=fr&&!u&&i&&!S[i-1].rest,a=pickOne([-3,-2,-2,-1,-1,0,0,0,1,1,2,2,3].filter(q=>Math.abs(q)<=amax&&(same||q!==last))),m=Math.abs(a),d=!a?u?pickOne([3,4]):3:m===3?pickOne([2,2,3,4]):m===2?pickOne([2,3,4]):pickOne([3,4,5]),e=u+a*d,z=u&&a?-u/a:0,cross=z>0&&z<d;
     if(Math.abs(e)>VMAX||i&&d+S[i-1].d>9||cross&&(fr||z%1||d-z<1)||!a&&!u&&(!i||i===n-1))return;
     const way=sgn(u)||sgn(a);if(i&&!u&&a&&!S[i-1].rest){if(way===dir)return;tn.push({T,x:X,d:dir,i:i-1})}
     if(cross){const q=X+u*z+a*z*z/2;tn.push({T:T+z,x:q,d:sgn(u),i});lo=Math.min(lo,q);hi=Math.max(hi,q)}if(!a&&!u)rest++;
@@ -363,13 +364,13 @@ function build(S,tn,o={}){const e=S[S.length-1],at=q=>{let s=S[0];for(const k of
   for(const q of tn){q.o=Math.max(S[q.i].T+.15,q.T-1.25);if(!bag.length)bag=mix([1,0,0]);q.w=bag.pop()}
   return{S,at,V,tn,end:e.T+e.d,X:e.x+e.v*e.d+e.a*e.d*e.d/2,P:[...S.map(s=>[s.T,s.v]),[e.T+e.d,e.v+e.a*e.d]],pg:null,ck:[],ps:[],help:true,...o}}
 function makeLevel(){
-  for(;;){const q=piece(N,LEVELS[lvl-1],ri(1,4),3);if(!q)continue;const{S,tn}=q;if(q.rest<1||q.rest>2||tn.length<1||tn.length>2||!S.some(s=>Math.abs(s.a)===3)||!S.some(s=>s.v+s.a*s.d<=-2)||!S.some(s=>!s.a&&s.v)||Math.max(...S.map(s=>Math.abs(s.v)))<4)continue;return build(S,tn)}}
+  for(;;){const q=piece(N,LEVELS[lvl-1],ri(1,4),3);if(!q)continue;const{S,tn}=q;if(q.rest<1||q.rest>2||tn.length<1||tn.length>2||!S.some(s=>Math.abs(s.a)===3)||!S.some(s=>s.v+s.a*s.d<=-2)||cruise(S)<2||Math.max(...S.map(s=>Math.abs(s.v)))<4)continue;return build(S,tn)}}
 /* four stretches of four sections. He passes every checkpoint and the finish line going forward, and never goes back past a checkpoint */
 function makeRace(n){const R=RACE(n);
   again:for(;;){const S=[],tn=[],ck=[];let T=0,X=0,u=ri(1,4),rest=0;
-    for(let j=0;j<4;j++){let q=null;for(let k=0;k<9000;k++){const p=piece(4,R.tr[j],u,R.amax);if(p&&p.u>=(j===3?3:1)&&p.rest<2&&p.tn.length<3&&(p.rest||p.tn.length)&&p.lo>-.01&&p.hi<p.X+.01&&p.X>6&&(j<3||p.S[3].v>=1)){q=p;break}}if(!q)continue again;
+    for(let j=0;j<4;j++){let q=null;for(let k=0;k<9000;k++){const p=piece(4,R.tr[j],u,R.amax);if(p&&p.u>=(j===3?3:1)&&p.rest<2&&p.tn.length<3&&(p.rest||p.tn.length)&&cruise(p.S)&&p.lo>-.01&&p.hi<p.X+.01&&p.X>6&&(j<3||p.S[3].v>=1)){q=p;break}}if(!q)continue again;
       ck.push({T,x:X,i:S.length,tr:R.tr[j]});for(const s of q.tn)tn.push({...s,T:s.T+T,x:s.x+X,i:s.i+S.length});for(const s of q.S)S.push({...s,T:s.T+T,x:s.x+X,i:s.i+j*4});T+=q.T;X+=q.X;u=q.u;rest+=q.rest}
-    if(rest<2||tn.length<2||!S.some(s=>Math.abs(s.a)===R.amax))continue;const B=build(S,tn,{ck,help:R.help});
+    if(rest<2||tn.length<2||cruise(S)<5||!S.some(s=>Math.abs(s.a)===R.amax))continue;const B=build(S,tn,{ck,help:R.help});
     /* the teams he passes: only while he is going forward fast enough */
     const ps=[];let from=1;for(let q=1;q<T-3;q+=.1)if(q>=from&&ps.length<9){let ok=true;for(let k=0;k<=2.4;k+=.2)if(B.V(q+k)<1.4)ok=false;if(ok){ps.push({T:q,n:ps.length});from=q+2.8}}
     if(ps.length<5)continue;B.ps=ps;return B}}
@@ -597,6 +598,7 @@ function forces(c,W,o){const{fy,h,ax,k,F}=o,tilt=o.tilt,col=o.kd==='brake'?COL.B
   const N=F+o.out,Y=-h*1.22;if(N){force(c,0,Y,N,k,COL.net,'',1);const q='Fnet '+num(N)+' N',in1=N>0&&ax+N*k+92<W;tag(c,q,N>0?in1?N*k+7:-7:7,Y,N>0&&!in1?'r':'l',COL.net,'#fff','700 14px ')}else tag(c,'Fnet = 0',0,Y,'c',COL.net,'#fff','700 14px ');
   if(o.out){const q=COL[o.tr.k],p=Math.sign(o.out),fr=o.tr.k==='friction',X=fr?p*h*.5:h*.2;force(c,X,9,o.out,k,q,'',1);tag(c,num(Math.abs(o.out))+' N',fr?X-p*5:X+(p>0?o.out*k:0)+7,9,fr&&p>0?'r':'l',q,'#fff','700 14px ')}c.restore()}
 /* the velocity graph: still, see-through and as big as the screen allows. Part 1 goes behind the sled, part 2 in front of it */
+let axY=0; /* the times sit below the snow, so they never cover the ice */
 function graph(c,W,g1,g2,m,part){
   const ink='#174058',e=4,l=46,T0=pgS,pps=(W-l-16)/SPAN,px=T=>l+8+(T-T0)*pps,py=q=>lerp(g2-10,g1+16,(q+VMAX)/(2*VMAX)),step=py(0)-py(1),s=L.S[idx],mk=m!=='dead',hl=mk&&L.help,v1=s.v+s.a*s.d,inc=step>=16?1:step>=9?2:3;box={px,py,g1,g2,step};
   c.save();c.beginPath();c.rect(e,g1-6,W-e*2,g2-g1+60);c.clip();
@@ -611,7 +613,7 @@ function graph(c,W,g1,g2,m,part){
   for(let q=-VMAX;q<=VMAX;q++){const big=q%inc===0;c.fillStyle=ink;c.fillRect(l-(big?7:4),py(q)-1,big?7:4,2);if(big&&!near.some(n=>n!==q&&Math.abs(py(n)-py(q))<18)&&!near.includes(q)){c.font=`700 ${step<9?13:15}px ${FONT}`;c.fillText(num(q),l-10,py(q)+1)}}
   if(hl){const ys=[...new Set(near)].sort((a,b)=>b-a),gap=ys.length>1?Math.max(0,24-(py(ys[1])-py(ys[0])))/2:0;ys.forEach((q,i)=>{const y=py(q)+(i?gap:-gap);box4(c,ink,e-3,y-12,l-e+3,24,7);box4(c,'#ffd23e',e-1,y-10,l-e-1,20,5);c.fillStyle='#102c3d';c.font='700 17px '+FONT;c.textAlign='center';c.fillText(num(q),(e+l)/2-1,y+1)})}
   {const now=px(clamp(t,0,L.end));line(c,'#ff5a3cc0',2.5,[now,g1-4],[now,g2+4]);shape(c,'#ff5a3c',[now-8,g1-7],[now+8,g1-7],[now,g1+5]);dot(c,'#fff',now,py(v),9);dot(c,'#1b7fb5',now,py(v),6.5)}
-  for(let T=Math.ceil(T0);T<=Math.min(L.end,T0+SPAN+.3);T++){const X=px(T),h=mk&&(T===s.T||T===s.T+s.d);if(X>=l-4&&X<=W-8)tag(c,T+' s',X,g2+21,'c',h?'#ffd23e':'#ffffffe0',h?'#102c3d':ink,'700 12px ',6)}
+  for(let T=Math.ceil(T0);T<=Math.min(L.end,T0+SPAN+.3);T++){const X=px(T),h=mk&&(T===s.T||T===s.T+s.d);if(X>=l-4&&X<=W-8)tag(c,T+' s',X,axY,'c',h?'#ffd23e':'#ffffffe0',h?'#102c3d':ink,'700 12px ',6)}
   tag(c,'Velocity (m/s) vs. time (s)',e,g1-9,'l','#ffffffee',ink);if(W>330)tag(c,nameOf(s.tr),W-e,g1-9,'r',s.tr.k?COL[s.tr.k]:'#ffffffee',s.tr.k?'#fff':ink);
   /* checkpoint flags on the time axis */
   L.ck.forEach((q,i)=>{const X=px(i?q.T:-99);if(i&&X>l&&X<W-6&&part===2){c.setLineDash([3,5]);line(c,'#174058',2.5,[X,g1-2],[X,g2]);c.setLineDash([]);shape(c,'#ffd23e',[X,g1-4],[X+20,g1+4],[X,g1+12]);line(c,'#174058',2,[X,g1-4],[X,g1+14])}})}
@@ -621,9 +623,9 @@ function draw(){
     scene(c,W,H,{tilt:0,x:X+Math.floor(T/7)*21.15,v:V,f:1,gait:X*30/stride(4),brk:b,sit:k,pullK:go?1:0,F:go?15:u<5.8?-20:0,T:0,fy:H*.8,h:H*.44,ax:W*.33,m:'menu'});forces(c,W,{tilt:0,tr:ICE,F:go?15:u<5.8?-20:0,out:0,kd:go?'pull':'brake',fy:H*.8,h:H*.44,ax:W*.33,k:H*.018});return}
   const m=mode,[c,W,H]=fit($('scene')),ms=$('msg');if(race&&m!=='trophy'){const q=`${ord(placeNow())} of ${L.ps.length+1}`;if($('plc')&&$('plc').textContent!==q)$('plc').textContent=q;if($('dotp'))$('dotp').style.left=clamp(x/L.X,0,1)*100+'%'}if(m==='trophy'){trophy(c,W,H);return}ms.hidden=!ms.textContent;ms.classList.toggle('off',m==='run'&&clock-said>3.2);
   const bar=$('bar').getBoundingClientRect().bottom,mb=ms.hidden||m==='run'&&clock-said>3.2?bar:ms.getBoundingClientRect().bottom,E=($('eq').hidden?$('ctl'):$('eq')).getBoundingClientRect().top;
-  const low=H<520,fy=E-(low?16:30),h=clamp(Math.min(W*.2,(fy-bar)*.22),44,110),tG=mb+25,top=draw.g=draw.g===undefined||m!=='run'?tG:draw.g+(tG-draw.g)*.1,to=pageT(m==='ready'||m==='count'?0:t);pgS=calm?to:Math.abs(to-pgS)<.01?to:lerp(pgS,to,.12);
+  const low=H<520,fy=E-(low?31:55),h=clamp(Math.min(W*.2,(fy-bar)*.22),44,110),tG=mb+25,top=draw.g=draw.g===undefined||m!=='run'?tG:draw.g+(tG-draw.g)*.1,to=pageT(m==='ready'||m==='count'?0:t);pgS=calm?to:Math.abs(to-pgS)<.01?to:lerp(pgS,to,.12);
   c.save();if(shake)c.translate((rnd(clock*60)-.5)*8,(rnd(clock*61)-.5)*6);
-  const s=L.S[idx],pre=m==='ready'||m==='hold'||m==='count',q=pre?set:cur,k=h*.042,edge=W>700?.38:.35,ax=lerp(1-edge,edge,(ft+1)/2)*W,g2=fy-h*.06-4;
+  axY=E-(low?10:14);const s=L.S[idx],pre=m==='ready'||m==='hold'||m==='count',q=pre?set:cur,k=h*.042,edge=W>700?.38:.35,ax=lerp(1-edge,edge,(ft+1)/2)*W,g2=fy-h*.06-4;
   const rs=L.S.find(q=>q.tr.k==='friction'),o={tilt:tl,tr:s.tr,rough:rs?(rs.i?rs.x:-1e9):undefined,x,v,f:ft,gait,brk,sit,pullK,mad,F:q.F,kd:kindF(q.F,v,s),out:shown(s,q.F),T:Math.max(0,t),fy,h,ax,k,m,edit:canSet()};
   scene(c,W,H,{...o,mid:m==='clear'?null:()=>graph(c,W,top,g2,m,1)});{const q=c.createLinearGradient(0,0,0,bar+26);q.addColorStop(0,'#12405fe0');q.addColorStop(.65,'#12405fa8');q.addColorStop(1,'#12405f00');c.fillStyle=q;c.fillRect(-9,-9,W+18,bar+35)}
   if(m!=='clear')graph(c,W,top,g2,m,2);if(m!=='clear'&&m!=='dead')forces(c,W,o);hot={x:ax,y:fy-h*.19,k};
