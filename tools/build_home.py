@@ -38,7 +38,7 @@ TOPICS = [
  ]),
  ('forces', 'Forces and Free-Body Diagrams', 'Balanced and unbalanced forces, drawn and checked.', [
    ('force-elevator', 'Newton’s Skyscraper', 'Newton’s second law in an elevator. Count the riders to find the total mass, read the motion graph, and type the cable tension that takes everyone to the right floor. Timed and Endless modes, each with a Challenge where you find the acceleration from a velocity graph. Has a class leaderboard.'),
-   ('force-sled', 'Newton’s Sled Dogs', 'Newton’s second law on a dog sled. Read the acceleration from a velocity graph, then set the pulling or braking force on ice, rough snow, a downhill and an uphill. Practice each trail, then race the Iditarod over all four, past polar bears and breaking ice. The Iditarod has a timer and a class leaderboard.'),
+   ('force-sled', 'Newton’s Sled Dogs', 'Newton’s second law on a dog sled. Read the acceleration from a velocity graph, then set the pulling or braking force on ice, rough snow, a downhill and an uphill. Pass other teams, hear the villagers cheer and watch for polar bears. Practice each trail, then race the Iditarod out and back over all four. It has a timer and a class leaderboard.'),
    ('free-body-diagrams-everyday-forces', 'Everyday Forces', 'Free-body diagrams for situations from daily life.'),
    ('free-body-diagrams-components', 'Components', 'Forces on slopes and at angles, split into parts.'),
    ('free-body-diagrams-pulleys', 'Pulleys', 'Connected objects and pulley systems.'),
