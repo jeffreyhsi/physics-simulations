@@ -588,10 +588,6 @@ function graph(c,W,g1,g2,T,m,sled){if(g==='train')return route(c,W,g1,g2,T,m,sle
   if(!tr||m!=='ready')tag(c,m==='dead'?'hit':'now',clamp(now,24,W-24),pg?g1+16:g2+(ice?45:17),'c','#d8452c','#fff');
   const w=tag(c,vk?'Velocity (m/s) vs. time (s)':'Position (m) vs. time (s)',e,g1-7,'l');if((m==='run'||m==='hold')&&!vk&&!demo&&w<W-90)tag(c,`x = ${num(ex.x)} m`,W-e,g1-7,'r');}
 
-/* a dog that is waiting: haunches down, chest up, panting */
-function sitting(c,dx,k,col){const w=calm?0:Math.sin(clock*5+k)*.18,p=calm?0:Math.abs(Math.sin(clock*6+k))*2;c.save();c.translate(dx,0);c.strokeStyle=col;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-14,-5);c.quadraticCurveTo(-28,-4,-33,-14+w*22);c.stroke();
-  line(c,'#cfd8df',5,[9,-24],[10,-2],[14,-1]);c.save();c.translate(0,-20);c.rotate(-.85);c.fillStyle=col;c.beginPath();c.ellipse(0,0,21,11,0,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(5,5,14,5.5,0,0,TAU);c.fill();c.restore();dot(c,col,-8,-10,11,10);line(c,'#e9eef2',5,[-6,-2],[6,-2]);line(c,'#e9eef2',5,[13,-26],[14,-2],[19,-1]);
-  dot(c,col,17,-46,11);shape(c,col,[10,-54],[11,-66],[18,-55]);shape(c,col,[17,-55],[21,-66],[25,-53]);line(c,'#ff7d8a',4,[27,-39],[28,-35-p]);dot(c,'#fff',21,-43,8,6);dot(c,'#1a1a22',29,-44,2.600);dot(c,'#1b7fb5',20,-48,2);line(c,'#e8432f',4,[8,-39],[17,-33]);c.restore()}
 /* the ice breaking open: first cracks, then dark water with floating pieces (the same look as when he falls in) */
 function hole(c,x,y,h,T){const k=ease(clamp((T+.7)/.7,0,1)),o=T<0?0:calm?1:ease(T/.22),R=h*.52,col='#1c5f86';for(let i=0;i<9;i++){const a=i/9*TAU+.2,l=(R*.75+R*(.55+rnd(i)*.5))*k,X=Math.cos(a),Y=Math.sin(a)*.2;line(c,col,2.4,[x+X*R*.15,y+Y*R*.15],[x+X*l*.6+3*Math.sin(i*5),y+Y*l*.6+2],[x+X*l,y+Y*l])}if(!o)return;
   dot(c,'#eefaff',x,y-1,R*1.08*o,12*o);dot(c,col,x,y,R*o,10*o);dot(c,'#134563',x,y+2,R*.8*o,6*o);
@@ -635,6 +631,44 @@ function person(c,x,y,h,i,mood){const[A,B,K]=[['#c9483f','#8f2c2a','#ffd98a'],['
 /* Every scene: y0 to y1 is the part of the screen it may use, S is what is happening */
 const arrow=(c,x,y,v,col)=>{if(Math.abs(v)<.1)return;const l=Math.sign(v)*(8+Math.abs(v)*13),q=Math.sign(l);line(c,'#00000070',9,[x,y],[x+l,y]);line(c,col,5,[x,y],[x+l,y]);shape(c,col,[x+l+q*11,y],[x+l,y-8],[x+l,y+8])};
 const mark=(c,W,X,cx,s,y,col,ink,by=1)=>{const ev=s<32?2:1;c.textAlign='center';c.textBaseline='middle';c.font='700 14px '+FONT;for(let i=Math.floor(cx-W/s)-1;i<=cx+W/s+1;i++){if(X(i)<-20||X(i)>W+20)continue;c.fillStyle=col;c.fillRect(X(i)-1.500,y,3,8);if(i%ev===0){c.fillStyle=ink;c.fillText(num(i*by),X(i),y+20)}}};
+/* how the dogs move: m is how many sled heights one meter takes on the screen */
+let trot={gait:0,brk:0,sit:0,v:0,x:0,at:0};
+function pace(S,m){const q=trot,dt=clock-q.at,jump=dt<0||dt>.3||Math.abs(S.x-q.x)>1.2,v=S.m==='hold'||S.m==='run'?Math.abs(S.p.v):0,V=v*m/.3,D=S.m==='run'||S.m==='hold';
+  if(v>.1)q.stop=0;else if(!jump)q.stop=(q.stop||0)+dt;
+  const sit=S.m==='ready'||S.m==='dead'||S.m==='clear'||D&&v<.1&&q.stop>.5?1:0,brk=!sit&&S.m==='run'&&v<.1&&S.T>.2?1:0;
+  if(jump){q.sit=sit;q.brk=brk;if(sit)q.stop=9}else{const E=1-Math.exp(-dt*11);q.sit+=(sit-q.sit)*E;q.brk+=(brk-q.brk)*E*1.4;q.brk=clamp(q.brk,0,1-q.sit);q.gait+=Math.abs(S.x-q.x)*m*100/stride(V)}
+  q.v=v>.1?V:0;q.x=S.x;q.at=clock;return{v:q.v,gait:q.gait,brk:q.brk,sit:q.sit}}
+/* one jointed husky with three poses that blend into each other: sitting, running and braking.
+   Paws on the snow move back at exactly the sled's speed, so they never slide while he runs. gait = strides so far */
+const stride=v=>lerp(58,138,clamp(v/9,0,1));
+function paw(u,v,D,air){u=((u%1)+1)%1;const r=lerp(9,17,clamp(v/7,0,1)),d=2*r/D;if(u<d)return[r-2*r*u/d,0];const q=(u-d)/(1-d),e=q*q*(3-2*q);return[-r+2*r*e+Math.sin(q*Math.PI)*-3,-Math.sin(q*Math.PI)*lerp(6,13,clamp(v/7,0,1))]}
+function leg(c,col,w,H,P,A,B,bend){let dx=P[0]-H[0],dy=P[1]-H[1],d=Math.hypot(dx,dy)||1;const m=(A+B)*.995;if(d>m){P=[H[0]+dx/d*m,H[1]+dy/d*m];dx=P[0]-H[0];dy=P[1]-H[1];d=m}
+  const k=Math.acos(clamp((A*A+d*d-B*B)/(2*A*d),-1,1)),g=Math.atan2(dy,dx)+k*bend,J=[H[0]+Math.cos(g)*A,Math.min(-w*.45,H[1]+Math.sin(g)*A)];P[1]=Math.min(-1.5,P[1]-1.5);line(c,col,w,H,J);line(c,'#eef3f7',w*.72,J,P);line(c,'#eef3f7',w*.8,P,[P[0]+3.5,P[1]-.3])}
+function dog(c,dx,k,col,D){const v=D.v,dst=stride(v),G=D.gait+k*.37,gl=clamp((v-2.5)/2.5,0,1),W=calm?0:1,bk=D.brk,st=D.sit,mix=(a,b,s)=>{const r=1-bk-st;return[a[0]*r+b[0]*bk+s[0]*st,a[1]*r+b[1]*bk+s[1]*st]};
+  const w=G*TAU,ph=[0,lerp(.5,.14,gl),.5,lerp(1,.63,gl)],tr=W*Math.sin(clock*34+k*3)*.7*Math.min(1,v),puff=W*Math.sin(clock*7+k);
+  /* running body: the back rounds up as the hind legs come under, then stretches out */
+  const fx=Math.sin(w-.6)*gl*W,bob=(-Math.cos(w*(gl>.5?1:2)-1.1)*lerp(1,3.6,gl)-lerp(0,2,gl))*W;
+  const hip=mix([-15-fx*2.4,-27+bob+fx*2.2],[-17,-15+tr*.5],[-11,-12]),sh=mix([14+fx*2.4,-27+bob-fx*2.4],[10,-23+tr*.5],[10,-28+puff*.4]);
+  const F=ph.map((o,i)=>{const p=paw(G+o,v,dst),b=i<2?-17:15,far=i%2;return mix([b+p[0]+(gl*(i<2?1:3)),p[1]],i<2?[far?-3:-8,0]:[far?35:29,W*Math.min(0,Math.sin(clock*19+i*2+k))*1.6*Math.min(1,v)],i<2?[far?5:0,0]:[far?17:13,0])});
+  const hd=mix([31+fx*1.5,-43+bob*.55],[20+tr,-43],[17,-49+puff*.5]),hr=lerp(0,-.3,bk)-st*.04+(fx*.05)*(1-bk-st),ear=bk+.45*gl*(1-bk-st),dark='#2f3943';
+  c.save();c.translate(dx,0);
+  leg(c,dark,6.5,[hip[0]+2,hip[1]+3],F[1],14,15,1);leg(c,dark,6,[sh[0]+1,sh[1]+5],F[3],13,14.5,-1);
+  /* tail: curled over the back, streams out at speed, tucks down when braking */
+  {const s=W*Math.sin(w+1)*3*(1-st)+puff*2*st,a=mix([-33-gl*5,-37+s],[-29,-20],[-29,-9]),b=mix([-27-gl*13,-51+gl*9+s*1.6],[-37,-11+tr],[-33,-20+puff*4]);c.strokeStyle=col;c.lineCap='round';c.lineWidth=8.5;c.beginPath();c.moveTo(hip[0]-5,hip[1]-3);c.quadraticCurveTo(a[0],a[1],b[0],b[1]);c.stroke();dot(c,'#fff',b[0],b[1],4)}
+  line(c,col,21,hip,sh);line(c,col,17,sh,[lerp(sh[0],hd[0],.75),lerp(sh[1],hd[1],.75)]);dot(c,col,...hip,11);
+  line(c,'#fff',8,[lerp(hip[0],sh[0],.35),lerp(hip[1],sh[1],.35)+6.5],[sh[0]+1,sh[1]+6.5]);line(c,'#fff',8,[sh[0]+4,sh[1]+5],[lerp(sh[0],hd[0],.6)+4,lerp(sh[1],hd[1],.6)+4]);
+  dot(c,col,hip[0]-1,hip[1]+3,9.5,10.5);leg(c,col,8,[hip[0]-1,hip[1]+4],F[0],14,15,1);leg(c,col,7,[sh[0]-1,sh[1]+6],F[2],13,14.5,-1);
+  /* harness */
+  line(c,'#e8432f',3.6,[sh[0]-5,sh[1]-10],[sh[0]-3,sh[1]+9]);line(c,'#e8432f',3.6,[sh[0]-4,sh[1]-3],[sh[0]+7,sh[1]+4]);
+  /* head: grey cap, white mask, blue eye. Ears go back when he runs hard or brakes */
+  c.translate(...hd);c.rotate(hr);const er=q=>{c.save();c.translate(q,-7);c.rotate(-ear*.75);shape(c,q<0?col:dark,[-5,3],[-1,-13],[5,2]);if(q<0)shape(c,'#e9b8b0',[-2.500,1],[-.7,-8],[2.500,1]);c.restore()};er(4);
+  dot(c,col,0,0,11.5,10.5);const op=Math.max(bk*4.500,(gl*.6+st)*(2+puff));if(op>.6){shape(c,'#8e2f2a',[6,5],[17,4.5],[14,6+op],[7,7.5]);line(c,'#ff7d8a',3.4,[10,6],[13,7+op*(1-bk*.5)])}
+  shape(c,'#fff',[1,-5.5],[9,-5],[19,-1],[20.5,2],[18,5],[6,6.5],[-4,8],[-7,3],[-2,2]);dot(c,'#fff',2,5,8,5);shape(c,'#dfe7ec',[8,4.5],[18,3.6],[17.5,5],[8,6.4]);dot(c,'#1a1a22',19.5,-.2,2.8,2.4);
+  dot(c,'#fff',5.5,-3.2,2.7,2.5);dot(c,'#1b7fb5',6,-3.2,2);dot(c,'#12222e',6.3,-3.2,1);line(c,dark,1.8,[2.5,-6.500-bk],[8,-6+bk*1.300]);er(-4);c.restore();
+  /* snow ploughed up by the front paws */
+  if(D.go&&bk>.3&&v>.2&&W){const n=9;for(let i=0;i<n;i++){const u=(clock*2.6+i/n+k*.21)%1,a=rnd(i+k);dot(c,`rgba(255,255,255,${(1-u)*bk})`,dx+38+u*(16+a*20)*clamp(v/4,.5,1.4),-Math.sin(u*Math.PI*.85)*(8+a*20)*clamp(v/5,.5,1.2),2+u*3.5)}
+    for(const q of[30,35])line(c,'#9fb9c9',2.4,[dx+q-6,3],[dx+q-28-v*4,3])}}
+
 const SC={
  train(c,W,H,y0,y1,S){return SC.ice(c,W,H,y0,y1,S)},
  ice(c,W,H,y0,y1,S){
@@ -648,15 +682,16 @@ const SC={
   if(S.goal!==undefined){const x=X(S.goal+(h*1.35+h*.8+14)/s),r=h*.8;c.fillStyle='#f4fbff';c.beginPath();c.arc(x,fy,r,Math.PI,0);c.fill();c.strokeStyle='#9ccfe4';c.lineWidth=2;for(const q of[.33,.66]){c.beginPath();c.arc(x,fy,r*q,Math.PI,0);c.stroke()}for(let i=1;i<6;i++){const a=Math.PI+i*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*.33,fy+Math.sin(a)*r*.33);c.lineTo(x+Math.cos(a)*r,fy+Math.sin(a)*r);c.stroke()}box4(c,'#24506b',x-r*.26,fy-r*.45,r*.52,r*.45,[r*.26,r*.26,0,0])}
   if(!calm)for(let i=0;i<34;i++){const w=W+30;dot(c,'#ffffffd0',((rnd(i)*w-off*.6+Math.sin(clock+i)*4)%w+w)%w-15,(rnd(i+7)*H+clock*(18+rnd(i)*22))%Math.max(1,fy),1.500+rnd(i+3)*1.500)}
   const front=()=>{
-  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns()){const T=S.T-q.T+OPEN;if(T<-.7||T>3.6)continue;hole(c,X(q.x)+q.d*h*1.86,fy+5,h,T)}
+  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns()){const T=S.T-q.T+OPEN;if(T<-.7||T>3.6)continue;hole(c,X(q.x)+q.d*h*2.02,fy+5,h,T)}
   if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of L.segs)if(!q.v){const T=S.T-q.T,e=q.d;if(T<-2.2||T>e+.3)continue;const k=[[-1.7,0],[.1,.46],[e*.5,.64],[e-.45,1.7],[e+.3,2.8]];let z=0;for(let i=1;i<k.length;i++)if(T>k[i-1][0])z=lerp(k[i-1][1],k[i][1],clamp((T-k[i-1][0])/(k[i][0]-k[i-1][0]),0,1));
-    c.globalAlpha=clamp(Math.min((T+2.2)*2,(1.35-z)*2.5),0,1);bear(c,X(q.x)+bearDir(q)*h*1.72,z<.5?lerp(fy-h*.26,fy+2,z*2):fy+2+(z-.5)*h*2.1,h*(z<.5?lerp(.42,.8,z*2):.8+(z-.5)*.45),T>-1.7&&!ex.bear?T*7:0,ex.bear);c.globalAlpha=1}
+    c.globalAlpha=clamp(Math.min((T+2.2)*2,(1.35-z)*2.5),0,1);bear(c,X(q.x)+bearDir(q)*h*1.98,z<.5?lerp(fy-h*.26,fy+2,z*2):fy+2+(z-.5)*h*2.1,h*(z<.5?lerp(.42,.8,z*2):.8+(z-.5)*.45),T>-1.7&&!ex.bear?T*7:0,ex.bear);c.globalAlpha=1}
   const x=X(S.x),dead=S.m==='dead'&&!ex.bear&&!D,sink=dead?ease(ex.fall*1.6)*h*.42:0,f=S.demo?S.f:ex.ft??1;if(dead){c.fillStyle='#1c5f86';c.beginPath();c.ellipse(x,fy+5,h*1.35*ease(ex.fall*5),10,0,0,TAU);c.fill();for(let i=0;i<7;i++){const a=i/7*TAU;line(c,'#1c5f86',2.500,[x+Math.cos(a)*h*1.2,fy+5+Math.sin(a)*8],[x+Math.cos(a+.1)*h*1.9,fy+5+Math.sin(a+.1)*16])}}
   /* each family beside its igloo */
   if(D&&!S.demo&&S.m!=='ready')for(const q of L.st){const px=X(q.x)+q.side*h*1.02;if(px<-h||px>W+h)continue;const got=q.d&&S.m!=='ready'&&S.T>q.T+DROP,near=Math.abs(S.x-q.x)<2.2&&S.m!=='ready';person(c,px,fy+1,h*(.6+rnd(q.seed)*.14),q.seed,near?(got?2:1):0)}
   c.save();c.beginPath();c.rect(-9,-9,W+18,fy+(dead?16:40));c.clip();c.translate(x,fy+sink);c.scale(f*h/100,h/100);
-  const sit=!S.demo&&(S.m==='ready'||D&&S.m==='dead'||S.m==='run'&&Math.abs(S.v)<.1&&S.T>.2||S.m==='hold'&&Math.abs(S.p.v)<.1),husky=(dx,k,col)=>{if(sit)return sitting(c,dx,k,col);const mv=Math.abs(S.v)>.1,p=S.ph*2.6+k,q=calm||!mv?0:Math.sin(p),b=calm||!mv?0:Math.abs(Math.cos(p))*4;c.save();c.translate(dx,-b);for(const[a,z]of[[-15,q],[-10,-q],[13,-q],[18,q]])line(c,a===-15||a===13?'#e9eef2':'#cfd8df',5,[a,-16],[a+z*9,-1+b]);c.fillStyle=col;c.beginPath();c.ellipse(1,-24,23,11,0,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(5,-18,18,6,0,0,TAU);c.fill();c.strokeStyle=col;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-20,-28);c.quadraticCurveTo(-34,-34,-27,-45);c.stroke();dot(c,col,24,-37,11);shape(c,col,[17,-45],[18,-57],[25,-46]);shape(c,col,[24,-46],[28,-57],[32,-44]);dot(c,'#fff',28,-34,8,6);dot(c,'#1a1a22',36,-35,2.600);dot(c,'#1b7fb5',27,-39,2);line(c,'#e8432f',4,[13,-32],[17,-16]);c.restore()};
-  line(c,'#6b4a2c',2.500,[2,-14],[52,-25],[104,-25]);husky(108,2,'#5d6b78');husky(60,0,'#3f4a55');
+  /* the same dogs as in Newton's Sled Dogs (dogs.js). They run by the distance on the screen, so their paws never slide. When he stops they dig in for a moment, then sit */
+  const DG=pace(S,s/h),husky=(dx,k,col)=>dog(c,dx,k,col,{...DG,go:S.m==='run'});
+  line(c,'#6b4a2c',2.500,[2,-14],[50,-25],[108,-25]);husky(116,0,'#6b7a88');husky(61,1.1,'#46525e');
   explorer(c,-26,-13,86,me,{...S.p0,v:0,ph:0,f:1,dead:0});
   line(c,'#8a4f24',5,[-42,-12],[-46,-52],[-10,-52]);box4(c,'#c9702f',-34,-26,42,15,4);box4(c,'#e8a04a',-34,-26,42,5,3);line(c,'#7a3f1a',5,[-52,-3],[8,-3],[20,-14]);line(c,'#7a3f1a',4,[-34,-4],[-34,-14]);line(c,'#7a3f1a',4,[4,-4],[4,-14]);
   if(D){const n=S.demo?2:L.st.filter(q=>q.d&&(S.m==='ready'||S.m==='count'||S.T<q.T+.2)).length;for(let i=0;i<n;i++)crate(c,i===2?-3:-13+i*20,i===2?-52:-35,18,i)}c.restore();
@@ -669,7 +704,7 @@ const SC={
     for(let i=0;i<4+q*3;i++){const w=W+200,X0=((rnd(i+20)*w-off*1.5)%w+w)%w-100;c.globalAlpha=.55;box4(c,'#fff',X0,fy-6-rnd(i+31)*h*.95,(18+rnd(i+8)*20)*q,2,1);c.globalAlpha=1}}
   /* the dodge: snow thrown toward the hole as the sled swings around */
   if(!D&&!S.demo&&!calm&&S.m==='run')for(const q of turns()){const u=(S.T-q.T+.06)/.6;if(u<=0||u>=1)continue;const x0=X(q.x)+q.d*h*.55;for(let i=0;i<26;i++){const a=rnd(i+3),z=.4+rnd(i+11);c.globalAlpha=(1-u)*.95;dot(c,i%3?'#fff':'#bfe3f1',x0+q.d*u*h*z*1.1,fy+2-Math.sin(Math.min(1,u*1.15)*Math.PI)*h*(.15+a*.5),2+a*4)}c.globalAlpha=1}
-  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns())if(q.w&&S.T>q.T-OPEN){const T=S.T-q.T+OPEN+(S.m==='dead'?Math.min(ex.fall,2.4):0);if(T>0&&T<4)walrus(c,X(q.x)+q.d*h*1.86,X(q.x+q.s.v*(FLY-OPEN))-q.d*h*1.85,fy+4,fy+h*.36,h,T,-q.d)}
+  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns())if(q.w&&S.T>q.T-OPEN){const T=S.T-q.T+OPEN+(S.m==='dead'?Math.min(ex.fall,2.4):0);if(T>0&&T<4)walrus(c,X(q.x)+q.d*h*2.02,X(q.x+q.s.v*(FLY-OPEN))-q.d*h*1.85,fy+4,fy+h*.36,h,T,-q.d)}
   if(S.m==='run')arrow(c,x,fy-h*1.05,S.v,'#1b7fb5');};
   if(S.back)S.back=front;else front();return[X(S.x),fy-h*.7,h]}};
 function confetti(c,x,y,h){const u=clamp((ct-.25)/1.8,0,1);if(u<=0||u>=1)return;for(let i=0;i<30;i++){const a=rnd(i)*TAU,d=h*(.6+rnd(i+40)*1.900)*(1-(1-u)**3);c.save();c.globalAlpha=1-u*u;c.translate(x+Math.cos(a)*d,y+Math.sin(a)*d*.8+u*u*h*1.300);c.rotate(a+u*9);c.fillStyle=['#ffd257','#ff7350','#7ff0c4','#8fb8ff','#fff'][i%5];c.fillRect(-4,-2.500,8,5);c.restore()}}
