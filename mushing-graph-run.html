@@ -682,8 +682,8 @@ const SC={
   if(S.goal!==undefined){const x=X(S.goal+(h*1.35+h*.8+14)/s),r=h*.8;c.fillStyle='#f4fbff';c.beginPath();c.arc(x,fy,r,Math.PI,0);c.fill();c.strokeStyle='#9ccfe4';c.lineWidth=2;for(const q of[.33,.66]){c.beginPath();c.arc(x,fy,r*q,Math.PI,0);c.stroke()}for(let i=1;i<6;i++){const a=Math.PI+i*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*.33,fy+Math.sin(a)*r*.33);c.lineTo(x+Math.cos(a)*r,fy+Math.sin(a)*r);c.stroke()}box4(c,'#24506b',x-r*.26,fy-r*.45,r*.52,r*.45,[r*.26,r*.26,0,0])}
   if(!calm)for(let i=0;i<34;i++){const w=W+30;dot(c,'#ffffffd0',((rnd(i)*w-off*.6+Math.sin(clock+i)*4)%w+w)%w-15,(rnd(i+7)*H+clock*(18+rnd(i)*22))%Math.max(1,fy),1.500+rnd(i+3)*1.500)}
   const front=()=>{
-  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns()){const T=S.T-q.T+OPEN;if(T<-.7||T>3.6)continue;hole(c,X(q.x)+q.d*h*2.02,fy+5,h,T)}
-  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of L.segs)if(!q.v){const T=S.T-q.T,e=q.d;if(T<-2.2||T>e+.3)continue;const k=[[-1.7,0],[.1,.46],[e*.5,.64],[e-.45,1.7],[e+.3,2.8]];let z=0;for(let i=1;i<k.length;i++)if(T>k[i-1][0])z=lerp(k[i-1][1],k[i][1],clamp((T-k[i-1][0])/(k[i][0]-k[i-1][0]),0,1));
+  if(!D&&!S.demo&&['run','hold','dead'].includes(S.m))for(const q of turns()){const T=S.T-q.T+OPEN;if(T<-.7||T>3.6)continue;hole(c,X(q.x)+q.d*h*2.02,fy+5,h,T)}
+  if(!D&&!S.demo&&['run','hold','dead'].includes(S.m))for(const q of L.segs)if(!q.v){const T=S.T-q.T,e=q.d;if(T<-2.2||T>e+.3)continue;const k=[[-1.7,0],[.1,.46],[e*.5,.64],[e-.45,1.7],[e+.3,2.8]];let z=0;for(let i=1;i<k.length;i++)if(T>k[i-1][0])z=lerp(k[i-1][1],k[i][1],clamp((T-k[i-1][0])/(k[i][0]-k[i-1][0]),0,1));
     c.globalAlpha=clamp(Math.min((T+2.2)*2,(1.35-z)*2.5),0,1);bear(c,X(q.x)+bearDir(q)*h*1.98,z<.5?lerp(fy-h*.26,fy+2,z*2):fy+2+(z-.5)*h*2.1,h*(z<.5?lerp(.42,.8,z*2):.8+(z-.5)*.45),T>-1.7&&!ex.bear?T*7:0,ex.bear);c.globalAlpha=1}
   const x=X(S.x),dead=S.m==='dead'&&!ex.bear&&!D,sink=dead?ease(ex.fall*1.6)*h*.42:0,f=S.demo?S.f:ex.ft??1;if(dead){c.fillStyle='#1c5f86';c.beginPath();c.ellipse(x,fy+5,h*1.35*ease(ex.fall*5),10,0,0,TAU);c.fill();for(let i=0;i<7;i++){const a=i/7*TAU;line(c,'#1c5f86',2.500,[x+Math.cos(a)*h*1.2,fy+5+Math.sin(a)*8],[x+Math.cos(a+.1)*h*1.9,fy+5+Math.sin(a+.1)*16])}}
   /* each family beside its igloo */
@@ -703,8 +703,8 @@ const SC={
     /* streaks of blown snow */
     for(let i=0;i<4+q*3;i++){const w=W+200,X0=((rnd(i+20)*w-off*1.5)%w+w)%w-100;c.globalAlpha=.55;box4(c,'#fff',X0,fy-6-rnd(i+31)*h*.95,(18+rnd(i+8)*20)*q,2,1);c.globalAlpha=1}}
   /* the dodge: snow thrown toward the hole as the sled swings around */
-  if(!D&&!S.demo&&!calm&&S.m==='run')for(const q of turns()){const u=(S.T-q.T+.06)/.6;if(u<=0||u>=1)continue;const x0=X(q.x)+q.d*h*.55;for(let i=0;i<26;i++){const a=rnd(i+3),z=.4+rnd(i+11);c.globalAlpha=(1-u)*.95;dot(c,i%3?'#fff':'#bfe3f1',x0+q.d*u*h*z*1.1,fy+2-Math.sin(Math.min(1,u*1.15)*Math.PI)*h*(.15+a*.5),2+a*4)}c.globalAlpha=1}
-  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns())if(q.w&&S.T>q.T-OPEN){const T=S.T-q.T+OPEN+(S.m==='dead'?Math.min(ex.fall,2.4):0);if(T>0&&T<4)walrus(c,X(q.x)+q.d*h*2.02,X(q.x+q.s.v*(FLY-OPEN))-q.d*h*1.85,fy+4,fy+h*.36,h,T,-q.d)}
+  if(!D&&!S.demo&&!calm&&S.m==='run')for(const q of turns()){const u=(S.T-q.T)/.6;if(u<=0||u>=1)continue;const x0=X(q.x)+q.d*h*.55;for(let i=0;i<26;i++){const a=rnd(i+3),z=.4+rnd(i+11);c.globalAlpha=(1-u)*.95;dot(c,i%3?'#fff':'#bfe3f1',x0+q.d*u*h*z*1.1,fy+2-Math.sin(Math.min(1,u*1.15)*Math.PI)*h*(.15+a*.5),2+a*4)}c.globalAlpha=1}
+  if(!D&&!S.demo&&['run','dead'].includes(S.m))for(const q of turns())if(q.w&&S.T>q.T){const T=S.T-q.T+(S.m==='dead'?Math.min(ex.fall,2.4):0);if(T>0&&T<4)walrus(c,X(q.x)+q.d*h*2.02,X(q.x+q.s.v*FLY)-q.d*h*1.85,fy+4,fy+h*.36,h,T,-q.d)}
   if(S.m==='run')arrow(c,x,fy-h*1.05,S.v,'#1b7fb5');};
   if(S.back)S.back=front;else front();return[X(S.x),fy-h*.7,h]}};
 function confetti(c,x,y,h){const u=clamp((ct-.25)/1.8,0,1);if(u<=0||u>=1)return;for(let i=0;i<30;i++){const a=rnd(i)*TAU,d=h*(.6+rnd(i+40)*1.900)*(1-(1-u)**3);c.save();c.globalAlpha=1-u*u;c.translate(x+Math.cos(a)*d,y+Math.sin(a)*d*.8+u*u*h*1.300);c.rotate(a+u*9);c.fillStyle=['#ffd257','#ff7350','#7ff0c4','#8fb8ff','#fff'][i%5];c.fillRect(-4,-2.500,8,5);c.restore()}}
