@@ -41,7 +41,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--h,var(--acc
 .turn{border-top:1px solid var(--line);margin-top:10px;padding-block:14px;display:grid;gap:8px}.turn label{font-weight:700}#who{font:inherit;font-weight:700;color:inherit;flex:1 1 190px;max-width:320px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:4px 12px}
 .line{color:var(--soft)}footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px;padding-block:12px;display:grid;gap:8px}[hidden]{display:none!important}
 </style></head><body>
-<div class="bar w"><h1 style="flex-basis:100%">Violin Harmonics</h1><span class="seg" id="ps" role="group" aria-label="String"></span><b id="spd"></b></div>
+<div class="bar w"><h1 style="flex-basis:100%">Violin Harmonics</h1><span class="seg" id="ps" role="group" aria-label="String"></span><b id="spd"></b><button id="skip">Skip math</button></div>
 <main id="main"></main>
 <section class="w turn"><h2>Turn in your work</h2><div class="row"><label for="who">Your name</label><input id="who" type="text" placeholder="First and last name" autocomplete="name" maxlength="80"><button type="button" class="go" id="pdfBtn">Download my work (PDF)</button></div><span id="pdfNote" role="status">When you are done, download your work and turn it in.</span></section>
 <footer class="w"><div><button id="clr">Start over</button></div><p>Strings are drawn moving far wider and slower than real. The wood settings are simple teaching models built around typical violin resonances, not measurements of real violins. The shape, bridge and setup matter too. Phone speakers play low notes weakly, so use headphones for the G string. Real pluck: VSCO 2 Community Edition (public domain).</p></footer>
@@ -121,13 +121,16 @@ const WOODS=[
  {n:'Fine spruce',d:'light, rings freely: rich, bright',c:'#a8431a',b:.9,p:[[280,2.4,.3],[450,2.3,.28],[555,2.1,.28],[2300,2.7,.55]]}];
 const resp=(w,f)=>{if(w.flat)return w.b;let r=w.b;for(const[a,g,o]of w.p)r+=g*Math.exp(-((Math.log2(f/a)/o)**2));if(w.tilt)r/=1+(f/1500)**2;return r/(1+(215/f)**5)};
 /* ---------- state ---------- */
-const mk=()=>({s:2,h:0,tab:-1,L:null,v:{},done:{},mix:[0,0,0,0],wood:3,log:{},mixed:0,found:[1],q:.7,sub:0,tap:[]});
+const mk=()=>({s:2,h:0,tab:-1,L:null,v:{},done:{},mix:[0,0,0,0],wood:3,log:{},skip:{},mixed:0,found:[1],q:.7,sub:0,tap:[]});
 let K=0,P=[mk()];
-const p=()=>P[K],q=()=>STR[p().s],fn=n=>q().f*n,ln=n=>2*L0/100/n,dk=n=>p().s+':'+n,dn=n=>p().done[dk(n)],all=()=>N.every(dn);
+const p=()=>P[K],q=()=>STR[p().s],fn=n=>q().f*n,ln=n=>2*L0/100/n,dk=n=>p().s+':'+n,dn=n=>p().done[dk(n)],full=()=>N.every(dn),all=()=>full()||!!p().skip[p().s];
 const gains=()=>p().mix.map((a,i)=>a*resp(WD(),fn(i+1)));
 const KEY='violin-harmonics-1',TITLE='Violin Harmonics',PKEY='violin-harmonics';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({P,who:$('who').value}))}catch(e){}};
-const rec=n=>p().log[dk(n)]??={l:'',f:'',w:'',nodes:0,miss:0};const miss=()=>{rec(p().h+1).miss++;save()};
+/* every string is 32.8 cm long, so a wavelength found on one string is the same on the others */
+const src=n=>[p().s,0,1,2,3].find(s=>p().log[s+':'+n]?.l);
+const sub0=n=>dn(n)?9:src(n)!=null?3:0;
+const rec=n=>{const g=p().log;if(!g[dk(n)]){const s=src(n),o=s!=null?g[s+':'+n]:null;g[dk(n)]=o?{l:o.l,w:o.w,nodes:o.nodes,f:'',miss:0,from:o.from||STR[s].n}:{l:'',f:'',w:'',nodes:0,miss:0}}return g[dk(n)]};const miss=()=>{rec(p().h+1).miss++;save()};
 /* ================= PDF export (shared by the H·S·I simulations) =================
    "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
    through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
@@ -535,7 +538,7 @@ function bindMix(){document.querySelectorAll('[data-m]').forEach(r=>r.oninput=()
  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{custom=null;p().wood=+b.dataset.w;sc?.paint();paintMix();if(!holding)tone(gains(),'pluck')});
  if($('plk'))$('plk').onclick=()=>tone(gains(),'pluck');if($('hold'))$('hold').onclick=()=>{if(holding)return kill();tone(gains(),'hold');$('hold').setAttribute('aria-pressed',true);$('hold').textContent='Stop'};
  if($('real'))$('real').onclick=()=>{kill();sound(q().f,0,'pizz')};if(p().mix.every(x=>!x))p().mix=[...BASE.pluck];paintMix()}
-const solve=n=>{p().done[dk(n)]=1};
+const solve=n=>{p().done[dk(n)]=1;save()};
 const mixAm=(k,g)=>{const m=g?gains():p().mix,t=Math.max(1,...N.map(n=>1));return m.map((a,i)=>a*k/(g?3:1.6)/t)};
 /* ================= four mock-ups ================= */
 const M=[
@@ -547,27 +550,28 @@ const M=[
     else{wave(c,a,b,yf,N.map(k=>k===n?amp():0),now,{ghost:'rgba(255,255,255,.5)',col:HC[st.h],w:4});for(let k=0;k<=n;k++)if(st.sub>0||st.tap.includes(k)){const x=a+(b-a)*k/n;c.fillStyle='#e5342a';c.beginPath();c.arc(x,yf(k/n),7,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}if(st.sub>0)for(let k=0;k<n;k++)pill(c,'antinode',a+(b-a)*(k+.5)/n,yf(.5)-amp()-13,'#fff',n>3&&g.W<600?13:14)}},
    tap:(x,y,g)=>{if(st.tab||st.sub)return;if(y>g.Y(0)+50)return;const n=st.h+1,u=(x-g.X(0))/(g.X(L0)-g.X(0)),k=Math.round(u*n);if(k>=0&&k<=n&&Math.abs(u-k/n)<.06){if(!st.tap.includes(k))st.tap.push(k);if(st.tap.length===n+1){rec(n).nodes=n+1;save();st.sub=1;go();say(`${n+1} nodes. The spots that swing the most are antinodes.`,true)}else say(`Yes, a node: it stays still. ${st.tap.length} of ${n+1} found.`,true)}else{miss();say('That spot moves. Nodes stay still.',false)}}});
   const go=()=>{const n=st.h+1,w=$('wk');act=null;sc.ruler=st.tab===0&&(st.L==null);onMix=null;
-   if(st.tab<0){w.innerHTML=`<p>This is one plucked ${q().n} string, slowed way down.</p><div class="row mid"><button class="go" id="al">Pluck the whole string</button><button id="sp" aria-pressed="${!!st.split}">Show the waves inside</button></div>${st.split?`<div class="gain">${N.map((k,i)=>`<span style="--h:${HC[i]}">${HN[i]}</span>`).join('')}</div>`:''}<p id="m"></p><button class="go" id="go1">${all()?'See the harmonics':'Measure the 1st harmonic'}</button>`;
+   if(st.tab<0){w.innerHTML=`<p>This is one plucked ${q().n} string, slowed way down.</p><div class="row mid"><button class="go" id="al">Pluck the whole string</button><button id="sp" aria-pressed="${!!st.split}">Show the waves inside</button></div>${st.split?`<div class="gain">${N.map((k,i)=>`<span style="--h:${HC[i]}">${HN[i]}</span>`).join('')}</div>`:''}<p id="m"></p><button class="go" id="go1">${full()?'See the harmonics':'Measure the harmonics'}</button>`;
     $('al').onclick=()=>{tone(BASE.pluck.map(x=>x*1.4),'pluck');say('One note, but what a messy shape! Is that one simple wave?')};$('sp').onclick=()=>{st.split=st.split?0:1;go()};$('go1').onclick=()=>{st.tab=0;st.h=Math.max(0,N.findIndex(k=>!dn(k)));show()};
     return say(st.split?'Four standing waves happen at the same time. Together they make the white shape.':'Pluck it and watch. Can you see a simple wave?')}
    if(st.tab===1){w.innerHTML=`<p>All four harmonics happen at once on a real string. Set how loud each one is.</p>${bases}${mixer()}${plays}<button class="go" id="nx">Next: the wood</button>`;sc.paint();bindMix();$('nx').onclick=()=>{st.tab=2;show()};return}
    if(st.tab===2){sc.paint();w.innerHTML=`<p>The string shakes the body through the bridge. Each wood amplifies some frequencies more through resonance.</p>${woods()}${gline()}${plays}${mixer()}${bases}`;return bindMix()}
    const hs=`<div class="hs">${N.map((k,i)=>`<button data-h="${i}" aria-pressed="${i===st.h}" style="border-color:${HC[i]}">${HN[i]}${dn(k)?' ✓':''}</button>`).join('')}</div>`;
-   let b='';if(dn(n))b=`<div class="eq"><span>${ln(n).toFixed(3)}<small>wavelength (m)</small></span><span>${Math.round(fn(n))}<small>frequency (Hz)</small></span></div><div class="row mid"><button class="go" id="hr">Hear it</button><button id="nh">${n<4&&!all()?'Next harmonic':'Mix all four'}</button></div><p id="m"></p>`;
+   let b='';if(dn(n))b=`<div class="eq"><span>${ln(n).toFixed(3)}<small>wavelength (m)</small></span><span>${Math.round(fn(n))}<small>frequency (Hz)</small></span></div><div class="row mid"><button class="go" id="hr">Hear it</button><button id="nh">${full()?'Mix all four':'Next harmonic'}</button></div><p id="m"></p>`;
    else if(st.sub===0)b='<p id="m"></p>';
    else if(st.L==null)b=`<div class="eq" style="align-items:center">String length = ${box('L')}<span>cm</span></div><p id="m"></p>${pad()}`;
    else if(st.sub===1)b=`<p><b>How many full waves fit on the string?</b></p><div class="hs">${WV.map((t,i)=>`<button data-v="${i}">${t}</button>`).join('')}</div><p id="m"></p>`;
    else if(st.sub===2)b=`<div class="eq"><span>0.328<small>length (m)</small></span><span>=</span><span>${n/2}<small>waves</small></span><span>×</span><span>${box('l')}<small>wavelength (m)</small></span></div><p id="m"></p>${pad()}`;
    else b=`<div class="eq"><span>${f1(q().v)}<small>speed (m/s)</small></span><span>=</span><span>${box('f')}<small>frequency (Hz)</small></span><span>×</span><span>${ln(n).toFixed(3)}<small>wavelength (m)</small></span></div><p id="m"></p>${pad()}`;
-   w.innerHTML=hs+b;w.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{st.h=+x.dataset.h;st.sub=dn(st.h+1)?9:0;st.tap=[];go()});
-   F={L:ckL,l:ckl(n),f:ckf(n)};onOk=(id,v)=>{if(id!=='L')rec(n)[id]=v;later(save,0);if(id==='L'){st.L=v;sc.ruler=false;go();say('32.8 cm is 0.328 m. That never changes on this violin.',true)}else if(id==='l'){st.sub=3;go();say('Right! Now use the wave speed.',true)}else{solve(n);st.sub=9;one(n);document.querySelectorAll('[data-t]').forEach(b=>b.disabled=+b.dataset.t>0&&!all());go();say(n>1?`${n} times the 1st harmonic’s frequency.`:'That is the note you hear: the fundamental.',true)}};
+   w.innerHTML=hs+b;w.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{st.h=+x.dataset.h;st.sub=sub0(st.h+1);st.tap=[];go()});
+   F={L:ckL,l:ckl(n),f:ckf(n)};onOk=(id,v)=>{if(id!=='L'){rec(n)[id]=v;save()}if(id==='L'){st.L=v;sc.ruler=false;go();say('32.8 cm is 0.328 m. That never changes on this violin.',true)}else if(id==='l'){st.sub=3;go();say('Right! Now use the wave speed.',true)}else{solve(n);st.sub=9;one(n);document.querySelectorAll('[data-t]').forEach(b=>b.disabled=+b.dataset.t>0&&!all());go();say(n>1?`${n} times the 1st harmonic’s frequency.`:'That is the note you hear: the fundamental.',true)}};
    w.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(+x.dataset.v===n-1){rec(n).w=WV[n-1];save();st.sub=2;go();say('Yes. A full wave is two loops.',true)}else{miss();say('Look again. One full wave is a hill and a valley: two loops.',false)}});
-   if($('hr'))$('hr').onclick=()=>one(n);if($('nh'))$('nh').onclick=()=>{if(all()){st.tab=1;return show()}st.h=N.findIndex(k=>!dn(k));st.sub=0;st.tap=[];go()};
-   if(!dn(n)){if(st.sub===0)say(`Tap every spot on the string that never moves.`);else if(st.L==null)say('Drag the ruler so 0 is at the left end of the string.');for(const i of['L','l','f'])if($(i))focusBox(i)}};
-  if(st.tab===0)st.sub=dn(st.h+1)?9:0;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tab=+b.dataset.t;show()});go()}}];
+   if($('hr'))$('hr').onclick=()=>one(n);if($('nh'))$('nh').onclick=()=>{if(full()){st.tab=1;return show()}st.h=N.findIndex(k=>!dn(k));st.sub=sub0(st.h+1);st.tap=[];go()};
+   if(!dn(n)){const fs=src(n);if(st.sub===3&&fs!=null&&fs!==st.s)say(`Same string length, so the same wavelength as on the ${st.log[fs+':'+n].from||STR[fs].n} string. Now find the frequency.`);if(st.sub===0)say(`Tap every spot on the string that never moves.`);else if(st.L==null)say('Drag the ruler so 0 is at the left end of the string.');for(const i of['L','l','f'])if($(i))focusBox(i)}};
+  if(st.tab===0)st.sub=sub0(st.h+1);document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tab=+b.dataset.t;show()});go()}}];
 /* ---------- shell ---------- */
 function show(){timers.forEach(clearTimeout);timers=[];if(ac){kill();hush()}act=null;custom=null;onMix=null;sc?.ro.disconnect();const st=p();
- $('ps').innerHTML=STR.map((z,i)=>`<button aria-pressed="${i===st.s}" aria-label="${z.n} string">${z.n}</button>`).join('');[...$('ps').children].forEach((b,i)=>b.onclick=()=>{st.s=i;st.tab=-1;st.split=0;st.h=0;st.sub=0;st.tap=[];st.mode=0;show()});$('spd').textContent=`wave speed ${f1(q().v)} m/s`;save();
+ $('ps').innerHTML=STR.map((z,i)=>`<button aria-pressed="${i===st.s}" aria-label="${z.n} string">${z.n}</button>`).join('');[...$('ps').children].forEach((b,i)=>b.onclick=()=>{st.s=i;st.tab=-1;st.split=0;st.h=0;st.sub=0;st.tap=[];st.mode=0;show()});$('spd').textContent=`${f1(q().v)} m/s`;$('skip').hidden=all();save();
+ $('skip').onclick=()=>{st.skip[st.s]=1;st.tab=1;show()};
  $('main').innerHTML=M[K].html();M[K].on()}
 addEventListener('pointerdown',()=>wake(),{once:true});
 const loop=n=>{sc?.draw(n);requestAnimationFrame(loop)};
@@ -576,13 +580,13 @@ $('clr').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.tex
 /* ---------- PDF ---------- */
 function rowsPic(s){const cv=document.createElement('canvas'),W=720,H=344,D=2;cv.width=W*D;cv.height=H*D;const c=cv.getContext('2d'),st=p(),a=40,b=560,col=['#b88a00','#0b8a80','#d0562b','#7a55d6'];c.scale(D,D);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#cdbb9f';c.fillRect(a-14,6,14,H-12);c.fillRect(b,6,14,H-12);
  N.forEach((n,i)=>{const y=46+i*84,ok=st.done[s+':'+n];wave(c,a,b,()=>y,N.map(k=>k===n?30:0),0,{ghost:'rgba(90,100,100,.4)',col:col[i],w:3.5});for(let k=0;k<=n;k++){c.fillStyle='#d0342c';c.beginPath();c.arc(a+(b-a)*k/n,y,5,0,7);c.fill()}txt(c,HN[i]+' harmonic',588,y-10,16,'#1d1512','left');txt(c,ok?Math.round(STR[s].f*n)+' Hz':'not done',588,y+11,16,'#5c504a','left')});return PDFX.canvasPic(cv,D)}
-async function buildPdfSpec(){const st=p(),name=$('who').value.trim(),date=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'}),dn2=(s,n)=>st.done[s+':'+n],used=[0,1,2,3].filter(s=>N.some(n=>st.log[s+':'+n])),tot=Object.keys(st.done).length,m=(s,n)=>st.log[s+':'+n]?.miss||0;
+async function buildPdfSpec(){const st=p(),name=$('who').value.trim(),date=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'}),dn2=(s,n)=>st.done[s+':'+n],used=[0,1,2,3].filter(s=>st.skip[s]||N.some(n=>st.log[s+':'+n])),tot=Object.keys(st.done).length,m=(s,n)=>st.log[s+':'+n]?.miss||0;
  const B=[{t:'title',text:TITLE,sub:'Standing waves, nodes, antinodes and resonance'},{t:'meta',rows:[['Name',name,true],['Date',date,true],['String length measured',st.L==null?'(blank)':st.L+' cm'],['Harmonics calculated',`${tot} (4 on each string)`]]},
-  {t:'table',head:['String','Wave speed','Harmonics done','Wrong tries'],cols:[.2,.3,.27,.23],rows:STR.map((z,s)=>[z.n,f1(z.v)+' m/s',N.filter(n=>dn2(s,n)).length+' of 4',String(N.reduce((a,n)=>a+m(s,n),0))])},
+  {t:'table',head:['String','Wave speed','Harmonics done','Wrong tries'],cols:[.2,.3,.27,.23],rows:STR.map((z,s)=>[z.n,f1(z.v)+' m/s',N.filter(n=>dn2(s,n)).length+' of 4'+(st.skip[s]?' (used Skip math)':''),String(N.reduce((a,n)=>a+m(s,n),0))])},
   {t:'p',text:'String length = full waves × wavelength. Speed = frequency × wavelength.',color:'ink2'}];
- for(const s of used){const z=STR[s];B.push({t:'newpage'},{t:'h2',eyebrow:'String '+z.n,text:`${z.n} string: harmonics`},{t:'p',text:`Wave speed ${f1(z.v)} m/s.`,after:8},{t:'table',head:['Harmonic','Nodes found','Full waves','Wavelength (m)','Frequency (Hz)','Wrong tries'],cols:[.15,.16,.15,.2,.19,.15],rows:N.map((n,i)=>{const g=st.log[s+':'+n]||{};return[HN[i],g.nodes?String(g.nodes):'(blank)',g.w||'(blank)',g.l||'(blank)',g.f||'(blank)',String(g.miss||0)]})});
+ for(const s of used){const z=STR[s];B.push({t:'newpage'},{t:'h2',eyebrow:'String '+z.n,text:`${z.n} string: harmonics`},{t:'p',text:`Wave speed ${f1(z.v)} m/s.${st.skip[s]?' The student used Skip math on this string.':''}${(()=>{const f=N.map(n=>st.log[s+':'+n]?.from).find(Boolean);return f?` Wavelengths were filled in from the ${f} string.`:''})()}`,after:8},{t:'table',head:['Harmonic','Nodes found','Full waves','Wavelength (m)','Frequency (Hz)','Wrong tries'],cols:[.15,.16,.15,.2,.19,.15],rows:N.map((n,i)=>{const g=st.log[s+':'+n]||{};return[HN[i],g.nodes?String(g.nodes):'(blank)',g.w||'(blank)',g.l||'(blank)',g.f||'(blank)',String(g.miss||0)]})});
   const pic=rowsPic(s);B.push({t:'keep',h:pic.h*.75+50},{t:'img',...pic,label:'The four standing waves',note:'red dots are nodes'});
-  if(st.mixed&&N.every(n=>dn2(s,n))){const w=WOODS[st.wood];B.push({t:'keep',h:130},{t:'p',text:`Last mix, with this wood: ${w.n}`,bold:true,after:3},{t:'table',head:['Harmonic','Loudness set','Amplified by the wood'],cols:[.3,.3,.4],rows:N.map((n,i)=>[HN[i]+', '+Math.round(z.f*n)+' Hz',Math.round(st.mix[i]*100)+'%','× '+resp(w,z.f*n).toFixed(1)])})}}
+  if(st.mixed&&(st.skip[s]||N.every(n=>dn2(s,n)))){const w=WOODS[st.wood];B.push({t:'keep',h:130},{t:'p',text:`Last mix, with this wood: ${w.n}`,bold:true,after:3},{t:'table',head:['Harmonic','Loudness set','Amplified by the wood'],cols:[.3,.3,.4],rows:N.map((n,i)=>[HN[i]+', '+Math.round(z.f*n)+' Hz',Math.round(st.mix[i]*100)+'%','× '+resp(w,z.f*n).toFixed(1)])})}}
  return{footer:`${TITLE}  ·  ${name}`,blocks:B}}
 PDFX.wire({button:$('pdfBtn'),note:$('pdfNote'),title:TITLE,key:PKEY,getName:()=>$('who').value,nameField:$('who'),nameMsg:'Type your name first, so your teacher knows whose work this is.',make:buildPdfSpec});
 const start=d=>{let x=d&&d.P?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(x&&Array.isArray(x.P)&&x.P[0]?.done){P=[{...mk(),...x.P[0],tap:[]}];$('who').value=x.who||''}show();requestAnimationFrame(loop);SAVEBADGE.init()};
