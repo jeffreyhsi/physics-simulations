@@ -75,7 +75,8 @@ TOPICS = [
    ('spring-oscillators', 'Spring Oscillators', 'Horizontal and vertical springs with graphs and energy.'),
    ('ray-run', 'Light Ray Run', 'A mirrors and lenses game with two modes: steer a light ray through endless tunnels, or plan a whole route and test it. Each has a class leaderboard.'),
    ('wave-run', 'Ocean Wave Run', 'An endless surfing game: set the amplitude and wavelength of the waves so the surfer rides over sharks, ducks under seagulls and catches stars.'),
-   ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
+   ('violin-step-by-step', 'Violin Step by Step', 'Tune a violin string and watch the wave speed change, then use speed = frequency × wavelength to find where to press for each note. Play 16 famous songs on any of the four strings, with letters or sheet music.'),
+  ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
  ]),
  ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
    ('charge-run', 'Electric Charge Run', 'A one-button runner game with five tracks: flip your charge to run between plates, race the clock, balance an oil drop, curve through a magnetic field or steer with point charges.'),
