@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Batwaves Hunt</title>
+<meta name="claude:search" content="Batwaves Hunt: a bat echolocation game about waves. Students time an echo, use v = d/t and halve the trip for the distance, compare ears, listen for the Doppler effect, find a silent note made by destructive interference, then aim and fly to catch the bug.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f20);--ink:light-dark(#1d1512,#f3ece4);--soft:light-dark(#5c504a,#b9c4c0);--panel:light-dark(#fff,#123032);--tint:light-dark(#e3f1ef,#17403f);--line:light-dark(#b9cfcc,#2f5a59);--accent:light-dark(#0b6a6c,#5fd0c8);--on:light-dark(#fff,#062526);--good:light-dark(#19713c,#7ddc9a);--warn:light-dark(#b3261e,#ff9a8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.3 "Alegreya Sans",Verdana,sans-serif;font-variant-numeric:lining-nums tabular-nums;overflow-x:clip;padding-bottom:88px}
+button,select{font:inherit;font-weight:700;font-variant-numeric:lining-nums tabular-nums;color:inherit;min-height:44px;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:4px 12px;cursor:pointer;max-width:100%}
+h1,h2{font:800 24px/1.05 Alegreya,Georgia,serif;margin:0}h2{font-size:22px}p{margin:0}
+.w{padding-inline:max(12px,calc((100vw - 1000px)/2))}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+[aria-pressed=true],[aria-selected=true],.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mid{justify-content:center}
+.bar .seg button{min-width:36px;padding-inline:7px}#skip{padding-inline:9px}.bar{gap:6px 8px!important;background:var(--tint);padding-block:7px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.seg{display:inline-flex;gap:4px}.seg button{padding-inline:10px;min-width:40px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}nav button{flex:none}
+canvas{display:block;width:100%;touch-action:pan-y}
+.pane{padding-block:9px;display:grid;gap:9px;justify-items:center;text-align:center}.pane>*{max-width:100%}
+.steps{display:grid;grid-template-columns:repeat(4,auto);gap:5px;width:100%;max-width:560px}.steps button{padding:4px 5px}
+.hs{display:flex;gap:6px;justify-content:center}.hs button{border-width:3px;min-width:62px}
+.eq{display:flex;align-items:flex-start;justify-content:center;gap:clamp(5px,1.6vw,14px);font:800 clamp(24px,6.6vw,38px)/1.15 Alegreya,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.eq>span{display:grid;justify-items:center}.eq small{font:700 14px/1.1 "Alegreya Sans",sans-serif;color:var(--soft)}
+.box{font:800 .92em/1.15 Alegreya,Georgia,serif;font-variant-numeric:lining-nums;min-width:3.4em;min-height:1.5em;border:2.5px solid var(--line);border-radius:10px;background:var(--panel);padding:2px 5px;color:inherit}
+.eq .box{margin-bottom:4px}.box.act{border-color:#f0b81c;box-shadow:0 0 0 2px #f0b81c}.box.ok{border-color:var(--good);color:var(--good)}.box.no{border-color:var(--warn);color:var(--warn)}
+#m{min-height:2.6em;font-size:19px;font-weight:700;display:grid;align-content:center;max-width:36em;text-wrap:balance}#m.ok{color:var(--good)}#m.no{color:var(--warn)}
+#pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%;max-width:520px}#pad button{padding:0;font-size:22px;min-height:46px;touch-action:manipulation}
+#pad output{grid-column:span 4;background:light-dark(#10292a,#050f10);color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-size:21px;font-weight:700;overflow:hidden;white-space:nowrap}
+#pad .op{background:light-dark(#cfe6ff,#2b5278);border-color:transparent;font-size:27px}#pad .ent{grid-column:span 2;font-size:19px}
+table{border-collapse:collapse;width:100%;max-width:560px}th,td{padding:4px 2px;text-align:center;border-bottom:1px solid var(--line)}th{font-size:14px;line-height:1.1;color:var(--soft)}td .box{font-size:19px;min-width:0;width:100%;max-width:92px;min-height:42px;border-width:2px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #0005}
+.mix{display:grid;gap:5px;width:100%;max-width:560px}.mix label{display:grid;grid-template-columns:8.3em 1fr 3.1em;gap:8px;align-items:center;font-weight:700;text-align:left}.mix output{text-align:right}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--h,var(--accent))}
+.woods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-width:560px}@media(min-width:760px){.woods{grid-template-columns:repeat(4,1fr);max-width:900px}}
+.woods button{display:grid;gap:1px;text-align:left;padding:8px 10px;line-height:1.15;border-left:16px solid var(--c)}.woods small{font-weight:500;font-size:15px}
+.gain{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;font-weight:700}.gain span{border:2px solid var(--h);border-radius:8px;padding:1px 8px}
+.turn{border-top:1px solid var(--line);margin-top:10px;padding-block:14px;display:grid;gap:8px}.turn label{font-weight:700}#who{font:inherit;font-weight:700;color:inherit;flex:1 1 190px;max-width:320px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:4px 12px}
+.line{color:var(--soft)}footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px;padding-block:12px;display:grid;gap:8px}[hidden]{display:none!important}
+
+:root{--tone:light-dark(#bfe3df,#1d5452)}
+.tabs{display:flex;gap:5px;width:100%;max-width:560px}.tabs button{padding:3px 6px;flex:auto;font-size:clamp(14px,4vw,18px);line-height:1.05}#info{display:flex;justify-content:space-between;gap:10px;flex-basis:100%;font-weight:700}
+#view{background:#1a2050}canvas{touch-action:manipulation}
+#steps{display:grid;gap:4px;padding-top:9px;max-width:560px;margin-inline:auto;text-align:center;font-size:15px;font-weight:700}#steps span{border-bottom:4px solid var(--line);color:var(--soft);padding-bottom:2px}#steps .on{border-color:var(--accent);color:var(--ink)}#steps .did{border-color:var(--good);color:var(--good)}
+.fr{display:inline-grid!important;justify-items:center;vertical-align:middle}.fr small{padding-top:4px}.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 6px 5px;display:grid;justify-items:center}.fr>span:last-child{padding-top:5px;display:grid;justify-items:center}
+.eq{align-items:center}.eq.sm{font-size:clamp(20px,5.6vw,30px)}.eq.sm>span{display:block}.eq .box{margin:0}.eq.sm .box{min-width:3em}.eq.two{font-size:clamp(20px,5.800vw,32px);gap:8px;flex-wrap:nowrap}.eq.two .fm{display:block;white-space:nowrap;color:var(--accent,#0b6b6b);padding-right:clamp(10px,4vw,28px);margin-right:clamp(2px,2vw,16px);border-right:2px solid var(--line,#b9cfcb)}.eq.two .box{min-width:3.200em}.ask{font-weight:700;margin:6px 0 2px;text-align:center;text-wrap:balance}#m:empty{display:none}
+.ld{display:grid;gap:5px;width:100%;max-width:440px;font-weight:700}.ld span{display:grid;grid-template-columns:7.2em 1fr 2.8em;gap:8px;align-items:center;text-align:left}.ld i{height:18px;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}.ld b{display:block;height:100%;background:var(--accent)}
+svg.spec{width:100%;max-width:460px;display:block}svg text{font:700 12.500px "Alegreya Sans",sans-serif;fill:currentColor}.ttl{line-height:1.1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%;max-width:460px}.cards button{padding:5px}.cards svg{width:100%;display:block}
+.sl{display:grid;grid-template-columns:3.4em 1fr 4.6em;gap:8px;align-items:center;width:100%;max-width:460px;font-weight:700;text-align:left}#lv{display:grid;gap:7px;justify-items:center;width:100%}.soft,small{color:var(--soft)}.turnin{display:grid;gap:9px;justify-items:center;text-align:center;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.turnin h2{margin:0;font-size:22px}.turnin label{font-weight:700}.turnin input{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel,transparent);color:inherit;min-width:0;width:min(260px,100%)}.kh button{min-height:38px}
+</style></head>
+<body>
+<div class="bar w"><h1 style="flex-basis:100%">Batwaves Hunt</h1><div id="info"><span id="wh"></span><span id="pts"></span></div></div>
+<main><div id="view"><canvas id="c" aria-label="The bat and the space in front of it"></canvas></div><div class="w"><div id="steps"></div><div class="pane" id="p"></div></div><section class="w turnin"><h2>Turn in your work</h2><div class="row mid"><label for="who">Your name</label><input id="who" type="text" placeholder="First and last name" autocomplete="name" maxlength="80"><button type="button" id="pdfBtn">Download my work (PDF)</button></div><span id="pdfNote" role="status">When you are done, download your work and turn it in.</span><button type="button" data-a="again">Start over</button></section></main>
+<footer class="w"><p id="foot"></p></footer>
+<script>
+/* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
+   A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
+   Red = it can't (private window, blocked site data, full storage) or the sim keeps work only in memory.
+   It tests real saving: a write-and-read probe at load and every few seconds, and it watches every localStorage write
+   the sim makes, so a failed save turns it red at once. */
+const SAVEBADGE = (() => {
+  const store = (() => { try { return window.localStorage; } catch (e){ return null; } })();
+  const rawSet = store ? Storage.prototype.setItem : null;
+  let persists = true, bad = false, lastOk = 0, node, txt, timer, built = false;
+  const time = t => { try { return new Date(t).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  function probe(){
+    if (!store) return false;
+    try { const k = 'hsi-probe'; rawSet.call(store, k, String(Date.now())); const ok = store.getItem(k) !== null; store.removeItem(k); return ok; }
+    catch (e){ return false; }
+  }
+  function paint(){
+    if (!built) return;
+    const good = persists && !bad;
+    node.dataset.state = good ? 'ok' : 'bad';
+    txt.textContent = good ? 'Saved in browser' : 'Not saved';
+    const why = good
+      ? 'Your work is saved in this browser on this device' + (lastOk ? ' (last save ' + time(lastOk) + ')' : '') + '. It stays if you close the page, but not if you clear site data, use a private window, or switch to another browser or device.'
+      : !persists ? 'This page keeps your work only until you close or reload it. Download your PDF before you leave.'
+      : 'This browser is not keeping your work. Private windows or blocked site data can cause this. Download your PDF before you leave.';
+    node.title = why; node.setAttribute('aria-label', (good ? 'Saved in browser. ' : 'Not saved. ') + why);
+  }
+  function check(){ if (persists) bad = !probe(); paint(); }
+  function css(){
+    const s = document.createElement('style');
+    s.textContent = '.hsi-save{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:8px;z-index:2147483000;display:inline-flex;align-items:center;gap:5px;' +
+      'padding:2px 8px 2px 6px;border-radius:99px;font:600 11px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
+      'background:rgba(255,255,255,.94);color:#1b2b22;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:default;user-select:none;-webkit-user-select:none}' +
+      '.hsi-save i{width:8px;height:8px;border-radius:50%;flex:none;background:#1f9d4c;box-shadow:0 0 0 2px rgba(31,157,76,.25)}' +
+      '.hsi-save[data-state=bad] i{background:#d33a2c;box-shadow:0 0 0 2px rgba(211,58,44,.28)}' +
+      '.hsi-save[data-state=bad]{color:#8a1f14;border-color:rgba(211,58,44,.55)}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root:not([data-theme=light]) .hsi-save[data-state=bad]{color:#ffb4a8}}' +
+      ':root[data-theme=dark] .hsi-save{background:rgba(20,26,23,.94);color:#e3ece5;border-color:rgba(255,255,255,.22)}' +
+      ':root[data-theme=dark] .hsi-save[data-state=bad]{color:#ffb4a8}' +
+      '@media print{.hsi-save{display:none}}';
+    document.head.appendChild(s);
+  }
+  // opts: { persists:false } for a sim whose work lives only in memory (always shows red)
+  function init(opts){
+    opts = opts || {}; if (opts.persists === false) persists = false;
+    if (!built){
+      css(); node = document.createElement('div'); node.className = 'hsi-save'; node.setAttribute('role', 'status');
+      node.innerHTML = '<i aria-hidden="true"></i><span></span>'; txt = node.lastChild; document.body.appendChild(node); built = true;
+    }
+    if (store && !Storage.prototype.__hsiWatched){
+      // watch the sim's own saves: a success stamps the time, a failure (full or blocked storage) turns the badge red
+      Storage.prototype.__hsiWatched = true;
+      Storage.prototype.setItem = function(k, v){
+        try { const r = rawSet.apply(this, arguments); if (this === store && !/^hsi-probe$/.test(k)){ lastOk = Date.now(); if (bad){ bad = false; } paint(); } return r; }
+        catch (e){ if (this === store){ bad = true; paint(); } throw e; }
+      };
+    }
+    check(); clearInterval(timer); timer = setInterval(check, 5000);
+    window.addEventListener('storage', check); document.addEventListener('visibilitychange', check);
+    return api;
+  }
+  const api = { init, check, set persists(v){ persists = v !== false; check(); } };
+  return api;
+})();
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+'use strict';
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,rad=d=>d*Math.PI/180,clamp=(x,a,b)=>x<a?a:x>b?b:x,sin=Math.sin,cos=Math.cos;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---------- the model ----------
+   t = echo time (s), az = degrees right of straight ahead, el = degrees above level, vm = speed toward the listener (m/s).
+   Missing note: published measurements of the big brown bat put it near 50 kHz at level and 30-40 kHz for 30-40 degrees below.
+   The same slope is extended above level here (a simplification). */
+const notch=el=>50.4+.437*el, side=az=>50+45*sin(rad(az)); // right ear's share of the loudness, percent
+const BUGS=[{n:'moth',t:.035,az:-42,el:20,vm:3,t2:.030,vm2:3},{n:'beetle',t:.028,az:35,el:-22,vm:-3,t2:.033,vm2:-3},{n:'spider on its thread',t:.042,az:-14,el:4,vm:0,t2:.042,vm2:0},{n:'mosquito',t:.020,az:58,el:25,vm:-2,t2:.024,vm2:2}];
+const SEA=[{n:'whale',t:.8,az:-38,el:20,vm:6},{n:'lost sub',t:1.4,az:30,el:-25,vm:0},{n:'school of fish',t:2.2,az:52,el:-18,vm:-4}];
+const M={
+ step:{tab:'Step by Step',title:'Step by Step',v:343,f0:60,max:8.4,list:BUGS,seq:['dist','side','move','high','fly']},
+ turn:{tab:'Turn and Tilt',title:'Turn and Tilt',v:343,f0:60,max:8.4,list:[BUGS[1],BUGS[0],BUGS[3],BUGS[2]],seq:['aim','dist','move','fly'],split:true},
+ map:{tab:'Ear Map',title:'Ear Map',v:343,f0:60,max:8.4,list:[BUGS[3],BUGS[2],BUGS[1],BUGS[0]],seq:['dist','side','move','high','fly'],split:true},
+ sub:{tab:'Sonar Room',title:'Sonar Room',v:1500,f0:5,max:1900,list:SEA,seq:['dist','side','high','move','fly'],sea:true}};
+let m='step',S=null,ping=null,clock=0,W=0,H=0,fly=null,num=false,amp=false,ex='',act=null,playing=null,msgT=['',''],dw=null;
+const KEY='batwaves-hunt-1',TITLE='Batwaves Hunt',saved=store.get(KEY);
+/* Step by Step takes two looks at each bug. After the first, the student faces the way they think it is; the second look is measured from there. */
+const two=()=>m==='step',look2=()=>two()&&S.look===2,off=()=>look2()?[S.turn,S.tilt]:[0,0],seq=()=>two()?['dist','side','move','high',look2()?'fly':'aim']:cfg().seq;
+const cfg=()=>M[m],tgt=()=>{const x=cfg().list[S.i];return look2()?{...x,t:x.t2,vm:x.vm2}:x},R=()=>cfg().v*tgt().t/2,unit=()=>cfg().max/8.4;
+const fmt=x=>{const a=Math.abs(x);return a>=1000?String(Math.round(x)):String(+x.toPrecision(3))};
+const lk=()=>{const k=S.i+(S.redo?'r':''),L=S.log[k]??={looks:{},bad:{}};return[L,L.looks[S.look]??={}];};
+const say=(t,c)=>{msgT=[t,c||''];if(c==='no'&&S&&S.log&&S.step!=='fly'&&S.step!=='end'){const b=lk()[0].bad,k=S.look+S.step;b[k]=(b[k]||0)+1;}const e=$('m');if(e){e.textContent=t;e.className=c||'';}};
+function begin(k){m=k;S={i:0,step:cfg().seq[0],v:{},pts:0,got:{},redo:null,turn:0,tilt:0,g:null,ge:null,lab:k==='map'?0:null,L:{},heard:false,con:0,known:{}};ping=fly=null;ex='';S.log={};S.redone={};fresh();}
+function save(){if(S&&S.v)store.set(KEY,{S:{...S,hon:false},msgT});}
+function fresh(){S.look=1;S.r1=null;S.hf=50.4;S.hst='go';S.hon=false;hum(false);S.step=seq()[0];S.v={};S.heard=false;S.g=S.ge=null;S.turn=S.tilt=0;S.res=null;ping=fly=null;ex='';hint();render();}
+function hint(){const T={dist:cfg().sea?'Send a ping. Then read contact '+'ABC'[S.i]+'’s echo time off the graph.':look2()?'The bug may have moved. Send a new chirp the way you are facing.':'Something is out there. Send a chirp and time the echo.',side:'Play the echo in each '+(cfg().sea?'microphone':'ear')+'. Which side is the target on?',move:'Compare the pitch of the call you sent with the pitch of the echo.',
+  high:m==='map'?'One note is missing from this echo. Use your ear map to find the height.':m==='sub'?'This sub has microphones on its top and bottom. Where is the echo louder?':look2()?'Your head is tilted now. Slide the pitch until the echo goes silent again.':'Slide the pitch until the echo goes silent. Each note matches one height.',
+  aim:two()?'Which way do you think it is? Turn and tilt the bat to face it.':'Turn until both ears are equal. Tilt until the missing note sits on the line.',fly:cfg().sea?'Where should the rescue drone go? Tap the top view, then tap a height in the side view.':'Where will you fly? Tap the top view, then tap a height in the side view.'};
+ say(S.lab!==null&&S.lab<3?LAB[S.lab].say:T[S.step]||'');}
+/* ---------- sound: real calls are far too high to hear, so they are lowered; Doppler changes are made bigger ---------- */
+let ac=null;const BASE=()=>cfg().sea?520:640;
+function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){ac=null}return ac;}
+function tone(f,d,vol,pan,at=0,f2,gap){if(!au())return;const t=ac.currentTime+.02+at,o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.type='triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);if(gap!=null){const c=t+gap*d;g.gain.setValueAtTime(vol,c-.075*d);g.gain.linearRampToValueAtTime(0,c-.03*d);g.gain.setValueAtTime(0,c+.03*d);g.gain.linearRampToValueAtTime(vol,c+.075*d);}g.gain.setValueAtTime(vol,t+d-.05);g.gain.linearRampToValueAtTime(0,t+d);
+ o.connect(g);if(p){p.pan.value=pan||0;g.connect(p).connect(ac.destination);}else g.connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const f1=x=>{const c=cfg();return c.f0*(c.v+x.vm)/(c.v-x.vm);}, bent=x=>BASE()*(1+(f1(x)/cfg().f0-1)*(cfg().sea?20:8));
+const glow=(k,d)=>{playing=[k,clock+d];};
+const PLAY={out(){tone(BASE(),.55,.22,0);glow('out',.55);},echo(){tone(bent(tgt()),.55,.18,0);glow('echo',.55);},
+ L(){tone(BASE(),.5,.32*(1-side(tgt().az-off()[0])/100)**1.5+.004,-.9);glow('L',.5);},R(){tone(BASE(),.5,.32*(side(tgt().az-off()[0])/100)**1.5+.004,.9);glow('R',.5);},
+ up(){tone(BASE(),.5,.32*(side(tgt().el*1.6)/100)**1.5,0);glow('up',.5);},down(){tone(BASE(),.5,.32*(1-side(tgt().el*1.6)/100)**1.5,0);glow('down',.5);},
+ swOut(){tone(1400,1.1,.16,0,0,600);glow('sw',1.1);},swEcho(){tone(1400,1.1,.16,0,0,600,(70-notch(tgt().el-off()[1]))/40);glow('sw',1.1);},
+ both(){const r=side(tgt().az-S.turn)/100;tone(BASE(),.35,.3*(1-r)**1.5+.003,-1);tone(BASE(),.35,.3*r**1.5+.003,1);}};
+/* ---------- pieces ---------- */
+const box=(id,ok)=>{const v=S.v[id];return `<button class="box ${v!=null&&v.ok?'ok':v!=null?'no':''} ${act===id?'act':''}" data-box="${id}" aria-label="answer box">${v!=null?v.s:(act===id&&ex)||'&nbsp;'}</button>`;};
+const frac=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const bars=(a,b,la,lb)=>`<div class="ld"><span>${la}<i><b style="width:${a}%"></b></i>${Math.round(a)}%</span><span>${lb}<i><b style="width:${b}%"></b></i>${Math.round(b)}%</span></div>`;
+function spec(n,w=340,h=112,o={}){const x=f=>14+(f-30)/40*(w-28),A=f=>1-.95*Math.exp(-(((f-n)/2.3)**2)),b=h-(o.mini?6:24);let p='';for(let f=30;f<=70;f+=.5)p+=(p?'L':'M')+x(f).toFixed(1)+' '+(b-A(f)*(b-10)).toFixed(1);
+ return `<svg viewBox="0 0 ${w} ${h}" class="${o.mini?'mini':'spec'}" role="img" aria-label="Loudness of each note in the echo"><path d="${p}L${x(70)} ${b}L${x(30)} ${b}Z" fill="var(--tone)"/><path d="${p}" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M10 ${b}H${w-10}" stroke="currentColor" stroke-width="1.5"/>`+
+  (o.mark!=null?`<path d="M${x(o.mark)} 4V${b}" stroke="#d98a00" stroke-width="3" stroke-dasharray="6 4"/>`:'')+(o.mini?'':[30,40,50,60,70].map(f=>`<text x="${x(f)}" y="${h-7}" text-anchor="middle">${f}</text>`).join(''))+(o.mini?'':`<text x="${w-12}" y="${h-7}" text-anchor="end"></text>`)+'</svg>';}
+function echogram(){const w=360,h=128,x=t=>16+t/2.4*(w-32),b=h-26;let g='';for(let k=0;k<=12;k++){const t=k*.2;g+=`<path d="M${x(t)} ${k%2?b-6:8}V${b}" stroke="var(--line)"/>`+(k%2?'':`<text x="${x(t)}" y="${h-10}" text-anchor="middle">${t.toFixed(1)}</text>`);}
+ const now=ping?Math.min(ping.t,2.4):2.4;const bl=(t,a,l,c)=>t>now?'':`<path d="M${x(t)-5} ${b}Q${x(t)-1} ${b} ${x(t)} ${b-a}Q${x(t)+1} ${b} ${x(t)+5} ${b}Z" fill="${c}"/><text x="${x(t)}" y="${b-a-5}" text-anchor="middle" font-weight="800">${l}</text>`;
+ return `<svg viewBox="0 0 ${w} ${h}" class="spec" role="img" aria-label="Echo loudness against time">${g}${bl(0,70,'ping','var(--accent)')}${SEA.map((q,i)=>bl(q.t,[58,46,34][i],'ABC'[i],i===S.i?'#d1495b':'var(--soft)')).join('')}<path d="M12 ${b}H${w-8}" stroke="currentColor" stroke-width="1.5"/></svg><small>time after the ping (s)</small>`;}
+const LAB=[{h:30,p:2.7,say:'Now a moth 30° above. Finish the row.'},{h:0,p:3.4,say:''},{h:-30,p:4.6,say:'Now a moth 30° below. The bounced sound takes a longer trip.'}];
+const labOrder=[1,0,2];LAB[1].say='Same steps every time. A sound that travels half a wave extra cancels itself.';
+function labRow(){return labOrder[S.lab];}
+function mapSvg(){const w=330,h=170,x=e=>44+(e+35)/70*(w-60),y=f=>h-34-(f-34)/33*(h-48),n=notch(tgt().el),e=S.v.sl??0,done=S.step!=='high';
+ return `<svg viewBox="0 0 ${w} ${h}" class="spec" role="img" aria-label="Your ear map: missing note against height">${[40,50,60].map(f=>`<path d="M44 ${y(f)}H${w-16}" stroke="var(--line)"/><text x="38" y="${y(f)+4}" text-anchor="end">${f}</text>`).join('')}${[-30,0,30].map(q=>`<text x="${x(q)}" y="${h-18}" text-anchor="middle">${q===0?'level':q>0?'30° above':'30° below'}</text>`).join('')}
+ <path d="M${x(-35)} ${y(notch(-35))}L${x(35)} ${y(notch(35))}" stroke="var(--accent)" stroke-width="3"/>${LAB.map(q=>`<circle cx="${x(q.h)}" cy="${y(343/2/q.p)}" r="5.500" fill="var(--accent)"/>`).join('')}
+ <path d="M44 ${y(n)}H${w-16}" stroke="#d98a00" stroke-width="2.500" stroke-dasharray="6 4"/><circle cx="${x(e)}" cy="${y(notch(e))}" r="9" fill="#d1495b" stroke="var(--panel)" stroke-width="2"/><path d="M44 10V${h-34}H${w-14}" fill="none" stroke="currentColor" stroke-width="1.500"/><text x="6" y="${h/2-10}" transform="rotate(-90 12 ${h/2-10})" text-anchor="middle">missing (kHz)</text></svg>`;}
+const pad=()=>`<div id="pad"><output>${ex||'0'}</output><button data-k="del" aria-label="Delete">⌫</button><button data-k="ent" class="ent go">Enter</button>${'12345'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="×" class="op">×</button><button data-k="=" class="op">=</button>${'67890.'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="÷" class="op">÷</button></div>`;
+const choice=(id,o)=>`<div class="row mid">${o.map(([k,t])=>`<button data-c="${id}:${k}">${t}</button>`).join('')}</div>`;
+/* ---------- number steps ---------- */
+function boxes(){const t=tgt().t,v=cfg().v,d=v*t;
+ if(S.lab!==null&&S.lab<3){const q=LAB[labRow()],l=2*q.p;return[{id:'lam'+S.lab,a:l,w:x=>near(x,q.p)?'That is the extra trip. It is only half a wave. What is the whole wave?':near(x,q.p/2)?'The extra trip is half a wave, so the whole wave is longer.':'The whole wave is 2 × the extra trip.'},{id:'f'+S.lab,a:343/l,w:x=>near(x,343*l)?'In v = f λ, f is multiplied by λ. How do you get f alone?':near(x,343/q.p)?'Use the whole wave, not the extra trip.':'f = v ÷ λ. Use the wavelength you just found.'}];}
+ if(S.step!=='dist')return[];
+ return[{id:'t',a:t,tol:cfg().sea?.02:.004,w:()=>cfg().sea?'Read the time axis under the tip of '+'ABC'[S.i]+'. Each small line is 0.2 s.':'Type the time on the stopwatch, in seconds.'},{id:'d',a:d,w:x=>near(x,v/t)?'You divided. In v = d/t, d is divided by t. What undoes that?':near(x,d/2)?'That is one way. First find the whole trip, there and back.':'Whole trip: speed × time.'},{id:'r',a:d/2,w:x=>near(x,d)?'That is there and back. How far is one way?':near(x,2*d)?'You doubled it. The sound went out and back, so one way is shorter.':'Half of the whole trip.'}];}
+const near=(x,a,tol=.012)=>Math.abs(x-a)<=Math.abs(a)*tol;
+function focus(){const b=boxes().find(b=>!(S.v[b.id]&&S.v[b.id].ok));act=b&&(S.step!=='dist'||S.lab!==null&&S.lab<3||S.heard)?b.id:null;return b;}
+function evalEx(){const p=ex.split(/([×÷])/);if(p.length===3&&p[2]!==''){const a=+p[0],b=+p[2];if(p[1]==='÷'&&b===0)return NaN;const r=p[1]==='×'?a*b:a/b;return +r.toPrecision(5);}return p.length===1?(ex===''?NaN:+ex):NaN;}
+function key(k){if(!act)return;if(k==='del')ex=ex.slice(0,-1);else if(k==='='){const r=evalEx();if(isFinite(r))ex=String(r);}
+ else if(k==='ent'){const r=evalEx(),b=boxes().find(b=>b.id===act);if(!isFinite(r)){say('Type a number first.');return;}const ok=near(r,b.a,b.tol);S.v[act]={s:fmt(b.id==='t'?r:r),ok,x:r};ex='';if(ok)solved(b.id);else say(b.w(r),'no');}
+ else if(k==='×'||k==='÷'){const r=evalEx();if(isFinite(r))ex=String(r)+k;else if(/[×÷]$/.test(ex))ex=ex.slice(0,-1)+k;}
+ else if(ex.length<14){if(k==='.'&&/\.\d*$/.test(ex))return;ex+=k;if(S.v[act]&&!S.v[act].ok)delete S.v[act];}render();}
+function solved(id){if(id==='t')say('v and t are in. Now find d, the whole trip.','ok');else if(id==='d')say('');
+ else if(id==='r'){say(cfg().sea?`It is ${fmt(R())} m away, somewhere on the dotted line.`:`It is ${fmt(R())} m away, somewhere on the dotted line.`,'ok');next();}
+ else if(/^lam/.test(id))say('Now find the note with that wavelength.','ok');else if(/^f/.test(id)){S.lab++;ex='';if(S.lab<3)say('That note is missing from the echo. '+LAB[labRow()].say,'ok');else say('Your ear map is done! Now use it on a real hunt. Send a chirp.','ok');}}
+function next(){const q=seq();S.step=q[q.indexOf(S.step)+1];const old=msgT;setTimeout(()=>{if(msgT===old||msgT[0]===old[0]){hint();}},2200);}
+/* ---------- choices ---------- */
+function choose(id,k){const x=tgt();
+ if(id==='side'&&look2()){const d=x.az-S.turn,ok=k==='C'?Math.abs(d)<=12:k==='L'?d<-6:d>6;if(ok){S.v.side=k;say(k==='C'?'Almost equal: you are facing it!':`Louder on the ${k==='L'?'left':'right'}, so it is ${k==='L'?'left':'right'} of where you are facing.`,'ok');next();}else say('Compare the two ears again. How far from equal are they?','no');return render();}
+ if(id==='high'&&look2()){const d=x.el-S.tilt,ok=k==='E'?Math.abs(d)<=10:k==='U'?d>4:d<-4;if(ok){S.v.high=k;say(k==='E'?'The missing note is near the middle: your tilt is right!':`It is a little ${k==='U'?'above':'below'} where you are facing.`,'ok');next();}else say('Compare where the gap is with the middle guide.','no');return render();}
+ if(id==='side'){const a=x.az<-20?'L':x.az>20?'R':'C',sl=x.az<0?'L':'R';if(k===a){S.v.side=k;say(a==='C'?'Nearly equal, so it is almost straight ahead.':`Louder in the ${a==='L'?'left':'right'} ${cfg().sea?'microphone':'ear'}, so it is on the ${a==='L'?'left':'right'}. A bigger difference means farther to the side.`,'ok');next();}else say('Play both again. Which one is louder, and by how much?','no');}
+ if(id==='move'){const a=x.vm>0?'T':x.vm<0?'A':'N';if(k===a){S.v.move=k;say(a==='T'?'Higher echo: the waves were squeezed. It is coming toward you.':a==='A'?'Lower echo: the waves were stretched. It is moving away.':'Same pitch: it is not moving toward or away.','ok');next();}else say('Listen again. Is the echo higher, lower or the same?','no');}
+ if(id==='high'){const a=x.el>10?'U':x.el<-10?'D':'E';if(k===a){S.v.high=k;say(m==='sub'?`Louder on the ${a==='U'?'top':'bottom'}, so it is ${a==='U'?'above':'below'} us.`:a==='U'?'A high note is missing, so it is above you.':a==='D'?'A low note is missing, so it is below you.':'The missing note is near the middle, so it is almost level.','ok');next();}else say(m==='sub'?'Play both again. Which one is louder?':'Compare where the gap is, not how loud the echo is.','no');}
+ render();}
+function lockAim(){if(two()){S.r1=R();S.look=2;S.hf=50.4;S.hst='go';S.v={};S.heard=false;S.step='dist';ex='';hint();render();return;}const x=tgt(),a=Math.abs(S.turn-x.az)<=4,e=Math.abs(S.tilt-x.el)<=4;if(a&&e){S.v.aim=true;say(`Locked on: ${Math.abs(S.turn)}° ${S.turn<0?'left':'right'} and ${Math.abs(S.tilt)}° ${S.tilt<0?'down':'up'}. Now find how far.`,'ok');next();render();}else say(!a&&!e?'Not yet. Even out the ears, then line up the missing note.':!a?'The ears are not equal yet. Turn toward the louder one.':'The missing note is off the line. Try tilting the other way.','no');}
+function lockMap(){const e=S.v.sl??0;if(Math.abs(e-tgt().el)<=4){S.v.high=true;say(`About ${Math.abs(e)}° ${e>=0?'above':'below'} you. Your map worked!`,'ok');next();render();}else say('Slide until the red dot sits on the dashed line.','no');}
+/* ---------- the flight ---------- */
+const pos=(r,az,el)=>{const h=r*cos(rad(el));return[h*sin(rad(az)),h*cos(rad(az)),r*sin(rad(el))];};
+function truth(){const x=tgt(),r=R()-Math.sign(x.vm)*.45*unit();return{r,az:x.az,el:x.el};} // it keeps moving while you fly
+function go(){if(!S.g||S.ge===null||fly)return;const x=truth(),a=pos(S.g.r,S.g.az,S.ge),b=pos(x.r,x.az,x.el),e=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/unit();let p=e<=1.2?100:e<=2.1?70:e<=3.1?40:0;const f=S.redo?.5:1;S.res={e:e*unit(),p:p*f};fly={t:0};PLAY.out();render();}
+function land(){const x=tgt(),p=S.res.p,k=S.i;const was=S.got[k]||0;S.got[k]=Math.max(was,p);S.pts+=S.got[k]-was;const q=R(),dr=(S.g.r-truth().r)/unit(),da=S.g.az-x.az,de=S.ge-x.el;
+ const off=Math.abs(dr)>1?(dr>0?'too far out':'too close'):Math.abs(da)>14?(da>0?'too far right':'too far left'):Math.abs(de)>12?(de>0?'too high':'too low'):x.vm?`a little behind it: it was moving ${x.vm>0?'toward':'away from'} you`:'just off';
+ if(cfg().sea)say(p?`Drone found the ${x.n}! +${p} points.`:`Missed the ${x.n}. You were ${off}.`,p?'ok':'no');else say(p?`${p>=100*(S.redo?.5:1)?'Perfect catch! ':'Got it! '}You ate the ${x.n}. +${p} points.${p<100*(S.redo?.5:1)?' You were '+off+'.':''}`:`The ${x.n} got away. You were ${off}.`,p?'ok':'no');if(S.redo&&was>p)say(`${msgT[0]} You keep your first score, ${was} points.`,msgT[1]);S.step='done';ping={t:0,rev:true};fly=null;render();}
+function note(){if(!S.log||S.step==='end')return;const[L,k]=lk(),v=S.v;for(const q of['t','d','r'])if(v[q]?.ok)k[q]=v[q].x;for(const q of['side','move','high'])if(v[q])k[q]=v[q];if(v.high)k.hz=S.hf;if(amp||num)k.nums=1;if(S.look===2){L.turn=S.turn;L.tilt=S.tilt;}
+ if(S.step==='done'&&S.res){const x=truth();L.fly={r:S.g.r,az:S.g.az,el:S.ge,p:S.res.p,e:S.res.e,T:x};}}
+function advance(){const n=cfg().list.length;if(S.redo){S.redo.shift();if(S.redo.length){S.i=S.redo[0];return fresh();}S.redo=null;S.step='end';}else if(S.i<n-1){S.i++;return fresh();}else S.step='end';
+ const miss=[...Array(n).keys()].filter(i=>!S.got[i]);say(`Hunt over: ${S.pts} points.`+(miss.length?` ${miss.length} got away.`:' Nothing got away!'),'ok');render();}
+const MAX=()=>cfg().list.length*100,missed=()=>[...Array(cfg().list.length).keys()].filter(i=>(S.got[i]||0)<50&&!S.redone[i]);
+function redo(){S.redo=missed();if(!S.redo.length){S.redo=null;return;}for(const i of S.redo)S.redone[i]=1;S.i=S.redo[0];fresh();}
+/* ---------- page ---------- */
+function pane(){const c=cfg(),x=tgt(),st=S.step;focus();
+ if(S.lab!==null&&S.lab<3){const q=LAB[labRow()],k=S.lab;return `<b class="ttl">Moth ${q.h===0?'level with you':q.h>0?'30° above you':'30° below you'} (${k+1} of 3)</b><div class="eq sm"><span>λ = 2 × ${q.p} mm = ${box('lam'+k)} mm</span></div>${S.v['lam'+k]?.ok?`<div class="eq sm"><span>f = ${frac('343',S.v['lam'+k].s)} = ${box('f'+k)} kHz</span></div>`:''}${MSG()}${pad()}<button data-a="skiplab">Skip to the hunt</button>`;}
+ if(st==='end')return `${MSG()}<div class="row mid">${missed().length?`<button class="go" data-a="redo">Redo ${missed().length===1?'the one':'the '+missed().length} you missed for half points</button>`:''}</div><small class="soft">${missed().length?'You can redo each bug once. You keep the higher score.':'You are done. Type your name below and download your work.'}</small>`;
+ if(st==='done')return `${MSG()}<div class="row mid"><button class="go" data-a="next">${S.redo?S.redo.length>1?'Next one':'Finish':S.i<c.list.length-1?(c.sea?'Next contact':'Next bug'):'Finish'}</button></div>`;
+ if(st==='fly')return `${MSG()}${two()?LISTEN():''}<div class="row mid"><button class="go" data-a="fly" ${S.g&&S.ge!==null&&!fly?'':'disabled'}>${c.sea?'Send the drone':'Fly there!'}</button></div><small class="soft">${S.v.move==='T'?'It is coming toward you, so it will be a little closer when you get there.':S.v.move==='A'?'It is moving away, so it will be a little farther when you get there.':'It is not moving toward or away.'}</small>`;
+ if(st==='dist'){const b=k=>S.v[k]?.ok;let h=c.sea?echogram():'';if(!S.heard)return h+MSG()+`<button class="go" data-a="ping" ${ping?'disabled':''}>${c.sea?'Send a ping':'Send a chirp'}</button>`;
+  h+=`<div class="eq two"><span class="fm" role="img" aria-label="Speed formula: v equals d over t">v = ${frac('d','t')}</span><span>${c.v}<small>m/s</small></span><span>=</span>${frac(b('t')?box('d')+'<small>m, there and back</small>':'d',box('t')+'<small>s</small>')}</div>`;if(b('d'))h+=`<p class="ask">The echo went there and back. How far away is it?</p><div class="eq sm"><span>${S.v.d.s} ÷ 2 = ${box('r')} m away</span></div>`;return h+MSG()+pad()+`<button data-a="ping" ${ping?'disabled':''}>${c.sea?'Ping again':'Chirp again'}</button>`;}
+ if(st==='side')return `${MSG()}<div class="row mid"><button data-p="L">▶ Left ear</button><button data-p="R">▶ Right ear</button></div>${amp?bars(100-side(x.az-off()[0]),side(x.az-off()[0]),'Left','Right'):''}<button data-a="amp">${amp?'Hide':'Show'} the loudness</button>${choice('side',[['L','Left'],['C','Almost straight ahead'],['R','Right']])}`.replace(/ ear/g,c.sea?' microphone':' ear');
+ if(st==='move')return `${MSG()}<div class="row mid"><button data-p="out">▶ ${c.sea?'Ping':'Call'} you sent</button><button data-p="echo">▶ Echo you heard</button></div>${num?`<p class="kh"><b>${c.f0.toFixed(c.sea?3:1)} kHz</b> sent, <b>${f1(x).toFixed(c.sea?3:1)} kHz</b> heard</p>`:''}<button data-a="num">${num?'Hide':'Show'} the numbers</button>${choice('move',[['T','Toward me'],['N','Neither'],['A','Away from me']])}<small class="soft">The wave spacing is exaggerated so you can see it. It is not to scale.</small>`;
+ if(st==='high'&&two())return findPane();
+ if(st==='high'){if(m==='sub')return `${MSG()}<div class="row mid"><button data-p="up">▶ Top microphone</button><button data-p="down">▶ Bottom microphone</button></div>${bars(side(x.el*1.6),100-side(x.el*1.6),'Top','Bottom')}${choice('high',[['U','Above us'],['E','Level'],['D','Below us']])}`;
+  if(m==='map')return `${MSG()}${mapSvg()}<label class="sl">Height <input type="range" id="sl" min="-35" max="35" step="1" value="${S.v.sl??0}" aria-label="Height in degrees"><output>${sg(S.v.sl??0)}</output></label><p class="kh">Missing from this echo: <b>${notch(x.el).toFixed(1)} kHz</b> <button data-p="swEcho">▶ Play it</button></p><button class="go" data-a="lockmap">That’s the height</button>`;
+  return `${MSG()}<div class="row mid"><button data-p="swOut">▶ Call you sent</button><button data-p="swEcho">▶ Echo you heard</button></div><b class="ttl">Notes in this echo (kHz)</b>${spec(notch(x.el-off()[1]))}<div class="cards">${[['U','Above',notch(20)],['E','Level',notch(0)],['D','Below',notch(-20)]].map(([k,t,n])=>`<button data-c="high:${k}">${spec(n,110,46,{mini:1})}${t}</button>`).join('')}</div>`;}
+ if(st==='aim'&&two())return `${MSG()}<label class="sl">Turn <input type="range" id="tu" min="-75" max="75" step="1" value="${S.turn}" aria-label="Turn left or right"><output id="tuo">${lr(S.turn)}</output></label><label class="sl">Tilt <input type="range" id="ti" min="-35" max="35" step="1" value="${S.tilt}" aria-label="Tilt up or down"><output id="tio">${sg(S.tilt)}</output></label>${LISTEN()}<button class="go" data-a="lock">Face this way</button><small class="soft">${amp?'Match your yellow numbers to the numbers around the edge.':'A bigger difference between the ears means farther to the side.'} You can also tap the picture.</small>`;
+ if(st==='aim')return `${MSG()}<label class="sl">Turn <input type="range" id="tu" min="-75" max="75" step="1" value="${S.turn}" aria-label="Turn left or right"><output id="tuo">${lr(S.turn)}</output></label><div id="lv">${live()}</div><label class="sl">Tilt <input type="range" id="ti" min="-35" max="35" step="1" value="${S.tilt}" aria-label="Tilt up or down"><output id="tio">${sg(S.tilt)}</output></label><div class="row mid"><button data-p="both">▶ Listen</button><button class="go" data-a="lock">Lock on</button></div>`;return '';}
+const LISTEN=()=>`<div class="row mid"><button data-p="L">▶ Left ear</button><button data-p="R">▶ Right ear</button><button data-a="amp">${amp?'Hide':'Show'} the numbers</button></div>`;
+const sg=e=>e===0?'level':Math.abs(e)+'° '+(e>0?'up':'down'),lr=a=>a===0?'ahead':Math.abs(a)+'° '+(a<0?'left':'right');
+const live=()=>bars(100-side(tgt().az-S.turn),side(tgt().az-S.turn),'Left ear','Right ear')+`<b class="ttl">Notes in the echo (kHz)</b>`+spec(notch(tgt().el-S.tilt),340,100,{mark:notch(0)});
+const MSG=()=>`<p id="m" class="${msgT[1]}" role="status">${msgT[0]}</p>`;
+const NAMES={dist:'Distance',side:'Side',move:'Doppler',high:'Height',aim:'Aim',fly:'Go'};
+function render(){const c=cfg(),q=seq(),i=q.indexOf(S.step),lab=S.lab!==null&&S.lab<3,wh=S.step==='end'?'':c.sea?'Contact '+'ABC'[S.i]:`Bug ${S.i+1} of ${c.list.length}`;
+ $('pts').textContent=S.pts+' of '+MAX()+' points';$('wh').textContent=lab?'Build your ear map':wh+(two()&&S.step!=='end'?(look2()?', second look':', first look'):'')+(S.redo?' (half points)':'');
+ $('steps').style.gridTemplateColumns=`repeat(${q.length},auto)`;$('steps').hidden=lab||S.step==='end';$('steps').innerHTML=q.map((k,j)=>`<span class="${j===i?'on':j<i||S.step==='done'?'did':''}">${j<i||S.step==='done'?'✓ ':''}${NAMES[k]}</span>`).join('');
+ $('p').innerHTML=pane();note();save();$('foot').textContent=c.sea?FOOT.sub:m==='map'?FOOT.map:FOOT.bat;size();}
+const FOOT={bat:'The waves are slowed about 75 times and the calls are lowered so you can hear them. Pitch changes are made bigger for your ears; the kHz numbers are real for the speeds here. The ear flap is a simple one-bounce model. This bat combines two real kinds: big brown bats use missing notes for height, and horseshoe bats are the Doppler experts. Missing notes for targets below level match measurements of big brown bats; above level, the same pattern is assumed.',
+ map:'A bat’s ear flap (the tragus) and ear folds are more complicated than one bounce, so this is a simple model. Its missing notes match measurements of big brown bats at level and below; above level, the same pattern is assumed. Waves are slowed and calls are lowered so you can hear them.',
+ sub:'Sound travels about 1500 m/s in seawater. Pitch changes are made bigger for your ears; the kHz numbers are real for the speeds here. Real subs use long rows of microphones and compare arrival times too. They mostly listen quietly, because a ping gives away their own position.'};
+/* ---------- drawing ---------- */
+const cv=$('c'),g=cv.getContext('2d');
+const isSplit=()=>cfg().split||['high','aim','fly','done','end'].includes(S.step)||look2()||fly;
+function size(){const w=cv.parentElement.clientWidth,lab=S.lab!==null&&S.lab<3,h=finding()?Math.round(clamp(w*.72,250,360)):Math.round(Math.min(lab?230:isSplit()&&w<600?250:w*.62,innerHeight*.44,380)),d=Math.min(devicePixelRatio||1,2);cv.style.touchAction=finding()?'none':'manipulation';if(w===W&&h===H)return;W=w;H=h;cv.style.height=h+'px';cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);}
+const line=(a,b,c,w,ds)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(ds||[]);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([]);};
+function pill(t,x,y,bg,fs=14){g.font=`700 ${fs}px "Alegreya Sans",Verdana,sans-serif`;const w=g.measureText(t).width+12;x=clamp(x,w/2+3,W-w/2-3);g.fillStyle=bg||'rgba(8,12,34,.82)';g.beginPath();g.roundRect(x-w/2,y-fs*.75,w,fs*1.5,fs*.75);g.fill();g.fillStyle=bg?'#1b1405':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1);}
+const FUR='#5b4a42',SKIN='#8b7c75',EDGE='#33261f',CREAM='#f6ebd8';
+function shape(p,fill,edge=.055){g.fillStyle=fill;g.fill(p);if(edge){g.strokeStyle=EDGE;g.lineWidth=edge;g.stroke(p);}}
+const PT={sWing:new Path2D('M.25-.2Q-.1-.8-.3-1.5Q-.42-1.78-.7-1.66Q-1.5-1.4-2.05-.75Q-1.6-.82-1.5-.36Q-1.12-.5-.95-.02Q-.55-.2-.35.12Z'),sArm:new Path2D('M.25-.2Q-.1-.8-.3-1.5Q-.42-1.78-.7-1.66Q-1.5-1.4-2.05-.75Q-1.35-1.3-.6-1.42Q-.42-.8-.1-.12Z'),sBones:new Path2D('M-.52-1.5Q-1.2-1-1.5-.36M-.5-1.45Q-.85-.7-.95-.02'),
+ sBody:new Path2D('M.7-.05C.55.62-.7.72-1.15.18C-.95-.32.2-.5.7-.05Z'),sBelly:new Path2D('M.5.2C.2.55-.45.52-.75.3C-.4.1.15.02.5.2Z'),sEar:new Path2D('M.5-.36Q.25-1.15.6-1.62Q1.05-1.2.95-.36Z'),sInner:new Path2D('M.64-.42Q.5-1.05.66-1.42Q.93-1.08.88-.42Z')};
+const halo=ps=>{g.strokeStyle=CREAM;g.lineWidth=.24;g.lineJoin='round';for(const p of ps)g.stroke(p);};
+/* Seen from straight above, nose pointing up the screen: the back, the spine, the tail skin behind, no face. */
+const TP={wing:new Path2D('M.22-.42Q.6-.5 .98-.92Q1.15-1.1 1.36-.93Q2.2-.55 2.75.32Q2.15.12 1.95.62Q1.5.3 1.22.86Q.8.5.26.72Z'),arm:new Path2D('M.22-.42Q.6-.5.98-.92Q1.15-1.1 1.36-.93Q2.2-.55 2.75.32Q2-.42 1.22-.72Q.85-.22.26-.08Z'),bones:new Path2D('M1.2-.8Q1.8-.2 1.95.62M1.14-.78Q1.32.05 1.22.86'),
+ tail:new Path2D('M-.3.55L.3.55Q.42.95.5 1.22Q.22 1.12 0 1.5Q-.22 1.12-.5 1.22Q-.42.95-.3.55Z'),legs:new Path2D('M-.2.7L-.46 1.18M.2.7L.46 1.18M0 .8V1.42'),body:new Path2D('M0-.7C.5-.7.48.6 0 1C-.48.6-.5-.7 0-.7Z'),
+ head:new Path2D('M0-1.42C.13-1.42.16-1.28.2-1.16C.42-1.02.4-.52 0-.5C-.4-.52-.42-1.02-.2-1.16C-.16-1.28-.13-1.42 0-1.42Z'),ear:new Path2D('M.16-.98Q.55-1.22.92-.84Q.66-.5.22-.62Z'),inner:new Path2D('M.34-.9Q.58-1.02.8-.83Q.62-.66.36-.72Z'),back:new Path2D('M0-.42C.2-.4.2.4 0 .72C-.2.4-.2-.4 0-.42Z')};
+function batTop(x,y,k,a){const f=fly?Math.abs(sin(clock*20))*.32:Math.abs(sin(clock*2))*.03;
+ g.save();g.translate(x+k*.75,y+k*.8);g.rotate(a||0);g.scale(k*.86,k*.86);g.fillStyle='rgba(4,10,18,.42)';for(const p of[TP.body,TP.head,TP.tail])g.fill(p);for(const s of[-1,1]){g.save();g.scale(s*(1-f),1);g.fill(TP.wing);g.restore();}g.restore();
+ g.save();g.translate(x,y);g.rotate(a||0);g.scale(k*.95,k*.95);g.lineJoin=g.lineCap='round';
+ for(const pass of[0,1]){if(pass){shape(TP.tail,SKIN);g.strokeStyle=EDGE;g.lineWidth=.06;g.stroke(TP.legs);}else halo([TP.tail]);
+  for(const s of[-1,1]){g.save();g.scale(s*(1-f),1);if(pass){shape(TP.wing,SKIN);shape(TP.arm,FUR);g.strokeStyle=EDGE;g.lineWidth=.045;g.stroke(TP.bones);}else halo([TP.wing]);g.restore();}
+  if(pass){shape(TP.body,FUR);shape(TP.back,'#77635a',0);shape(TP.head,FUR);g.fillStyle='#1c120e';g.beginPath();g.ellipse(0,-1.380,.09,.06,0,0,TAU);g.fill();}else halo([TP.body,TP.head]);
+  for(const s of[-1,1]){g.save();g.scale(s,1);if(pass){const on=playing&&playing[1]>clock&&playing[0]===(s<0?'L':'R');shape(TP.ear,FUR);shape(TP.inner,on?'#ffd23f':'#a3938b',0);if(on){g.strokeStyle='#ffd23f';g.lineWidth=.1;for(const r of[.5,.8]){g.beginPath();g.arc(.75,-.9,r,-1.100,.3);g.stroke();}}}else halo([TP.ear]);g.restore();}}g.restore();}
+/* The ground from straight above, by moonlight: a field, a stream and tree tops, each with its shadow down and to the right. */
+function ground(w){g.fillStyle='#1d3b3a';g.fillRect(0,0,w,H);g.lineCap='round';
+ const st=()=>{g.beginPath();g.moveTo(w*.62,-20);g.bezierCurveTo(w*.98,H*.25,w*.62,H*.5,w*.86,H*.72);g.quadraticCurveTo(w*.96,H*.86,w*.9,H+20);g.stroke();};g.strokeStyle='#2b4a40';g.lineWidth=27;st();g.strokeStyle='#28587a';g.lineWidth=19;st();g.strokeStyle='rgba(190,225,240,.13)';g.lineWidth=3;st();
+ g.strokeStyle='rgba(150,200,160,.16)';g.lineWidth=1.500;for(let i=0;i<Math.round(w*H/2600);i++){const a=(i*137.500)%w,b=(i*89.300)%H;g.beginPath();g.moveTo(a-3,b-3);g.lineTo(a,b);g.lineTo(a+3,b-3);g.stroke();}
+ const N=Math.round(clamp(w/38,6,20)),blob=(a,b,z)=>{g.beginPath();for(let j=0;j<8;j++){const t=j*TAU/8;g.moveTo(a+cos(t)*z*.68+z*.36,b+sin(t)*z*.68);g.arc(a+cos(t)*z*.68,b+sin(t)*z*.68,z*.36,0,TAU);}g.moveTo(a+z*.75,b);g.arc(a,b,z*.75,0,TAU);g.fill();};
+ for(let i=0;i<N;i++){const a=((i*.618+.06)%1)*w,b=((i*.383+.12)%1)*H,z=13+(i*7)%12;if(Math.hypot(a-w/2,b-H+26)<z+62)continue;g.fillStyle='rgba(4,12,20,.4)';blob(a+z*.4,b+z*.45,z);g.fillStyle='#23504a';blob(a,b,z);g.fillStyle='#2d6156';blob(a-z*.12,b-z*.14,z*.68);g.fillStyle='#3a7565';blob(a-z*.22,b-z*.26,z*.34);}g.lineCap='butt';}
+function batSide(x,y,k,a){g.save();g.translate(x,y);g.rotate(a||0);g.scale(k,k);g.lineJoin=g.lineCap='round';const f=fly?sin(clock*20)*.55+.25:sin(clock*2)*.03,hd=new Path2D();hd.arc(.78,-.08,.42,0,TAU);
+ for(const pass of[0,1]){if(pass){g.save();g.translate(-.26,.04);shape(PT.sEar,'#4a3b34');g.restore();}g.save();g.translate(0,-.15);g.scale(1,1-f);if(pass){shape(PT.sWing,SKIN);shape(PT.sArm,FUR);g.strokeStyle=EDGE;g.lineWidth=.045;g.stroke(PT.sBones);}else halo([PT.sWing]);g.restore();
+  if(pass){shape(PT.sBody,FUR);shape(PT.sBelly,SKIN,0);shape(PT.sEar,FUR);shape(PT.sInner,'#a3938b',0);shape(hd,FUR);g.strokeStyle='#1c120e';g.lineWidth=.075;g.beginPath();g.arc(.95,-.08,.1,Math.PI*1.080,Math.PI*1.920);g.stroke();g.fillStyle='#1c120e';g.beginPath();g.arc(1.190,.03,.055,0,TAU);g.fill();}else halo([PT.sBody,hd,PT.sEar]);}g.restore();}
+function subTop(x,y,k){g.save();g.translate(x,y);g.scale(k,k);g.fillStyle='#f0b429';g.strokeStyle='#5c3b00';g.lineWidth=.07;g.beginPath();g.ellipse(0,.2,.48,1.300,0,0,TAU);g.fill();g.stroke();g.beginPath();g.ellipse(0,0,.24,.45,0,0,TAU);g.fill();g.stroke();g.beginPath();g.moveTo(-.75,1.250);g.lineTo(.75,1.250);g.stroke();for(const s of[-1,1]){const on=playing&&playing[1]>clock&&playing[0]===(s<0?'L':'R');g.fillStyle=on?'#ff6b57':'#fff';g.beginPath();g.arc(s*.46,-.2,.15,0,TAU);g.fill();g.stroke();}g.restore();}
+function subSide(x,y,k){g.save();g.translate(x,y);g.scale(k,k);g.fillStyle='#f0b429';g.strokeStyle='#5c3b00';g.lineWidth=.07;g.beginPath();g.roundRect(-.45,-.95,.7,.6,.12);g.fill();g.stroke();g.beginPath();g.ellipse(-.1,0,1.350,.48,0,0,TAU);g.fill();g.stroke();g.fillStyle='#bfe9f5';for(const a of[-.6,0,.6]){g.beginPath();g.arc(a,0,.14,0,TAU);g.fill();g.stroke();}for(const s of[-1,1]){const on=playing&&playing[1]>clock&&playing[0]===(s<0?'up':'down');g.fillStyle=on?'#ff6b57':'#fff';g.beginPath();g.arc(.75,s*.42,.14,0,TAU);g.fill();g.stroke();}g.restore();}
+function prey(x,y,k){g.save();g.translate(x,y);const n=tgt().n;if(cfg().sea){g.scale(k,k);g.lineWidth=.08;if(n==='lost sub'){g.fillStyle='#ff6b57';g.strokeStyle='#5a120a';g.beginPath();g.ellipse(0,0,.9,.36,0,0,TAU);g.fill();g.stroke();g.fillRect(-.2,-.62,.4,.35);}
+  else if(n==='whale'){g.fillStyle='#8fb7d6';g.strokeStyle='#1d3c58';g.beginPath();g.moveTo(-1,0);g.quadraticCurveTo(-.7,-.6,.1,-.45);g.quadraticCurveTo(.7,-.3,1.050,-.05);g.lineTo(1.400,-.4);g.lineTo(1.350,.3);g.lineTo(1.020,.1);g.quadraticCurveTo(0,.7,-1,0);g.fill();g.stroke();}
+  else{g.fillStyle='#ffd8a3';for(const[a,b]of[[-.6,-.3],[0,-.45],[.55,-.1],[-.3,.15],[.3,.35]]){g.beginPath();g.ellipse(a,b,.24,.12,0,0,TAU);g.fill();g.beginPath();g.moveTo(a+.2,b);g.lineTo(a+.38,b-.12);g.lineTo(a+.38,b+.12);g.fill();}}}
+ else{k*=.8;g.scale(k,k);const f=sin(clock*24)*.25;g.strokeStyle='#4a3418';g.lineWidth=.07;g.fillStyle=n==='beetle'?'#7fd37f':n==='mosquito'?'#e8e2d0':n==='moth'?'#f3dca6':'#e08a5a';if(n[0]!=='s')for(const s of[-1,1]){g.beginPath();g.ellipse(s*.5,-.1,.5,.32+f*.5,s*.5,0,TAU);g.fill();g.stroke();}else for(let i=0;i<4;i++)for(const s of[-1,1])line([0,0],[s*.7,-.5+i*.33],'#e08a5a',.09);g.fillStyle='#8a5a2c';g.beginPath();g.ellipse(0,0,.2,.45,0,0,TAU);g.fill();g.stroke();}
+ g.restore();}
+const views=()=>{const sp=isSplit(),lw=sp?W*.54:W,pr=26,rm=sp&&S.v.r&&S.v.r.ok?Math.min(8.4*unit(),R()*1.4):8.4*unit(),k1=Math.min((lw/2-14)/rm,(H-pr-44)/rm),k2=Math.min((W-lw-50)/rm,(H/2-20)/(rm*.62));return{sp,lw,rm,top:{x:lw/2,y:H-pr,k:k1},side:{x:lw+32,y:H/2+4,k:k2}};};
+function rings(V,sideV,rmax){ // waves going out (white), and on the replay the reflected waves (yellow)
+ if(!ping||!ping.rev)return;const c=cfg(),o=sideV?V.side:V.top,tw=sideV?-rad(off()[1]):rad(off()[0]),a0=tw+(sideV?-Math.PI/2:-Math.PI),a1=a0+Math.PI,r=ping.t*c.v,gap=.5*unit();for(let i=0;i<4;i++){const q=r-i*gap;if(q<=0||q>rmax*1.150)continue;g.strokeStyle=`rgba(255,255,255,${clamp(.95-q/rmax*.65,.1,1)})`;g.lineWidth=2.500;g.beginPath();g.arc(o.x,o.y,q*o.k,a0,a1);g.stroke();}
+ {const x=tgt(),d=R(),px=sideV?o.x+d*o.k*cos(rad(x.el)):o.x+d*o.k*sin(rad(x.az)),py=sideV?o.y-d*o.k*sin(rad(x.el)):o.y-d*o.k*cos(rad(x.az)),back=Math.atan2(o.y-py,o.x-px);for(let i=0;i<4;i++){const q=r-d-i*gap;if(q<=0||q>d)continue;g.strokeStyle=`rgba(255,210,63,${clamp(1-q/d*.5,.2,1)})`;g.beginPath();g.arc(px,py,q*o.k,back-.9,back+.9);g.stroke();}}}
+/* The Distance step: the same five crests and the same call, going out past the edge of the picture. Their spacing doesn't depend on
+   the bug, and they keep going after the echo is back, so they give nothing away. */
+/* The Doppler step's pictures. Sent: five crests spread out from the bat. Heard: the same five crests come back at the same speed,
+   squeezed or stretched far more than in real life. They are wide, with the same slight curve every time, from one fixed direction for each
+   side, so they never point at the bug. */
+function chirp(V,sideV){if(!dw||dw.k!=='chirp'||S.step!=='dist')return;const o=sideV?V.side:V.top,c=sideV?-rad(off()[1])-Math.PI/2:rad(off()[0])-Math.PI,far=sideV?Math.hypot(W-o.x,H-o.y):Math.hypot(V.lw/2,o.y);g.save();g.lineWidth=3;
+ let left=0;for(let i=0;i<5;i++){const q=(dw.t*cfg().v-i*1.200*unit())*o.k;if(q<far)left=1;if(q<=4||q>=far)continue;g.strokeStyle=`rgba(255,255,255,${.95-.5*q/far})`;g.beginPath();g.arc(o.x,o.y,q,c,c+Math.PI);g.stroke();}
+ if(!left&&!sideV)dw.out=1;g.restore();}
+function dopp(V){if(!dw||S.step!=='move')return;const T=V.top,L=R()*T.k,l0=L*.2,go=dw.t*L/1.300,f=m==='turn'||look2()?S.turn:0,vm=tgt().vm;g.save();g.lineWidth=3;g.lineCap='round';
+ if(dw.k==='out'){for(let i=0;i<5;i++){const q=go-i*l0;if(q<=4||q>L*1.250)continue;g.strokeStyle=`rgba(255,255,255,${clamp(1.150-q/L*.7,0,.95)})`;g.beginPath();g.arc(T.x,T.y,q,-Math.PI,0);g.stroke();}}
+ else{const l=l0*(vm>0?.5:vm<0?1.800:1),a=rad(clamp(f+({L:-45,R:45}[S.v.side]||0),-80,80)),ux=sin(a),uy=-cos(a);g.beginPath();g.arc(T.x,T.y,L,-Math.PI,0);g.closePath();g.clip();
+  for(let i=0;i<5;i++){const q=L-go+i*l;if(q<=6||q>L)continue;const x=T.x+ux*q,y=T.y+uy*q,w=L*.62;g.strokeStyle=`rgba(255,210,63,${clamp((L-q)/L*5,0,.95)})`;const c=L*1.300,b=Math.atan2(-uy,-ux);g.beginPath();g.arc(x+ux*c,y+uy*c,c,b-w/c,b+w/c);g.stroke();}}
+ g.restore();}
+function draw(){g.clearRect(0,0,W,H);if(S.lab!==null&&S.lab<3)return drawEar();if(finding())return dFind();const V=views(),c=cfg(),x=tgt(),T=V.top,Z=V.side,done=S.step==='done'||S.step==='end',known=S.v.r&&S.v.r.ok,r=R(),u=unit();
+ let q=g.createLinearGradient(0,0,0,H);if(c.sea){q.addColorStop(0,'#0a4a66');q.addColorStop(1,'#062a44');}else{q.addColorStop(0,'#1a2050');q.addColorStop(1,'#33285c');}g.fillStyle=q;g.fillRect(0,0,W,H);
+ g.save();g.beginPath();g.rect(0,0,V.lw,H);g.clip();
+ if(!c.sea)ground(V.lw);else for(let i=0;i<12;i++){g.strokeStyle='rgba(150,220,240,.13)';g.lineWidth=2;g.beginPath();g.arc((i*151)%V.lw,(i*83)%H,16,3.500,5.900);g.stroke();}
+ const face=m==='turn'&&!done||two()&&(S.step==='aim'||look2()&&!done),refs=(S.step==='fly'||two()&&S.step==='aim')&&(!two()||amp),[o0,o1]=off();
+ if(S.r1&&look2()&&!done){g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.setLineDash([3,7]);for(const[o,a,b]of[[T,-Math.PI,0]]){g.beginPath();g.arc(o.x,o.y,S.r1*o.k,a,b);g.stroke();}g.setLineDash([]);if(!known)pill('first look: '+fmt(S.r1)+' m',T.x,Math.max(T.y-S.r1*T.k,58),null,12);}
+ if(face){g.fillStyle='rgba(255,210,63,.2)';g.beginPath();g.moveTo(T.x,T.y);g.arc(T.x,T.y,V.rm*.98*T.k,rad(S.turn-94),rad(S.turn-86));g.fill();line([T.x,T.y],[T.x+sin(rad(S.turn))*V.rm*.98*T.k,T.y-cos(rad(S.turn))*V.rm*.98*T.k],'#ffd23f',2);}
+ if(known){const lit=S.v.side,hw=look2()?9:20,w={L:[Math.max(-90,o0-75),o0-hw],C:[o0-hw,o0+hw],R:[o0+hw,Math.min(90,o0+75)]};g.lineWidth=3;g.setLineDash([7,6]);g.strokeStyle=lit?'rgba(255,255,255,.3)':'#ffd23f';g.beginPath();g.arc(T.x,T.y,r*T.k,-Math.PI,0);g.stroke();if(lit){g.strokeStyle='#ffd23f';g.lineWidth=4;g.beginPath();g.arc(T.x,T.y,r*T.k,rad(w[lit][0]-90),rad(w[lit][1]-90));g.stroke();}g.setLineDash([]);}
+ rings(V,false,V.rm);chirp(V);dopp(V);
+ if(c.sea)subTop(T.x,T.y-2,15);else if(!fly&&!(done&&S.res&&S.res.p>0))batTop(T.x,T.y-4,V.sp?15:21,face?rad(S.turn):0);
+ if(known)pill(fmt(r)+' m',T.x,Math.max(T.y-r*T.k,16));
+ if(refs)for(const q0 of look2()?[-30,0,30]:[-60,-30,0,30,60]){const a=q0+o0;if(Math.abs(a)>89)continue;const rr=V.rm*T.k+4,p=side(q0);pill(`${Math.round(100-p)} | ${Math.round(p)}`,T.x+sin(rad(a))*rr,Math.max(T.y-cos(rad(a))*rr+(a===0?-2:0),11),null,11.500);}
+ if(refs&&!fly)pill(`left | right: ${Math.round(100-side(x.az-o0))} | ${Math.round(side(x.az-o0))}`,V.lw/2,H-9,'#ffd23f',12);
+ g.restore();
+ if(V.sp){g.fillStyle=c.sea?'#0b3c58':'#262a5c';g.fillRect(V.lw,0,W-V.lw,H);g.save();g.beginPath();g.rect(V.lw,0,W-V.lw,H);g.clip();if(!c.sea){const w=W-V.lw;g.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<14;i++)g.fillRect(V.lw+(i*83+31)%w,(i*47+9)%(H*.7),1.500,1.500);g.fillStyle='#1d3b3a';g.fillRect(V.lw,H-14,w,14);for(let i=0;i<w/24+1;i++){const a=V.lw+i*24,z=9+(i*5)%8;g.beginPath();g.arc(a,H-13-z*.5,z,0,TAU);g.fill();}}line([Z.x,Z.y],[W,Z.y],'rgba(255,255,255,.45)',1.500,[5,5]);
+  if(face){const e=rad(S.tilt);g.fillStyle='rgba(255,210,63,.2)';g.beginPath();g.moveTo(Z.x,Z.y);g.arc(Z.x,Z.y,V.rm*.98*Z.k,-e-.07,-e+.07);g.fill();line([Z.x,Z.y],[Z.x+cos(e)*V.rm*.98*Z.k,Z.y-sin(e)*V.rm*.98*Z.k],'#ffd23f',2);}
+  if(known){const h=S.v.high,hw=look2()?7:10,w={U:[o1+hw,45],E:[o1-hw,o1+hw],D:[-45,o1-hw]};g.lineWidth=3;g.setLineDash([7,6]);g.strokeStyle=typeof h==='string'?'rgba(255,255,255,.3)':'#ffd23f';g.beginPath();g.arc(Z.x,Z.y,r*Z.k,rad(-45),rad(45));g.stroke();if(typeof h==='string'){g.strokeStyle='#ffd23f';g.lineWidth=4;g.beginPath();g.arc(Z.x,Z.y,r*Z.k,rad(-w[h][1]),rad(-w[h][0]));g.stroke();}g.setLineDash([]);}
+  if(m==='map'&&S.v.high&&!done){const e=rad(S.v.sl);line([Z.x,Z.y],[Z.x+cos(e)*V.rm*.98*Z.k,Z.y-sin(e)*V.rm*.98*Z.k],'rgba(255,210,63,.7)',2);}
+  rings(V,true,V.rm);chirp(V,true);if(c.sea)subSide(Z.x,Z.y,13);else if(!fly&&!(done&&S.res&&S.res.p>0))batSide(Z.x,Z.y,14,face?-rad(S.tilt):0);
+  if(refs&&!fly){for(const q0 of look2()?[20,0,-20]:[30,0,-30]){const e=q0+o1;const a=Z.x+cos(rad(e))*V.rm*Z.k-10,b=Z.y-sin(rad(e))*V.rm*Z.k*1.120;pill(c.sea?`${Math.round(side(e*1.6))} | ${Math.round(100-side(e*1.6))}`:Math.round(notch(q0))+' kHz',a,b,null,11.500);}pill(c.sea?`top | bottom: ${Math.round(side(x.el*1.6))} | ${Math.round(100-side(x.el*1.6))}`:`missing: ${Math.round(notch(x.el-o1))} kHz`,(V.lw+W)/2,H-9,'#ffd23f',12);}
+  g.restore();line([V.lw,0],[V.lw,H],'rgba(255,255,255,.55)',2);pill('from above',44,13,null,12);pill('from the side',W-46,13,null,12);}
+ if(!V.sp)pill('from above',44,13,null,12);
+ const XY=(q,e)=>{const rr=q.r;return[[T.x+sin(rad(q.az))*rr*T.k,T.y-cos(rad(q.az))*rr*T.k],[Z.x+cos(rad(e))*rr*Z.k,Z.y-sin(rad(e))*rr*Z.k]];};
+ const cross=(p,z)=>{g.strokeStyle='#ff6b57';g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],z,0,TAU);g.stroke();line([p[0]-z-4,p[1]],[p[0]+z+4,p[1]],'#ff6b57',2);line([p[0],p[1]-z-4],[p[0],p[1]+z+4],'#ff6b57',2);};
+ if(S.g&&V.sp){const a=XY(S.g,S.ge??0);cross(a[0],9);if(S.ge!==null)cross(a[1],9);}
+ if(fly||done&&S.res){const y=truth(),b=XY(y,y.el);const eat=done&&S.res.p>0;if(!eat){prey(...b[0],17);prey(...b[1],17);}if(S.g){const a=XY(S.g,S.ge),f=fly?fly.t:eat?1:0;if(fly||eat){const e=f*f*(3-2*f),P=i=>{const o=i?Z:T;return[o.x+(a[i][0]-o.x)*e,o.y+(a[i][1]-o.y)*e];};const p0=P(0),p1=P(1);if(c.sea){for(const p of[p0,p1]){g.fillStyle='#fff';g.strokeStyle='#5c3b00';g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],8,0,TAU);g.fill();g.stroke();}}else{batTop(p0[0],p0[1],11,rad(S.g.az));batSide(p1[0],p1[1],11,-rad(S.ge));}if(eat)for(const p of[p0,p1])pill('+'+S.res.p,p[0],p[1]-24,'#ffd23f',15);}}}
+ if(ping&&!ping.rev||S.heard&&S.step==='dist'){const t=ping?Math.min(ping.t,x.t):x.t;if(!c.sea){pill(t.toFixed(3)+' s',V.lw/2+(V.sp?0:0),V.sp?34:20,'#ffd23f',20);if(!ping||ping.t>=x.t)pill('echo!',T.x+44,T.y-34,'#ffd23f');}}
+}
+/* The bat's head from the side, facing the bug, in the same style as the flying bat. Units are mm: the ear opening is at
+   (0, 0) and the flap sits b mm below it; k is screen pixels per mm. */
+const BIG={ear:new Path2D('M-4.600 8.500Q-7-1.500-1.600-10.200Q5.600-5 5.400 7.500Z'),inner:new Path2D('M-2.900 7.500Q-4.700-1.200-1.100-7.700Q3.900-3.600 3.900 7Z'),head:new Path2D('M-5.200 10.200C-5 5.200 1.500 4 5 5.900Q7.200 7 7.900 8.900Q9.900 8.300 10.200 10Q10.600 11.900 9.300 13.100C7.500 16.300 3.500 17.200-.2 16.500C-3.800 15.800-5.300 13.600-5.200 10.200Z')};
+function ear(cx,cy,k,b){g.save();g.translate(cx,cy);g.scale(k,k);g.lineJoin=g.lineCap='round';
+ g.strokeStyle=CREAM;g.lineWidth=1.500;for(const p of[BIG.ear,BIG.head])g.stroke(p);g.save();g.translate(-3.600,1.400);g.rotate(-.22);g.stroke(BIG.ear);shape(BIG.ear,'#4a3b34',.4);g.restore();
+ shape(BIG.ear,FUR,.4);shape(BIG.inner,'#a3938b',0);shape(BIG.head,FUR,.4);
+ g.strokeStyle='#1c120e';g.lineWidth=.55;g.beginPath();g.arc(5,9.400,1.050,Math.PI*1.080,Math.PI*1.920);g.stroke();g.lineWidth=.35;g.beginPath();g.moveTo(9.300,12.500);g.quadraticCurveTo(7.600,13.900,5.600,12.900);g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(7.300,13.300);g.lineTo(7.700,14.500);g.lineTo(8.200,13.100);g.fill();g.fillStyle='#1c120e';g.beginPath();g.ellipse(9.700,9.800,.65,.5,0,0,TAU);g.fill();
+ g.beginPath();g.ellipse(-.3,0,.8,1.150,0,0,TAU);g.fill();g.fillStyle='#d3a48c';g.strokeStyle=EDGE;g.lineWidth=.25;g.beginPath();g.moveTo(.2,b+2.400);g.quadraticCurveTo(-.1,b+.4,1,b);g.quadraticCurveTo(2.300,b+.6,1.800,b+2.500);g.closePath();g.fill();g.stroke();g.restore();}
+const curve=(f,c,w,x0,x1)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();for(let x=x0;x<=x1;x+=2)x===x0?g.moveTo(x,f(x)):g.lineTo(x,f(x));g.stroke();};
+/* the same wave drawn as air: bits of air shift sideways, so they crowd where the graph is high and thin out where it is low */
+const AIR=[];{let z=5;const R=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=-40;i<740;i+=5)for(let j=0;j<6;j++)AIR.push([i+R()*5,(j+.15+R()*.7)/6]);}
+function air(a,l,sh,y,h,col,amp=1){const w=l*a.mm,A=.74*w/TAU*amp;g.save();g.beginPath();g.rect(a.x0,y-h,a.x1-a.x0,h*2);g.clip();g.fillStyle=col;g.beginPath();for(const[u,v]of AIR){const x=a.x0+u+A*cos(TAU*(u/w-sh/l));g.moveTo(x+1.700,y-h+v*2*h);g.arc(x,y-h+v*2*h,1.700,0,TAU);}g.fill();g.restore();}
+
+/* Height step of Step by Step: the hidden bug's height sets the extra distance in the ear, so one note goes silent.
+   Each pitch belongs to one height, so sliding the pitch moves a see-through guess up and down. */
+const lam=f=>343/f,r2=x=>String(+x.toFixed(2)),loudOf=(p,l)=>Math.abs(cos(Math.PI*p/l)),WHITE='#ffffff',PINK='#ff9ec4',GOLD='#ffd23f';
+const finding=()=>two()&&S.step==='high',relEl=()=>tgt().el-off()[1],trueF=()=>notch(relEl()),FP=()=>171.5/trueF(),elOf=f=>(f-50.4)/.437,wide=()=>Math.abs(relEl())>28,frange=()=>wide()?[24,77]:[37,64];
+let lng=!!store.get('batwaves-hunt-long'),meter=false,osc=null,gn=null,dragY=null;
+function hum(on){if(!on){if(osc){try{gn.gain.setTargetAtTime(0,ac.currentTime,.03);osc.stop(ac.currentTime+.2)}catch(e){}osc=null;}return;}if(osc||!au())return;osc=ac.createOscillator();gn=ac.createGain();gn.gain.value=0;osc.type='triangle';osc.connect(gn).connect(ac.destination);osc.start();tune();}
+function tune(){if(osc){osc.frequency.setTargetAtTime(S.hf*12,ac.currentTime,.02);gn.gain.setTargetAtTime(.24*loudOf(FP(),lam(S.hf))**1.3,ac.currentTime,.03);}}
+const hgt=()=>{const e=relEl();return Math.abs(e)<3?(look2()?'right where you are facing':'level with you'):(e>0?'above':'below')+(look2()?' where you are facing':' you');};
+const whySilent=()=>say(`${trueF().toFixed(1)} kHz goes silent! ${lng?'Each compression meets a rarefaction, so the air stays evenly spread':'Each crest meets a trough, so the total is flat'}: destructive interference. The bug is ${hgt()}.`,'ok');
+function silent(){if(loudOf(FP(),lam(S.hf))<.04){S.hf=+trueF().toFixed(1);S.hst='shown';S.hon=false;hum(false);const e=relEl();S.v.high=e>10?'U':e<-10?'D':'E';if(look2())S.v.high=e>7?'U':e<-7?'D':'E';whySilent();}else say('You can still hear it. Keep sliding.','no');render();}
+const drawAs=()=>`<div class="row mid" role="group" aria-label="How to draw the sound waves"><b>Draw as</b><span class="seg"><button data-a="tr" aria-pressed="${!lng}">Transverse</button><button data-a="lo" aria-pressed="${lng}">Longitudinal</button></span></div>`;
+const drawNote=()=>`<small>${lng?'Real sound in air is longitudinal: the air is squeezed or spread out along the way it travels.':'This is a graph of the sound. Crests are where the air is squeezed, and troughs are where it is spread out.'}</small>`;
+const findPane=()=>MSG()+drawAs()+(S.hst==='shown'?`<button class="go" data-a="highnext">${look2()?'Now go':'Now aim'}</button>`:`<label class="sl">Pitch <input type="range" id="hf" min="${frange()[0]}" max="${frange()[1]}" step="0.1" value="${S.hf}" aria-label="Pitch in kilohertz"><output>${S.hf.toFixed(1)} kHz</output></label><div class="row mid"><button data-a="hum">${S.hon?'■ Stop':'▶ Play the echo'}</button><button data-a="meter">${meter?'Hide':'Show'} loudness</button><button class="go" data-a="silent">It’s silent</button></div><small>You can also drag the bug up and down.</small>`)+drawNote();
+const SC=()=>{const k=Math.min(H/46,W/80),cx=9.700*k+6;return{k,cx,cy:H*.5,D:Math.min(W-cx-30,520),r:el=>{const c=SC(),q=c.D*sin(rad(el))*Math.min(1,H*.4/(c.D*(wide()?.9:.52)));return[c.cx+c.D*cos(rad(el)),c.cy-q];}};};
+const CG=()=>{const c=SC(),x0=c.cx+11.300*c.k+12,x1=Math.min(W-12,x0+640);return{x0,x1,k:H/2/5.900,y:H*.5,mm:(x1-x0)/(343/clamp(trueF(),37,64)*28/12)};};
+function dFind(){const p=FP(),c=SC(),B=c.r(elOf(S.hf)),hit=S.hst==='shown',a=CG(),l=lam(S.hf),e30=look2()?['20° up','facing','20° down']:['30° above','level','30° below'],m30=look2()?20:30;
+ let b=g.createLinearGradient(0,0,0,H);b.addColorStop(0,'#1a2050');b.addColorStop(1,'#33285c');g.fillStyle=b;g.fillRect(0,0,W,H);
+ [m30,0,-m30].forEach((e,i)=>{const z=c.r(e);line([c.cx+c.k*4,c.cy],z,'rgba(255,255,255,.16)',1.5,[4,6]);if(!hit&&(e||Math.abs(elOf(S.hf))>7))pill(e30[i],W-38,z[1]+(i-1)*14,null,12);});
+ ear(c.cx,c.cy-2*c.k,c.k,2.300);line([c.cx+c.k,c.cy-2*c.k],[B[0]-16,B[1]],hit?GOLD:'rgba(255,210,63,.6)',2,hit?[]:[6,5]);
+ const bug=()=>{g.save();g.globalAlpha=hit?1:.5;prey(B[0],B[1],19);g.restore();};bug();if(!hit)pill('?',B[0],B[1]-22,GOLD,14);
+ if(hit){g.fillStyle='rgba(14,18,52,.72)';g.beginPath();g.roundRect(a.x0-6,4,a.x1-a.x0+12,H-8,12);g.fill();line([a.x0,a.y],[a.x1,a.y],'rgba(255,255,255,.5)',1.5);for(let u=l*a.mm/4;a.x0+u<a.x1;u+=l*a.mm/2)line([a.x0+u,a.y-3.900*a.k],[a.x0+u,a.y+3.900*a.k],'rgba(255,255,255,.45)',1.5,[5,6]);}
+ else line([a.x0,a.y],[a.x1,a.y],'rgba(255,255,255,.22)',1.5);
+ g.globalAlpha=hit?1:lng?.57:.42;if(lng){const o=hit?3:1.450,h=a.k*(hit?.75:1);air(a,l,0,a.y-o*a.k,h,WHITE);air(a,l,p,a.y+o*a.k,h,PINK);}
+ else{curve(x=>a.y-a.k*2*sin(TAU*(x-a.x0)/a.mm/l),WHITE,3.5,Math.round(a.x0),a.x1);curve(x=>a.y-a.k*2*sin(TAU*((x-a.x0)/a.mm-p)/l),PINK,3.5,Math.round(a.x0),a.x1);}g.globalAlpha=1;
+ if(hit){if(lng)air(a,l,0,a.y,a.k*.85,GOLD,0);line([a.x0,a.y],[a.x1,a.y],GOLD,lng?1.5:5);pill('straight in',a.x0+44,18,null,13);pill('bounced off the flap',a.x0+(a.x1-a.x0)*.64,18,PINK,13);pill(lng?'the total: evenly spread air, silence':'the total: silence',(a.x0+a.x1)/2,H-18,GOLD,13);bug();}
+ else{pill(S.hf.toFixed(1)+' kHz',W*.44,19,GOLD,18);pill(`one wave: ${r2(l)} mm`,W*.44,44,null,13);if(meter){const v=loudOf(p,l),w=Math.min(W-150,300),x=W*.42-w/2+10,y=H-22;g.fillStyle='rgba(8,12,34,.85)';g.beginPath();g.roundRect(x-6,y-9,w+12,22,11);g.fill();g.fillStyle=GOLD;g.beginPath();g.roundRect(x,y-5,Math.max(3,w*v),14,7);g.fill();pill('loudness',x+34,y-21,null,12);}}}
+/* the ear, cut open: straight sound and sound that bounces off the ear flap */
+function drawEar(){const q=LAB[labRow()],e=rad(q.h);let b=g.createLinearGradient(0,0,0,H);b.addColorStop(0,'#1a2050');b.addColorStop(1,'#33285c');g.fillStyle=b;g.fillRect(0,0,W,H);const k=Math.min(W/400,H/230),X=v=>v*k,cx=X(170),cy=H*.5;g.save();
+ g.fillStyle='#c98a67';g.strokeStyle='#2c1712';g.lineWidth=2.500;g.beginPath();g.moveTo(cx-X(10),cy+X(70));g.quadraticCurveTo(cx-X(75),cy+X(40),cx-X(60),cy-X(30));g.quadraticCurveTo(cx-X(40),cy-X(105),cx+X(12),cy-X(92));g.quadraticCurveTo(cx-X(18),cy-X(40),cx-X(12),cy);g.quadraticCurveTo(cx-X(10),cy+X(40),cx+X(22),cy+X(58));g.closePath();g.fill();g.stroke();
+ g.fillStyle='#1a0d0a';g.beginPath();g.ellipse(cx-X(22),cy,X(11),X(15),0,0,TAU);g.fill();
+ // ear flap (tragus)
+ const tx=cx+X(26),ty=cy+X(34);g.fillStyle='#a5694b';g.beginPath();g.moveTo(tx-X(12),ty+X(26));g.quadraticCurveTo(tx-X(14),ty-X(16),tx+X(4),ty-X(30));g.quadraticCurveTo(tx+X(16),ty-X(4),tx+X(8),ty+X(26));g.closePath();g.fill();g.stroke();g.restore();
+ const can=[cx-X(20),cy],mx=X(355),my=cy-Math.tan(e)*X(185)*.85,B=[tx-X(2),ty-X(12)];line([mx-X(14),my],can,'#ffffff',3);line([mx-X(14),my+3],B,'#ff9ec4',3);line(B,can,'#ff9ec4',3);const f=(clock*.45)%1;for(const[P,c]of[[[[mx-X(14),my],can],'#fff'],[[[mx-X(14),my+3],B,can],'#ff9ec4']]){let L=0,s=[];for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);s.push(d);L+=d;}let d=f*X(400);for(let i=0;i<s.length;i++){if(d<=s[i]){const a=P[i],z=P[i+1],h=d/s[i];g.fillStyle=c;g.beginPath();g.arc(a[0]+(z[0]-a[0])*h,a[1]+(z[1]-a[1])*h,5.500,0,TAU);g.fill();break;}d-=s[i];}}
+ g.save();g.translate(mx,my);const z=X(15);g.scale(z,z);const w=sin(clock*24)*.12;g.fillStyle='#f3dca6';g.strokeStyle='#4a3418';g.lineWidth=.08;for(const s of[-1,1]){g.beginPath();g.ellipse(s*.5,-.1,.5,.32+w,s*.5,0,TAU);g.fill();g.stroke();}g.fillStyle='#8a5a2c';g.beginPath();g.ellipse(0,0,.2,.45,0,0,TAU);g.fill();g.restore();
+ const F=clamp(12*k,12,16);pill('straight in',X(255),cy-Math.tan(e)*X(85)-14,null,F);pill('bounces off the ear flap',X(262),Math.max(cy+X(58),my+X(26)),'#ff9ec4',F);pill(`extra trip: ${q.p} mm`,X(262),Math.max(cy+X(58),my+X(26))+F*1.700,'#ffd23f',F);
+ if(S.v['lam'+S.lab]?.ok){const x0=X(8),x1=X(96),y0=H-X(34);for(const[c,s]of[['#fff',1],['#ff9ec4',-1]]){g.strokeStyle=c;g.lineWidth=2.500;g.beginPath();for(let x=x0;x<=x1;x+=2)g.lineTo(x,y0+s*X(12)*sin((x-x0)/X(14)-clock*4));g.stroke();}line([x0,y0],[x1,y0],'#ffd23f',3);pill('they cancel',(x0+x1)/2,y0-X(26),'#ffd23f',F);}}
+/* ---------- input and time ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.m){begin(d.m);return;}if(d.k)return key(d.k);if(d.p){PLAY[d.p]();if(S.step==='move'&&(d.p==='out'||d.p==='echo'))dw={k:d.p,t:0};return;}if(d.c){const[i,k]=d.c.split(':');return choose(i,k);}
+ if(d.a==='tr'||d.a==='lo'){lng=d.a==='lo';store.set('batwaves-hunt-long',lng);if(S.hst==='shown')whySilent();render();}else if(d.a==='hum'){S.hon=!S.hon;hum(S.hon);render();}else if(d.a==='meter'){meter=!meter;render();}else if(d.a==='silent')silent();else if(d.a==='highnext'){next();hint();render();}
+ else if(d.a==='ping'){ping={t:0};dw={k:'chirp',t:0};PLAY.out();render();}else if(d.a==='num'){num=!num;render();}else if(d.a==='amp'){amp=!amp;render();}else if(d.a==='lock')lockAim();else if(d.a==='lockmap')lockMap();else if(d.a==='fly')go();else if(d.a==='next')advance();else if(d.a==='redo')redo();else if(d.a==='again'){if(b.dataset.sure){PDFX.newSession(KEY);num=amp=false;delete b.dataset.sure;b.textContent='Start over';begin('step');scrollTo(0,0);}else{b.dataset.sure=1;b.textContent='Tap again to erase all your work';setTimeout(()=>{delete b.dataset.sure;b.textContent='Start over';},5000);}}else if(d.a==='skiplab'){S.lab=3;hint();render();}});
+document.addEventListener('input',e=>{const i=e.target.id,v=+e.target.value;if(i==='tu'||i==='ti'){S[i==='tu'?'turn':'tilt']=v;$('tuo').textContent=lr(S.turn);$('tio').textContent=sg(S.tilt);if($('lv'))$('lv').innerHTML=live();}if(i==='hf'){S.hf=v;e.target.parentElement.querySelector('output').textContent=v.toFixed(1)+' kHz';tune();}if(i==='sl'){S.v.sl=v;e.target.parentElement.querySelector('output').textContent=sg(v);const o=document.createElement('div');o.innerHTML=mapSvg();$('p').querySelector('svg').replaceWith(o.firstChild);}});
+addEventListener('keydown',e=>{if(!act||e.target.matches('input[type=text]')||e.ctrlKey||e.metaKey||e.altKey)return;const k={'*':'×','/':'÷',Enter:'ent',Backspace:'del',x:'×'}[e.key]||e.key;if(k==='ent'&&!ex)return;if(/^[0-9.=×÷]$|^ent$|^del$/.test(k)){e.preventDefault();key(k);}});
+cv.addEventListener('click',e=>{if(two()&&S.step==='aim'){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,V=views();if(x<V.lw)S.turn=clamp(Math.round(Math.atan2(x-V.top.x,Math.max(4,V.top.y-y))*180/Math.PI),-75,75);else S.tilt=clamp(Math.round(Math.atan2(V.side.y-y,Math.max(4,x-V.side.x))*180/Math.PI),-35,35);return render();}if(S.step!=='fly'||fly)return;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,V=views(),u=unit();
+ if(x<V.lw){const dx=x-V.top.x,dy=Math.min(0,y-V.top.y);S.g={r:clamp(Math.hypot(dx,dy)/V.top.k,.3*u,V.rm*1.05),az:clamp(Math.atan2(dx,-dy)*180/Math.PI,-88,88)};if(S.ge===null)say('Now tap how high, in the side view.');}
+ else{S.ge=clamp(Math.atan2(V.side.y-y,Math.max(4,x-V.side.x))*180/Math.PI,-45,45);if(!S.g)say('Now tap where, in the view from above.');}if(S.g&&S.ge!==null)say(cfg().sea?'Send the drone, or tap again to move the marker.':'Ready? Fly, or tap again to move the marker.');render();});
+cv.addEventListener('pointerdown',e=>{if(finding()&&S.hst==='go'){dragY=[e.clientY,elOf(S.hf)];try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+cv.addEventListener('pointermove',e=>{if(!dragY||!finding())return;const c=SC(),up=(c.r(0)[1]-c.r(20)[1])/20,[lo,hi]=frange();S.hf=+clamp(notch(dragY[1]-(e.clientY-dragY[0])/up),lo,hi).toFixed(1);const i=$('hf');if(i){i.value=S.hf;i.parentElement.querySelector('output').textContent=S.hf.toFixed(1)+' kHz';}tune();});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>dragY=null);
+function step(dt){clock+=dt;if(dw){if(dw.k==='chirp'){dw.t+=dt*(cfg().sea?.75:1/75);if(S.step!=='dist'||dw.out)dw=null;}else if((dw.t+=dt)>4||S.step!=='move')dw=null;}if(ping){const c=cfg(),x=tgt(),was=ping.t;ping.t+=dt*(c.sea?.75:1/75);if(!ping.rev){if(c.sea){if(S.step==='dist'){const s=$('p').querySelector('svg');if(s){const o=document.createElement('div');o.innerHTML=echogram();s.replaceWith(o.firstChild);}}SEA.forEach(q=>{if(was<q.t&&ping.t>=q.t)tone(BASE(),.16,.09,0);});if(ping.t>2.450){ping=null;S.heard=true;render();}}
+   else if(ping.t>=x.t&&was<x.t){tone(BASE(),.18,.12,0);S.heard=true;ping.done=1;if(S.step==='dist'&&!S.v.t)say('Echo! Type the time.','ok');render();}else if(ping.done&&ping.t>x.t+.006){ping=null;render();}}
+  else if(ping.t>x.t*1.150)ping.t=0;}
+ if(fly){fly.t+=dt/1.500;if(fly.t>=1){fly.t=1;land();}}}
+let pt=0,frozen=false;function frame(n){const dt=Math.min(.05,(n-pt)/1000||0);pt=n;if(!frozen){step(dt);size();draw();}requestAnimationFrame(frame);}
+addEventListener('resize',()=>{W=0;size();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.hon){S.hon=false;hum(false);render();}if(ac)document.hidden?ac.suspend():ac.resume();});
+function load(){try{const o=saved.S;if(!o||!o.log||!o.v||!(o.i in BUGS)||!NAMES[o.step]&&!['done','end'].includes(o.step))return false;m='step';begin('step');const g0=o.step;S={...S,...o};msgT=saved.msgT||['',''];if(g0==='done')ping={t:0,rev:true};render();return true;}catch(e){return false;}}
+SAVEBADGE.init();if(!saved||!load())begin('step');addEventListener('pagehide',save);
+/* ---------- the PDF ---------- */
+/* One white picture per hunt: where the student flew and where the bug was, from above and from the side. */
+function pdfPic(L){const w=720,h=330,c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,w,h);const f=L.fly,k=27,A=[190,300],B=[430,170];x.font='700 13px Verdana,sans-serif';x.textAlign='left';
+ const ln=(a,b,col,wd,ds)=>{x.strokeStyle=col;x.lineWidth=wd;x.setLineDash(ds||[]);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.setLineDash([]);},arc=(o,r,a,b)=>{x.strokeStyle='#9aa8a4';x.lineWidth=1.5;x.setLineDash([5,5]);x.beginPath();x.arc(o[0],o[1],r*k,a,b);x.stroke();x.setLineDash([]);};
+ ln([382,10],[382,h-10],'#c5d3c9',1);const r2=L.looks[2]?.r;if(r2){arc(A,r2,-Math.PI,0);arc(B,r2,-Math.PI/3,Math.PI/3);}
+ const a=rad(L.turn||0),t=rad(L.tilt||0);ln(A,[A[0]+sin(a)*8.4*k,A[1]-cos(a)*8.4*k],'#0b6b6b',1.5);ln(B,[B[0]+cos(t)*8.4*k,B[1]-sin(t)*8.4*k],'#0b6b6b',1.5);
+ const P=q=>[[A[0]+sin(rad(q.az))*q.r*k,A[1]-cos(rad(q.az))*q.r*k],[B[0]+cos(rad(q.el))*q.r*k,B[1]-sin(rad(q.el))*q.r*k]];
+ for(const o of[A,B]){x.fillStyle='#5b4a42';x.beginPath();x.arc(o[0],o[1],8,0,TAU);x.fill();}
+ for(const p of P(f.T)){x.fillStyle='#e0a100';x.beginPath();x.arc(p[0],p[1],8,0,TAU);x.fill();}
+ for(const p of P(f)){ln([p[0]-9,p[1]-9],[p[0]+9,p[1]+9],'#c22f1c',3);ln([p[0]-9,p[1]+9],[p[0]+9,p[1]-9],'#c22f1c',3);}
+ x.fillStyle='#1b2925';x.fillText('From above',12,22);x.fillText('From the side',396,22);return PDFX.canvasPic(c,2);}
+function buildPdfSpec(){const who=$('who').value.trim(),B=[],n=BUGS.length,LG=S.log,dt=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'}),half=Object.keys(S.redone).length;
+ const SD={L:'Left',C:'Almost straight ahead',R:'Right'},MV={T:'Toward the bat',N:'Neither',A:'Away from the bat'},HI={U:'Above',E:'Level',D:'Below'},H2={U:'Above aim',E:'On aim',D:'Below aim'},S2={L:'Left of aim',C:'On aim',R:'Right of aim'};
+ const all=L=>Object.values(L?.bad||{}).reduce((a,b)=>a+b,0),caught=[...Array(n).keys()].filter(i=>S.got[i]).length;
+ B.push({t:'title',text:TITLE,sub:'Finding bugs with echoes: distance, side, Doppler effect and interference'},{t:'meta',rows:[['Name',who||'________________',true],['Date',dt,true],['Points',`${S.pts} of ${MAX()}`+(half?` (${half} redone for half credit)`:'')],['Bugs caught',`${caught} of ${n}`]]});
+ B.push({t:'table',head:['Bug','First hunt','Redo (half credit)','Score','Wrong tries'],cols:[.28,.2,.22,.14,.16],rows:BUGS.map((b,i)=>{const a=LG[i],c=LG[i+'r'];return[`${i+1}. ${b.n[0].toUpperCase()+b.n.slice(1)}`,a?.fly?a.fly.p+' points':a&&Object.keys(a.looks[1]||{}).length?'Started':'Not started',c?.fly?c.fly.p+' points':S.redone[i]?'Started':'-',String(S.got[i]||0),a?String(all(a)+all(c)):'-'];})});
+ for(let i=0;i<n;i++)for(const k of[String(i),i+'r']){const L=LG[k];if(!L||!Object.keys(L.looks[1]||{}).length)continue;const a=L.looks[1]||{},b=L.looks[2]||{},no=q=>q==null?'(blank)':q,bad=q=>`${L.bad['1'+q]||0} / ${L.bad['2'+q]||0}`;
+  B.push({t:'newpage'},{t:'h2',eyebrow:`Bug ${i+1} of ${n}${k.endsWith('r')?', redo for half credit':''}`,text:BUGS[i].n[0].toUpperCase()+BUGS[i].n.slice(1)},{t:'p',text:'Find the bug from its echo. The speed of sound is 343 m/s, and the echo travels there and back.',size:9.5,color:'ink2',after:8});
+  const m2=(o,q,u)=>o[q]==null?'(blank)':fmt(o[q])+' '+u;
+  B.push({t:'table',head:['Step','First look','Second look','Wrong tries (1st / 2nd)'],cols:[.31,.24,.24,.21],rows:[['Echo time, t',m2(a,'t','s'),m2(b,'t','s'),''],['Whole trip, d = v × t',m2(a,'d','m'),m2(b,'d','m'),''],['Distance to the bug, d ÷ 2',m2(a,'r','m'),m2(b,'r','m'),bad('dist')],['Side (louder ear)',no(SD[a.side]),no(S2[b.side]),bad('side')],['Moving (Doppler effect)',no(MV[a.move]),no(MV[b.move]),bad('move')],['Silent note (destructive interference)',a.high?a.hz.toFixed(1)+' kHz':'(blank)',b.high?b.hz.toFixed(1)+' kHz':'(blank)',bad('high')],['Height',no(HI[a.high]),no(H2[b.high]),'']]});
+  if(L.turn!=null)B.push({t:'p',text:`Aim after the first look: ${lr(L.turn)}, ${sg(L.tilt)}.`});
+  if(a.nums||b.nums)B.push({t:'p',text:'Turned on the loudness or kHz numbers for this bug.',color:'ink2',size:9.5});
+  if(L.fly){const p=pdfPic(L);B.push({t:'keep',h:p.h*.75+70},{t:'p',text:`Result: ${L.fly.p?'caught it':'missed it'}, ${L.fly.p} points. Landed ${fmt(L.fly.e)} m from the bug.`,bold:true,after:6},{t:'img',...p,label:'Where you flew',note:'red X = your spot, yellow = the bug, brown = the bat, green line = your aim'});}else B.push({t:'p',text:'Not finished.',color:'warn'});}
+ return{footer:`${TITLE}  ·  ${who}`,blocks:B};}
+PDFX.wire({button:$('pdfBtn'),note:$('pdfNote'),title:TITLE,key:KEY,getName:()=>$('who').value,nameField:$('who'),nameMsg:'Type your name first, so your teacher knows whose work this is.',make:buildPdfSpec});
+$('who').value=store.get(KEY+':name')||'';$('who').addEventListener('input',()=>store.set(KEY+':name',$('who').value));
+
+requestAnimationFrame(frame);
+window.echo={buildPdfSpec,save,wave(k,t){dw={k,t}},batTop,batSide,g,silent,trueF,SC,get S(){return S},begin,step,draw,key,choose,lockAim,lockMap,go,advance,redo,PLAY,M,notch,side,truth,R,render,views,size,freeze(v){frozen=v},get ping(){return ping},startPing(){ping={t:0};dw={k:'chirp',t:0}},tgt};
+}
+</script>
+<div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
+</body></html>

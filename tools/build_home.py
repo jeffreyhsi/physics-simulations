@@ -77,6 +77,7 @@ TOPICS = [
    ('wave-run', 'Ocean Wave Run', 'An endless surfing game: set the amplitude and wavelength of the waves so the surfer rides over sharks, ducks under seagulls and catches stars.'),
    ('violin-step-by-step', 'Violin Step by Step', 'Tune a violin string and watch the wave speed change, then use speed = frequency × wavelength to find where to press for each note. Play 16 famous songs on any of the four strings, with letters or sheet music.'),
   ('violin-harmonics', 'Violin Harmonics', 'See the many standing waves hidden in one plucked string. Tap the nodes, measure with a ruler, calculate the wavelength and frequency of four harmonics, then mix them and change the violin’s wood to hear resonance.'),
+  ('batwaves-hunt', 'Batwaves Hunt', 'Hunt bugs at night the way a bat does: time an echo to find the distance, compare your ears, use the Doppler effect, and find the silent note made by interference. Then aim, fly and catch the bug for points.'),
   ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
  ]),
  ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
