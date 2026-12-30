@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ocean Wave Run</title>
-<meta name="claude:search" content="A surfing game about waves. A ride crosses shallow, middle and deep water, where waves travel at 4, 8 and 12 m/s. The game stops before each segment so the player can set the amplitude and wavelength, then the surfer rides over sea turtles, jellyfish or sharks and ducks under a gull. Bright cartoon ocean, v = f times wavelength shown live.">
+<meta name="claude:search" content="Three surfing games about waves. Surf Run: set the amplitude and wavelength and ride over sea turtles, jellyfish and sharks at 4, 8 and 12 m/s. Pause and Solve: find the amplitude and frequency for a random wave speed. Measure It: use a stopwatch, a buoy and a ruler to find the wave speed. Always-open calculator with multiply and divide.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
@@ -11,9 +11,9 @@
 :root{--k:1;--navy:#0b2f4e;--sun:#ffd23f;--coral:#ff5a4e}
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(16px*var(--k))}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;overscroll-behavior:none}html{background:#0a2f4c}body{min-height:100%}body:not(.home):not(.math){position:fixed;inset:0;overflow:hidden}
 body{background:#0b4a73;color:#fff;font:500 1rem/1.4 Outfit,Verdana,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}#stage{position:fixed;inset:0}
 button{font:700 1rem/1.15 Outfit,Verdana,sans-serif;color:var(--navy);background:#fff;border:0;border-radius:14px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 h1,h2{font:400 2.6rem/1 "Lilita One",Outfit,Verdana,sans-serif;margin:0}
@@ -48,7 +48,6 @@ i.v{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:40
 .rules svg{width:52px;height:36px}
 #goB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(240px + env(safe-area-inset-bottom));background:var(--coral);color:#2a0500;font-size:1.35rem;min-width:170px;min-height:54px;box-shadow:0 4px 0 rgba(3,25,45,.45);animation:gp 1.400s ease-in-out infinite}@keyframes gp{50%{box-shadow:0 4px 0 rgba(3,25,45,.45),0 0 0 7px rgba(255,255,255,.55)}}@media (prefers-reduced-motion:reduce){#goB{animation:none}}
 .card .deep{margin-top:6px}.card .deep button{color:var(--navy);font-size:1.150rem;min-height:60px;padding:6px 4px}.card .deep button:nth-child(1){background:#a5efe4}.card .deep button:nth-child(2){background:#7cc8ee}.card .deep button:nth-child(3){background:#1c5f96;color:#fff}.deep small{display:block;font-size:.78rem;font-weight:500}.pick{font-weight:700}
-#home{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%)}
 .big{font:400 3.4rem/1 "Lilita One",Outfit,sans-serif;color:#c4302a}
 @media (min-width:700px),(max-height:480px){
  #pads{pointer-events:none}.pad{flex:none;width:min(34vw,290px);grid-template-columns:1fr 1fr}.pad button{pointer-events:auto}
@@ -62,10 +61,50 @@ i.v{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:40
  .card{padding:12px 18px;width:min(94vw,640px);max-height:calc(100% - 20px)}.card h1,.card h2{font-size:1.7rem}
  .rules{grid-template-columns:repeat(3,1fr);font-size:.82rem}.rules div{grid-template-columns:1fr;gap:2px;align-content:start}.card button.go{min-height:46px;margin-top:4px}.card .row{margin-top:8px}
 }
+/* ---------- control room ---------- */
+#home button,#math button,dialog button{color:#fff;background:#0d3a5c;border:2px solid #4b93bd}
+body.home{background:#0a2f4c;overflow:auto;user-select:auto}
+.home::before,.home::after{content:"";position:fixed;left:0;right:0;height:20px;z-index:3;background:#062338 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20'%3E%3Cpath d='M0 20V12C8 12 10 5 18 5c7 0 9 6 5 8 3 3 12 2 25-1v8z' fill='%233fa9cf'/%3E%3Cpath d='M0 12C8 12 10 5 18 5c7 0 9 6 5 8' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") repeat-x}
+.home::before{top:0;transform:scaleY(-1)}.home::after{bottom:0}
+#home{display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:14px 26px;max-width:1360px;min-height:100vh;margin:auto;padding:40px 26px 34px}
+#hh{grid-column:1}#hh h1{font-size:clamp(2rem,3.400vw,2.900rem)}#hs{margin:4px 0 0;color:#bfe0f2}
+#card{grid-column:2;grid-row:1/4;border:2px solid #4b93bd;border-radius:18px;overflow:hidden;background:#0d3a5c;display:flex;flex-direction:column}
+#pv{position:relative;flex:1;min-height:200px}#cb{padding:14px 22px 20px;display:grid;gap:8px}#cb h2{font-size:1.900rem}#cb p{margin:0}#cd{color:#cfe7f4}#cr{color:var(--sun);font-weight:700}
+#modes{grid-column:1;display:grid;gap:12px;align-content:stretch}
+#modes button{display:grid;grid-template-columns:118px 1fr;grid-template-rows:auto auto auto;align-content:center;gap:1px 14px;text-align:left;padding:8px 12px 8px 8px;border-radius:14px}
+#modes canvas{grid-row:1/4;width:118px;height:84px;border-radius:9px;align-self:center;background:#1f94c4}#modes b{font-size:1.150rem;align-self:end}#modes span{font-weight:500;font-size:.92rem;color:#cfe7f4}#modes em{font-style:normal;font-size:.85rem;color:var(--sun)}
+#home [aria-pressed=true]{border-color:var(--sun);background:#4a4a22}
+#hf{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#depth{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px}#depth button{padding:5px 4px;min-height:52px}#depth small{display:block;font-weight:500;font-size:.8rem}
+#home #startB,#math .go2,dialog .go2{background:var(--sun);color:#1b1a08;border-color:var(--sun);font-size:1.250rem;min-height:54px}#home #startB{max-width:520px}
+dialog{border:2px solid #4b93bd;border-radius:18px;background:#0d3a5c;color:#fff;max-width:520px;width:calc(100% - 28px);padding:18px 20px;user-select:auto}dialog::backdrop{background:rgba(3,20,34,.7)}dialog p{margin:.6rem 0}dialog input{display:block;width:100%;height:46px;margin:4px 0 12px;border-radius:10px;border:2px solid #8fc7e6;padding:0 12px;font:500 1rem Outfit,Verdana,sans-serif;color:#0b2f4e;background:#fff}dialog .go2,dialog>.x{width:100%}.row2{display:flex;gap:8px}.row2 button{flex:1}dialog .rules svg{background:#d8f5ff;border-radius:8px}
+/* ---------- the two solving games ---------- */
+body.math{position:fixed;inset:0;overflow:hidden;background:#0a2f4c}
+#math{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#mbar{display:flex;align-items:center;gap:10px;padding:calc(5px + env(safe-area-inset-top)) 138px 5px 8px}#mbar button{flex:none;min-height:40px;padding:4px 11px;font-size:.92rem;white-space:nowrap}#mt{font:400 1.200rem/1.050 "Lilita One",Outfit,Verdana,sans-serif}#mn{position:absolute;left:9px;top:9px;z-index:2;color:#fff;background:rgba(5,34,58,.8);border-radius:99px;padding:2px 11px;font-weight:700;font-size:.9rem}
+#mv{position:relative;min-height:150px;overflow:hidden;touch-action:none}
+#mp{display:grid;gap:7px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));justify-items:center;overflow:auto;max-height:100%}#mp>*{width:100%;max-width:520px}
+#mq{margin:0;font-weight:700;font-size:1rem;line-height:1.280;text-align:center;min-height:2.560em;display:grid;align-content:center}#mq.no{color:#ffc2b8}#mq.ok{color:#a9f0c4}
+#tools{display:flex;gap:7px}#math #tools button{flex:1;background:#fff;color:var(--navy);border-color:#fff;padding:3px 6px}#sr{width:86px;flex:none;display:grid;place-items:center;background:#05223a;border-radius:10px;font-weight:700;font-size:1.200rem;font-variant-numeric:tabular-nums}
+#boxes{display:grid;grid-template-columns:1fr 1fr;gap:7px}#boxes.measure{grid-template-columns:minmax(0,.78fr) minmax(0,1.220fr)}.gv{text-align:center;font-weight:700;font-size:1.120rem}.gv i.v{font-size:1.200em}
+#math .bx{display:block;text-align:left;padding:4px 10px 5px;min-height:52px;border-radius:11px;background:#fff;color:var(--navy);border:3px solid #8fb9cf;line-height:1.200}.bx small{display:block;font-weight:500;font-size:.8rem}.bx span{font-size:1.080rem;white-space:nowrap}.bx b{display:inline-block;min-width:1.900em;border-bottom:2px solid #8fb9cf;text-align:center}
+#math .bx.act{border-color:var(--sun);background:#fff9dc}#math .bx.no{border-color:#ff5a4e}#math .bx.ok{border-color:#2fa866;background:#e4f8ec}
+#pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#math #pad button{padding:0;min-height:44px;font-size:1.300rem;border-radius:10px;background:#fff;color:var(--navy);border-color:#fff}#math #pad .op{background:#cfe6ff;border-color:#cfe6ff;font-size:1.600rem}#math #pad .ent{grid-column:span 2;background:var(--sun);border-color:var(--sun);font-size:1.120rem}
+#pad output{grid-column:span 4;background:#05223a;border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 11px;font-size:1.300rem;font-weight:700;white-space:nowrap;overflow:hidden}
+#math button:disabled{opacity:.5}#math .go2{min-height:46px}#math .hide{display:none!important}
+@media (min-width:760px){#math{grid-template-columns:minmax(0,1fr) minmax(330px,400px);grid-template-rows:auto minmax(0,1fr)}#mbar{grid-column:1/3}#mp{align-content:center;padding:10px 16px;gap:12px}}
+@media (min-width:760px) and (min-height:600px){#mq{font-size:1.150rem;min-height:5em}#math #pad button{min-height:54px}#math .bx{min-height:62px}}
+@media (min-width:700px) and (max-width:759px){#math{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr)}#mbar{grid-column:1/3}#mp{align-content:start}}
+@media (max-height:480px){#cd,#home #depth small{display:none}#home #depth button,#home #startB{min-height:40px}#hf{grid-template-columns:repeat(2,1fr)}#hf button{min-height:36px;padding:3px}#math #pad button{min-height:34px}#math .bx{min-height:40px;padding:1px 8px}.bx small{font-size:.72rem}#mq{font-size:.86rem;min-height:0}#mp{gap:5px;padding:4px 10px 8px;align-content:start!important}#math .go2{min-height:38px}#mbar button{min-height:34px}#math #tools button{min-height:34px}}
+@media (max-width:759px){
+ #home{display:flex;flex-direction:column;gap:11px;padding:32px 13px 32px;min-height:0}#hs{display:none}#hh h1{font-size:min(2.200rem,8.600vw)}#pv{flex:none;height:210px;min-height:0}#cb{padding:11px 14px 14px}#cb h2{font-size:1.600rem}
+ #modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#modes button{display:flex;flex-direction:column;padding:0 0 7px;gap:5px;overflow:hidden;align-items:stretch;justify-content:flex-start;text-align:center}#modes canvas{width:100%;height:76px;border-radius:0}#modes b{font-size:.92rem;line-height:1.100;padding:0 4px;align-self:center}#modes span,#modes em{display:none}
+}
+@media (min-width:760px) and (max-height:640px){#home{padding:28px 20px 26px;gap:8px 20px}#modes{gap:7px}#modes button{padding:3px 10px 3px 4px;grid-template-columns:84px 1fr}#modes canvas{width:84px;height:54px}#modes span{display:none}#hs{display:none}#cb{padding:8px 16px 12px;gap:5px}#cd{font-size:.92rem}#pv{min-height:120px}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Surfing game"></canvas>
+<div id="stage" class="hide"></div>
 <div id="hud" class="hide"><b id="score">0</b><span id="beach"></span><button id="pauseB" aria-label="Pause"><svg width="18" height="18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="#0b2f4e"/></svg></button></div>
 <div id="msg" class="hide" role="status"><span></span></div>
 <button id="goB" class="hide">Surf!</button>
@@ -84,27 +123,42 @@ i.v{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:40
   <button id="lD" aria-label="Shorter wavelength, higher frequency"><svg viewBox="0 0 42 30"><path d="M2 15C4 1 6 1 8.500 15S13 29 15 15 19 1 21.500 15 26 29 28 15 32 1 34 15 38 29 40 15" fill="none" stroke="#0b2f4e" stroke-width="3.5"/></svg><span>Shorter λ<small>higher <i class="v">f</i></small></span></button>
  </div>
 </div>
-<div id="home" class="card">
- <h1>Ocean Wave Run</h1>
- <div class="rules">
+<main id="home">
+ <div id="hh"><h1>Ocean Wave Run</h1><p id="hs">Waves carry him. You choose the wave.</p></div>
+ <section id="card"><div id="pv"><canvas id="c" aria-label="Surfing game"></canvas></div>
+  <div id="cb"><h2 id="cn"></h2><p id="cd"></p><p id="cr"></p>
+   <div id="depth" role="group" aria-label="Starting depth"><button data-z="0">Shallow<small>4 m/s</small></button><button data-z="1">Middle<small>8 m/s</small></button><button data-z="2">Deep<small>12 m/s</small></button></div>
+   <button id="startB">Start</button></div></section>
+ <nav id="modes" aria-label="Games"><button data-g="run"><canvas id="th-run" aria-hidden="true"></canvas><b>Surf Run</b><span>Match the wave and ride</span><em data-rec="run"></em></button><button data-g="solve"><canvas id="th-solve" aria-hidden="true"></canvas><b>Pause and Solve</b><span>Find amplitude and frequency</span><em data-rec="solve"></em></button><button data-g="measure"><canvas id="th-measure" aria-hidden="true"></canvas><b>Measure It</b><span>Find the wave speed yourself</span><em data-rec="measure"></em></button></nav>
+ <div id="hf"><button id="howB">How to play</button><button id="workB">My work (PDF)</button><button class="fxB"></button><button class="muB"></button></div>
+</main>
+<main id="math" class="hide">
+ <div id="mbar"><button id="mhome">‹ Control Room</button><b id="mt"></b></div>
+ <div id="mv"><span id="mn"></span></div>
+ <section id="mp"><p id="mq" role="status"></p>
+  <div id="tools"><button id="swB"></button><output id="sr">0.0 s</output><button id="phB"></button></div>
+  <div id="boxes"></div><button id="mB" class="go2"></button>
+  <div id="pad" role="group" aria-label="Calculator: multiply and divide"><output id="od" aria-live="polite"></output><button class="op" data-k="÷" aria-label="divide">÷</button><button class="op" data-k="×" aria-label="multiply">×</button><button class="op" data-k="=" aria-label="equals">=</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="0">0</button><button data-k=".">.</button><button data-k="del" aria-label="Delete">⌫</button><button class="ent" data-k="ent">Enter</button></div>
+ </section>
+</main>
+<dialog id="how"><h2>How to play</h2><div class="rules">
   <div><svg viewBox="0 0 52 36"><path d="M6 22L9 33M15 23L18 28" stroke="#6b9560" stroke-width="3.500" stroke-linecap="round"/><ellipse cx="3.500" cy="19" rx="3" ry="2.400" fill="#6b9560"/><path d="M4 23C5 14 14 13 19 23Z" fill="#a8733a" stroke="#4b3015" stroke-width="1.500"/><path d="M20 20C20 8 34 8 34 20ZM22.500 20V32M27 20V34M31.500 20V31" fill="#f58fd4" stroke="#8a3399" stroke-width="1.800"/><path d="M37 34C38 24 42 17 50 13 48 21 49 28 52 34Z" fill="#4c6579"/></svg><span>Turtles, jellyfish, shark fins: pass over them on a <b>crest</b>.</span></div>
   <div><svg viewBox="0 0 52 36"><path d="M2 12Q15 2 26 18 37 2 50 12 38 12 26 26 14 12 2 12Z" fill="#fff" stroke="#0b2f4e" stroke-width="2.5"/></svg><span>Seagulls: be in a <b>trough</b>.</span></div>
-  <div><svg viewBox="0 0 52 36"><path d="M26 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.500"/></svg><span>Stars mark the perfect ride.</span></div>
- </div>
- <p id="bestLine" class="hide"></p>
- <p class="pick">Where do you want to start? You will surf all three.</p>
- <div class="row deep"><button id="startB" data-z="0">Shallow<small>slow, 4 m/s</small></button><button data-z="1">Middle<small>faster, 8 m/s</small></button><button data-z="2">Deep<small>fastest, 12 m/s</small></button></div>
- <div class="row"><button class="fxB"></button><button class="muB"></button></div>
+  <div><svg viewBox="0 0 52 36"><path d="M26 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.500"/></svg><span>Stars show how high the crests should be.</span></div>
 </div>
+ <p><b>Surf Run:</b> before each segment, everything stops. Set the amplitude and wavelength, then tap Surf. Laptop keys: arrows, then space.</p>
+ <p><b>Pause and Solve:</b> read the amplitude from the star. Read the wavelength from the ruler, then use <i class="v">v</i> = <i class="v">f</i> × <i class="v">λ</i>.</p>
+ <p><b>Measure It:</b> time one wave at the buoy, take a photo, measure one wave with the ruler, and find the speed.</p><button class="x">Close</button></dialog>
+<dialog id="work"><h2>My work</h2><p id="wl"></p><label for="who">Your name</label><input id="who" type="text" placeholder="First and last name" autocomplete="name" maxlength="80"><button id="pdfBtn" class="go2">Download my work (PDF)</button><p id="pdfNote" role="status">Download your work and turn it in.</p><div class="row2"><button id="wipeB">Start over</button><button class="x">Close</button></div></dialog>
 <div id="pause" class="card hide"><h2>Paused</h2>
  <p>Laptop keys: ↑ ↓ change the amplitude, → ← change the wavelength, space or Enter starts each segment. Space also pauses.</p>
  <button class="go" id="resumeB">Keep surfing</button>
  <div class="row"><button class="fxB"></button><button class="muB"></button></div>
- <div class="row"><button id="quitB">Start screen</button></div></div>
+ <div class="row"><button id="quitB">Control Room</button></div></div>
 <div id="over" class="card hide"><h2 id="oHead">Wipeout!</h2>
  <div class="big" id="oScore"></div><p id="oLine"></p><p id="oWhy"></p>
  <button class="go" id="againB">Surf again</button>
- <div class="row"><button id="homeB">Start screen</button></div></div>
+ <div class="row"><button id="homeB">Control Room</button></div></div>
 <script>
 /* ================= "Saved in browser" badge (shared by the H·S·I simulations) =================
    A tiny pill in the top-right corner. Green = this page can keep the student's work in this browser right now.
@@ -172,6 +226,285 @@ const SAVEBADGE = (() => {
 })();
 
 'use strict';
+/* ================= PDF export (shared by the H·S·I simulations) =================
+   "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
+   through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
+   own, or posted on a website) it uses the browser's normal download. Pictures are drawn in the light palette on white, so
+   the PDF prints the same whatever theme the student uses. Text is limited to the characters the PDF's built-in
+   Helvetica font has, so a few symbols are swapped for plain text (− becomes -, → becomes ->). */
+const PDFX = (() => {
+  const SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+  let lib = null;
+  const have = () => window.jspdf && window.jspdf.jsPDF;
+  function loadOne(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => have() ? res(have()) : rej(new Error('jsPDF missing'));
+      s.onerror = () => { s.remove(); rej(new Error('jsPDF did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  function load(){
+    if (have()) return Promise.resolve(have());
+    if (!lib) lib = SRC.reduce((p, src) => p.catch(() => loadOne(src)), Promise.reject(new Error('start')))
+      .catch(() => { lib = null; const e = new Error('The PDF maker did not load.'); e.code = 'load'; throw e; });
+    return lib;
+  }
+  // characters Helvetica in a PDF can't show, swapped for plain text
+  const SWAP = { '−':'-', '‐':'-', '‑':'-', '→':'->', '←':'<-', '↑':'up', '↓':'down',
+    '²':'^2', '³':'^3', '¹':'^1', 'µ':'u', '✓':'', '✔':'', '≈':'~', '≤':'<=', '≥':'>=', ' ':' ', ' ':' ', ' ':' ',
+    '′':"'", 'Δ':'delta ', 'θ':'theta', 'μ':'mu', 'π':'pi', 'Σ':'sum ', '∑':'sum ',
+    '₀':'0', '₁':'1', '₂':'2', '₃':'3', 'ₙ':'n', 'ₜ':'t', 'ₓ':'x', 'ᵧ':'y',
+    'Ω':'ohms', 'Ω':'ohms', '⎓':'', '▸':'>', '▾':'v', '▴':'^', '➔':'->', '⟶':'->', '✕':'x', '✗':'x', '•':'•' };
+  const WIN = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+  function clean(s){
+    return String(s == null ? '' : s).replace(/[^\x20-\x7e\n]/g, ch => {
+      if (Object.prototype.hasOwnProperty.call(SWAP, ch)) return SWAP[ch];
+      if (ch === '\t') return '  ';
+      const c = ch.charCodeAt(0);
+      return (c >= 0xa1 && c <= 0xff) || WIN.has(ch) ? ch : '?';
+    });
+  }
+  /* Session ID. Each run of a lab gets a short random ID such as K7Q-4M2-X9P, kept in this browser beside the
+     student's progress. It prints on every page of the PDF and in the file name, so two PDFs with the same ID came from
+     the same run of the lab, whatever names are on them. Every name entered during the run is remembered, and the PDF
+     lists the earlier ones, so a name swapped in just before downloading shows up. */
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', SK = 'hsi-session:', mem = {};
+  function newId(){
+    const b = new Uint8Array(9);
+    try { crypto.getRandomValues(b); } catch (e){ for (let i = 0; i < 9; i++) b[i] = Math.floor(Math.random()*256); }
+    return [0, 3, 6].map(i => Array.from(b.slice(i, i + 3), x => ABC[x % ABC.length]).join('')).join('-');
+  }
+  function sessWrite(key, s){ mem[key] = s; try { localStorage.setItem(SK + key, JSON.stringify(s)); } catch (e){} return s; }
+  function session(key, fresh){
+    key = key || document.title;
+    let s = fresh ? null : mem[key];
+    if (!fresh) try { const j = JSON.parse(localStorage.getItem(SK + key) || 'null'); if (j && j.id) s = j; } catch (e){}
+    return s && s.id ? s : sessWrite(key, { id:newId(), started:Date.now(), names:[] });
+  }
+  // Starts a new run with a new ID. Call it when the student starts the lab over from the beginning.
+  function newSession(key){ return session(key, true); }
+  // Remembers a name entered during this run (only when it differs from the last one).
+  function noteName(key, name){
+    key = key || document.title; name = String(name || '').trim().replace(/\s+/g, ' ');
+    const s = session(key); if (!name) return s;
+    const last = s.names[s.names.length - 1];
+    if (!last || last[0].toLowerCase() !== name.toLowerCase()) { s.names.push([name, Date.now()]); sessWrite(key, s); }
+    return s;
+  }
+  const when = t => { try { return new Date(t).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); } catch (e){ return ''; } };
+  // The rows the PDF prints for a session, and the names other than `who` entered during it.
+  function sessionRows(s, who){
+    const me = String(who || '').trim().toLowerCase(), seen = new Set([me]), other = [];
+    s.names.forEach(([n, t]) => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); other.push(n + ' (' + when(t) + ')'); } });
+    const rows = [['Session ID', s.id, true], ['Session started', when(s.started)]];
+    if (other.length) rows.push(['Other names', 'Also entered during this session: ' + other.join(', '), false, true]);
+    return rows;
+  }
+  /* spec = { footer, accent:[r,g,b], session:{ id, rows }, blocks:[...] }. Blocks:
+       { t:'title', text, sub }          { t:'meta', rows:[[label, value, big, warn]] }   (name, date and session ID go in big rows)
+       { t:'h2', text, eyebrow }         { t:'p', text, size, bold, color:'ink'|'ink2', indent, after }
+       { t:'table', head:[], rows:[[]], cols:[fractions] }
+       { t:'img', url, w, h, label, note }   w and h in CSS px; drawn at 0.75 pt per px, never wider than the page
+       { t:'keep', h }  start a new page unless h pt are left      { t:'rule' }   { t:'newpage' }   { t:'gap', h } */
+  async function build(spec){
+    const jsPDF = await load();
+    const doc = new jsPDF({ unit:'pt', format:'letter', compress:true });
+    const PW = 612, PH = 792, M = 50, CW = PW - 2*M, TOP = M, BOT = PH - M - 14;
+    const COL = { ink:[27, 41, 37], ink2:[83, 98, 93], line:[197, 211, 201], fill:[240, 245, 241], warn:[170, 45, 30], accent:spec.accent || [21, 94, 87] };
+    let y = TOP;
+    // the session rows go into the first meta block, after the big name and date rows
+    if (spec.session && spec.session.rows){
+      const mb = spec.blocks.find(b => b.t === 'meta');
+      if (mb){ let i = 0; while (i < mb.rows.length && mb.rows[i][2]) i++; mb.rows.splice(i, 0, ...spec.session.rows); }
+    }
+    const newPage = () => { doc.addPage(); y = TOP; };
+    const room = h => { if (y + h > BOT && y > TOP + 1) newPage(); };
+    const font = (size, bold, color) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(COL[color] || COL.ink)); };
+    function para(text, o){
+      o = o || {};
+      const size = o.size || 10.5, lh = size*1.34, ind = o.indent || 0;
+      font(size, o.bold, o.color);
+      for (const ln of doc.splitTextToSize(clean(text), CW - ind)){ room(lh); doc.text(ln, M + ind, y + size*0.92); y += lh; }
+      y += o.after == null ? 4 : o.after;
+    }
+    for (const b of spec.blocks){
+      if (b.t === 'title'){
+        font(20, true, 'accent'); doc.text(clean(b.text), M, y + 18); y += 28;
+        if (b.sub){ font(10.5, false, 'ink2'); doc.text(clean(b.sub), M, y + 10); y += 18; }
+        doc.setDrawColor(...COL.accent); doc.setLineWidth(1.5); doc.line(M, y + 2, PW - M, y + 2); y += 14;
+      } else if (b.t === 'meta'){
+        // rows are [label, value, big, warn]; big rows (name, date, session ID) print at 16 pt; warn rows print in red
+        for (const [k, v, big, warn] of b.rows){
+          const size = big ? 16 : 10.5, lh = size*1.4, c = warn ? 'warn' : 'ink';
+          font(size, true, c); const kw = doc.getTextWidth(clean(k) + ':  ');
+          room(lh); doc.text(clean(k) + ':', M, y + size*0.95);
+          font(size, false, c);
+          doc.splitTextToSize(clean(v), CW - kw).forEach((ln, i) => { if (i) room(lh); doc.text(ln, M + kw, y + size*0.95); y += lh; });
+          if (big) y += 2;
+        }
+        y += 8;
+      } else if (b.t === 'h2'){
+        room(70);
+        if (b.eyebrow){ font(8.5, true, 'accent'); doc.text(clean(b.eyebrow).toUpperCase(), M, y + 8, { charSpace:0.6 }); y += 13; }
+        font(14, true); doc.text(clean(b.text), M, y + 13); y += 21;
+      } else if (b.t === 'p'){
+        para(b.text, b);
+      } else if (b.t === 'table'){
+        const cols = b.cols || b.head.map(() => 1/b.head.length), ws = cols.map(f => f*CW), many = b.rows.length > 26, pad = many ? 2.5 : 4, size = b.size || (many ? 8 : 9), lh = size*1.3;
+        const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(clean(c), ws[i] - 2*pad).length))*lh + 2*pad - 2;
+        const drawRow = (cells, head) => {
+          font(size, head);
+          const h = rowH(cells);
+          if (head){ doc.setFillColor(...COL.fill); doc.rect(M, y, CW, h, 'F'); }
+          let x = M;
+          cells.forEach((c, i) => {
+            doc.splitTextToSize(clean(c), ws[i] - 2*pad).forEach((ln, k) => doc.text(ln, x + pad, y + pad + size*0.85 + k*lh));
+            x += ws[i];
+          });
+          doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.line(M, y + h, M + CW, y + h);
+          y += h;
+        };
+        font(size, true); room(rowH(b.head) + rowH(b.rows[0] || b.head)); drawRow(b.head, true);
+        for (const r of b.rows){ font(size, false); const h = rowH(r); if (y + h > BOT){ newPage(); drawRow(b.head, true); } drawRow(r, false); }
+        y += 12;
+      } else if (b.t === 'img'){
+        const w = Math.min(CW, b.w*0.75), h = b.h*w/b.w, capH = b.label ? 15 : 0;
+        room(capH + h + 4);
+        if (b.label){
+          font(9.5, true); doc.text(clean(b.label), M, y + 9);
+          if (b.note){ const lw = doc.getTextWidth(clean(b.label)); font(9.5, false, 'ink2'); doc.text(clean('  ·  ' + b.note), M + lw, y + 9); }
+          y += capH;
+        }
+        doc.addImage(b.url, 'JPEG', M, y, w, h, undefined, 'FAST');
+        doc.setDrawColor(...COL.line); doc.setLineWidth(0.6); doc.rect(M, y, w, h);
+        y += h + 12;
+      } else if (b.t === 'keep') room(b.h);
+      else if (b.t === 'rule'){ room(20); doc.setDrawColor(...COL.line); doc.setLineWidth(0.8); doc.line(M, y + 4, PW - M, y + 4); y += 16; }
+      else if (b.t === 'newpage'){ if (y > TOP + 1) newPage(); }
+      else if (b.t === 'gap') y += b.h || 8;
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++){
+      doc.setPage(i); font(8.5, false, 'ink2');
+      doc.text(clean((spec.footer || '') + (spec.session ? '  ·  Session ' + spec.session.id : '')), M, PH - M + 12);
+      doc.text(`Page ${i} of ${n}`, PW - M, PH - M + 12, { align:'right' });
+    }
+    return doc.output('blob');
+  }
+  /* Pictures. Every picture goes into the PDF as a JPEG on white, drawn in the page's light theme. */
+  // Runs fn with the page switched to its light theme for an instant (no paint happens in between).
+  function light(fn){
+    const r = document.documentElement, had = r.hasAttribute('data-theme'), old = r.getAttribute('data-theme');
+    r.setAttribute('data-theme', 'light');
+    try { return fn(); } finally { if (had) r.setAttribute('data-theme', old); else r.removeAttribute('data-theme'); }
+  }
+  // A canvas (drawn at `scale` device pixels per CSS px) as a picture block.
+  function canvasPic(cv, scale){
+    scale = scale || 1;
+    const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+    const c = out.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+    return { url:out.toDataURL('image/jpeg', 0.9), w:cv.width/scale, h:cv.height/scale };
+  }
+  // An <svg> on the page as a picture block. Its stylesheet look is copied onto each element first, because an
+  // SVG drawn as an image can't see the page's CSS. Text falls back to a system sans-serif.
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor',
+    'dominant-baseline', 'alignment-baseline', 'visibility', 'display', 'color', 'paint-order', 'letter-spacing', 'stop-color', 'stop-opacity'];
+  async function svgPic(svg, o){
+    o = o || {};
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    light(() => src.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      dst[i].setAttribute('style', SVG_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';'));
+    }));
+    const vb = svg.viewBox && svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    const w = o.width || (vb && vb.width) || box.width || 600, h = o.height || (vb && vb.width ? vb.height*w/vb.width : box.height) || 400;
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.style.background = '#FFFFFF';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    await img.decode();
+    const k = o.scale || 2, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { url:cv.toDataURL('image/jpeg', 0.9), w, h };
+  }
+  // the downloads capability: null where this view can't save files
+  let dl = null;
+  function downloads(){
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return Promise.resolve(null);
+    if (!dl) dl = Promise.resolve().then(() => cl.use('downloads')).catch(() => null);
+    return dl;
+  }
+  // Outside Claude (the HTML file opened on its own, or posted on a school website) the browser's own download works.
+  function browserSave(filename, blob){
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return { status:'browser' };
+  }
+  // Inside Claude the page's downloads capability saves the file (the sandbox blocks ordinary downloads there).
+  async function save(filename, blob){
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (!inClaude) return browserSave(filename, blob);
+    const d = await downloads();
+    if (!d){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+    return d.save({ filename, data:blob });
+  }
+  // File name: the student's own name first, then the simulation/lab name, then the Session ID.
+  function fileName(title, who, id){
+    const safe = s => clean(s).replace(/[\\/:*?"<>|?]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return [safe(who), safe(title), id].filter(Boolean).join(' - ') + '.pdf';
+  }
+  // what went wrong, in the student's words; fb names the page's copy-and-paste way out
+  function problem(err, fb){
+    const code = err && err.code, alt = fb ? ' ' + fb : '';
+    if (code === 'declined') return 'Download canceled. Press the button again when you’re ready.';
+    if (code === 'rate_limited') return 'A save box is already open. Finish with that one first.';
+    if (code === 'load') return 'The PDF maker didn’t load. Check your internet connection, then try again.';
+    if (code === 'too_large') return 'The PDF is too big to save here.' + alt;
+    if (!code || code === 'bad_request' || code === 'transform_error') return 'Something went wrong making the PDF. Try again.' + alt;
+    return 'Saving a file isn’t available here.' + alt;
+  }
+  // ask for the capability early; this never shows a prompt (the save itself does)
+  setTimeout(() => { downloads(); }, 0);
+  // Wires a "Download my work (PDF)" button: { button, note, title, key, getName, nameField, nameMsg, fallback, make }.
+  // make() returns the spec (it may be async); title names the file; key names the session (the page's storage key;
+  // the title if left out); an empty name stops the download and asks for one (nameField is focused, and every name
+  // typed there is remembered for the session); fallback is the sentence shown when saving fails.
+  function wire(o){
+    const btn = o.button, note = o.note, key = o.key || o.title;
+    if (o.nameField) o.nameField.addEventListener('change', () => noteName(key, o.nameField.value));
+    btn.addEventListener('click', async () => {
+      const who = (o.getName() || '').trim();
+      // a name is always required, so the file name always starts with it
+      if (!who){
+        note.textContent = o.nameMsg || 'Type your name first, so your teacher knows whose work this is.';
+        if (o.nameField) try { o.nameField.scrollIntoView({ block:'center' }); o.nameField.focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Making your PDF…'; note.textContent = '';
+      try {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        const s = noteName(key, who), spec = await o.make();
+        spec.session = { id:s.id, rows:sessionRows(s, who) };
+        const blob = await build(spec), fname = fileName(o.title, who, s.id);
+        btn.textContent = 'Saving…';
+        const res = await save(fname, blob);
+        note.textContent = res && res.status === 'browser' ? `Downloaded “${fname}”. Find it in your Downloads folder and turn it in.` : `Saved “${fname}”. Turn in that file.`;
+      } catch (e){ if (!e || !e.code) console.error(e); note.textContent = problem(e, o.fallback); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+  return { load, build, save, fileName, problem, clean, light, canvasPic, svgPic, wire, session, newSession, noteName, sessionRows };
+})();
+
 {
 const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
 const TAU=Math.PI*2, clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -181,7 +514,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    Sharks, gulls and stars drift with the wave, at the wave speed v, so the water drawn under each one now
    is the water the surfer will be on when it reaches him. The first crest (or trough) of each set is lined up
    with the first shark (or gull), so the player only has to get wavelength and amplitude right. */
-const KEY='ocean-wave-run-best2', HEAD=1.7, M=.75, AHEAD=20;
+const KEY='ocean-wave-run-best2', HEAD=1.7, M0=.75, AHEAD=20;
 const LS=[4,6,8,10,12,14], AMAX={4:1,6:1.5,8:2,10:2.5,12:3,14:3};
 /* Three depths, three wave speeds: waves are faster in deeper water. A ride covers all three, SEG sets in each, starting where the student picks.
    Something different waits in each: sea turtles swim, jellyfish float, sharks show a fin. fl is the height of the sea floor (m). */
@@ -220,8 +553,8 @@ function spawn(){
  const N=L<=6?7:5, gates=[], stars=[];
  for(let i=0;i<N;i++){
   const crest=(ph+i)%2===0, s=s0+i*L/2, o={s,crest,done:false,shark:null,gull:null,seed:Math.random()*9};
-  if(crest){o.shark=A-M; if(lim&&A<3)o.gull=A+M+HEAD;}
-  else{o.gull=-A+M+HEAD; if(lim&&A<3)o.shark=-A-M;}
+  if(crest){o.shark=A-M0; if(lim&&A<3)o.gull=A+M0+HEAD;}
+  else{o.gull=-A+M0+HEAD; if(lim&&A<3)o.shark=-A-M0;}
   gates.push(o);
   stars.push({s,y:(crest?A:-A)+.95,big:true,got:0});
   if(i<N-1)stars.push({s:s+L/4,y:.95,big:false,got:0});
@@ -304,15 +637,16 @@ function layout(){
  const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;font:100px/1 monospace;white-space:pre';pr.textContent='M';document.body.append(pr);
  const z=(parseFloat(getComputedStyle(pr).fontSize)||100)/100*(pr.offsetHeight/100>1.02?pr.offsetHeight/100:1);pr.remove();
  const zz=Math.max(z,1);
- W=innerWidth;H=innerHeight;
- let k=Math.min(1,1.15/zz); if(W<380)k*=.92; if(H<660&&W<700)k*=.94;
+ const iw=innerWidth,ih=innerHeight;let k=Math.min(1,1.15/zz); if(iw<380)k*=.92; if(ih<660&&iw<700)k*=.94;
  document.documentElement.style.setProperty('--k',k.toFixed(3));
- dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
- land=W>=700||H<=480;
- P=Math.min(W/23.5,H/(land?14:21)); X0=Math.max(3.2*P,W-AHEAD*P-8); if(X0>W*.42)X0=W*.42;
- Y0=land?H*.5:H*.45;
+ const b=cv.parentNode;W=b.clientWidth||iw;H=b.clientHeight||ih;const d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h||dpr!==d){dpr=d;cv.width=w;cv.height=h;}
+ fit(b.id==='pv');
  fitRead();
 }
+// how big a metre is, and where the surfer and the calm water line are
+function fit(small){land=small||W>=700||H<=480;
+ if(G!=='run'){land=true;P=Math.min(W/(G==='solve'?22.500:24.500),H/14.300);X0=Math.max(3.300*P,(W-34*P)*.3);Y0=H*.475;return;}
+ P=Math.min(W/23.5,H/(land?14:21)); X0=Math.max(3.2*P,W-AHEAD*P-8); if(X0>W*.42)X0=W*.42; Y0=land?H*.5:H*.45;}
 function fitRead(){const r=$('read');r.style.zoom='';if(r.offsetWidth&&r.scrollWidth>r.clientWidth+1)r.style.zoom=(r.clientWidth/r.scrollWidth*.97).toFixed(3);}
 const X=rel=>X0+rel*P, Y=y=>Y0-y*P;
 function sky(){
@@ -442,28 +776,28 @@ function measures(){
  const th=phase(S.D), rel=((Math.PI-th)%TAU+TAU)%TAU/TAU*S.Le+.01, a=X(rel), b=X(rel+S.Le), y=Y(-S.Ae-.75);
  if(S.wipe<=0&&b<W+S.Le*P*.7){g.strokeStyle='#ffd23f';g.lineWidth=Math.max(2,.12*P);g.beginPath();g.moveTo(a,y);g.lineTo(b,y);
   for(const [x,d] of [[a,1],[b,-1]]){g.moveTo(x+d*.35*P,y-.25*P);g.lineTo(x,y);g.lineTo(x+d*.35*P,y+.25*P);}g.stroke();
-  pill('λ = '+S.L+' m',clamp((a+b)/2,X0+2*P,W-2.2*P),y);}
+  pill('λ = '+(S.math?n2(S.L):S.L)+' m',clamp((a+b)/2,X0+2*P,W-2.2*P),y);}
  // amplitude arrow beside the marker pole
  const ax=X0-2.75*P>14?X0-1.05*P:X0-1.05*P;g.strokeStyle='#ffd23f';g.lineWidth=Math.max(2.500,.14*P);g.beginPath();g.moveTo(ax,Y0);g.lineTo(ax,Y(S.Ae));g.moveTo(ax-.2*P,Y(S.Ae)+.28*P);g.lineTo(ax,Y(S.Ae));g.lineTo(ax+.2*P,Y(S.Ae)+.28*P);g.stroke();
- pill('A = '+S.A.toFixed(1)+' m',Math.max(6,X0-3.2*P),Y(3.85),'l');
+ pill('A = '+(S.math?n2(S.A):S.A.toFixed(1))+' m',Math.max(6,X0-3.2*P),Y(3.85),'l');
 }
 function draw(){
- g.setTransform(dpr,0,0,dpr,0,0);sky();sea(false);pole();
+ g.setTransform(dpr,0,0,dpr,0,0);sky();sea(false);if(S.math!=='measure')pole();
  const right=(W-X0)/P+2,left=-X0/P-2,vis=[];
- for(const c of S.sets)for(const o of c.gates){const r=o.s-S.D;o.L=c.L;if(r>left&&r<Math.min(right,AHEAD+4))vis.push([r,o,c.hit&&c===S.cur?Math.min(1,c.gone*1.1):c.hit?1:0,c.z]);}
+ for(const c of S.sets)for(const o of c.gates){const r=o.s-S.D;if(c.L)o.L=c.L;if(r>left&&r<Math.min(right,AHEAD+4))vis.push([r,o,o.q?o.q:c.hit&&!S.math?(c===S.cur?Math.min(1,c.gone*1.1):1):0,c.z]);}
  for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);
  sea(true);
  LA=.55;for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1&&z<2)low(r,o,q,z);LA=1; // the water tints turtles and jellyfish, but they stay easy to see
  // sharks sticking out of the water are redrawn sharp above the surface
  g.save();wavePath();g.lineTo(W+5,-5);g.lineTo(-5,-5);g.closePath();g.clip();for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);g.restore();
- measures();
+ if(S.math)mdraw();if(!S.math||M.ph==='run'||M.ph==='done')measures();
  for(const [r,o,q] of vis)if(o.gull!==null&&q<1)gull(r,o.gull,o,q);
  for(const c of S.sets)if(!c.hit)for(const q of c.stars){const r=q.s-S.D;if(r<left||r>right)continue;const R=(q.big?.5:.34)*P;
   if(!q.got)star(X(r),Y(q.y),R,q.big?'#ffd23f':'#fff3b8',Math.sin(S.t*2+q.s)*.25);
   else{const u=(S.t-q.got)*2.2;if(u<1){g.globalAlpha=1-u;star(X0,Y(q.y+u*1.5),R*(1+u),'#ffd23f',u*3);g.globalAlpha=1;}}}
- surfer();
+ if(!(S.math==='measure'&&M.ph==='ask'&&M.photo&&!M.demo&&0))surfer();
  for(const p of S.pops){g.globalAlpha=clamp(1.3-p.t,0,1);pill(p.txt,Math.max(X0,4*P),Y(p.y+p.t));g.globalAlpha=1;}
- if(!S.demo)for(let i=0;i<3;i++){const x=20+i*26,y=$('hud').getBoundingClientRect().bottom+14;g.save();g.translate(x,y);g.rotate(-.5);g.fillStyle=i<S.lives?'#ff5a4e':'rgba(11,47,78,.25)';g.beginPath();g.ellipse(0,0,12,4.500,0,0,TAU);g.fill();if(i<S.lives){g.strokeStyle='#fff';g.lineWidth=1.500;g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.stroke();}g.restore();}
+ if(!S.demo&&!S.math)for(let i=0;i<3;i++){const x=20+i*26,y=$('hud').getBoundingClientRect().bottom+14;g.save();g.translate(x,y);g.rotate(-.5);g.fillStyle=i<S.lives?'#ff5a4e':'rgba(11,47,78,.25)';g.beginPath();g.ellipse(0,0,12,4.500,0,0,TAU);g.fill();if(i<S.lives){g.strokeStyle='#fff';g.lineWidth=1.500;g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.stroke();}g.restore();}
 }
 let last={};
 function setT(id,t){if(last[id]!==t){last[id]=t;$(id).textContent=t;return true}}
@@ -476,9 +810,8 @@ function say(t,sec,bad){const m=$('msg');m.firstElementChild.textContent=t;m.cla
 /* ---------- screens ---------- */
 let mode='home',bot={lag:.3,every:.22};
 const show=(id,on)=>$(id).classList.toggle('hide',!on);
-function ui(){show('home',mode==='home');show('pause',mode==='pause');show('over',mode==='over');for(const i of ['hud','read','pads'])show(i,mode==='play'||mode==='pause');if(mode!=='play'&&mode!=='pause')show('msg',false);show('goB',mode==='play'&&S.hold);fitRead();MU.set(mode);}
-function home(){mode='home';fresh(true,Math.floor(Math.random()*3));const b=store.get(KEY);show('bestLine',!!b);if(b)$('bestLine').textContent='Your best: '+b+' points';ui();}
-let from=0;function start(z){if([0,1,2].includes(z))from=z;AUon();mode='play';fresh(false,from);held=null;last={};ui();layout();}
+function ui(){document.body.className=mode==='home'?'home':mode==='math'?'math':'';show('home',mode==='home');show('math',mode==='math');show('stage',mode!=='home'&&mode!=='math');show('pause',mode==='pause');show('over',mode==='over');for(const i of ['hud','read','pads'])show(i,mode==='play'||mode==='pause');if(mode!=='play'&&mode!=='pause')show('msg',false);show('goB',mode==='play'&&S.hold);fitRead();MU.set(mode);}
+let from=0;function start(z){if([0,1,2].includes(z))from=z;AUon();mode='play';M=null;fresh(false,from);held=null;last={};ui();layout();}
 function pause(){if(mode==='play'&&!S.over){mode='pause';held=null;ui();}}
 function finish(){
  if(!S.over||mode!=='play')return;mode='over';const b=+(store.get(KEY)||0),nb=S.score>b;if(nb)store.set(KEY,S.score);
@@ -486,7 +819,6 @@ function finish(){
  $('oHead').textContent=S.won?'You rode all three!':'Wipeout!';
  $('oLine').textContent=(nb?'New best! ':'Your best: '+b+'. ')+`You cleared ${S.cleared} of ${SEG} segments and caught ${S.stars} star${S.stars===1?'':'s'}.`;
  $('oWhy').textContent=S.why?'Last wipeout: '+S.why:'No wipeouts!';ui();fx(S.won?'perfect':'over');}
-document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>start(+b.dataset.z));$('againB').onclick=()=>start();$('goB').onclick=go;$('homeB').onclick=$('quitB').onclick=home;$('pauseB').onclick=pause;$('resumeB').onclick=()=>{AUon();mode='play';ui();};
 let held=null;
 const press=(w,d,id)=>{if(mode!=='play'||S.over)return;change(w,d);held={w,d,t:.32,id};};
 for(const [id,w,d] of [['aU','A',1],['aD','A',-1],['lU','L',1],['lD','L',-1]]){const b=$(id);
@@ -534,21 +866,167 @@ document.querySelectorAll('.fxB').forEach(b=>b.onclick=()=>{fxOn=!fxOn;store.set
 document.querySelectorAll('.muB').forEach(b=>b.onclick=()=>{muOn=!muOn;store.set('ocean-wave-run-music',muOn?1:0);labels();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend();}else if(ac)ac.resume();});
 /* ---------- loop ---------- */
-let pt=0,frozen=false;
-function sim(dt){let n=Math.ceil(dt*120);for(let i=0;i<n;i++){if(S.demo)auto(bot,dt/n);step(dt/n);}}
+let pt=0,frozen=false;const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function sim(dt){let n=Math.ceil(dt*120);for(let i=0;i<n;i++){if(S.math){mstep(dt/n);continue;}if(S.demo)auto(bot,dt/n);step(dt/n);}}
 function frame(t){
  const dt=Math.min(.05,(t-pt)/1000||0);pt=t;
  if(!frozen){
   if(mode==='play'&&held&&(held.t-=dt)<=0){change(held.w,held.d);held.t=.14;}
-  if(mode==='play'||mode==='home')sim(dt);
+  if(mode==='play'||mode==='math'||mode==='home'&&!(calm.matches&&S.t>3))sim(dt);if(mode==='math'&&G==='measure')$('sr').textContent=M.swt.toFixed(1)+' s';
   if(mT>0&&mode==='play'&&(mT-=dt)<=0)show('msg',false);
-  MU.tick();draw();if(mode!=='home')hud();}
+  MU.tick();draw();if(mode==='play'||mode==='pause')hud();}
  requestAnimationFrame(frame);
 }
-addEventListener('resize',layout);
-labels();fresh(true);home();layout();SAVEBADGE.init();requestAnimationFrame(frame);
-if(document.fonts)document.fonts.ready.then(layout);
-window.waveRun={get S(){return S},go,fresh,step,auto,change,draw,hud,start,home,finish,layout,sim,freeze(v){frozen=v},waveY,get mode(){return mode}};
+/* ================= Pause and Solve, and Measure It =================
+   Both use the same sea, animals and surfer as Surf Run. G is the game on screen; M is the round in play.
+   M.ph: in (animals drift in) -> ask (students work) -> run (the ride with their numbers) -> done. */
+const UN=['turtle','jellyfish','shark'], BU=5.200, RL=20, TOP=l=>l<=2?1:l<=4?1.500:3;
+let G='run', M=null, C=null, work=(()=>{try{const o=JSON.parse(store.get('ocean-wave-run-work1')||'');return o&&o.solve&&o.measure?o:null}catch(e){return null}})()||{solve:[],measure:[],name:''};
+const saveWork=()=>store.set('ocean-wave-run-work1',JSON.stringify(work));
+const n2=x=>String(+(+x).toFixed(2)), near=(a,b,t)=>Math.abs(a-b)<=Math.abs(b)*(t||.015)+.004, any=a=>a[Math.random()*a.length|0];
+const PAIRS=[];for(const L of[4,5,6,8,10,12])for(let v=3;v<=12;v++){const f=v/L;if(Math.abs(f*100-Math.round(f*100))<1e-9&&f>=.25&&f<=2)PAIRS.push([v,L]);}
+const MPAIR=[];for(let L=4;L<=9;L++)for(const v of[1.500,2,2.500,3,3.500,4])if(L/v>=2&&L/v<=4.500)MPAIR.push([v,L]);
+const FULL={A:'Amplitude',f:'Frequency',T:'Period',L:'Wavelength',v:'Wave speed'},UNIT={A:'m',f:'Hz',T:'s',L:'m',v:'m/s'},SYM={A:'A',f:'f',T:'T',L:'λ',v:'v'};
+function gate(s,crest,A,L){return{s,crest,done:false,shark:crest?A-M0:null,gull:crest?null:-A+M0+HEAD,seed:Math.random()*9,L,q:0};}
+function newRound(demo){
+ const old=M&&M.G===G&&M.r;let v,L;do{[v,L]=any(G==='solve'?PAIRS:MPAIR);}while(old&&(old.v===v||old.L===L));
+ const A=G==='solve'?1+(Math.random()*(({4:.5,5:1,6:1,8:2,10:3,12:4}[L]||1)+1)|0)/2:1.500, z=G==='solve'?(v<=5?0:v<=8?1:2):(v<=2?0:v<=3?1:2);
+ const r={v,L,A,z,T:L/v,f:v/L,c:G==='solve'&&Math.random()<.4?1:0,d0:any([4,5])};
+ M={G,r,demo:!!demo,ph:G==='solve'?'in':'ask',t:0,rt:0,val:{},act:G==='solve'?'A':'T',ok:null,wrong:0,sw:false,swt:0,photo:false,rx:1.200,st:{}};
+ fresh(true,z);S.math=G;S.demo=!!demo;S.zf=z;S.v=v;S.Ae=0;S.A=A;S.L=S.Le=L;S.hold=false;S.pops=[];
+ const set={n:0,r:0,z,v,L,A,ph:r.c,first:0,gates:[],stars:[],gone:0,hit:false,held:true};S.sets=[set];S.cur=set;S.n=99;
+ if(G==='solve'){for(let i=0;i<40;i++){const s=r.d0+i*L/2;if(s>19.500&&i>2)break;set.gates.push(gate(s,(i+r.c)%2===0,A,L));}
+  set.first=r.d0;const k=set.gates.find(o=>o.crest);set.stars=[{s:k.s,y:A,big:true,got:0}];S.D=-15;}
+ else{S.D=0;M.next=0;herd();}
+ cl();if(!demo){paintQ();ask();}
+}
+// Measure It: animals keep coming; each one dives (or flies off) just before it reaches the surfer. Wavelengths stop at 9 m, so a photo always shows two of a kind
+function herd(){const r=M.r,set=S.cur,h=r.L/2;while(M.next*h+BU+r.v*1.800-S.D<24){const i=M.next++;set.gates.push(gate(BU+r.v*1.800+i*h,i%2===0,r.A,r.L));}
+ for(const o of set.gates)if(M.ph==='ask')o.q=clamp((1.700-(o.s-S.D))/1.300,0,1);set.gates=set.gates.filter(o=>o.s-S.D>-6);}
+function ask(){const r=M.r,u=UN[r.z];
+ if(G==='solve')mq(`These waves travel at ${r.v} m/s. He must be on a crest at each ${u} and in a trough at each gull. How tall are the waves, and what is their frequency?`);
+ else mq({T:`Time the waves: how long from one ${u} at the buoy to the next ${u} at the buoy?`,f:'That time is the period. How many waves pass each second?',L:`Take a photo. Then drag the ruler and measure from ${u} to ${u}.`,v:'You have the frequency and the wavelength. How fast do these waves travel?',go:'You measured a whole wave! Now send him out on it.'}[M.act]);}
+function mq(t,c){$('mq').textContent=t;$('mq').className=c||'';}
+/* ---------- the calculator, always open: multiply and divide only ---------- */
+const cl=b=>C={a:'',op:'',b:b||'',fresh:!!b};
+const calcIt=()=>{if(!C.op||C.b==='')return;const r=C.op==='×'?+C.a*+C.b:+C.a/+C.b;if(!isFinite(r)){cl();return}C={a:'',op:'',b:String(+r.toFixed(3)),fresh:true}};
+function padKey(k){if(!M||M.ph!=='ask'||M.act==='go')return;
+ if(/^[0-9.]$/.test(k)){if(C.fresh){C.b='';C.fresh=false}if((k==='.'&&C.b.includes('.'))||C.b.length>7)return;C.b+=k==='.'&&!C.b?'0.':k;}
+ else if(k==='×'||k==='÷'){if(C.op&&C.b!=='')calcIt();if(C.op)C.op=k;else if(C.b!=='')C={a:C.b,op:k,b:'',fresh:false};if(C.op)M.val[M.act]='';}
+ else if(k==='=')calcIt();
+ else if(k==='del'){if(C.fresh)cl();else if(C.b!=='')C.b=C.b.slice(0,-1);else if(C.op)C={a:'',op:'',b:C.a,fresh:false};}
+ else if(k==='ent'){calcIt();M.val[M.act]=C.b;enter();return;}
+ fx('tap',4);if(!C.op)M.val[M.act]=C.b;M.st[M.act]='';paintQ();}
+function pickBox(k){if(M.ph!=='ask'||G!=='solve')return;M.act=k;cl(M.val[k]);paintQ();}
+function enter(){const k=M.act,x=M.val[k]===''||M.val[k]===undefined?NaN:+M.val[k];
+ if(!(x>0)){mq('Type a number first.','no');paintQ();return;}
+ if(G==='solve'){const o=k==='A'?'f':'A';if(!(+M.val[o]>0)){M.act=o;cl(M.val[o]);paintQ();return;}paintQ();ride();return;}
+ const w=whyM(k,x);if(w){M.wrong++;M.st[k]='no';C.fresh=true;mq(w,'no');fx('tap',0);paintQ();return;}
+ M.st[k]='ok';M.act={T:'f',f:'L',L:'v',v:'go'}[k];cl();fx('clear');if(k==='T')M.sw=false;if(k==='L')M.photo=true;ask();paintQ();}
+/* the hint names the mistake and never the answer */
+function whyM(k,x){const r=M.r,u=UN[r.z],V=M.val;
+ if(k==='T')return Math.abs(x-r.T)<=r.T*.12+.05?'':Math.abs(x-r.T/2)<r.T*.12?`That is about half a period. Go from ${u} to ${u}, not ${u} to gull.`:Math.abs(x-r.T*2)<r.T*.2?'That is about two periods. Time just one wave.':near(x,r.f,.1)?'That looks like the frequency. This box is the time on the stopwatch.':`Not quite. Start the watch when a ${u} is at the buoy and stop it when the next ${u} is there.`;
+ if(k==='f')return near(x,1/+V.T,.02)?'':near(x,+V.T)?'That is still the period. Frequency is 1 divided by the period.':'Not yet. Divide 1 by the period.';
+ if(k==='L')return Math.abs(x-r.L)<=.45?'':!M.photo&&!M.shot?'Take a photo first, so the animals hold still for the ruler.':Math.abs(x-r.L/2)<=.4?`That is only half a wave: ${u} to gull. Measure ${u} to ${u}.`:Math.abs(x-r.L*2)<=.7?'That is two waves. Measure just one.':`Not quite. Put the ruler’s 0 at one ${u} and read the ruler at the next ${u}.`;
+ const f=+V.f,L=+V.L;return near(x,f*L,.02)?'':near(x,L/f,.02)||near(x,f/L,.02)?'You divided. In v = f × λ, the two are multiplied.':'Not yet. Multiply your frequency by your wavelength.';}
+function whyS(){const r=M.r,f=+M.val.f,u=UN[r.z],half=`That is half a wave. Go from ${u} to ${u}.`;
+ if(near(f,r.T)&&!near(r.f,r.T))return 'You divided wavelength by speed. That gives the period, not the frequency.';
+ if(near(f,2*r.f)||near(f,r.L/2/r.v))return `Did you use the distance from ${u} to gull? `+half;
+ if(near(f,r.v*r.L)||near(f,r.v*r.L/2))return 'You multiplied. In v = f × λ, how do you get f by itself?';
+ return `Your waves were ${n2(r.v/f)} m from crest to crest. Is that the distance from ${u} to ${u}?`;}
+function ride(){const r=M.r,set=S.cur;if(M.ph!=='ask')return;M.ph='run';M.rt=0;M.photo=M.sw=false;S.Ae=0;S.wipe=0;S.crest=0;
+ if(G==='solve'){S.L=S.Le=clamp(r.v/+M.val.f,.7,300);S.A=clamp(+M.val.A,.1,5);}
+ else{S.L=S.Le=+M.val.L;S.A=r.A;const k=set.gates.findIndex(o=>o.crest&&o.s-S.D>7);set.gates.forEach((o,i)=>{if(i<k)o.dive=true;});set.first=set.gates[k].s;set.ph=0;const keep=set.gates.slice(k,k+4);set.gates=set.gates.slice(0,k).concat(keep);}
+ if(!M.demo){mq(G==='solve'?`Your waves: ${n2(+M.val.f)} Hz, ${n2(+M.val.A)} m high. Here he goes!`:'Here he goes!');paintQ();}}
+function finishRide(ok,why){const r=M.r;M.ph='done';M.ok=ok;M.dt=0;if(M.demo)return;
+ if(!ok){M.wrong++;mq(why,'no');}
+ else{const list=work[G];list.push({v:r.v,L:r.L,A:r.A,c:r.c,z:r.z,val:{...M.val},w:M.wrong});if(list.length>60)list.shift();saveWork();fx('perfect');
+  mq(G==='solve'?`${M.wrong?'He made it!':'Perfect on the first try!'} λ = ${r.L} m, so f = ${r.v} ÷ ${r.L} = ${n2(r.f)} Hz.`:`He made it! You found v = ${n2(+M.val.v)} m/s. The real speed is ${r.v} m/s, with λ = ${r.L} m and T = ${n2(r.T)} s.`,'ok');}
+ paintQ();}
+function again(){const r=M.r;M.ph='ask';M.ok=null;S.Ae=0;S.wipe=0;S.D=0;S.L=S.Le=r.L;S.cur.hit=false;S.cur.gone=0;for(const o of S.cur.gates){o.done=false;o.q=0;}S.cur.stars.forEach(q=>q.got=0);M.act=M.badA?'A':'f';cl(M.val[M.act]);ask();paintQ();}
+function mainBtn(){if(!M)return;fx('tap',5);if(M.ph==='done'){M.ok?newRound():again();return;}if(M.ph==='ask'){if(G==='solve'){calcIt();if(!C.op)M.val[M.act]=C.b;for(const k of['A','f'])if(!(+M.val[k]>0)){M.act=k;cl(M.val[k]);mq(`Type the ${FULL[k].toLowerCase()} first.`,'no');paintQ();return;}ride();}else if(M.act==='go')ride();}}
+function mstep(dt){const r=M.r,set=S.cur;S.t+=dt;M.t+=dt;for(const p of S.pops)p.t+=dt;S.pops=S.pops.filter(p=>p.t<1.300);if(S.wipe>0)S.wipe-=dt;
+ if(M.ph==='in'){S.D+=11*dt;if(S.D>=0){S.D=0;M.ph='ask';M.t=0;if(!M.demo)paintQ();}}
+ else if(M.ph==='ask'){if(G==='measure'&&!M.photo){S.D+=r.v*dt;herd();if(M.sw)M.swt+=dt;}if(M.demo)demoAsk();}
+ else if(M.ph==='run'){M.rt+=dt;S.Ae+=(S.A-S.Ae)*(1-Math.exp(-dt/.18));if(M.rt>.9)S.D+=r.v*dt;for(const o of set.gates)if(o.dive)o.q=Math.min(1,o.q+dt*2);
+  const y=waveY(0),cr=Math.floor((phase(S.D)+.4)/TAU);if(cr>S.crest&&M.rt>.9)fx('crest');S.crest=cr;
+  for(const q of set.stars)if(!q.got&&Math.abs(q.s-S.D)<.25&&Math.abs(q.y-y)<=.13){q.got=S.t;fx('star',true);}
+  for(const o of set.gates){if(o.done||o.dive)continue;const d=o.s-S.D;if(Math.abs(d)<=.4){const a=o.crest?y<o.shark:y+HEAD>o.gull;if(a){set.hit=true;S.wipe=1.100;fx(o.crest?'shark':'gull');M.badA=near(+M.val.f,r.f,.02);
+     finishRide(false,(o.crest?Z[r.z].one+' ':'Seagull! ')+(M.badA?`The timing was right. Your waves were ${n2(+M.val.A)} m high. Read the star’s height again.`:whyS()));break;}}else if(d<-.4)o.done=true;}
+  if(M.ph==='run'&&S.D>set.gates[set.gates.length-1].s+.8){const st=set.stars.length&&!set.stars[0].got;M.badA=st;st?finishRide(false,near(+M.val.f,r.f,.03)?'He is safe, but he missed the star. Read its height again.':whyS()):finishRide(true);}}
+ else{M.dt+=dt;if(set.hit)set.gone+=dt;else if(!M.demo&&M.ok&&M.dt<1.400)S.D+=r.v*dt;if(M.demo&&M.dt>1.500)newRound(true);}
+ S.surfY=waveY(0);}
+function demoAsk(){const r=M.r;if(G==='solve'){if(M.t>2.600){M.val={A:String(r.A),f:String(r.f)};ride();}}
+ else{if(M.t>5.500&&!M.photo){M.photo=true;const o=S.cur.gates.find(o=>o.crest&&o.s-S.D>BU-.6);M.rx=o?o.s-S.D:5;}if(M.t>8.500){M.val={L:String(r.L),f:String(1/r.T)};ride();}}}
+/* ---------- the panel ---------- */
+function paintQ(){const on=M.ph==='ask',r=M.r;
+ $('mt').textContent=G==='solve'?'Pause and Solve':'Measure It';$('mn').textContent=work[G].length?`Solved: ${work[G].length}`:'';show('mn',!!work[G].length);
+ const box=(k,pre)=>`<button class="bx ${M.act===k&&on?'act':''} ${M.st[k]||''}" data-b="${k}" ${G==='measure'?'tabindex="-1"':''} aria-label="${FULL[k]}"><small>${FULL[k]}</small><span><i class="v">${SYM[k]}</i> = ${pre?pre+' = ':''}<b>${M.val[k]||'&nbsp;'}</b> ${UNIT[k]}</span></button>`;
+ const T=M.val.T,F=M.val.f,L=M.val.L,ok=k=>M.st[k]==='ok';
+ $('boxes').className=G;$('boxes').innerHTML=G==='solve'?`<div class="gv"><i class="v">v</i> = <i class="v">f</i> × <i class="v">λ</i></div><div class="gv"><i class="v">v</i> = ${r.v} m/s</div>`+box('A')+box('f'):box('T')+box('f',`1 ÷ ${ok('T')?T:'<i class="v">T</i>'}`)+box('L')+box('v',`${ok('f')?F:'<i class="v">f</i>'} × ${ok('L')?L:'<i class="v">λ</i>'}`);
+ $('od').textContent=C.op?`${C.a} ${C.op} ${C.b}`:C.b;document.querySelectorAll('#pad button').forEach(b=>b.disabled=!on||M.act==='go');
+ show('tools',G==='measure');$('swB').textContent=M.sw?'Stop':'Start watch';$('phB').textContent=M.photo?'Let them swim':'Take a photo';$('swB').disabled=$('phB').disabled=!on||M.act==='go';
+ const b=$('mB'),go=M.ph==='done'||G==='solve'||M.act==='go'||M.ph==='run';show('mB',go);b.disabled=M.ph==='in'||M.ph==='run';b.textContent=M.ph==='done'?(M.ok?'Next wave':'Try again'):M.ph==='run'?'Riding…':'Surf!';if(cv.parentNode===$('mv'))layout();}
+/* ---------- extra drawing ---------- */
+function rulerAt(rel,len,drag){const fs=clamp(.72*P,10.500,17),y=Y(-4.500),h=.5*P+fs*2.350,x=X(rel);g.fillStyle='rgba(3,25,45,.35)';g.fillRect(x-.25*P+3,y+4,(len+.5)*P,h);g.fillStyle='#fff1c2';g.fillRect(x-.25*P,y,(len+.5)*P,h);g.strokeStyle='#8a6a1c';g.lineWidth=1.500;g.strokeRect(x-.25*P,y,(len+.5)*P,h);
+ g.strokeStyle=g.fillStyle='#1b2a36';g.font=`700 ${fs}px Outfit,Verdana,sans-serif`;g.textAlign='center';g.textBaseline='middle';for(let i=0;i<=len*2;i++){const m=i/2,a=x+m*P,big=m%1===0;g.lineWidth=big?1.800:1;g.beginPath();g.moveTo(a,y);g.lineTo(a,y+(big?.5:.28)*P);g.stroke();if(big&&(P>=22||m%2===0))g.fillText(m,a,y+.5*P+fs*.72);}
+ if(drag){const cx=clamp(W*.5,x+66,x+len*P-66);g.fillStyle='#7a5200';g.font=`700 ${fs*.9}px Outfit,Verdana,sans-serif`;g.fillText('◀ drag ▶   meters',cx,y+h-fs*.6);}else{g.fillStyle='#7a5200';g.font=`700 ${fs*.9}px Outfit,Verdana,sans-serif`;g.fillText('meters',(x+W)/2,y+h-fs*.6);}}
+function guides(){g.save();g.setLineDash([4,5]);g.lineWidth=1.500;for(const o of S.cur.gates){const r=o.s-S.D;if(o.q>.2)continue;g.strokeStyle=o.crest?'#ffd23f':'rgba(255,255,255,.55)';g.beginPath();g.moveTo(X(r),Y(o.crest?-.3:o.gull));g.lineTo(X(r),Y(-4.500));g.stroke();}g.restore();}
+function buoy(){const x=X(BU),y=Y(waveY(BU)),t=.05*Math.sin(S.t*1.700);if(M.ph==='ask'){g.save();g.setLineDash([7,6]);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(x,Y(5.200));g.lineTo(x,Y(-3.600));g.stroke();g.restore();}
+ g.save();g.translate(x,y);g.rotate(t);g.scale(P,P);g.lineJoin='round';g.strokeStyle='#5d1410';g.lineWidth=.08;
+ g.fillStyle='#e5382b';g.beginPath();g.moveTo(-.95,-.1);g.quadraticCurveTo(-.9,.75,0,.8);g.quadraticCurveTo(.9,.75,.95,-.1);g.closePath();g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(-.9,.1,1.800,.26);
+ g.fillStyle='#e5382b';g.beginPath();g.moveTo(-.62,-.1);g.lineTo(-.26,-1.900);g.lineTo(.26,-1.900);g.lineTo(.62,-.1);g.closePath();g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(-.5,-.7);g.lineTo(-.4,-1.200);g.lineTo(.4,-1.200);g.lineTo(.5,-.7);g.closePath();g.fill();
+ g.fillStyle='#ffd23f';g.beginPath();g.arc(0,-2.120,.24,0,TAU);g.fill();g.stroke();g.restore();}
+function mdraw(){const free=M.ph==='ask'||M.ph==='in';
+ if(G==='solve'&&free){g.lineWidth=1;for(let a=-3;a<=3;a+=.5){g.strokeStyle=a===0?'rgba(255,255,255,.95)':a%1?'rgba(255,255,255,.28)':'rgba(255,255,255,.6)';g.beginPath();g.moveTo(X0-1.300*P,Y(a));g.lineTo(W,Y(a));g.stroke();}
+  if(M.ph==='ask'){guides();const f=S.cur.gates[0].s;rulerAt(f,Math.max(RL,Math.ceil((W-X0)/P)),false);for(const o of S.cur.gates)if(X(o.s)<W-14)pill(n2(o.s-f)+(M.r.L*P/2<54?'':' m'),X(o.s),Y(-3.750));}}
+ if(G==='measure'){buoy();if(M.ph==='ask'&&M.photo){guides();rulerAt(M.rx,RL,!M.demo);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(2.500,2.500,W-5,H-5);}}}
+/* ---------- controls ---------- */
+$('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)padKey(b.dataset.k);};$('boxes').onclick=e=>{const b=e.target.closest('[data-b]');if(b)pickBox(b.dataset.b);};$('mB').onclick=mainBtn;
+$('swB').onclick=()=>{if(M.ph!=='ask')return;if(!M.sw){M.swt=0;M.photo=false;}M.sw=!M.sw;fx('tap',M.sw?6:3);paintQ();};
+$('phB').onclick=()=>{if(M.ph!=='ask')return;M.photo=!M.photo;M.sw=false;if(M.photo){M.shot=true;M.rx=.6;}fx('tap',6);if(M.photo&&(M.act==='T'||M.act==='f'))mq(M.act==='T'?'Nice photo. You still need the period first: let them swim, and use the stopwatch.':'Nice photo. First, turn the period into the frequency.');else ask();paintQ();};
+let grab=null;cv.addEventListener('pointerdown',e=>{if(mode!=='math'||G!=='measure'||!M.photo||M.ph!=='ask')return;const b=cv.getBoundingClientRect();grab=[e.clientX,M.rx];try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();});
+cv.addEventListener('pointermove',e=>{if(grab)M.rx=clamp(grab[1]+(e.clientX-grab[0])/P,-RL+4,(W-X0)/P-2);});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>grab=null);
+addEventListener('keydown',e=>{if(mode!=='math'||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k={'/':'÷','*':'×','x':'×','Enter':'ent','Backspace':'del','=':'='}[e.key]||(/^[0-9.]$/.test(e.key)?e.key:'');
+ if(G==='measure'&&M.photo&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();M.rx=clamp(M.rx+(e.key==='ArrowLeft'?-.1:.1),-RL+4,(W-X0)/P-2);return;}
+ if(!k||(e.key==='Enter'&&e.target.matches('button:not([data-k]):not(.bx)')))return;e.preventDefault();if(k==='ent'&&(M.ph==='done'||M.act==='go')){mainBtn();return;}padKey(k);});
+/* ---------- the control room ---------- */
+const ROOM={run:{n:'Surf Run',d:'Set the wave before each segment, then ride over turtles, jellyfish and sharks.',s:'Match the wave and ride'},
+ solve:{n:'Pause and Solve',d:'Everything stops when the animals appear. Work out the amplitude and the frequency, then ride your wave.',s:'Find amplitude and frequency'},
+ measure:{n:'Measure It',d:'No numbers given! Use a stopwatch, a buoy and a ruler to find how fast the waves travel.',s:'Find the wave speed yourself'}};
+const record=k=>{if(k==='run'){const b=store.get(KEY);return b?'Best: '+b+' points':'No ride yet';}const w=work[k];return w.length?`Solved ${w.length}, ${w.filter(x=>!x.w).length} on the first try`:'Nothing solved yet';};
+function mount(id){const p=$(id);if(cv.parentNode!==p)p.append(cv);layout();}
+function choose(k){G=k;store.set('ocean-wave-run-game',k);document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));document.querySelectorAll('[data-rec]').forEach(e=>e.textContent=record(e.dataset.rec));
+ $('cn').textContent=ROOM[k].n;$('cd').textContent=ROOM[k].d;$('cr').textContent=record(k);show('depth',k==='run');document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===from));
+ if(k==='run'){M=null;fresh(true,from);}else newRound(true);layout();}
+function home(){mode='home';S&&(S.over=false);ui();mount('pv');choose(G);scrollTo(0,0);}
+function begin(){AUon();if(G==='run'){mount('stage');start(from);}else{mode='math';M=null;ui();mount('mv');newRound();}}
+function thumbs(){const g0=G,s0=S,m0=M,w0=[W,H,P,X0,Y0,dpr,land,cv.width,cv.height];for(const k of['run','solve','measure']){const t=$('th-'+k);if(!t.clientWidth)continue;G=k;W=t.clientWidth*2.200;H=t.clientHeight*2.200;dpr=1;cv.width=t.width=W;cv.height=t.height=H;fit(true);
+  if(k==='run'){M=null;fresh(true,1);const b={lag:0,every:.05};for(let i=0;i<420;i++){auto(b,1/120);step(1/120);}}else{newRound(true);const n=k==='solve'?3.200:6.500;for(let i=0;i<n*120&&M.ph!=='run';i++)mstep(1/120);}
+  draw();t.getContext('2d').drawImage(cv,0,0);}
+ G=g0;S=s0;M=m0;[W,H,P,X0,Y0,dpr,land]=w0;cv.width=w0[7];cv.height=w0[8];}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>choose(b.dataset.g));document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{from=+b.dataset.z;choose('run');});
+$('startB').onclick=begin;$('againB').onclick=()=>start();$('goB').onclick=go;$('homeB').onclick=$('quitB').onclick=$('mhome').onclick=home;$('pauseB').onclick=pause;$('resumeB').onclick=()=>{AUon();mode='play';ui();};
+for(const[a,b]of[['howB','how'],['workB','work']])$(a).onclick=()=>{if(b==='work')paintWork();$(b).showModal();};document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+/* ---------- my work: PDF ---------- */
+function paintWork(){$('wl').innerHTML=['solve','measure'].map(k=>`<b>${ROOM[k].n}</b>: ${record(k).toLowerCase()}`).join('<br>');}
+function wavePic(k,q){const w=640,h=150,c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,w,h);const u=28,y0=72,x0=30,ph=q.c?Math.PI:0,a=17,yy=m=>y0-m*a;
+ const ln=(p,q2,col,wd)=>{x.strokeStyle=col;x.lineWidth=wd;x.beginPath();x.moveTo(...p);x.lineTo(...q2);x.stroke();};ln([10,y0],[w-10,y0],'#9aa8b4',1);x.strokeStyle='#146a9c';x.lineWidth=2.500;x.beginPath();for(let i=0;i<=(w-50);i+=2){const m=i/u;x.lineTo(x0+i,yy(q.A*Math.cos(TAU*m/q.L+ph)));}x.stroke();
+ x.font='700 12px Verdana,sans-serif';x.fillStyle='#0b2f4e';const b=q.c?q.L/2:0,p=x0+b*u,r=p+q.L*u,ya=yy(-q.A)+16;ln([p,ya],[r,ya],'#b3261e',2);ln([p,ya-5],[p,ya+5],'#b3261e',2);ln([r,ya-5],[r,ya+5],'#b3261e',2);x.textAlign='center';x.fillText(`wavelength = ${q.L} m`,(p+r)/2,ya+17);if(k==='solve'){ln([p,y0],[p,yy(q.A)],'#b3261e',2);x.fillText(`A = ${q.A} m`,p,yy(q.A)-7);}
+ return PDFX.canvasPic(c,2);}
+function buildPdfSpec(){const who=$('who').value.trim(),B=[],dt=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'}),f1=l=>l.filter(q=>!q.w).length;
+ B.push({t:'title',text:'Ocean Wave Run',sub:'Amplitude, frequency, period, wavelength and wave speed'},{t:'meta',rows:[['Name',who||'________________',true],['Date',dt,true],['Waves solved',`Pause and Solve: ${work.solve.length}, Measure It: ${work.measure.length}`],['Best Surf Run',store.get(KEY)?store.get(KEY)+' points':'(no ride yet)']]},{t:'table',head:['Game','Solved','First try','Wrong tries'],cols:[.4,.2,.2,.2],rows:['solve','measure'].map(k=>[ROOM[k].n,String(work[k].length),String(f1(work[k])),String(work[k].reduce((a,q)=>a+q.w,0))])});
+ for(const k of['solve','measure']){const l=work[k];if(!l.length)continue;B.push({t:'newpage'},{t:'h2',eyebrow:k==='solve'?'v = f × wavelength':'f = 1 ÷ T, then v = f × wavelength',text:ROOM[k].n});
+  l.forEach((q,i)=>{const V=q.val,p=wavePic(k,q);B.push({t:'keep',h:p.h*.75+62},{t:'p',bold:true,after:2,text:`Wave ${i+1}`+(q.w?`  (${q.w} wrong ${q.w===1?'try':'tries'})`:'  (first try)')},{t:'p',after:4,text:k==='solve'?`Given: v = ${q.v} m/s. My answers: A = ${V.A} m, f = ${V.f} Hz.`:`My measurements: T = ${V.T} s, wavelength = ${V.L} m. My calculations: f = ${V.f} Hz, v = ${V.v} m/s. Real speed: ${q.v} m/s.`},{t:'img',...p});});}
+ return{footer:'Ocean Wave Run  ·  '+who,blocks:B};}
+PDFX.wire({button:$('pdfBtn'),note:$('pdfNote'),title:'Ocean Wave Run',key:'ocean-wave-run',getName:()=>$('who').value,nameField:$('who'),nameMsg:'Type your name first, so your teacher knows whose work this is.',make:buildPdfSpec});
+$('who').value=work.name||'';$('who').addEventListener('input',()=>{work.name=$('who').value;saveWork();});
+$('wipeB').onclick=()=>{const b=$('wipeB');if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to erase your work';setTimeout(()=>{delete b.dataset.s;b.textContent='Start over';},5000);return;}delete b.dataset.s;b.textContent='Start over';work={solve:[],measure:[],name:$('who').value};saveWork();PDFX.newSession('ocean-wave-run');paintWork();choose(G);};
+new ResizeObserver(()=>{if(!layout.q)layout.q=requestAnimationFrame(()=>{layout.q=0;layout();});}).observe($('mv'));
+addEventListener('resize',()=>{layout();if(mode==='home')thumbs();});
+labels();{const k=store.get('ocean-wave-run-game');if(ROOM[k])G=k;}fresh(true);home();thumbs();SAVEBADGE.init();requestAnimationFrame(frame);
+if(document.fonts)document.fonts.ready.then(()=>{layout();if(mode==='home')thumbs();});
+window.waveRun={get P(){return P},get M(){return M},get G(){return G},get C(){return C},work:()=>work,choose,begin,padKey,mstep,mainBtn,newRound,buildPdfSpec,get S(){return S},go,fresh,step,auto,change,draw,hud,start,home,finish,layout,sim,freeze(v){frozen=v},waveY,get mode(){return mode}};
 }
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
