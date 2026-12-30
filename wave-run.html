@@ -888,10 +888,13 @@ const PAIRS=[];for(const L of[4,5,6,8,10,12])for(let v=3;v<=12;v++){const f=v/L;
 const MPAIR=[];for(let L=4;L<=9;L++)for(const v of[1.500,2,2.500,3,3.500,4])if(L/v>=2&&L/v<=4.500)MPAIR.push([v,L]);
 const FULL={A:'Amplitude',f:'Frequency',T:'Period',L:'Wavelength',v:'Wave speed'},UNIT={A:'m',f:'Hz',T:'s',L:'m',v:'m/s'},SYM={A:'A',f:'f',T:'T',L:'λ',v:'v'};
 function gate(s,crest,A,L){return{s,crest,done:false,shark:crest?A-M0:null,gull:crest?null:-A+M0+HEAD,seed:Math.random()*9,L,q:0};}
+const lastR={};
 function newRound(demo){
- const old=M&&M.G===G&&M.r;let v,L;do{[v,L]=any(G==='solve'?PAIRS:MPAIR);}while(old&&(old.v===v||old.L===L));
+ const old=lastR[G];let v,L;
+ // the next wave always looks different: new v and λ, and in Measure It also a period more than 0.5 s away
+ do{[v,L]=any(G==='solve'?PAIRS:MPAIR);}while(old&&(old.v===v||Math.abs(old.L-L)<=.5||G==='measure'&&Math.abs(old.T-L/v)<=.501));
  const A=G==='solve'?1+(Math.random()*(({4:.5,5:1,6:1,8:2,10:3,12:4}[L]||1)+1)|0)/2:1.500, z=G==='solve'?(v<=5?0:v<=8?1:2):(v<=2?0:v<=3?1:2);
- const r={v,L,A,z,T:L/v,f:v/L,c:G==='solve'&&Math.random()<.4?1:0,d0:any([4,5])};
+ const r={v,L,A,z,T:L/v,f:v/L,c:G==='solve'&&Math.random()<.4?1:0,d0:any([4,5])};if(!demo)lastR[G]=r;
  M={G,r,demo:!!demo,ph:G==='solve'?'in':'ask',t:0,rt:0,val:{},act:G==='solve'?'A':'T',ok:null,wrong:0,sw:false,swt:0,photo:false,rx:1.200,st:{}};
  fresh(true,z);S.math=G;S.demo=!!demo;S.zf=z;S.v=v;S.Ae=0;S.A=A;S.L=S.Le=L;S.hold=false;S.pops=[];
  const set={n:0,r:0,z,v,L,A,ph:r.c,first:0,gates:[],stars:[],gone:0,hit:false,held:true};S.sets=[set];S.cur=set;S.n=99;
