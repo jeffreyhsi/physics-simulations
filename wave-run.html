@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ocean Wave Run</title>
-<meta name="claude:search" content="Three surfing games about waves. Surf Run: set the amplitude and wavelength and ride over sea turtles, jellyfish and sharks at 4, 8 and 12 m/s. Pause and Solve: find the amplitude and frequency for a random wave speed. Measure It: use a stopwatch, a buoy and a ruler to find the wave speed. Always-open calculator with multiply and divide.">
+<meta name="claude:search" content="Three surfing games about waves. Surf Run: set the amplitude and wavelength and ride over sea turtles, jellyfish and sunfish at 4, 8 and 12 m/s. Pause and Solve: find the amplitude and frequency for a random wave speed. Measure It: use a stopwatch, a buoy and a ruler to find the wave speed. Always-open calculator with multiply and divide.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
@@ -142,7 +142,7 @@ body.math{position:fixed;inset:0;overflow:hidden;background:#0a2f4c}
  </section>
 </main>
 <dialog id="how"><h2>How to play</h2><div class="rules">
-  <div><svg viewBox="0 0 52 36"><path d="M6 22L9 33M15 23L18 28" stroke="#6b9560" stroke-width="3.500" stroke-linecap="round"/><ellipse cx="3.500" cy="19" rx="3" ry="2.400" fill="#6b9560"/><path d="M4 23C5 14 14 13 19 23Z" fill="#a8733a" stroke="#4b3015" stroke-width="1.500"/><path d="M20 20C20 8 34 8 34 20ZM22.500 20V32M27 20V34M31.500 20V31" fill="#f58fd4" stroke="#8a3399" stroke-width="1.800"/><path d="M37 34C38 24 42 17 50 13 48 21 49 28 52 34Z" fill="#4c6579"/></svg><span>Turtles, jellyfish, shark fins: pass over them on a <b>crest</b>.</span></div>
+  <div><svg viewBox="0 0 52 36"><path d="M6 22L9 33M15 23L18 28" stroke="#6b9560" stroke-width="3.500" stroke-linecap="round"/><ellipse cx="3.500" cy="19" rx="3" ry="2.400" fill="#6b9560"/><path d="M4 23C5 14 14 13 19 23Z" fill="#a8733a" stroke="#4b3015" stroke-width="1.500"/><path d="M20 20C20 8 34 8 34 20ZM22.500 20V32M27 20V34M31.500 20V31" fill="#f58fd4" stroke="#8a3399" stroke-width="1.800"/><g stroke="#4a2508" stroke-width="1.100" stroke-linejoin="round"><path d="M46 11L48.500 2.500 50 11ZM46 25L48.500 33 50 25Z" fill="#d9772a"/><path d="M36 18.500C38 9 50 8 51.300 18 50 28 38 27 36 18.500Z" fill="#ffc53d"/></g><circle cx="39.500" cy="16.500" r="1.200" fill="#14110c"/></svg><span>Turtles, jellyfish, sunfish: pass over them on a <b>crest</b>.</span></div>
   <div><svg viewBox="0 0 52 36"><path d="M2 12Q15 2 26 18 37 2 50 12 38 12 26 26 14 12 2 12Z" fill="#fff" stroke="#0b2f4e" stroke-width="2.5"/></svg><span>Seagulls: be in a <b>trough</b>.</span></div>
   <div><svg viewBox="0 0 52 36"><path d="M26 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.500"/></svg><span>Stars show how high the crests should be.</span></div>
 </div>
@@ -511,17 +511,17 @@ const TAU=Math.PI*2, clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ---------- rules ----------
    s is distance along the sea (m). D is how far the wave has moved. The surfer sits at s = D.
-   Sharks, gulls and stars drift with the wave, at the wave speed v, so the water drawn under each one now
+   Sunfish, gulls and stars drift with the wave, at the wave speed v, so the water drawn under each one now
    is the water the surfer will be on when it reaches him. The first crest (or trough) of each set is lined up
-   with the first shark (or gull), so the player only has to get wavelength and amplitude right. */
+   with the first animal (or gull), so the player only has to get wavelength and amplitude right. */
 const KEY='ocean-wave-run-best2', HEAD=1.7, M0=.75, AHEAD=20;
 const LS=[4,6,8,10,12,14], AMAX={4:1,6:1.5,8:2,10:2.5,12:3,14:3};
 /* Three depths, three wave speeds: waves are faster in deeper water. A ride covers all three, SEG sets in each, starting where the student picks.
-   Something different waits in each: sea turtles swim, jellyfish float, sharks show a fin. fl is the height of the sea floor (m). */
+   Something different waits in each: sea turtles swim, jellyfish float, sunfish show a tall fin. fl is the height of the sea floor (m). */
 const PER=5, SEG=15, PD=4.6;
 const Z=[{n:'Shallow water',v:4,pl:'sea turtles',one:'Sea turtle!',fl:-5.6,say:'Shallow water: waves are slow here, 4 m/s. Pass over each sea turtle on a crest.'},
  {n:'Middle water',v:8,pl:'jellyfish',one:'Jellyfish!',fl:-10.5,say:'Deeper water, faster waves: 8 m/s. Cover each jellyfish with a crest.'},
- {n:'Deep water',v:12,pl:'sharks',one:'Shark!',fl:-26,say:'The deepest water, the fastest waves: 12 m/s. Cover each shark fin with a crest.'}];
+ {n:'Deep water',v:12,pl:'sunfish',one:'Sunfish!',fl:-26,say:'The deepest water, the fastest waves: 12 m/s. Cover each sunfish with a crest.'}];
 const FIRST=[
  {L:8,A:2,hint:o=>`Raise the amplitude so the crests cover the ${o}.`},
  {L:12,A:2,hint:o=>`These ${o} are farther apart. Make the wavelength longer.`},
@@ -574,7 +574,7 @@ function nextSet(){
 }
 // everything stops just before a set, so students can study it and set the wave; go() lets the sea move again
 function holdOn(){const c=S.cur;c.held=true;S.hold=true;S.holdT=0;if(S.demo)return;const z=Z[c.z],first=c.n%PER===0;if(first&&c.n)fx('round');
- say((first?z.say+' ':'')+(c.hint&&!(first&&c.n===0)?c.hint(z.pl,['turtle','jellyfish','shark'][c.z]):c.n===0?'Raise the amplitude, then tap Surf.':'Set your wave to match, then tap Surf.'),1e9);show('goB',true);}
+ say((first?z.say+' ':'')+(c.hint&&!(first&&c.n===0)?c.hint(z.pl,['turtle','jellyfish','sunfish'][c.z]):c.n===0?'Raise the amplitude, then tap Surf.':'Set your wave to match, then tap Surf.'),1e9);show('goB',true);}
 function go(){if(!S.hold)return;S.hold=false;if(!S.demo){show('goB',false);show('msg',false);mT=0;fx('clear');}}
 function add(p,txt){S.score+=p;if(txt)S.pops.push({t:0,txt,y:S.surfY+2.6});}
 function reason(o,isShark){
@@ -682,9 +682,6 @@ function sea(front){
   // bits of water: they go up and down but never sideways
   for(let i=-Math.ceil(X0/P);i<(W-X0)/P;i++)for(let j=1;j<4;j++){const y=waveY(i+.5)*(1-j*.2)-j*.75;g.fillStyle=`rgba(255,255,255,${.42-j*.09})`;g.beginPath();g.arc(X(i+.5),Y(y),.075*P,0,TAU);g.fill();}}
 }
-/* Only the shark's back fin. The danger height (o.shark) hasn't changed: a crest that reaches above it covers the fin, and the surfer
-   passes over. Anywhere the water is lower, the fin sticks out, but never more than FIN above the water. */
-const FIN=1.350;
 /* A green sea turtle, seen from the side, swimming toward the surfer: long front flippers row, short back ones steer. The top of its shell is at
    the danger height, or it rides the surface when the water is lower. If the shell shows, the surfer bumps it.
    Turtles are smaller in sets with a short wavelength, so a crest that is right covers the whole turtle. */
@@ -713,15 +710,35 @@ function jelly(rel,top,o,sink){const wy=waveY(rel),y=Math.min(top,wy+.8)-sink*4,
  for(const x of[-.22,.02,.24]){g.strokeStyle='rgba(255,226,246,.95)';g.lineWidth=.17;g.beginPath();g.moveTo(x,h-.1);for(let k=1;k<=5;k++){const f=k/5;g.lineTo(x+Math.sin(S.t*2.100+o.seed-f*5+x*5)*.13*f+(k%2?.05:-.05),h+1.250*f);}g.stroke();}
  const q=g.createRadialGradient(-.25,h*.4,.05,0,h*.6,1.150);q.addColorStop(0,'#ffe3f6');q.addColorStop(.55,'#f58fd4');q.addColorStop(1,'#b049b8');g.fillStyle=q;g.beginPath();g.moveTo(-w,h);g.bezierCurveTo(-w*1.050,h*.2,-w*.55,0,0,0);g.bezierCurveTo(w*.55,0,w*1.050,h*.2,w,h);for(let i=0;i<5;i++){const a=w-i*w*.4;g.quadraticCurveTo(a-w*.2,h+.2,a-w*.4,h);}g.closePath();g.fill();g.strokeStyle='#6d2380';g.lineWidth=.08;g.stroke();
  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.05;g.beginPath();for(const u of[-.55,0,.55]){g.moveTo(u*w*.35,.14);g.quadraticCurveTo(u*w*1.200,h*.4,u*w*1.150,h*.92);}g.stroke();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-.4*w,h*.36,.16,.09,-.7,0,TAU);g.fill();g.restore();}
-const low=(rel,o,q,z)=>(z===0?turtle:z===1?jelly:shark)(rel,o.shark,o,q);
-function shark(rel,top,o,sink){
- const wy=waveY(rel),y=Math.min(top,wy+FIN)-sink*3+Math.sin(S.t*3+o.seed)*.05,out=y-wy;
- g.save();g.translate(X(rel),Y(y));g.scale(P,P);g.lineJoin='round';g.lineCap='round';
- g.beginPath();g.moveTo(-.95,1.750);g.bezierCurveTo(-.72,.95,-.2,.16,.52,0);g.bezierCurveTo(.4,.62,.5,1.250,.95,1.750);g.closePath();g.fillStyle='#4c6579';g.fill();g.strokeStyle='#0b2f4e';g.lineWidth=.1;g.stroke();
- g.beginPath();g.moveTo(-.62,1.500);g.bezierCurveTo(-.42,.95,-.05,.45,.3,.22);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=.1;g.stroke();
- g.restore();
- if(out>.25){g.strokeStyle='#fff';g.lineWidth=.13*P;g.lineCap='round';for(const [a,b] of [[-1.250,-.75],[.8,1.900]]){g.beginPath();for(let i=0;i<=6;i++){const r=rel+a+(b-a)*i/6;g.lineTo(X(r),Y(waveY(r)+.16+.05*Math.sin(S.t*8+i+o.seed)));}g.stroke();}}
-}
+const low=(rel,o,q,z)=>(z===0?turtle:z===1?jelly:sunfish)(rel,o.shark,o,q);
+/* An ocean sunfish, traced from Mr. Hsi's photo in brighter colors, swimming toward the surfer. The tip of its tall back fin is at the danger
+   height; when the water is lower it swims at the surface with that fin sticking out. If the fin shows, the surfer hits it. The back and belly
+   fins sweep together, the way a real sunfish swims. Drawn in the photo's own pixels (facing right), then flipped. */
+function sunfish(rel,top,o,sink){const z0=clamp(o.L/9.500,.5,1),wy=waveY(rel),t=S.t*3+o.seed,y=Math.min(top,wy+.75*z0)-sink*4+.04*Math.sin(t*.5),k=P*z0*3/1575,ol='#4a2508',sw=Math.sin(t);
+ g.save();g.translate(X(rel),Y(y));g.scale(-k,k);g.translate(-620,-78);g.lineJoin=g.lineCap='round';
+ const fill=(c,w=26)=>{g.fillStyle=c;g.fill();g.strokeStyle=ol;g.lineWidth=w;g.stroke();},dot=(x,yy,r)=>{g.beginPath();g.arc(x,yy,r,0,TAU);g.fill();};
+ const fin=(by,f)=>{const q=g.createLinearGradient(0,by,0,by<800?78:1650);q.addColorStop(0,'#f09a2c');q.addColorStop(1,'#a9501a');g.save();g.translate(560,by);g.transform(1,0,(by<800?-1:1)*.1*sw,1-.07*(1+Math.sin(t+.6)),0,0);g.translate(-560,-by);f();fill(q);g.strokeStyle='rgba(255,225,150,.55)';g.lineWidth=13;g.beginPath();
+  if(by<800){g.moveTo(490,470);g.quadraticCurveTo(470,300,482,170);g.moveTo(560,480);g.quadraticCurveTo(515,330,502,230);}else{g.moveTo(525,1290);g.quadraticCurveTo(520,1450,475,1580);g.moveTo(590,1310);g.quadraticCurveTo(570,1430,520,1530);}g.stroke();g.restore();};
+ fin(560,()=>{g.beginPath();g.moveTo(415,640);g.quadraticCurveTo(455,560,446,490);g.quadraticCurveTo(410,330,436,175);g.quadraticCurveTo(455,100,478,78);g.quadraticCurveTo(512,95,520,150);g.quadraticCurveTo(545,270,575,350);g.quadraticCurveTo(620,470,740,520);g.lineTo(700,660);g.closePath();});
+ fin(1220,()=>{g.beginPath();g.moveTo(440,1150);g.quadraticCurveTo(475,1230,462,1340);g.quadraticCurveTo(470,1440,480,1465);g.quadraticCurveTo(440,1560,440,1645);g.quadraticCurveTo(490,1655,540,1590);g.quadraticCurveTo(620,1450,680,1285);g.lineTo(720,1150);g.closePath();});
+ // the wavy back edge it has in place of a tail
+ g.beginPath();g.moveTo(560,520);g.quadraticCurveTo(440,570,370,615);g.quadraticCurveTo(300,650,240,750);g.quadraticCurveTo(200,765,150,775);g.quadraticCurveTo(125,810,165,828);g.quadraticCurveTo(195,835,205,880);g.quadraticCurveTo(200,940,218,985);g.quadraticCurveTo(215,1040,255,1080);g.quadraticCurveTo(290,1150,350,1185);g.quadraticCurveTo(440,1200,560,1260);g.closePath();fill('#c9671f');
+ const body=()=>{g.beginPath();g.moveTo(395,890);g.bezierCurveTo(390,650,520,520,720,502);g.bezierCurveTo(960,480,1180,510,1330,600);g.bezierCurveTo(1450,670,1530,750,1548,838);g.quadraticCurveTo(1530,862,1550,888);g.quadraticCurveTo(1590,900,1562,960);g.bezierCurveTo(1520,1110,1390,1200,1240,1245);g.bezierCurveTo(1080,1285,900,1310,740,1272);g.bezierCurveTo(520,1230,400,1090,395,890);g.closePath();};
+ body();const q=g.createLinearGradient(0,500,0,1290);q.addColorStop(0,'#e07b1f');q.addColorStop(.28,'#ffb52e');q.addColorStop(.62,'#ffd45c');q.addColorStop(1,'#fff0b8');g.fillStyle=q;g.fill();
+ g.save();body();g.clip();
+ // pale cheek and belly, brown cap over the eye, darker patches
+ g.fillStyle='#fff8dc';g.beginPath();g.moveTo(1090,750);g.bezierCurveTo(1180,670,1330,680,1400,800);g.bezierCurveTo(1470,880,1560,850,1540,960);g.bezierCurveTo(1450,1180,1200,1240,760,1300);g.bezierCurveTo(800,1200,960,1180,960,1060);g.bezierCurveTo(900,960,960,920,1090,930);g.closePath();g.fill();
+ g.fillStyle='#a04c18';g.beginPath();g.moveTo(560,480);g.bezierCurveTo(760,560,900,580,1000,670);g.bezierCurveTo(1060,740,1100,770,1180,700);g.bezierCurveTo(1280,670,1380,700,1410,800);g.quadraticCurveTo(1480,850,1570,850);g.lineTo(1600,480);g.closePath();g.fill();
+ g.fillStyle='rgba(214,96,28,.55)';for(const[a,b,c,d]of[[900,1105,95,55],[1500,985,50,85]]){g.beginPath();g.ellipse(a,b,c,d,0,0,TAU);g.fill();}
+ g.strokeStyle='rgba(196,104,20,.45)';g.lineWidth=11;g.beginPath();for(const[a,b,n]of[[520,760,190],[600,700,250],[680,740,300],[760,700,260],[840,760,210]]){g.moveTo(a,b);g.bezierCurveTo(a+34,b+n*.3,a-30,b+n*.65,a+12,b+n);}g.stroke();
+ g.fillStyle='#fff';for(const[a,b,r]of[[790,1215,15],[850,1240,20],[915,1248,17],[990,1246,20],[1045,1242,19],[1110,1195,17],[1200,1215,13],[1175,1160,12],[1315,1100,13],[1385,1110,12],[1012,975,20],[1022,940,16],[545,1065,15],[600,1075,12]])dot(a,b,r);g.restore();
+ body();g.strokeStyle=ol;g.lineWidth=26;g.stroke();g.fillStyle='#fff3c4';for(const[a,b,r]of[[430,868,15],[415,955,18],[430,1012,16],[312,995,13],[340,1022,9],[395,1095,13],[425,1130,14]])dot(a,b,r);
+ // gill, side fin (it flutters), eye and mouth
+ g.fillStyle='#a04c18';g.beginPath();g.ellipse(1155,845,48,58,0,0,TAU);g.fill();
+ g.save();g.translate(1095,880);g.rotate(.22*Math.sin(t*1.700));g.translate(-1095,-880);g.beginPath();g.moveTo(1095,885);g.quadraticCurveTo(1070,780,1005,768);g.quadraticCurveTo(935,790,955,850);g.quadraticCurveTo(985,900,1060,905);g.closePath();fill('#ffd98a',22);g.strokeStyle='#d9842a';g.lineWidth=9;g.beginPath();for(const[a,b]of[[1000,795],[972,825],[985,865]]){g.moveTo(1070,882);g.lineTo(a,b);}g.stroke();g.restore();
+ g.fillStyle='#fff';g.strokeStyle=ol;g.lineWidth=14;g.beginPath();g.arc(1348,772,50,0,TAU);g.fill();g.stroke();g.fillStyle='#14110c';dot(1354,772,27);g.fillStyle='#fff';dot(1364,760,10);
+ g.strokeStyle=ol;g.lineWidth=16;g.beginPath();g.moveTo(1545,868);g.quadraticCurveTo(1510,878,1488,905);g.stroke();
+ g.restore();}
 /* One herring gull per obstacle, seen from the side as it flies toward the surfer. It flaps a few times, then glides. o.gull is the danger
    height; it stays above the water, so when the wave is too tall it skims the surface right in his way. */
 function gull(rel,bot,o,rise){
@@ -787,8 +804,8 @@ function draw(){
  for(const c of S.sets)for(const o of c.gates){const r=o.s-S.D;if(c.L)o.L=c.L;if(r>left&&r<Math.min(right,AHEAD+4))vis.push([r,o,o.q?o.q:c.hit&&!S.math?(c===S.cur?Math.min(1,c.gone*1.1):1):0,c.z]);}
  for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);
  sea(true);
- LA=.55;for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1&&z<2)low(r,o,q,z);LA=1; // the water tints turtles and jellyfish, but they stay easy to see
- // sharks sticking out of the water are redrawn sharp above the surface
+ LA=.55;for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);LA=1; // the water tints the animals (not the sunfish, which stay bright), but they stay easy to see
+ // animals sticking out of the water are redrawn sharp above the surface
  g.save();wavePath();g.lineTo(W+5,-5);g.lineTo(-5,-5);g.closePath();g.clip();for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);g.restore();
  if(S.math)mdraw();if(!S.math||M.ph==='run'||M.ph==='done')measures();
  for(const [r,o,q] of vis)if(o.gull!==null&&q<1)gull(r,o.gull,o,q);
@@ -880,7 +897,7 @@ function frame(t){
 /* ================= Pause and Solve, and Measure It =================
    Both use the same sea, animals and surfer as Surf Run. G is the game on screen; M is the round in play.
    M.ph: in (animals drift in) -> ask (students work) -> run (the ride with their numbers) -> done. */
-const UN=['turtle','jellyfish','shark'], BU=5.200, RL=20, TOP=l=>l<=2?1:l<=4?1.500:3;
+const UN=['turtle','jellyfish','sunfish'], BU=5.200, RL=20, TOP=l=>l<=2?1:l<=4?1.500:3;
 let G='run', M=null, C=null, work=(()=>{try{const o=JSON.parse(store.get('ocean-wave-run-work1')||'');return o&&o.solve&&o.measure?o:null}catch(e){return null}})()||{solve:[],measure:[],name:''};
 const saveWork=()=>store.set('ocean-wave-run-work1',JSON.stringify(work));
 const n2=x=>String(+(+x).toFixed(2)), near=(a,b,t)=>Math.abs(a-b)<=Math.abs(b)*(t||.015)+.004, any=a=>a[Math.random()*a.length|0];
@@ -994,7 +1011,7 @@ addEventListener('keydown',e=>{if(mode!=='math'||/INPUT/.test(e.target.tagName)|
  if(G==='measure'&&M.photo&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();M.rx=clamp(M.rx+(e.key==='ArrowLeft'?-.1:.1),-RL+4,(W-X0)/P-2);return;}
  if(!k||(e.key==='Enter'&&e.target.matches('button:not([data-k]):not(.bx)')))return;e.preventDefault();if(k==='ent'&&(M.ph==='done'||M.act==='go')){mainBtn();return;}padKey(k);});
 /* ---------- the control room ---------- */
-const ROOM={run:{n:'Surf Run',d:'Set the wave before each segment, then ride over turtles, jellyfish and sharks.',s:'Match the wave and ride'},
+const ROOM={run:{n:'Surf Run',d:'Set the wave before each segment, then ride over turtles, jellyfish and sunfish.',s:'Match the wave and ride'},
  solve:{n:'Pause and Solve',d:'Everything stops when the animals appear. Work out the amplitude and the frequency, then ride your wave.',s:'Find amplitude and frequency'},
  measure:{n:'Measure It',d:'No numbers given! Use a stopwatch, a buoy and a ruler to find how fast the waves travel.',s:'Find the wave speed yourself'}};
 const record=k=>{if(k==='run'){const b=store.get(KEY);return b?'Best: '+b+' points':'No ride yet';}const w=work[k];return w.length?`Solved ${w.length}, ${w.filter(x=>!x.w).length} on the first try`:'Nothing solved yet';};
