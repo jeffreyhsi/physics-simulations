@@ -29,7 +29,7 @@ TOPICS = [
  ('projectile', 'Motion and Projectiles', 'Motion maps, graphs and things in flight.', [
    ('motion-maps-and-graphs', 'Motion Maps and Graphs', 'Connect motion maps to position, velocity and acceleration graphs.'),
    ('boulder-run', 'Temple Graph Run', 'Pick position, velocity, acceleration or random graphs, then read them to outrun a boulder, dodge falling rocks, climb, dive for treasure and escape the jungle trees. Temple Planner is a slower puzzle on slopes and areas.'),
-   ('mushing-graph-run', 'Mushing Graph Run', 'Constant velocity on dog sleds. Read position or velocity graphs to pass polar bears, broken ice and avalanches, or draw the graph in Supply Sled to deliver supplies to igloos. Has a class leaderboard.'),
+   ('mushing-graph-run', 'Ice Sled Graphing', 'Constant velocity on dog sleds. Read position or velocity graphs to pass polar bears, broken ice and avalanches, or draw the graph in Supply Sled to deliver supplies to igloos. Has a class leaderboard.'),
    ('kinematics-problem-solving', 'Regents Kinematics Problem Solving', 'Pull givens out of the words, list the unknowns, then solve with the reference-table formulas.'),
    ('two-cannon-projectile-lab', 'Two-Cannon Projectile Lab', 'Fire two cannons at once and compare the flights.'),
    ('projectile-problem-solving', 'Regents Projectile Problem Solving', 'Fill an x | y T-chart from the words, then solve horizontal and angled launches with the reference-table formulas.'),
