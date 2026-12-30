@@ -767,12 +767,12 @@ function gull(rel,bot,o,rise){
  wing(.02,1,'#a9b8c4','#f3f7fa',false);g.restore();}
 function star(x,y,r,col,rot){g.save();g.translate(x,y);g.rotate(rot);g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.48:r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q);}g.closePath();g.fillStyle=col;g.fill();g.lineWidth=Math.max(1.2,r*.13);g.strokeStyle='#a86a00';g.lineJoin='round';g.stroke();g.restore();}
 /* ---------- the six surfers: the same six as in Temple Graph Run and Newton's Skyscraper, in swimwear ----------
-   Girls wear a full-length swimsuit (wrists to ankles); boys wear a swim shirt and board shorts. hair: short, puffs, pony, hijab or turban.
+   Amara and Mei wear a sleeveless one-piece with short legs (bare); Layla's suit covers wrists to ankles; boys wear a swim shirt and board shorts. hair: short, puffs, pony, hijab or turban.
    suit is [light, shade], trim is the stripe, blade is a running blade for the front lower leg. */
 const HEROES=[
  {name:'Rio',she:false,skin:'#a8663d',hair:'short',hc:'#24140c',suit:['#f0bd45','#c9922a'],shorts:['#ff5d3a','#cc3f22'],trim:'#fff3c4',board:['#22b3b0','#0d5f66','#d5fff6']},
- {name:'Amara',she:true,skin:'#6b3f26',hair:'puffs',hc:'#1c0f0a',suit:['#e8553f','#b83a2a'],trim:'#ffd257',board:['#ffd257','#9a6a10','#e8553f']},
- {name:'Mei',she:true,skin:'#e9bd93',hair:'pony',hc:'#17131a',suit:['#3f8fd6','#2a69a6'],trim:'#ffffff',board:['#ff7d66','#99382a','#ffe9e2'],glasses:true},
+ {name:'Amara',she:true,skin:'#6b3f26',hair:'puffs',hc:'#1c0f0a',suit:['#e8553f','#b83a2a'],trim:'#ffd257',bare:true,board:['#ffd257','#9a6a10','#e8553f']},
+ {name:'Mei',she:true,skin:'#e9bd93',hair:'pony',hc:'#17131a',suit:['#3f8fd6','#2a69a6'],trim:'#ffffff',bare:true,board:['#ff7d66','#99382a','#ffe9e2'],glasses:true},
  {name:'Arjan',she:false,skin:'#b87a4c',hair:'turban',hc:'#1f120b',suit:['#6f7fe0','#4f5cb8'],shorts:['#8fe0c0','#5fb392'],trim:'#ff9a2e',wrap:['#ff9a2e','#d9761a'],board:['#8fe0c0','#2f7a5c','#4f5cb8'],beard:true},
  {name:'Layla',she:true,skin:'#cf9566',hair:'hijab',hc:'#d64f8c',shade:'#a93468',suit:['#2f9d92','#1f7068'],trim:'#d64f8c',board:['#f2ead8','#8c7a52','#d64f8c'],skirt:true},
  {name:'Finn',she:false,skin:'#f3cdaf',hair:'short',hc:'#c2521f',suit:['#58b98a','#3a8f68'],shorts:['#ffb03a','#cf8216'],trim:'#ffffff',board:['#ff5a4e','#7d1712','#ffe9a8'],blade:true}];
@@ -782,10 +782,10 @@ function board(c,o){c.fillStyle=o.board[0];c.strokeStyle=o.board[1];c.lineWidth=
 /* stands on the board at 0,0, 100 units tall. dip: knees bent more; wv: arms sway; w: falling off */
 function hero(c,o,dip,wv,w){const K=(x,y,r,q,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,q===undefined?r:q,0,0,TAU);c.fill();},L=(col,wd,...p)=>{c.strokeStyle=col;c.lineWidth=wd;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach(q=>c.lineTo(...q));c.stroke();};
  const hy=-37+dip,sy=hy-29,lx=3,girl=!!o.skirt||!o.shorts,mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
- const arm=(s,e,h,shade)=>{const col=o.suit[shade?1:0];if(girl){L(col,8,s,e,h);if(!shade)L(o.trim,1.800,mid(s,e,.25),e,mid(e,h,.8));}else{L(o.skin,7,s,e,h);L(col,8.500,s,mid(s,e,.8));}K(h[0],h[1],4.300,4.300,o.skin);};
+ const arm=(s,e,h,shade)=>{const col=o.suit[shade?1:0];if(o.bare)L(o.skin,7,s,e,h);else if(girl){L(col,8,s,e,h);if(!shade)L(o.trim,1.800,mid(s,e,.25),e,mid(e,h,.8));}else{L(o.skin,7,s,e,h);L(col,8.500,s,mid(s,e,.8));}K(h[0],h[1],4.300,4.300,o.skin);};
  const leg=(k,f,shade,blade)=>{const hip=[k[0]>0?2:-2,hy+2],i=shade?1:0;
   if(blade){L(o.skin,9,hip,k);const x=k[0],y=k[1];L('#2b3640',9,[x,y],[x+1,y+3]);c.strokeStyle='#38424d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x+1,y+3);c.quadraticCurveTo(x-9,y+12,f[0]-3,f[1]);c.quadraticCurveTo(f[0]+2,f[1]+2.500,f[0]+9,f[1]+1);c.stroke();c.strokeStyle='#a9bccb';c.lineWidth=1.700;c.stroke();}
-  else{L(girl?o.suit[i]:o.skin,9,hip,k,f);if(girl&&!shade)L(o.trim,1.800,mid(hip,k,.3),k,mid(k,f,.85));K(f[0]+3.500,f[1]+1.500,7,3.200,o.skin);}
+  else{L(girl&&!o.bare?o.suit[i]:o.skin,9,hip,k,f);if(o.bare)L(o.suit[i],10.500,hip,mid(hip,k,.3));else if(girl&&!shade)L(o.trim,1.800,mid(hip,k,.3),k,mid(k,f,.85));K(f[0]+3.500,f[1]+1.500,7,3.200,o.skin);}
   if(!girl){L(o.shorts[i],12,hip,mid(hip,k,.82));if(!shade)L(o.trim,1.800,mid(hip,k,.3),mid(hip,k,.9));}};
  arm([lx-3,sy+3],[lx-17,sy-1-wv],[lx-31,sy+8+wv],true);
  leg([-19,hy+13],[-26,-4],true,false);leg([20,hy+12],[23,-4],false,o.blade);
