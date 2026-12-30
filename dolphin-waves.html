@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dolphin Waves</title>
-<meta name="claude:search" content="Two dolphin games about waves. Dolphin Dive: gulp krill in the compressions of a sound wave, pick a transverse or longitudinal wave, then echolocate and grab fish at a crest, trough, compression or rarefaction. Around the Reef: diffraction with random reefs; set the wavelength or the opening so the calf hears the whistle and the shark stays asleep.">
+<meta name="claude:search" content="Two dolphin games about waves. Dolphin Dive: echolocate hidden fish, then grab them at a crest, trough, compression or rarefaction. Around the Reef: diffraction with random reefs; set the wavelength or the opening so the calf hears the whistle and the shark stays asleep.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
@@ -53,28 +53,22 @@ label.sl{display:block}label.sl input{width:100%;height:32px;margin:0;accent-col
  <div id="hh"><h1>Dolphin Waves</h1><p id="hs">Swim, listen and whistle your way through waves.</p></div>
  <section id="card"><div id="pv"><canvas id="c" aria-label="Underwater scene with a dolphin and waves"></canvas></div>
   <div id="cb"><h2 id="cn"></h2><p id="cd"></p><p id="cr"></p>
-   <div id="lv" role="group" aria-label="Level"><button data-v="0"><span>1 Krill</span><small>squeezed water</small></button><button data-v="1"><span>2 Net</span><small>two kinds of wave</small></button><button data-v="2"><span>3 Echolocate</span><small>parts of a wave</small></button></div>
    <button id="startB">Start</button></div></section>
- <nav id="modes" aria-label="Games"><button data-g="dive"><canvas id="th-dive" aria-hidden="true"></canvas><b>Dolphin Dive</b><span>Catch dinner with two kinds of wave</span><em data-rec="dive"></em></button><button data-g="reef"><canvas id="th-reef" aria-hidden="true"></canvas><b>Around the Reef</b><span>Bend a whistle around a reef</span><em data-rec="reef"></em></button></nav>
+ <nav id="modes" aria-label="Games"><button data-g="dive"><canvas id="th-dive" aria-hidden="true"></canvas><b>Dolphin Dive</b><span>Echolocate and grab the fish</span><em data-rec="dive"></em></button><button data-g="reef"><canvas id="th-reef" aria-hidden="true"></canvas><b>Around the Reef</b><span>Bend a whistle around a reef</span><em data-rec="reef"></em></button></nav>
  <div id="hf"><button id="howB">How to play</button><button id="workB">My work (PDF)</button><button class="fxB"></button><button class="muB"></button></div>
 </main>
 <main id="play" class="hide">
  <div id="bar"><button id="mhome">‹ Control Room</button><b id="mt"></b></div>
  <div id="view"><span id="mn"></span><button id="note" class="muB" aria-label="Music">♪</button></div>
  <section id="panel">
-  <div id="top"><b id="word"></b><button data-l="0" aria-label="Level 1">1</button><button data-l="1" aria-label="Level 2">2</button><button data-l="2" aria-label="Level 3">3</button></div>
   <p id="say" role="status"></p>
-  <div id="kinds" class="two"><button id="kt">Transverse</button><button id="kl">Longitudinal</button></div>
   <div id="lanes" class="two"><button id="lu">▲ Surface</button><button id="ld">▼ Dive</button></div>
   <label id="Ls" class="sl"><span><span id="sn">Wavelength</span>: <b id="sv"></b></span><input type="range" id="sl" min="0.5" max="8" step="0.5"></label>
   <button id="go"></button>
  </section>
 </main>
 <dialog id="how"><h2>How to play</h2>
- <p><b>Dolphin Dive</b></p>
- <p><b>1 Krill:</b> tap Gulp when the krill are crowded around the dolphin.</p>
- <p><b>2 Net:</b> look at which way the wave travels. Pick the kind of wave that swings the dolphin to both fish.</p>
- <p><b>3 Echolocate:</b> find out which part of the wave the fish are in. Surface or dive, then grab them when that part reaches the dolphin’s nose. Faster is worth more. Laptop keys: up, down and space.</p>
+ <p><b>Dolphin Dive:</b> echolocate to find out which part of the wave the fish are in. Surface or dive, then grab them when that part reaches the dolphin’s nose. Faster is worth more. Laptop keys: up, down and space.</p>
  <p><b>Around the Reef:</b> the reef is different every time. Use the slider so the calf hears your whistle and the shark stays asleep. At least 20% of the wave is enough to hear. Sometimes there is no reef, and you listen for echoes.</p>
  <button class="x go2">OK</button></dialog>
 <dialog id="work"><h2>My work</h2><p id="wl"></p><label>Your name<input id="who" autocomplete="name" maxlength="80" placeholder="First and last name"></label>
@@ -633,17 +627,17 @@ function dNet(q){const cx=W/2,cy=H/2,u=DIR[q.dir];let gr=g.createLinearGradient(
  tally(q.score,6);}
 /* ---------- flow ---------- */
 function open(l,dm){lev=l;demo=!!dm;res=null;Q=null;resize();if(!demo||l===1)start();else blank.th=2;marks();}
-function marks(){if(demo)return;document.querySelectorAll('#top button').forEach(b=>{b.textContent=(+b.dataset.l+1)+(work.dive.star[b.dataset.l]?' ★':'');b.setAttribute('aria-pressed',+b.dataset.l===lev);});$('word').textContent=LV[lev].word;}
-function btn(){if(demo)return;const on=!!(Q&&Q.on),b=$('go');const sh=(i,v)=>$(i).classList.toggle('hide',!v);sh('kinds',on&&lev===1);sh('lanes',on&&lev===2);b.classList.toggle('hide',on&&lev===1);
+function marks(){}
+function btn(){if(demo)return;const on=!!(Q&&Q.on),b=$('go');const sh=(i,v)=>$(i).classList.toggle('hide',!v);sh('lanes',on&&lev===2);b.classList.toggle('hide',on&&lev===1);
  b.disabled=on&&(Q.wait>0||lev===2&&(Q.mode==='ping'||Q.mode==='caught'||Q.mode==='hunt'&&(Q.lock>0||Q.lane==='mid')));for(const i of['lu','ld'])$(i).disabled=on&&lev===2&&Q.mode!=='hunt';b.textContent=on?(lev===0?'Gulp!':Q.mode==='swim'?'Echolocate!':Q.mode==='ping'?'Listening…':'Grab the Fish!'):res===null?'Start':res&&lev<2?'Next level':'Play again';
- for(const i of['kt','kl'])$(i).disabled=on&&(!!Q.kind||Q.wait>0);if(on){$('lu').setAttribute('aria-pressed',Q.lane==='up');$('ld').setAttribute('aria-pressed',Q.lane==='down');}}
+ if(on){$('lu').setAttribute('aria-pressed',Q.lane==='up');$('ld').setAttribute('aria-pressed',Q.lane==='down');}}
 
 function size(w,h){W=w;H=h;s=lev===1?Math.min(W/15,H/13):Math.min(W/19,H/(lev===2?15:11));}
 function main(){if(Q&&Q.on)return gulp();if(res&&lev<2)return open(lev+1);open(lev);}
-function key(e){if(!Q||!Q.on)return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();lane(e.key==='ArrowUp'?'up':'down');}else if(e.key===' '&&lev!==1){e.preventDefault();if(!e.repeat)gulp();}else if(lev===1&&/^[tl]$/i.test(e.key))pick(e.key.toLowerCase());}
+function key(e){if(!Q||!Q.on)return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();lane(e.key==='ArrowUp'?'up':'down');}else if(e.key===' '&&lev!==1){e.preventDefault();if(!e.repeat)gulp();}}
 return{open,start,step,draw,size,gulp,pick,lane,main,key,LV,PART,krill,get Q(){return Q},get res(){return res},get lev(){return lev},get demo(){return demo}};})();
 const Reef=(()=>{let W=400,H=300,s=20,R=null,demo=true;
-const pc=x=>Math.round(x*100)+'%',V=6;
+const pc=x=>Math.floor(x*100+1e-9)+'%',V=6;
 /* ================= the wave: a sum of small sources across each opening (Huygens), in 2-D =================
    gap: only the openings let the wave through. block: the plane wave minus what the solid parts would have sent. */
 function part(u,v,a,b,L,soft){const n=Math.max(6,Math.ceil((b-a)/L*7)),d=(b-a)/n,k=TAU/L;let re=0,im=0;for(let i=0;i<n;i++){const yy=a+(i+.5)*d,r=Math.hypot(u,v-yy)+.05,w=soft?clamp((soft>0?yy-a:b-yy)/(.4*(b-a)),0,1):1,q=w*w*(3-2*w)*d/Math.sqrt(L*r)*(1+u/r)/2,p=k*r-Math.PI/4;re+=q*Math.cos(p);im+=q*Math.sin(p);}return[re,im];}
@@ -737,36 +731,32 @@ function size(w,h){W=w;H=h;s=Math.min(W/18,H/12.800);if(R&&R.ph!=='ask'&&F)build
 function pic(q,w,h){const c=document.createElement('canvas');c.width=w*1.500;c.height=h*1.500;const k=[g,W,H,s,R,F,clock];g=c.getContext('2d');g.setTransform(1.500,0,0,1.500,0,0);clock=1;try{const r={...q,f:q.kind==='echo'?null:mkf(q)};R=Object.assign(r,{ph:'done',echo:null});W=w;H=h;s=Math.min(w/18,h/12.800);GAMES.reef.pre(R);build(GAMES.reef.field(R));R.burst=R.ob?Math.max(.55,2.500*R.c/V):0;R.end=99;R.t=R.ob?17/V+R.burst/2:16/V+1;draw();}finally{[g,W,H,s,R,F,clock]=k;if(F)build(F.f);}return c;}
 return{open,step,draw,size,main,set,pic,panel,GAMES,get R(){return R},get demo(){return demo},n1,pc};})();
 /* ---------- the control room ---------- */
-const ROOM={dive:{n:'Dolphin Dive',d:'Transverse waves at the surface, longitudinal sound waves below. Use them to catch krill and fish.'},reef:{n:'Around the Reef',d:'Whistle to your calf without waking the shark. A new reef every time you succeed.'}};
-const MOD={dive:Dive,reef:Reef};let L=clamp(+(store.get('dolphin-waves-level')??2)||0,0,2);if(store.get('dolphin-waves-level')===null)L=0;
-const show=(i,v)=>$(i).classList.toggle('hide',!v),record=k=>{if(k==='dive'){const n=work.dive.star.filter(Boolean).length,b=work.dive.best[2];return n||b!==undefined&&b!==null?`Stars: ${n} of 3`+(b?`, best Echolocate: ${b} points`:''):'No stars yet';}return work.n[0]?`Solved ${work.n[0]}, ${work.n[1]} on the first try`:'Nothing solved yet';};
+const ROOM={dive:{n:'Dolphin Dive',d:'Fish hide in the waves. Echolocate, then grab them at a crest, trough, compression or rarefaction.'},reef:{n:'Around the Reef',d:'Whistle to your calf without waking the shark. A new reef every time you succeed.'}};
+const MOD={dive:Dive,reef:Reef};
+const show=(i,v)=>$(i).classList.toggle('hide',!v),record=k=>{if(k==='dive'){return work.dive.plays[2]?`Best: ${work.dive.best[2]} of 800 points`+(work.dive.star[2]?' ★':''):'Not played yet';}return work.n[0]?`Solved ${work.n[0]}, ${work.n[1]} on the first try`:'Nothing solved yet';};
 function resize(){const b=cv.parentNode,W=b.clientWidth,H=b.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W||!H)return;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);MOD[G].size(W,H);}
 function mount(id){const p=$(id);if(cv.parentNode!==p)p.prepend(cv);}
-function choose(k){G=k;store.set('dolphin-waves-game',k);document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));document.querySelectorAll('[data-rec]').forEach(e=>e.textContent=record(e.dataset.rec));$('cn').textContent=ROOM[k].n;$('cd').textContent=ROOM[k].d;$('cr').textContent=record(k);show('lv',k==='dive');
- document.querySelectorAll('[data-v]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===L);b.firstElementChild.textContent=['1 Krill','2 Net','3 Echolocate'][b.dataset.v]+(work.dive.star[b.dataset.v]?' ★':'');});if(k==='dive')Dive.open(L,true);else Reef.open(true);resize();}
+function choose(k){G=k;store.set('dolphin-waves-game',k);document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));document.querySelectorAll('[data-rec]').forEach(e=>e.textContent=record(e.dataset.rec));$('cn').textContent=ROOM[k].n;$('cd').textContent=ROOM[k].d;$('cr').textContent=record(k);if(k==='dive')Dive.open(2,true);else Reef.open(true);resize();}
 function home(){mode='home';document.body.className='home';show('home',true);show('play',false);mount('pv');choose(G);MU.set();scrollTo(0,0);}
-function begin(){mode='play';AUon();document.body.className='play';show('home',false);show('play',true);mount('view');const d=G==='dive';$('mt').textContent=ROOM[G].n;show('top',d);show('Ls',!d);show('mn',!d);show('go',true);if(!d){show('kinds',false);show('lanes',false);}
- $('say').className='';if(d)Dive.open(L);else Reef.open();resize();MU.set();}
+function begin(){mode='play';AUon();document.body.className='play';show('home',false);show('play',true);mount('view');const d=G==='dive';$('mt').textContent=ROOM[G].n;show('Ls',!d);show('mn',!d);show('go',true);if(!d)show('lanes',false);
+ $('say').className='';if(d)Dive.open(2);else Reef.open();resize();MU.set();}
 function thumbs(){const a=$('th-dive'),b=$('th-reef'),w=300,h=220,k=g;a.width=b.width=w;a.height=b.height=h;g=a.getContext('2d');Dive.open(2,true);Dive.size(w,h);Dive.draw();g=k;
  const c=Reef.pic({kind:'gap',x:7,side:1,mid:0,G:2,lam:2,e:0,h:3,c:3,tries:[],who:[{x:13,y:1,w:'calf'}]},300,220);b.getContext('2d').drawImage(c,0,0,w,h);}
 /* ---------- buttons ---------- */
 let tapAt=-9e9;$('go').addEventListener('pointerdown',e=>{if(G==='dive'&&Dive.Q&&Dive.Q.on){e.preventDefault();Dive.gulp();tapAt=performance.now();}});
 $('go').onclick=()=>{if(performance.now()-tapAt<600)return;MOD[G].main();};
-$('kt').onclick=()=>Dive.pick('t');$('kl').onclick=()=>Dive.pick('l');$('lu').onclick=()=>Dive.lane('up');$('ld').onclick=()=>Dive.lane('down');$('sl').oninput=()=>Reef.set(+$('sl').value);
-const level=l=>{L=l;store.set('dolphin-waves-level',l);};
-document.querySelectorAll('#top button').forEach(b=>b.onclick=()=>{level(+b.dataset.l);Dive.open(L);});document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{level(+b.dataset.v);choose('dive');});document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>choose(b.dataset.g));
-$('startB').onclick=begin;$('mhome').onclick=()=>{if(G==='dive')level(Dive.lev);home();};
-addEventListener('keydown',e=>{if(mode!=='play'||e.ctrlKey||e.metaKey)return;if(e.key==='Escape')return $('mhome').click();if(G==='dive'){if(e.key===' '&&e.target.matches('#bar button,#top button,#note'))return;Dive.key(e);}else if(e.key==='Enter'&&!e.target.matches('button')&&!$('go').disabled){e.preventDefault();$('go').click();}});
+$('lu').onclick=()=>Dive.lane('up');$('ld').onclick=()=>Dive.lane('down');$('sl').oninput=()=>Reef.set(+$('sl').value);
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>choose(b.dataset.g));
+$('startB').onclick=begin;$('mhome').onclick=home;
+addEventListener('keydown',e=>{if(mode!=='play'||e.ctrlKey||e.metaKey)return;if(e.key==='Escape')return $('mhome').click();if(G==='dive'){if(e.key===' '&&e.target.matches('#bar button,#note'))return;Dive.key(e);}else if(e.key==='Enter'&&!e.target.matches('button')&&!$('go').disabled){e.preventDefault();$('go').click();}});
 function labels(){document.querySelectorAll('.fxB').forEach(b=>b.textContent='Sound: '+(fxOn?'on':'off'));document.querySelectorAll('.muB').forEach(b=>b.textContent='Music: '+(muOn?'on':'off'));const n=$('note');n.textContent='♪';n.setAttribute('aria-pressed',muOn);n.title=muOn?'Turn the music off':'Turn the music on';}
 document.querySelectorAll('.fxB').forEach(b=>b.onclick=()=>{fxOn=!fxOn;store.set('dolphin-waves-fx',fxOn?1:0);AUon();MU.set();labels();});document.querySelectorAll('.muB').forEach(b=>b.onclick=()=>{muOn=!muOn;store.set('dolphin-waves-music',muOn?1:0);AUon();MU.set();labels();});
 addEventListener('pointerdown',()=>{const n=!ac;AUon();if(n)MU.set();},{passive:true});addEventListener('keydown',()=>{const n=!ac;AUon();if(n)MU.set();});document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();});
 for(const[a,b]of[['howB','how'],['workB','work']])$(a).onclick=()=>{if(b==='work')paintWork();$(b).showModal();};document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 /* ---------- my work: PDF ---------- */
-const LN=['1 Krill','2 Net','3 Echolocate'],MAX=['',' of 6',' of 800'];
 function paintWork(){$('wl').innerHTML=`<b>Dolphin Dive</b>: ${record('dive').toLowerCase()}<br><b>Around the Reef</b>: ${record('reef').toLowerCase()}`;}
 function buildPdfSpec(){const who=$('who').value.trim(),B=[],n1=x=>x===undefined?'':Reef.n1(x),dt=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'}),w=work.dive;
- B.push({t:'title',text:'Dolphin Waves',sub:'Transverse and longitudinal waves, parts of a wave, and diffraction'},{t:'meta',rows:[['Name',who||'________________',true],['Date',dt,true],['Dolphin Dive',`${w.star.filter(Boolean).length} of 3 stars`],['Around the Reef',`${work.n[0]} solved, ${work.n[1]} on the first try, wrong tries: ${work.n[2]}`]]},
-  {t:'p',bold:true,text:'Dolphin Dive'},{t:'table',head:['Level','About','Finished','Best','Star'],cols:[.2,.36,.15,.17,.12],rows:LN.map((n,i)=>[n,Dive.LV[i].word,String(w.plays[i]||0),w.plays[i]?w.best[i]+(i?MAX[i]:' krill'):'(not played)',w.star[i]?'yes':'no'])});
+ B.push({t:'title',text:'Dolphin Waves',sub:'Parts of transverse and longitudinal waves, and diffraction'},{t:'meta',rows:[['Name',who||'________________',true],['Date',dt,true],['Dolphin Dive',w.plays[2]?`best ${w.best[2]} of 800 points, played ${w.plays[2]} ${w.plays[2]===1?'time':'times'}`:'not played yet'],['Around the Reef',`${work.n[0]} solved, ${work.n[1]} on the first try, wrong tries: ${work.n[2]}`]]});
  if(work.reef.length){B.push({t:'newpage'},{t:'h2',eyebrow:'Diffraction',text:'Around the Reef'});if(work.n[0]>work.reef.length)B.push({t:'p',size:9.5,color:'ink2',after:8,text:`The last ${work.reef.length} of ${work.n[0]} rounds solved.`});
   work.reef.forEach((q,i)=>{const p=PDFX.canvasPic(Reef.pic(q,430,306),1.500),W=q.kind==='width',goal=q.kind==='echo'?(q.k==='big'?`Get an echo from the ${q.big} m tuna, but not from the ${n1(q.small)} m seaweed.`:`Get an echo from both the ${q.big} m tuna and the ${n1(q.small)} m seaweed.`):q.who.length>1?'The calf must hear the whistle. The shark must stay asleep.':'The calf must hear the whistle.',
    set={edge:'One reef edge.',gap:`An opening ${n1(q.G)} m wide.`,island:`A reef ${n1(q.h)} m long, with open water on both sides.`,width:`The whistle was ${n1(q.lam)} m long. I set the opening.`,echo:'No reef.'}[q.kind],u=q.kind==='width'?'opening':'wavelength';
