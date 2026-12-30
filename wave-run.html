@@ -648,11 +648,11 @@ function layout(){
  const iw=innerWidth,ih=innerHeight;let k=Math.min(1,1.15/zz); if(iw<380)k*=.92; if(ih<660&&iw<700)k*=.94;
  document.documentElement.style.setProperty('--k',k.toFixed(3));
  const b=cv.parentNode;W=b.clientWidth||iw;H=b.clientHeight||ih;const d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h||dpr!==d){dpr=d;cv.width=w;cv.height=h;}
- fit(b.id==='pv');
+ fit(b.id==='pv');if(b.id==='stage')for(const i of['read','pads']){const e=$(i).getBoundingClientRect();if(e.height)YB=Math.min(YB,e.top);}
  fitRead();
 }
 // how big a metre is, and where the surfer and the calm water line are
-function fit(small){land=small||W>=700||H<=480;
+function fit(small){YB=H;land=small||W>=700||H<=480;
  if(G==='break'){land=true;P=Math.min(W/20,H/16);X0=W/2;Y0=H*.5;return;}
  if(G!=='run'){land=true;P=Math.min(W/(G==='solve'?22.500:24.500),H/14.300);X0=Math.max(3.300*P,(W-34*P)*.3);Y0=H*.475;return;}
  P=Math.min(W/23.5,H/(land?14:21)); X0=Math.max(3.2*P,W-AHEAD*P-8); if(X0>W*.42)X0=W*.42; Y0=land?H*.5:H*.45;}
@@ -680,13 +680,36 @@ function pole(){ // height marker behind the surfer
 function wavePath(){g.beginPath();const st=4;g.moveTo(-5,Y(waveY((-5-X0)/P)));for(let x=-1;x<=W+st;x+=st)g.lineTo(x,Y(waveY((x-X0)/P)));}
 const mixc=(k,a)=>{const i=Math.min(1,Math.floor(S.zf)),f=clamp(S.zf-i,0,1),p=k[i],q=k[i+1],c=p.map((v,j)=>v+(q[j]-v)*f);return `rgba(${c.slice(0,3).map(Math.round)},${c[3]===undefined?1:c[3].toFixed(3)})`;};
 const SEA={b0:[[126,232,222],[95,214,226],[63,160,205]],b1:[[62,190,205],[31,148,196],[18,96,156]],b2:[[30,130,160],[10,74,120],[4,30,66]],f0:[[70,214,214,.42],[47,190,214,.52],[30,120,180,.6]],f1:[[40,170,196,.4],[14,120,176,.6],[8,70,130,.72]],f2:[[16,104,140,.62],[8,60,105,.88],[3,22,52,.95]]};
-const floorY=()=>{if(S.math==="break")return -7.100;const i=Math.min(1,Math.floor(S.zf)),f=clamp(S.zf-i,0,1);return Z[i].fl+(Z[i+1].fl-Z[i].fl)*f;};
+/* A low coral reef on the sea floor. It never moves, so students can see that the waves travel while the surfer stays over the same coral.
+   In deeper water the floor is lower, and the coral is smaller and dimmer. The floor is always kept in view, above the buttons, so the depth is not to scale. */
+let YB=0,reefPic=null,reefKey='';
+const floorPx=()=>{const f=clamp(S.zf,0,2),lift=.95-.32*f;return S.math==='break'?Y(-7.100):S.math==='solve'?YB-(.5+.1*f)*P:Math.min(Y(-5.600-2.450*f),YB-lift*P);};
+const rnd=n=>{const x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x);};
+const CORAL=[['#ff6f91','#a82f52'],['#ff9a3c','#a8540f'],['#b57bea','#63349a'],['#ffd23f','#a37605'],['#ff5a4e','#97231a'],['#4fd6b8','#1b7a66']];
+/* each piece stands on 0,0 and is about 1 unit tall */
+function piece(c,k,[a,b],n){c.lineCap=c.lineJoin='round';const st=(w,col,f)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();f();c.stroke();};
+ if(k===0){const br=()=>{const go=(x,y,t,l,d)=>{const X1=x+Math.sin(t)*l,Y1=y-Math.cos(t)*l;c.moveTo(x,y);c.lineTo(X1,Y1);if(d){go(X1,Y1,t-.48-.12*rnd(n+d),l*.72,d-1);go(X1,Y1,t+.42+.14*rnd(n+d+3),l*.74,d-1);}};go(0,.05,-.35,.36,2);go(0,.05,.38,.38,2);go(0,.05,.02,.42,2);};st(.19,b,br);st(.115,a,br);}
+ else if(k===1){c.beginPath();c.moveTo(-.78,.06);c.bezierCurveTo(-.86,-.72,.86,-.78,.8,.06);c.closePath();c.fillStyle=a;c.fill();c.strokeStyle=b;c.lineWidth=.06;c.stroke();st(.055,b,()=>{for(const[x,y]of[[-.45,-.1],[-.08,-.14],[.32,-.1],[-.26,-.34],[.12,-.38]]){c.moveTo(x-.12,y+.06);c.quadraticCurveTo(x-.06,y-.12,x+.02,y);c.quadraticCurveTo(x+.09,y+.1,x+.15,y-.05);}});}
+ else if(k===2){for(const[x,h,w]of[[-.42,.62,.15],[.4,.7,.15],[-.12,.98,.17],[.16,.5,.14]]){c.fillStyle=a;c.strokeStyle=b;c.lineWidth=.055;c.beginPath();c.moveTo(x*.6-w*.7,.06);c.lineTo(x-w,-h);c.lineTo(x+w,-h);c.lineTo(x*.6+w*.7,.06);c.closePath();c.fill();c.stroke();c.fillStyle=b;c.beginPath();c.ellipse(x,-h,w,w*.42,0,0,TAU);c.fill();c.stroke();}}
+ else if(k===3){c.fillStyle=b;c.beginPath();c.moveTo(-.2,.06);c.quadraticCurveTo(-.06,-.25,-.24,-.46);c.lineTo(.24,-.46);c.quadraticCurveTo(.06,-.25,.2,.06);c.closePath();c.fill();c.fillStyle=a;c.strokeStyle=b;c.lineWidth=.055;c.beginPath();c.ellipse(0,-.52,.92,.17,0,0,TAU);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.4)';for(const x of[-.55,-.2,.2,.55]){c.beginPath();c.ellipse(x,-.55,.09,.035,0,0,TAU);c.fill();}}
+ else if(k===4){c.fillStyle='#8c97a0';c.strokeStyle='#4a545c';c.lineWidth=.055;c.beginPath();c.moveTo(-.85,.06);c.quadraticCurveTo(-.7,-.42,-.25,-.4);c.quadraticCurveTo(.1,-.62,.45,-.32);c.quadraticCurveTo(.8,-.25,.88,.06);c.closePath();c.fill();c.stroke();c.fillStyle=a;for(const[x,y,r]of[[-.4,-.36,.12],[-.2,-.45,.1],[.42,-.33,.13],[.6,-.2,.09]]){c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}}
+ else{c.fillStyle=a;c.strokeStyle=b;c.lineWidth=.045;c.beginPath();for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2+.2,r=i%2?.13:.34;c.lineTo(Math.cos(t)*r,.2+Math.sin(t)*r*.62);}c.closePath();c.fill();c.stroke();}}
+function drawReef(){const z=clamp(S.zf,0,2),key=[W,H,dpr,P,X0,YB,S.math,z.toFixed(2)].join();
+ if(key!==reefKey){reefKey=key;reefPic=reefPic||document.createElement('canvas');reefPic.width=Math.max(1,Math.round(W*dpr));reefPic.height=Math.max(1,Math.round(H*dpr));const c=reefPic.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const fy=floorPx(),top=x=>fy+(Math.sin(x*.55)*.16+Math.sin(x*1.300+2)*.08)*P,q=c.createLinearGradient(0,fy,0,fy+5*P),cols=[['#d8cc9c','#9db59a'],['#7fa6a4','#3f7288'],['#3f6689','#14324f']],i=Math.min(1,z|0),f=z-i;
+  const mix=(u,v)=>{const h=s=>[1,3,5].map(n=>parseInt(s.slice(n,n+2),16)),A=h(u),B=h(v);return`rgb(${A.map((m,n)=>Math.round(m+(B[n]-m)*f))})`;};q.addColorStop(0,mix(cols[i][0],cols[i+1][0]));q.addColorStop(1,mix(cols[i][1],cols[i+1][1]));
+  c.fillStyle=q;c.beginPath();c.moveTo(-5,H+5);for(let x=-5;x<=W+20;x+=8)c.lineTo(x,top((x-X0)/P));c.lineTo(W+20,H+5);c.fill();
+  const k0=P*(1.250-.25*z);c.globalAlpha=1-.11*z;
+  // the tall orange tubes stand right under the surfer
+  let n=0;const put=(x,k,col,h)=>{if(S.math==='break'&&Math.abs(x+7.400)<1.900)return;const px=X0+x*P;if(px<-2*P||px>W+2*P)return;c.save();c.translate(px,top(x)+.06*P);c.scale(k0*h*(rnd(n*7+k)<.5?-1:1),k0*h);piece(c,k,CORAL[col],n);c.restore();n++;};
+  for(let j=Math.floor(-X0/P/1.900)-1;j*1.900*P+X0<W+2*P;j++){if(Math.abs(j)<1)continue;const h=.62+.42*rnd(j*3.300+5);put(j*1.900+(rnd(j+40)-.5)*.7,[0,3,1,4,2][((j*3)%5+5)%5],((j*5)%6+6+(j&1)*2)%6,h);if(rnd(j*8.300)>.55)put(j*1.900+.95,5,Math.floor(rnd(j*4.400)*5),.8);}
+  put(-.75,1,2,.62);put(.8,0,0,.72);put(0,2,1,1.100);}
+ g.drawImage(reefPic,0,0,W,H);}
 function sea(front){
  wavePath();g.lineTo(W+5,H);g.lineTo(-5,H);g.closePath();
  const q=g.createLinearGradient(0,Y0-3*P,0,H),K=front?'f':'b';
  q.addColorStop(0,mixc(SEA[K+0]));q.addColorStop(.45,mixc(SEA[K+1]));q.addColorStop(1,mixc(SEA[K+2]));
  g.fillStyle=q;g.fill();
- if(!front){const fy=Y(floorY());if(fy<H+P){g.fillStyle='#e9cf95';g.beginPath();g.moveTo(-5,H+5);for(let x=-5;x<=W+20;x+=14)g.lineTo(x,fy+(Math.sin(x/P*.55)*.22+Math.sin(x/P*1.300+2)*.1)*P);g.lineTo(W+20,H+5);g.fill();}}
  if(front){wavePath();g.strokeStyle='#fff';g.lineWidth=Math.max(3,.2*P);g.lineJoin='round';g.stroke();
   // bits of water: they go up and down but never sideways
   for(let i=-Math.ceil(X0/P);i<(W-X0)/P;i++)for(let j=1;j<4;j++){const y=waveY(i+.5)*(1-j*.2)-j*.75;g.fillStyle=`rgba(255,255,255,${.42-j*.09})`;g.beginPath();g.arc(X(i+.5),Y(y),.075*P,0,TAU);g.fill();}}
@@ -841,7 +864,7 @@ function draw(){
  const right=(W-X0)/P+2,left=-X0/P-2,vis=[];
  for(const c of S.sets)for(const o of c.gates){const r=o.s-S.D;if(c.L)o.L=c.L;if(r>left&&r<Math.min(right,AHEAD+4))vis.push([r,o,o.q?o.q:c.hit&&!S.math?(c===S.cur?Math.min(1,c.gone*1.1):1):0,c.z]);}
  for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);
- sea(true);
+ sea(true);drawReef();
  LA=.55;for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);LA=1; // the water tints the animals (not the sunfish, which stay bright), but they stay easy to see
  // animals sticking out of the water are redrawn sharp above the surface
  g.save();wavePath();g.lineTo(W+5,-5);g.lineTo(-5,-5);g.closePath();g.clip();for(const [r,o,q,z] of vis)if(o.shark!==null&&q<1)low(r,o,q,z);g.restore();
