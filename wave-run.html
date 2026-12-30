@@ -84,7 +84,7 @@ i.v{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:40
 <div id="home" class="card">
  <h1>Ocean Wave Run</h1>
  <div class="rules">
-  <div><svg viewBox="0 0 52 36"><path d="M12 34C14 16 22 5 34 2 33 14 37 26 43 34Z" fill="#4c6579"/></svg><span>Sharks: be on a <b>crest</b>.</span></div>
+  <div><svg viewBox="0 0 52 36"><path d="M12 34C14 16 22 5 34 2 33 14 37 26 43 34Z" fill="#4c6579"/></svg><span>Shark fins: be on a <b>crest</b>.</span></div>
   <div><svg viewBox="0 0 52 36"><path d="M2 12Q15 2 26 18 37 2 50 12 38 12 26 26 14 12 2 12Z" fill="#fff" stroke="#0b2f4e" stroke-width="2.5"/></svg><span>Seagulls: be in a <b>trough</b>.</span></div>
   <div><svg viewBox="0 0 52 36"><path d="M26 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.500"/></svg><span>Stars mark the perfect ride.</span></div>
  </div>
@@ -333,19 +333,16 @@ function sea(front){
   // bits of water: they go up and down but never sideways
   for(let i=-Math.ceil(X0/P);i<(W-X0)/P;i++)for(let j=1;j<4;j++){const y=waveY(i+.5)*(1-j*.2)-j*.75;g.fillStyle=`rgba(255,255,255,${.42-j*.09})`;g.beginPath();g.arc(X(i+.5),Y(y),.075*P,0,TAU);g.fill();}}
 }
+/* Only the shark's back fin. The danger height (o.shark) hasn't changed: a crest that reaches above it covers the fin, and the surfer
+   passes over. Anywhere the water is lower, the fin sticks out, but never more than FIN above the water. */
+const FIN=1.350;
 function shark(rel,top,o,sink){
- const x=X(rel),h=Math.max(3.4,top+4.2),y=top-sink*6,w=.8;
- g.save();g.translate(x,Y(y)+Math.sin(S.t*5+o.seed)*.06*P);g.scale(P,P);
- const fd=(a,b)=>{const q=g.createLinearGradient(0,h*.5,0,h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
- g.fillStyle=fd('#4c6579','rgba(76,101,121,0)');g.beginPath();g.moveTo(-.1,0);g.bezierCurveTo(-w*.9,.7,-w*1.05,1.8,-w*.75,h);g.lineTo(w*.7,h);g.bezierCurveTo(w*1.1,2,w*.8,.7,.15,0);g.fill();
- g.beginPath();g.moveTo(w*.8,1.7);g.lineTo(w*1.75,2.7);g.lineTo(w*.8,2.7);g.fill(); // fin
- g.fillStyle=fd('#e9f1f5','rgba(233,241,245,0)');g.beginPath();g.moveTo(-.2,.9);g.bezierCurveTo(-w*.95,1.4,-w,2.2,-w*.72,h);g.lineTo(0,h);g.bezierCurveTo(.15,2.2,.1,1.6,-.2,.9);g.fill();
- g.fillStyle='#8e1f2b';g.beginPath();g.moveTo(-.42,.42);g.quadraticCurveTo(.35,.75,.3,1.2);g.quadraticCurveTo(-.2,1.05,-.72,1.15);g.quadraticCurveTo(-.65,.7,-.42,.42);g.fill();
- g.fillStyle='#fff';for(let i=0;i<4;i++){g.beginPath();g.moveTo(-.68+i*.24,1.13-(i>2?-.03:0));g.lineTo(-.58+i*.24,.88);g.lineTo(-.46+i*.24,1.1);g.fill();}
- for(let i=0;i<3;i++){g.beginPath();g.moveTo(-.34+i*.2,.47+i*.1);g.lineTo(-.28+i*.2,.72+i*.09);g.lineTo(-.16+i*.2,.56+i*.1);g.fill();}
- g.fillStyle='#fff';g.beginPath();g.arc(.27,.62,.13,0,TAU);g.fill();g.fillStyle='#111';g.beginPath();g.arc(.24,.63,.065,0,TAU);g.fill();
- g.strokeStyle='#4c6579';g.lineWidth=.08;g.beginPath();g.moveTo(.1,.48);g.lineTo(.42,.5);g.stroke();
+ const wy=waveY(rel),y=Math.min(top,wy+FIN)-sink*3+Math.sin(S.t*3+o.seed)*.05,out=y-wy;
+ g.save();g.translate(X(rel),Y(y));g.scale(P,P);g.lineJoin='round';g.lineCap='round';
+ g.beginPath();g.moveTo(-.95,1.750);g.bezierCurveTo(-.72,.95,-.2,.16,.52,0);g.bezierCurveTo(.4,.62,.5,1.250,.95,1.750);g.closePath();g.fillStyle='#4c6579';g.fill();g.strokeStyle='#0b2f4e';g.lineWidth=.1;g.stroke();
+ g.beginPath();g.moveTo(-.62,1.500);g.bezierCurveTo(-.42,.95,-.05,.45,.3,.22);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=.1;g.stroke();
  g.restore();
+ if(out>.25){g.strokeStyle='#fff';g.lineWidth=.13*P;g.lineCap='round';for(const [a,b] of [[-1.250,-.75],[.8,1.900]]){g.beginPath();for(let i=0;i<=6;i++){const r=rel+a+(b-a)*i/6;g.lineTo(X(r),Y(waveY(r)+.16+.05*Math.sin(S.t*8+i+o.seed)));}g.stroke();}}
 }
 function gull(rel,bot,o,rise){
  for(let k=0;k<3;k++){const b=bot+k*1.25+rise*7;if(Y(b)<-P)break;
