@@ -58,6 +58,7 @@ TOPICS = [
    ('collision-carts', 'Collision Carts', 'Two-cart collisions and explosions with momentum bar graphs.'),
    ('center-of-mass', 'Center of Mass', 'Watch the center of mass of colliding carts, an exploding cannonball, and a person walking on a raft.'),
    ('momentum-challenge', 'Momentum Challenge', 'Build momentum bar graphs for twelve problems.'),
+   ('alien-defense', 'Alien Defense', 'Save the base in four arcade missions. Drag up graphs to find the force that fires a shell or sends a falling bomb back up, using impulse or energy. Each mission has a class leaderboard.'),
    ('momentum-problem-practice', 'Momentum Problem Practice', 'Step-by-step conservation and impulse problems.'),
    ('momentum-impulse-problem-solving', 'Regents Momentum Problem Solving', 'List givens and unknowns, draw momentum arrows and bar graphs, then solve impulse and collision problems.'),
    ('momentum-impulse-problem-guide', 'Momentum & Impulse Problem Guide', 'Eight guided momentum clusters, one tab each: arrows and bars first, then the idea, the math and a check.'),
