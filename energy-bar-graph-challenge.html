@@ -240,9 +240,10 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
     <p>Pick an event and a system. Watch the motion, then build the energy bar graph for the initial (i) and final (f) moments. Press Check when you’re ready.</p>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="Difficulty">
+  <div class="tabs" role="tablist" aria-label="Groups of events">
     <button type="button" role="tab" id="tab-basics" data-tab="basics" aria-controls="panel" aria-selected="true">Basics <span class="tc" id="tc-basics"></span></button>
     <button type="button" role="tab" id="tab-challenge" data-tab="challenge" aria-controls="panel" aria-selected="false" tabindex="-1">Challenge <span class="tc" id="tc-challenge"></span></button>
+    <button type="button" role="tab" id="tab-collisions" data-tab="collisions" aria-controls="panel" aria-selected="false" tabindex="-1">Collisions/Explosions <span class="tc" id="tc-collisions"></span></button>
   </div>
 
   <div id="panel" role="tabpanel" aria-labelledby="tab-basics">
@@ -263,7 +264,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
         <span id="sysTally">0 / 2</span>
       </span>
     </div>
-    <div class="score" aria-live="polite" title="Both tabs together">Total points <b id="points">0</b> <span>/ <span id="pointsMax">0</span></span></div>
+    <div class="score" aria-live="polite" title="All tabs together">Total points <b id="points">0</b> <span>/ <span id="pointsMax">0</span></span></div>
   </div>
 
   <div class="stage">
@@ -290,6 +291,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
         <span class="sub" id="sysName"></span>
       </div>
       <div class="palette" id="palette" role="group" aria-label="Kinds of energy">
+        <button type="button" class="pal" data-type="M" aria-pressed="false" hidden><span class="sw ke"></span><span class="nm">KE of grenade<span class="long"> · before</span></span></button>
         <button type="button" class="pal" data-type="k" aria-pressed="false"><span class="sw ke"></span><span class="nm">KE<span class="long"> · kinetic</span></span></button>
         <button type="button" class="pal" data-type="K" aria-pressed="false" hidden><span class="sw ke strp"></span><span class="nm">KE of B<span class="long"> · kinetic</span></span></button>
         <button type="button" class="pal" data-type="g" aria-pressed="false"><span class="sw gpe"></span><span class="nm">GPE<span class="long"> · gravitational</span></span></button>
@@ -335,7 +337,7 @@ details.help[open] > summary::before{ transform:rotate(45deg); }
         <div class="bigeq">KE<sub>i</sub> + GPE<sub>i</sub> + EPE<sub>i</sub> + W = KE<sub>f</sub> + GPE<sub>f</sub> + EPE<sub>f</sub> + ΔU<sub>int</sub></div>
         <div class="key">
           <span class="sw ke"></span><p><b>KE, kinetic energy:</b> an object in the system is moving.</p>
-          <span class="sw gpe"></span><p><b>GPE, gravitational potential energy:</b> an object is above the dashed GPE = 0 line (or, for the satellite, farther from Earth than the GPE = 0 point) <i>and</i> Earth is in the system. When an event has two moving blocks, each bar is labeled A or B for the block it belongs to (B’s bars are striped).</p>
+          <span class="sw gpe"></span><p><b>GPE, gravitational potential energy:</b> an object is above the dashed GPE = 0 line (or, for the satellite, farther from Earth than the GPE = 0 point) <i>and</i> Earth is in the system. When an event has two moving objects, A and B, each bar is labeled for the one it belongs to (B’s bars are striped).</p>
           <span class="sw epe"></span><p><b>EPE, elastic potential energy:</b> something stretched or squashed (spring, cord, bow, pole, trampoline) is in the system.</p>
           <span class="sw du"></span><p><b>ΔU<sub>int</sub>, internal energy change</b> (final side only): positive when objects in the system warm up from rubbing, scraping or squashing (both rubbing objects must be inside). Negative when the system uses up chemical energy (fuel, or food in muscles).</p>
           <span class="sw w"></span><p><b>W, work:</b> energy carried into or out of the system by an outside object pushing or pulling while something moves.</p>
@@ -437,10 +439,91 @@ function rec(dt){
       for (const key in a) o[key] = (typeof a[key] === 'number' && typeof b[key] === 'number') ? a[key] + (b[key] - a[key])*f : a[key]; return o; } };
 }
 
-/* ================= the 21 animated events =================
+// arrow with a head, for velocity and momentum
+function arrow(c, x1, y1, x2, y2, col, w){ const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return; const ux = (x2 - x1)/L, uy = (y2 - y1)/L, h = Math.min(L, 5 + w*2), b = h*0.62;
+  if (L > h) { c.lineCap = 'butt'; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - ux*h*0.9, y2 - uy*h*0.9); c.stroke(); }
+  poly(c, [[x2, y2], [x2 - ux*h - uy*b, y2 - uy*h + ux*b], [x2 - ux*h + uy*b, y2 - uy*h - ux*b]], col); }
+/* Two carts with springy bumpers on a level track, B at rest at first. The spring contact is worked out exactly, so momentum and energy are conserved in the picture.
+   o: mA, mB (kg), u (A's speed before, m/s), px (pixels per meter), xA, xB (starting middles). */
+function cartPair(o){
+  const { mA, mB, u, px, xA, xB } = o, M = mA + mB, yR = 196, W = m => m < 1.5 ? 62 : m < 2.5 ? 80 : 98, H = m => m < 1.5 ? 35 : m < 2.5 ? 40 : 52, wA = W(mA), wB = W(mB), L0 = 34;
+  const U = u*px, Sc = (wA + wB)/2 + L0, tc = (xB - Sc - xA)/U, om = U/20, tk = Math.PI/om, V = mA*U/M, Xc = xB - mA/M*Sc, te = tc + tk;
+  const vAf = (mA - mB)/M*u, vBf = 2*mA/M*u;
+  const st = t => { const sep = t < tc ? Sc + U*(tc - t) : t < te ? Sc - U/om*Math.sin(om*(t - tc)) : Sc + U*(t - te), rel = t < tc ? u : t < te ? u*Math.cos(om*(t - tc)) : -u, X = Xc + V*(t - tc);
+    return { t, a:X - mB/M*sep, b:X + mA/M*sep, va:mA*u/M + mB/M*rel, vb:mA*u/M - mA/M*rel }; };
+  let T = te; while (T < te + 3 && st(T).b + wB/2 < 624 && st(T).a - wA/2 > 16) T += 1/120;
+  const cart = (c, x, m, col, nm) => { c.save(); c.translate(x, yR); labCart(c, W(m), H(m), 9, col); c.restore(); const y = yR - 13 - H(m)/2; txt(c, nm, x, y, { size:15, bold:true, col:'#FFFFFF', align:'center' }); txt(c, m + ' kg', x, y + 13, { size:12, bold:true, col:'#FFFFFF', align:'center' }); };
+  const vel = (c, x, m, v, label) => { const y = yR - 13 - H(m) - 14, L = v*17; if (Math.abs(v) > 0.05) arrow(c, x - L/2, y, x + L/2, y, C.ink, 3.4); txt(c, label, x, y - 9, { size:13, bold:true, align:'center', halo:C.wall }); };
+  const x0 = 170, k = 26, p0 = mA*u, colB = '#2F6FB2';
+  return { T, ti:tc*0.3, tf:Math.min(te + (o.ff || 0.62)*(T - te), T - 0.15), st,
+    bg(c){ wallFill(c); c.fillStyle = C.rail; rr(c, 10, yR, 620, 9, 3); c.fill(); c.fillStyle = C.panel; rr(c, 10, 226, 620, 126, 10); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1.2; c.stroke();
+      txt(c, 'Momentum', 24, 248, { size:14, bold:true }); seg(c, x0, 240, x0, 344, C.ink2, 1.2);
+      txt(c, 'p of A', 24, 275, { size:13 }); txt(c, 'p of B', 24, 303, { size:13 }); txt(c, 'Total p', 24, 335, { size:13, bold:true }); },
+    fg(c, s, ghost){
+      if (!ghost){ const g0 = s.a + wA/2, g1 = s.b - wB/2, d = Math.min(L0, g1 - g0), y = yR - 26; coil(c, g1 - d, y, g1, y, 4, 7, C.ink2, 2.2); c.fillStyle = C.metal; rr(c, g1 - d - 3, y - 11, 4, 22, 1); c.fill(); }
+      cart(c, s.a, mA, C.cart, 'A'); cart(c, s.b, mB, colB, 'B');
+      if (ghost) return;
+      const mid = s.t >= tc && s.t <= te, after = s.t > te;
+      if (!mid){ vel(c, s.a, mA, s.va, Math.abs(s.va) < 0.05 ? 'at rest' : fmt1(Math.abs(s.va)) + ' m/s'); vel(c, s.b, mB, s.vb, after ? 'v = ?' : 'at rest'); }
+      const a = mA*s.va*k, b = mB*s.vb*k;
+      arrow(c, x0, 270, x0 + a, 270, C.cart, 7); if (Math.abs(a) < 3) txt(c, '0', x0 + 8, 275, { size:13, bold:true });
+      arrow(c, x0 + a, 298, x0 + a + b, 298, colB, 7); if (Math.abs(b) < 3) txt(c, '0', x0 + a + 8, 303, { size:13, bold:true });
+      c.save(); c.setLineDash([3, 4]); if (Math.abs(b) >= 3 || Math.abs(a) >= 3) seg(c, x0 + a, 274, x0 + a, 294, C.ink2, 1.2); c.restore();
+      arrow(c, x0, 330, x0 + p0*k, 330, C.ink, 7); txt(c, `${p0} kg·m/s, the same before and after`, x0 + p0*k + 10, 335, { size:12.5, bold:true }); },
+    track:s => [s.a, yR - 40], tags:[[s => [s.a, yR + 13], [0, 0]], [s => [s.b, yR + 13], [0, 0]]] };
+}
+const fmt1 = n => String(Math.round(n*10)/10);
+const COLLISION_SCENES = {
+same(){ return cartPair({ mA:2, mB:2, u:3, px:52, xA:70, xB:330 }); },
+bigsmall(){ return cartPair({ mA:3, mB:1, u:2, px:66, xA:76, xB:330, ff:0.42 }); },
+smallbig(){ return cartPair({ mA:1, mB:3, u:4, px:42, xA:66, xB:400 }); },
+pendulum(){
+  // Bullet (m) sticks in a hanging block (5m). Just after the hit they move at v/6, then swing up to angle am.
+  const px = 400, py = 26, L = 210, y0 = py + L, bw = 96, bh = 64, v = 600, am = 0.82, dep = 40, tr = 2*dep/(v*5/6), v2 = v/6, xs = 40, tHit = (px - bw/2 - 12 - xs)/v + 0.25;
+  const th0 = 0.5*v2*tr/L, om = v2/(L*am), ph = Math.asin(th0/am), t2 = tHit + tr, tf = t2 + (Math.PI/2 - ph)/om, T = t2 + (Math.PI - ph)/om;
+  const st = t => { const th = t < tHit ? 0 : t < t2 ? 0.5*v2/tr*(t - tHit)**2/L : am*Math.sin(om*(t - t2) + ph), bx = px + L*Math.sin(th), by = py + L*Math.cos(th), xh = px - bw/2 - 12;
+    let x = xs + v*Math.max(0, t - 0.25), y = y0; if (t >= tHit){ const q = Math.min(t, t2) - tHit; x = t < t2 ? xh + v*q - 0.5*(v - v2)/tr*q*q : bx - bw/2 - 12 + dep; y = by; } return { t, th, bx, by, x, y }; };
+  const bullet = (c, x, y) => { c.fillStyle = C.brass; rr(c, x - 14, y - 6, 18, 12, 2); c.fill(); c.beginPath(); c.moveTo(x + 4, y - 6); c.quadraticCurveTo(x + 17, y, x + 4, y + 6); c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1; c.stroke(); };
+  return { T, ti:0.25 + 0.45*(tHit - 0.25), tf, st,
+    bg(c){ wallFill(c); c.fillStyle = C.wood; rr(c, 320, 0, 160, 18, 3); c.fill(); c.fillStyle = C.wood; c.fillRect(0, 330, 640, 30); },
+    fg(c, s, ghost){ if (!ghost) for (const d of [-32, 32]){ seg(c, px + d, 18, s.bx + d, s.by - bh/2, C.ink2, 2.2); }
+      if (s.t < tHit) bullet(c, s.x, s.y);
+      c.fillStyle = C.wood; rr(c, s.bx - bw/2, s.by - bh/2, bw, bh, 5); c.fill(); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1.4; c.stroke();
+      if (s.t >= tHit){ const xe = s.x + 12, x1 = s.bx - bw/2; c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x1, s.y - 6, Math.max(0, xe - x1 - 8), 12); bullet(c, s.x, s.y); }
+      txt(c, '5m', s.bx + 22, s.by + 22, { size:15, bold:true, col:'#FFFFFF', align:'center' }); if (s.t < tHit) txt(c, 'm', s.x - 4, s.y - 12, { size:15, bold:true, align:'center' }); },
+    track:s => s.t < tHit ? [s.x - 34, s.y] : [s.bx + bw/2 + 18, s.by], tagOff:[0, 0], zero:{ y:y0, text:'GPE = 0 (block at rest)', right:true } };
+},
+grenade(){
+  // Top of the flight: 3 kg at v (level). A (2 kg) gets v forward and √2·v up; B (1 kg) gets v forward and 2√2·v down, so momentum is conserved.
+  const X = 330, Y = 168, v = 88, g = 74, te = 2.1, gy = 336, w = Math.SQRT2*v, tB = (-2*w + Math.sqrt(4*w*w + 2*g*(gy - 8 - Y)))/g;
+  const st = t => { const q = t - te; if (q < 0) return { t, whole:1, x:X + v*q, y:Y + 0.5*g*q*q }; const b = Math.min(q, tB); return { t, whole:0, x:X, y:Y, ax:X + v*q, ay:Y - w*q + 0.5*g*q*q, bx:X + v*b, by:Y + 2*w*b + 0.5*g*b*b, q }; };
+  const half = (c, x, y, r, part, spin) => { c.save(); c.translate(x, y); c.rotate(spin); c.fillStyle = '#4F6B3A'; c.beginPath();
+    if (part === 'A'){ c.arc(0, 0, r, Math.PI*0.86, Math.PI*2.14); c.lineTo(r*0.45, r*0.15); c.lineTo(0, r*0.55); c.lineTo(-r*0.45, r*0.15); } else if (part === 'B'){ c.arc(0, -r*0.4, r, Math.PI*0.14, Math.PI*0.86); c.lineTo(-r*0.45, -r*0.25); c.lineTo(0, r*0.1); c.lineTo(r*0.45, -r*0.25); } else c.arc(0, 0, r, 0, TAU);
+    c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.4; c.stroke();
+    if (part !== 'B'){ c.fillStyle = C.metal; rr(c, -6, -r - 8, 12, 10, 2); c.fill(); c.strokeStyle = C.metal; c.lineWidth = 3; c.beginPath(); c.moveTo(4, -r - 6); c.lineTo(r*0.9, -r*0.55); c.stroke(); } c.restore(); };
+  const u = 25, bx = 72, by = 92;
+  return { T:te + 2.3, ti:te - 0.62, tf:te + 0.26, slow:true, st,
+    bg(c){ skyFill(c); cloud(c, 560, 60, 0.9); c.fillStyle = C.ground; c.fillRect(0, gy, 640, 24);
+      c.fillStyle = C.panel; rr(c, 10, 10, 214, 128, 10); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1.2; c.stroke(); txt(c, 'Momentum', 22, 29, { size:13, bold:true }); },
+    fg(c, s, ghost){
+      if (s.whole){ half(c, s.x, s.y, 17, '', 0); }
+      else { if (!ghost && s.q < 0.5){ const f = s.q/0.5; c.save(); c.globalAlpha = 0.85*(1 - f); disc(c, X, Y, 16 + 62*f, C.warm); disc(c, X, Y, 8 + 34*f, '#FFE48A'); c.restore(); }
+        half(c, s.ax, s.ay, 17, 'A', 0); half(c, s.bx, s.by, 18, 'B', 0); }
+      if (ghost) return;
+      if (s.whole || s.q > 0.16){ if (s.whole){ txt(c, '3 kg', s.x, s.y + 34, { size:13, bold:true, align:'center', halo:C.sky2 }); if (s.t > te - 0.9) txt(c, '10 m/s →', s.x, s.y - 34, { size:13, bold:true, align:'center', halo:C.sky2 }); }
+      else { txt(c, 'A: 2 kg', s.ax + 26, s.ay + 1, { size:13, bold:true, halo:C.sky2 }); txt(c, 'B: 1 kg', s.bx + 24, s.by - 2, { size:13, bold:true, halo:C.sky2 }); if (s.q < 0.6){ txt(c, 'about 17 m/s', s.ax + 26, s.ay + 16, { size:12, halo:C.sky2 }); txt(c, '30 m/s', s.bx + 24, s.by + 13, { size:12, halo:C.sky2 }); } } }
+      arrow(c, bx, by + 32, bx + 3*u, by + 32, C.ink, 5); txt(c, 'Total p', bx + 3*u + 8, by + 37, { size:12, bold:true });
+      if (!s.whole){ const ax = bx + 2*u, ay = by - 2*Math.SQRT2*u*0.72; arrow(c, bx, by + 10, ax, ay + 10, C.cart, 4); arrow(c, ax, ay + 10, bx + 3*u, by + 10, '#2F6FB2', 4); txt(c, 'p of A', bx - 24, by - 22, { size:12, bold:true }); txt(c, 'p of B', bx + 3*u + 6, by - 14, { size:12, bold:true }); } },
+    track:s => [s.x, s.y], tagsI:[[s => [s.x, s.y], [-32, 0]]], tagsF:[[s => [s.ax, s.ay], [-32, 0]], [s => [s.bx, s.by], [-32, 0]]],
+    zero:{ y:Y, text:'GPE = 0 (height of the explosion)', right:false } };
+}
+};
+
+/* ================= the 26 animated events =================
    Each returns { T, ti, tf, st(t), bg(c), fg(c, s, ghost), track(s), zero:{ y, text, right } }.
    Canvas units: 640 x 360. ghost = true draws only the moving object, for the faint i and f snapshots. */
 const SCF = {
+...COLLISION_SCENES,
 atwood(){
   // Block A (2m) falls while block B (m) rises: a = g/3. A lands at tf; B then coasts up a little on a slack string.
   const px = 320, py = 54, r = 32, floor = 318, H = 140, aw = 60, ah = 52, bw = 40, bh = 39, rel = 0.5, tf = rel + 1.5, acc = 2*H/2.25, g = 3*acc, v = acc*1.5;
@@ -917,6 +1000,13 @@ const sceneOf = id => SCN_CACHE[id] || (SCN_CACHE[id] = SCF[id]());
    ans: one correct chart (blocks). ki gi si = initial KE GPE EPE; w = work; kf gf sf = final; du = internal energy change.
    The check accepts any chart with the same bars present (and signs), the same work direction and agent,
    the listed comparisons (rel), and balanced totals. The first system of every event is "Everything". */
+const CART_ASSUME = ['Momentum is conserved: the total momentum before equals the total momentum after.', 'Perfectly elastic means that no energy turns into internal energy, and the bumpers aren’t squashed at i or at f.', 'The track is level and there is no friction, so GPE isn’t needed. Each KE bar belongs to one cart, A or B.'];
+const CART_OBJ = { cartA:'Cart A', cartB:'Cart B', track:'Track', earth:'Earth' };
+const CART_BY = { track:'The track pushes straight up on the carts, at right angles to their motion, so it does no work.', earth:'Earth pulls straight down, at right angles to the carts’ motion on a level track, so it does no work.' };
+const CART_TIPS = { ki:'Look at cart A at i. Is A in the system, and is it moving?', Ki:'Look at cart B at i. Is B in the system, and is it moving?', kf:'Look at cart A at f. Is A in the system, and is it moving?', Kf:'Look at cart B at f. Is B in the system, and is it moving?',
+  si:'Look at the bumper at i. Are the carts touching yet?', sf:'Look at the bumper at f. Are the carts still squashing it?', du:'What does “perfectly elastic” tell you about energy turning into internal energy?' };
+const GREN_TIPS = { Mi:'Is the grenade moving just before it explodes?', kf:'Is piece A moving just after the explosion?', Kf:'Is piece B moving just after the explosion?', gi:'Look at the height of the grenade at i. Where is it compared with the GPE = 0 line?', gf:'The final moment is just after the explosion, before the pieces have gone anywhere. How high are they compared with the GPE = 0 line?', du:'The pieces have more KE than the grenade had. What inside the grenade got used up? Does that make ΔU int positive or negative?' };
+const GREN_REL = [['Kf', '*', 'Mi', 'Compare piece B’s KE with the grenade’s KE. Work out ½mv² for each one. How many times as big is B’s?', 3], ['kf', '*', 'Mi', 'Compare piece A’s KE with the grenade’s KE. Work out ½mv² for each one. About how many times as big is A’s?', 2]];
 const EVENTS = [
 { id:'hill', scene:'hill', title:'Cart rolls down a hill',
   desc:'A cart starts from rest at the top of a hill and rolls down to the bottom.',
@@ -1255,11 +1345,80 @@ const EVENTS = [
       tips:{ Ki:'Look at block B at i. Is it moving yet?', Gi:'Look at block B at i. Where is it compared with the GPE = 0 line?', Kf:'Look at block B at f. Is it moving?', Gf:'Look at block B at f. Where is it compared with the GPE = 0 line?',
         ki:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', gi:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', kf:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.', gf:'Which blocks are inside this system? Only energy that belongs to the system gets a bar.' },
       hints:['Block B starts at rest on the floor. Does this system have any KE or GPE at i?', 'The string pulls up while B moves up, so it brings energy into the system: positive work. At f, B is above the floor and still moving.'],
-      why:'Block B starts with no KE and no GPE. The string pulls up on it while it moves up, so it does positive work. That energy becomes B’s GPE and KE. It is the same amount of energy the string takes from block A.' } ] }
+      why:'Block B starts with no KE and no GPE. The string pulls up on it while it moves up, so it does positive work. That energy becomes B’s GPE and KE. It is the same amount of energy the string takes from block A.' } ] },
+{ id:'same', scene:'same', two:true, pal:['k', 'K', 's', 'u'], title:'Two identical carts',
+  desc:'Two identical 2 kg carts have springy bumpers, so the collision is <b>perfectly elastic</b>. Cart A moves at 3 m/s and hits cart B, which is at rest. After the collision, cart A is at rest. <b>Initial:</b> before the carts touch. <b>Final:</b> after they separate.',
+  assume:CART_ASSUME, objects:CART_OBJ, byTips:CART_BY,
+  systems:[
+    { inside:['cartA', 'cartB', 'track', 'earth'], ans:{ ki:4, Kf:4 }, tips:CART_TIPS,
+      hints:['Use momentum to find how fast B moves at f. The total momentum is the same before and after, and A has none left.', 'B has the same mass as A and ends up with all of A’s momentum. How does B’s speed at f compare with A’s speed at i?'],
+      why:'B gets all of A’s momentum. The masses are the same, so B leaves at 3 m/s with all of A’s KE. Total momentum and total KE both stay the same.' },
+    { inside:['cartA'], ans:{ ki:4, w:-4 }, by:'cartB', tips:CART_TIPS,
+      hints:['Cart B is outside the system. Which way does B push on A, and which way is A moving?', 'B pushes backward on A while A moves forward, so energy leaves the system. How much KE does A have left?'],
+      why:'B pushes back on A while A moves forward, so B does negative work. It takes out all of A’s KE.' },
+    { inside:['cartB'], ans:{ w:4, Kf:4 }, by:'cartA', tips:CART_TIPS,
+      hints:['Cart A is outside the system. Which way does A push on B, and which way does B move?', 'B starts at rest, so all of its final KE comes from A’s push.'],
+      why:'A pushes forward on B while B moves forward, so A does positive work. That work becomes B’s KE.' } ] },
+{ id:'bigsmall', scene:'bigsmall', two:true, pal:['k', 'K', 's', 'u'], title:'Big cart hits a small cart',
+  desc:'The carts have springy bumpers, so the collision is <b>perfectly elastic</b>. Cart A (3 kg) moves at 2 m/s and hits cart B (1 kg), which is at rest. After the collision, cart A keeps going forward at 1 m/s. <b>Initial:</b> before the carts touch. <b>Final:</b> after they separate.',
+  assume:CART_ASSUME, objects:CART_OBJ, byTips:CART_BY,
+  systems:[
+    { inside:['cartA', 'cartB', 'track', 'earth'], ans:{ ki:4, kf:1, Kf:3 }, tips:CART_TIPS, rel:[['kf', '*', 'ki', 'Compare A’s two KE bars. A’s speed is cut in half. KE depends on speed squared, so what fraction of its KE is left?', 0.25]],
+      hints:['Start with A. Its speed goes from 2 m/s to 1 m/s. KE depends on speed squared, so half the speed does not mean half the KE.', 'Use momentum to find B’s speed at f: total p before = p of A after + p of B after. Then compare the KE of the two carts.', 'The collision is perfectly elastic, so the total KE at f equals the total KE at i.'],
+      why:'Momentum: 3 × 2 = 3 × 1 + 1 × v, so B leaves at 3 m/s. KE goes from 6 J for A to 1.5 J for A and 4.5 J for B. That is 4 blocks to 1 + 3, so the small cart ends up with most of the energy.' },
+    { inside:['cartA'], ans:{ ki:4, w:-3, kf:1 }, by:'cartB', tips:CART_TIPS, rel:[['kf', '*', 'ki', 'Compare A’s two KE bars. A’s speed is cut in half. KE depends on speed squared, so what fraction of its KE is left?', 0.25]],
+      hints:['Cart B is outside the system. Which way does B push on A, and which way is A moving?', 'A’s speed is cut in half, and KE depends on speed squared. The KE that A loses leaves the system as work.'],
+      why:'B pushes back on A while A moves forward, so B does negative work. At half the speed, A has one fourth of its KE left.' },
+    { inside:['cartB'], ans:{ w:3, Kf:3 }, by:'cartA', tips:CART_TIPS,
+      hints:['Cart A is outside the system. Which way does A push on B, and which way does B move?', 'B starts at rest, so all of its final KE comes from A’s push.'],
+      why:'A pushes forward on B while B moves forward, so A does positive work. That work becomes B’s KE.' } ] },
+{ id:'smallbig', scene:'smallbig', two:true, pal:['k', 'K', 's', 'u'], title:'Small cart hits a big cart',
+  desc:'The carts have springy bumpers, so the collision is <b>perfectly elastic</b>. Cart A (1 kg) moves at 4 m/s and hits cart B (3 kg), which is at rest. Cart A bounces back at 2 m/s. <b>Initial:</b> before the carts touch. <b>Final:</b> after they separate.',
+  assume:CART_ASSUME, objects:CART_OBJ, byTips:CART_BY,
+  systems:[
+    { inside:['cartA', 'cartB', 'track', 'earth'], ans:{ ki:4, kf:1, Kf:3 }, tips:CART_TIPS, rel:[['kf', '*', 'ki', 'Compare A’s two KE bars. A’s speed is cut in half (moving backward doesn’t make KE negative). KE depends on speed squared, so what fraction of its KE is left?', 0.25]],
+      hints:['Start with A. Its speed goes from 4 m/s to 2 m/s. Direction matters for momentum, but does it matter for KE?', 'Use momentum to find B’s speed at f. A’s momentum after the collision is negative, because A moves backward.', 'The collision is perfectly elastic, so the total KE at f equals the total KE at i.'],
+      why:'Momentum: 1 × 4 = 1 × (−2) + 3 × v, so B leaves at 2 m/s. B ends up with more momentum than A started with, but not more energy. KE goes from 8 J for A to 2 J for A and 6 J for B: 4 blocks to 1 + 3.' },
+    { inside:['cartA'], ans:{ ki:4, w:-3, kf:1 }, by:'cartB', tips:CART_TIPS, rel:[['kf', '*', 'ki', 'Compare A’s two KE bars. A’s speed is cut in half (moving backward doesn’t make KE negative). KE depends on speed squared, so what fraction of its KE is left?', 0.25]],
+      hints:['Compare A’s speed at f with its speed at i. Did A gain or lose KE overall?', 'B takes KE away while it stops A, then gives some back while it pushes A backward. Is the total work positive or negative?'],
+      why:'B does negative work while it stops A, then a smaller amount of positive work while it pushes A back. Overall A loses KE, so the total work is negative.' },
+    { inside:['cartB'], ans:{ w:3, Kf:3 }, by:'cartA', tips:CART_TIPS,
+      hints:['Cart A is outside the system. Which way does A push on B, and which way does B move?', 'B starts at rest, so all of its final KE comes from A’s push.'],
+      why:'A pushes forward on B the whole time they touch, and B moves forward, so A does positive work. That work becomes B’s KE.' } ] },
+{ id:'pendulum', scene:'pendulum', title:'Ballistic pendulum',
+  desc:'A bullet hits a hanging block and sticks inside it (a <b>perfectly inelastic</b> collision). Then the block and bullet swing up together. The block has 5 times the mass of the bullet. <b>Initial:</b> just before the bullet hits. <b>Final:</b> the block and bullet at their highest point.',
+  assume:['Momentum is conserved during the collision, because it is over so quickly. It is not conserved during the swing up.', 'Ignore air resistance and the mass of the strings.', 'GPE = 0 where the block hangs at rest. The bullet hits at that same height.'],
+  objects:{ bullet:'Bullet', block:'Block', strings:'Strings', earth:'Earth' },
+  byTips:{ strings:'The strings always pull at right angles to the way the block swings. Can a pull at right angles to the motion do work?' },
+  systems:[
+    { inside:['bullet', 'block', 'strings', 'earth'], ans:{ ki:6, gf:1, du:5 }, rel:[['ki', '*', 'gf', 'Compare KE at i with GPE at f. Just after the hit, 6 times as much mass is moving, so momentum says the speed is only 1/6 as much. That leaves 1/6 of the KE to turn into GPE.', 6]],
+      tips:{ kf:'Look at the block and bullet at their highest point. Are they moving at that instant?', gi:'Look at the bullet and the block at i. Where are they compared with the GPE = 0 line?', gf:'Look at the block and bullet at f. Where are they compared with the GPE = 0 line?', du:'Think about the bullet tearing into the wood and stopping inside it. What happens to the temperature of the bullet and the block?', si:'Nothing here stretches or squashes and springs back.', sf:'Nothing here stretches or squashes and springs back.' },
+      hints:['There are two stages. First the bullet sticks in the block (momentum is conserved, but KE is not). Then they swing up (KE turns into GPE).', 'Stage 1: the moving mass goes from m to 6m with the same momentum. What happens to the speed? What happens to the KE?', 'Same momentum with 6 times the mass means 1/6 the speed. KE = ½mv², so the KE is 6 × (1/6)² = 1/6 of what it was.'],
+      why:'Most of the bullet’s KE becomes internal energy as it tears into the block. Momentum says the block and bullet move at 1/6 of the bullet’s speed, so only 1/6 of the KE is left to turn into GPE.' },
+    { inside:['bullet', 'block', 'strings'], ans:{ ki:6, w:-1, du:5 }, by:'earth', rel:[['w', '*', 'ki', 'Compare the work with KE at i. Just after the hit, only 1/6 of the KE is left. Earth’s pull takes out that much during the swing up.', -1/6]],
+      tips:{ kf:'Look at the block and bullet at their highest point. Are they moving at that instant?', gi:'Is Earth inside this system? What does that mean for GPE?', gf:'Is Earth inside this system? What does that mean for GPE?', du:'Think about the bullet tearing into the wood and stopping inside it. What happens to the temperature of the bullet and the block?', si:'Nothing here stretches or squashes and springs back.', sf:'Nothing here stretches or squashes and springs back.' },
+      hints:['Earth is outside, so there is no GPE. Which way does Earth pull while the block swings up?', 'The internal energy is the same as in the Everything system. Only the KE left after the hit goes out as work.'],
+      why:'Earth pulls down while the block and bullet swing up, so it does negative work and takes out the KE left after the hit. The rest of the bullet’s KE is already internal energy.' } ] },
+{ id:'grenade', scene:'grenade', two:true, pal:['M', 'k', 'K', 'g', 'u'], side:{ M:'i', k:'f', K:'f' }, title:'Grenade explodes in midair',
+  desc:'A 3 kg grenade is at the top of its flight, moving at 10 m/s, when it explodes into two pieces. Piece A (2 kg) flies up and forward at about 17 m/s. Piece B (1 kg) flies down and forward at 30 m/s. <b>Initial:</b> just before the explosion. <b>Final:</b> just after it. (Shown in slow motion.)',
+  assume:['Momentum is conserved in the explosion, because it is over so quickly. The up and down parts of the momentum cancel.', 'GPE = 0 at the height of the explosion. The pieces have barely moved at f. (The picture shows them farther apart so you can see them.)', 'Ignore air resistance and any heating of the pieces.'],
+  objects:{ pieceA:'Piece A', pieceB:'Piece B', explosive:'Explosive', earth:'Earth' },
+  byTips:{ earth:'Earth pulls the whole time, but the explosion is over almost instantly. What pushes the pieces apart?' },
+  systems:[
+    { inside:['pieceA', 'pieceB', 'explosive', 'earth'], ans:{ Mi:1, kf:2, Kf:3, du:-4 }, tips:GREN_TIPS, rel:GREN_REL,
+      hints:['The pieces have much more KE than the grenade had. Where did the extra energy come from?', 'Work out each KE with KE = ½mv²: the grenade before, then piece A, then piece B. Compare them as ratios.', 'Make the grenade’s KE 1 block. The explosive loses as much chemical energy as the KE gained.'],
+      why:'The KE goes from 150 J to about 300 J for A and 450 J for B: 1 block to 2 + 3. The other 4 blocks come from chemical energy in the explosive, so ΔU int is −4. Momentum is conserved, but KE is not. The lighter piece ends up with more of the KE.' },
+    { inside:['pieceA', 'pieceB'], ans:{ Mi:1, w:4, kf:2, Kf:3 }, by:'explosive', rel:GREN_REL,
+      tips:Object.assign({}, GREN_TIPS, { du:'Where is the explosive, inside or outside this system? How would its energy get to the pieces?', gi:'Is Earth inside this system? What does that mean for GPE?', gf:'Is Earth inside this system? What does that mean for GPE?' }),
+      hints:['The explosive is outside the system. It pushes the pieces apart. Does that bring energy in or take it out?', 'Work out each KE with KE = ½mv², then compare them as ratios. The work is the KE that was gained.'],
+      why:'The explosive is outside, so its push on the pieces is positive work. It brings in 4 blocks, and the KE goes from 1 to 2 + 3.' } ] }
 ];
-const VKEYS = ['ki', 'Ki', 'gi', 'Gi', 'si', 'kf', 'Kf', 'gf', 'Gf', 'sf', 'du'];   // capital K and G: block B's own KE and GPE, used only by events with two:true (there k and g belong to block A)
-const sumI = v => v.ki + v.Ki + v.gi + v.Gi + v.si, sumF = v => v.kf + v.Kf + v.gf + v.Gf + v.sf + v.du;
-const PROPER = new Set(['earth', 'tarzan', 'blockA', 'blockB']);
+const VKEYS = ['Mi', 'ki', 'Ki', 'gi', 'Gi', 'si', 'kf', 'Kf', 'gf', 'Gf', 'sf', 'du'];   // capital K and G: block B's own KE and GPE, used only by events with two:true (there k and g belong to block A). Mi: KE of the whole grenade before it splits.
+// An event can set pal (which energy buttons it offers) and side (types that belong only to the initial or final graph).
+const palOf = ev => ev.pal || (ev.two ? ['k', 'K', 'g', 'G'] : ['k', 'g', 's', 'u']);
+const whoOf = (ev, t) => !ev.two ? '' : t === 'K' || t === 'G' ? 'B' : t === 'k' || (t === 'g' && palOf(ev).includes('G')) ? 'A' : '';
+const sumI = v => v.Mi + v.ki + v.Ki + v.gi + v.Gi + v.si, sumF = v => v.kf + v.Kf + v.gf + v.Gf + v.sf + v.du;
+const PROPER = new Set(['earth', 'tarzan', 'blockA', 'blockB', 'cartA', 'cartB', 'pieceA', 'pieceB']);
 const lowerName = (ev, id) => PROPER.has(id) ? ev.objects[id] : ev.objects[id].toLowerCase();
 const theName = (ev, id) => PROPER.has(id) ? ev.objects[id] : 'the ' + ev.objects[id].toLowerCase();
 function listNames(ev, ids){ const n = ids.map((id, i) => i === 0 ? ev.objects[id] : lowerName(ev, id)); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; }
@@ -1267,11 +1426,12 @@ function sysLabel(ev, sys){ const all = Object.keys(ev.objects); if (sys.inside.
   return sys.inside.length === 1 ? ev.objects[sys.inside[0]] + ' only' : listNames(ev, sys.inside); }
 function pattern(sys){ const p = {}; for (const k of [...VKEYS, 'w']){ const v = sys.ans[k] || 0; p[k] = v > 0 ? '+' : v < 0 ? '-' : '0'; } return p; }
 const TOTAL = EVENTS.reduce((n, e) => n + e.systems.length, 0);
-/* The two tabs (teacher's choice: by difficulty). EVENTS keeps its original order so saved work still matches; each tab lists its events by id, numbered from 1. */
-const TABS = { basics:{ name:'Basics', ids:['hill', 'tarzan', 'loop', 'bumper', 'tramp', 'bungee', 'arrow', 'sling', 'baseball', 'playslide', 'gel'] },
-  challenge:{ name:'Challenge', ids:['moto', 'vault', 'car', 'diver', 'bounce', 'lift', 'turn', 'orbit', 'vspring', 'atwood'] } };
+/* The tabs (teacher's choice: two by difficulty, one for collisions and explosions). EVENTS keeps its original order so saved work still matches; each tab lists its events by id, numbered from 1. */
+const TABS = { basics:{ name:'Basics', ids:['hill', 'tarzan', 'loop', 'bumper', 'tramp', 'bungee', 'arrow', 'sling', 'baseball', 'playslide'] },
+  challenge:{ name:'Challenge', ids:['moto', 'vault', 'car', 'diver', 'bounce', 'lift', 'turn', 'orbit', 'vspring', 'atwood'] },
+  collisions:{ name:'Collisions/Explosions', ids:['same', 'bigsmall', 'smallbig', 'gel', 'pendulum', 'grenade'] } };
 for (const t in TABS){ TABS[t].ev = TABS[t].ids.map(id => EVENTS.findIndex(e => e.id === id)); TABS[t].max = TABS[t].ev.reduce((n, i) => n + EVENTS[i].systems.length, 0); }
-const tabOf = i => TABS.basics.ev.includes(i) ? 'basics' : 'challenge', numOf = i => TABS[tabOf(i)].ev.indexOf(i) + 1;
+const tabOf = i => Object.keys(TABS).find(t => TABS[t].ev.includes(i)), numOf = i => TABS[tabOf(i)].ev.indexOf(i) + 1;
 
 /* ================= checking ================= */
 function vals(st){ const v = {}; for (const k of VKEYS){ const t = k === 'du' ? 'u' : k[0]; v[k] = st.cols[t] ? (st.v[k] || 0) : 0; } v.w = st.w || 0; return v; }
@@ -1313,7 +1473,7 @@ function evaluate(ev, sys, st){
     if (!st.by) issues.push({ key:'by', msg:'Pick which outside object does the work in “Work done by”.' });
     else if (st.by !== sys.by) issues.push({ key:'by', msg:(ev.byTips && ev.byTips[st.by]) || `${theName(ev, st.by).replace(/^t/, 'T')} isn’t the outside object doing the work here. Which outside object pushes or pulls on the system while it moves?` });
   }
-  for (const [a, op, b, msg, k] of sys.rel || []){ const A = v[a], B = v[b], ok = op === '<' ? A < B : op === '>' ? A > B : op === '*' ? A === k*B : A === B; if (!ok) issues.push({ key:a, msg }); }
+  for (const [a, op, b, msg, k] of sys.rel || []){ const A = v[a], B = v[b], ok = op === '<' ? A < B : op === '>' ? A > B : op === '*' ? Math.abs(A - k*B) < 1e-6 : A === B; if (!ok) issues.push({ key:a, msg }); }
   const L = sumI(v), R = sumF(v);
   if (L + v.w !== R) issues.push({ key:'bal', msg:v.w ? `Count the blocks. Initial (${L}) + work (${fmtN(v.w)}) should equal final (${R}). Right now ${L} + ${par(v.w)} = ${L + v.w}, not ${R}.` : `Count the blocks. With no work, the initial total (${L}) should equal the final total (${R}).` });
   return issues;
@@ -1326,7 +1486,7 @@ const STORE = 'hsi-energy-bar-charts-v1';
 let S = { ev:0, sys:{}, charts:{}, status:{}, name:'' };
 try { const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && typeof j === 'object' && j.charts) S = Object.assign(S, j); } catch (e){}
 function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e){} }
-const blank = () => ({ cols:{ k:false, K:false, g:false, G:false, s:false, u:false }, v:{ ki:0, Ki:0, gi:0, Gi:0, si:0, kf:0, Kf:0, gf:0, Gf:0, sf:0, du:0 }, w:0, by:'' });
+const blank = () => ({ cols:{ M:false, k:false, K:false, g:false, G:false, s:false, u:false }, v:{ Mi:0, ki:0, Ki:0, gi:0, Gi:0, si:0, kf:0, Kf:0, gf:0, Gf:0, sf:0, du:0 }, w:0, by:'' });
 const keyOf = (e, s) => EVENTS[e].id + ':' + s;
 function chartOf(e, s){ const k = keyOf(e, s); if (!S.charts[k]) S.charts[k] = blank(); return S.charts[k]; }
 function statusOf(e, s){ const k = keyOf(e, s); if (!S.status[k]) S.status[k] = { done:null, checks:0, hints:0, at:0, redone:false, half:false, first:'' }; return S.status[k]; }
@@ -1344,12 +1504,13 @@ function answerChart(sys){ const st = blank(); for (const k of VKEYS){ const v =
 /* ================= chart (LOL diagram) ================= */
 const NS = 'http://www.w3.org/2000/svg', VBW = 640, VBH = 356, BK = 22, NUP = 6, NDN = 6, YT = 58, Y0 = YT + NUP*BK, YB = Y0 + NDN*BK;
 const PNL = { i:{ x:4, w:230 }, m:{ x:240, w:160 }, f:{ x:406, w:230 } }, CW = 42, CG = 12, MX = 320, CIR = { y:86, r:46 }, CHY = 286;
-const TYPE = { k:{ s:'KE', cls:'ke', name:'kinetic energy' }, K:{ s:'KE', cls:'ke', name:'kinetic energy', b:true }, g:{ s:'GPE', cls:'gpe', name:'gravitational potential energy' }, G:{ s:'GPE', cls:'gpe', name:'gravitational potential energy', b:true }, s:{ s:'EPE', cls:'epe', name:'elastic potential energy' }, u:{ s:'ΔU', cls:'du', name:'internal energy change' } };
+const TYPE = { M:{ s:'KE', cls:'ke', name:'kinetic energy of the grenade' }, k:{ s:'KE', cls:'ke', name:'kinetic energy' }, K:{ s:'KE', cls:'ke', name:'kinetic energy', b:true }, g:{ s:'GPE', cls:'gpe', name:'gravitational potential energy' }, G:{ s:'GPE', cls:'gpe', name:'gravitational potential energy', b:true }, s:{ s:'EPE', cls:'epe', name:'elastic potential energy' }, u:{ s:'ΔU', cls:'du', name:'internal energy change' } };
 const vKey = (t, side) => t === 'u' ? 'du' : t + side;
 const rangeOf = key => (key === 'du' || key === 'w') ? [-NDN, NUP] : [0, NUP];
 function el(tag, attrs, parent, text){ const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
-function layoutCols(st){
-  const L = ['k', 'K', 'g', 'G', 's'].filter(t => st.cols[t]), R = ['k', 'K', 'g', 'G', 's', 'u'].filter(t => st.cols[t]);
+function layoutCols(st, ev){
+  const on = (t, side) => st.cols[t] && !(ev.side && ev.side[t] && ev.side[t] !== side);
+  const L = ['M', 'k', 'K', 'g', 'G', 's'].filter(t => on(t, 'i')), R = ['k', 'K', 'g', 'G', 's', 'u'].filter(t => on(t, 'f'));
   const place = (list, P, side) => { const n = list.length, w = n*CW + (n - 1)*CG, x0 = P.x + (P.w - w)/2; return list.map((t, i) => ({ t, side, key:vKey(t, side), x:x0 + i*(CW + CG) })); };
   return [...place(L, PNL.i, 'i'), ...place(R, PNL.f, 'f')];
 }
@@ -1362,12 +1523,12 @@ function renderChart(svg, st, ev, sys, o){
     el('rect', { x:P.x, y:28, width:P.w, height:YB - 28 + 28, rx:10, class:'pn' }, svg);
     el('text', { x:P.x + P.w/2, y:19, class:'pt' }, svg, side === 'i' ? 'Initial' : 'Final');
     for (let j = -NDN; j <= NUP; j++){ if (!j) continue; const y = Y0 - j*BK; el('line', { x1:P.x + 8, x2:P.x + P.w - 8, y1:y, y2:y, class:'gl' }, svg); } }
-  const cols = layoutCols(st);
+  const cols = layoutCols(st, ev);
   if (!cols.length) el('text', { x:PNL.i.x + PNL.i.w/2, y:Y0 - 40, class:'empty' }, svg, 'Add a kind of energy');
   for (const col of cols){
-    const T = TYPE[col.t], v = st.v[col.key] || 0, [mn, mx] = rangeOf(col.key), who = ev.two ? (T.b ? 'B' : 'A') : '';
+    const T = TYPE[col.t], v = st.v[col.key] || 0, [mn, mx] = rangeOf(col.key), who = whoOf(ev, col.t);
     const g = el('g', { class:'col', 'data-key':col.key }, svg);
-    if (o.interactive){ g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', `${col.side === 'i' ? 'Initial' : 'Final'} ${T.name}${who ? ' of block ' + who : ''}, in blocks`); g.setAttribute('aria-valuemin', mn); g.setAttribute('aria-valuemax', mx); g.setAttribute('aria-valuenow', v); }
+    if (o.interactive){ g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', `${col.side === 'i' ? 'Initial' : 'Final'} ${T.name}${who ? ' of ' + who : ''}, in blocks`); g.setAttribute('aria-valuemin', mn); g.setAttribute('aria-valuemax', mx); g.setAttribute('aria-valuenow', v); }
     const laneTop = YT - 4, laneBot = col.t === 'u' ? YB + 4 : Y0;
     el('rect', { x:col.x, y:laneTop, width:CW, height:laneBot - laneTop, rx:5, class:'lane' + (o.hl === col.key ? ' hl' : '') }, g);
     const h = el('text', { x:col.x + CW/2, y:46, class:'ch ' + T.cls }, g, T.s);
@@ -1419,7 +1580,7 @@ function paintScene(c, sc, t, w, scale, opts){
     txt(c, sc.zero.text, sc.zero.right ? 632 : 8, sc.zero.y - 6, { size:12, bold:true, col:C.ink2, halo:C.panel, align:sc.zero.right ? 'right' : 'left' }); }
   if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ const s = sc.st(tt); c.save(); c.globalAlpha = 0.28; sc.fg(c, s, true); c.restore(); } }
   sc.fg(c, sc.st(t), false);
-  if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ for (const [trk, off] of sc.tags || [[sc.track, sc.tagOff || [-20, -30]]]){ const p = trk(sc.st(tt)), x = clamp(p[0] + off[0], 12, 628), y = clamp(p[1] + off[1], 12, 348);
+  if (opts.ghosts){ for (const [tt, L] of [[sc.ti, 'i'], [sc.tf, 'f']]){ for (const [trk, off] of sc[L === 'i' ? 'tagsI' : 'tagsF'] || sc.tags || [[sc.track, sc.tagOff || [-20, -30]]]){ const p = trk(sc.st(tt)), x = clamp(p[0] + off[0], 12, 628), y = clamp(p[1] + off[1], 12, 348);
     disc(c, x, y, 10, C.panel); c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 10, 0, TAU); c.stroke(); txt(c, L, x, y + 4.5, { size:13, bold:true, align:'center' }); } } }
   let chipTxt = '';
   if (Math.abs(t - sc.ti) < 0.02) chipTxt = 'Initial moment (i)'; else if (Math.abs(t - sc.tf) < 0.02) chipTxt = 'Final moment (f)'; else if (sc.slow) chipTxt = 'Slow motion';
@@ -1456,10 +1617,10 @@ function selectEvent(i, auto){
 function selectSystem(j){ SI = clamp(j, 0, ev().systems.length - 1); S.sys[ev().id] = SI; hl = null; save(); fillSystemSelect(); renderAll(); }
 
 function eqParts(st, E){
-  const A = E && E.two ? 'A,' : '', v = vals(st), Ls = [], Ln = [], Rs = [], Rn = [];
-  for (const [k, s] of [['ki', `KE<sub>${A}i</sub>`], ['Ki', 'KE<sub>B,i</sub>'], ['gi', `GPE<sub>${A}i</sub>`], ['Gi', 'GPE<sub>B,i</sub>'], ['si', 'EPE<sub>i</sub>']]) if (v[k]){ Ls.push(s); Ln.push(v[k]); }
+  const A = E && E.two ? 'A,' : '', Ag = E && whoOf(E, 'g') ? 'A,' : '', v = vals(st), Ls = [], Ln = [], Rs = [], Rn = [];
+  for (const [k, s] of [['Mi', 'KE<sub>i</sub>'], ['ki', `KE<sub>${A}i</sub>`], ['Ki', 'KE<sub>B,i</sub>'], ['gi', `GPE<sub>${Ag}i</sub>`], ['Gi', 'GPE<sub>B,i</sub>'], ['si', 'EPE<sub>i</sub>']]) if (v[k]){ Ls.push(s); Ln.push(v[k]); }
   if (v.w){ Ls.push('W'); Ln.push(v.w); }
-  for (const [k, s] of [['kf', `KE<sub>${A}f</sub>`], ['Kf', 'KE<sub>B,f</sub>'], ['gf', `GPE<sub>${A}f</sub>`], ['Gf', 'GPE<sub>B,f</sub>'], ['sf', 'EPE<sub>f</sub>'], ['du', 'ΔU<sub>int</sub>']]) if (v[k]){ Rs.push(s); Rn.push(v[k]); }
+  for (const [k, s] of [['kf', `KE<sub>${A}f</sub>`], ['Kf', 'KE<sub>B,f</sub>'], ['gf', `GPE<sub>${Ag}f</sub>`], ['Gf', 'GPE<sub>B,f</sub>'], ['sf', 'EPE<sub>f</sub>'], ['du', 'ΔU<sub>int</sub>']]) if (v[k]){ Rs.push(s); Rn.push(v[k]); }
   const L = sumI(v) + v.w, R = sumF(v);
   return { Ls, Ln, Rs, Rn, L, R };
 }
@@ -1505,9 +1666,9 @@ function renderTallies(){
     : 'Nothing to redo in this tab right now. Systems you haven’t tried yet are still worth a full point.';
   $('redoBtn').disabled = !miss.length; if (!redoArmed) $('redoBtn').textContent = 'Redo the ones I missed';
 }
-function renderPalette(){ const st = chart(), two = !!ev().two;
-  document.querySelectorAll('.pal').forEach(b => { const t = b.dataset.type; b.setAttribute('aria-pressed', st.cols[t] ? 'true' : 'false'); b.hidden = 'KG'.includes(t) ? !two : 'su'.includes(t) ? two : false;
-    if (t === 'k' || t === 'g') b.querySelector('.nm').firstChild.nodeValue = TYPE[t].s + (two ? ' of A' : ''); }); }
+function renderPalette(){ const st = chart(), pal = palOf(ev());
+  document.querySelectorAll('.pal').forEach(b => { const t = b.dataset.type; b.setAttribute('aria-pressed', st.cols[t] ? 'true' : 'false'); b.hidden = !pal.includes(t);
+    if (t === 'k' || t === 'g') b.querySelector('.nm').firstChild.nodeValue = TYPE[t].s + (whoOf(ev(), t) ? ' of A' : ''); }); }
 function renderAll(){
   const st = chart();
   renderChart(svg, st, ev(), sys(), { interactive:true, hl });
@@ -1555,7 +1716,7 @@ $('showBtn').addEventListener('click', () => { const stt = status(); if (stt.don
 /* tabs: each one remembers the event the student was on */
 function showTab(t){ if (t !== tabOf(EI)){ const L = (S.last || {})[t]; selectEvent(TABS[t].ev.includes(L) ? L : TABS[t].ev[0], true); } }
 document.querySelectorAll('.tabs [role=tab]').forEach(b => { b.addEventListener('click', () => showTab(b.dataset.tab));
-  b.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); const o = b.dataset.tab === 'basics' ? 'challenge' : 'basics'; showTab(o); $('tab-' + o).focus(); }); });
+  b.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); const ks = Object.keys(TABS), o = ks[(ks.indexOf(b.dataset.tab) + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length]; showTab(o); $('tab-' + o).focus(); }); });
 $('evSel').addEventListener('change', e => selectEvent(+e.target.value, true));
 $('sysSel').addEventListener('change', e => selectSystem(+e.target.value));
 $('playBtn').addEventListener('click', () => playing ? pause() : play());
@@ -1577,7 +1738,7 @@ const nameIn = $('nameIn'); nameIn.value = S.name || '';
 nameIn.addEventListener('input', () => { S.name = nameIn.value; save(); });
 let resetArmed = 0;
 $('resetBtn').addEventListener('click', () => { const b = $('resetBtn');
-  if (Date.now() - resetArmed > 4000){ resetArmed = Date.now(); b.textContent = 'Click again to erase both tabs'; setTimeout(() => { if (Date.now() - resetArmed >= 3900) b.textContent = 'Start over'; }, 4000); return; }
+  if (Date.now() - resetArmed > 4000){ resetArmed = Date.now(); b.textContent = 'Click again to erase all tabs'; setTimeout(() => { if (Date.now() - resetArmed >= 3900) b.textContent = 'Start over'; }, 4000); return; }
   resetArmed = 0; b.textContent = 'Start over'; S.charts = {}; S.status = {}; S.sys = {}; S.last = {}; for (const k in fbMem) delete fbMem[k]; save(); PDFX.newSession(STORE); fillEventSelect(); selectEvent(EI, false); $('pdfNote').textContent = 'All charts erased.'; });
 
 /* theme changes */
@@ -1950,7 +2111,7 @@ function started(e, s){ const st = S.charts[keyOf(e, s)], stt = S.status[keyOf(e
 function resultText(e, s){ const stt = statusOf(e, s); if (stt.done === 'correct') return stt.half ? `Correct on redo, half credit (check ${stt.at})` : `Correct (check ${stt.at})`; if (stt.done === 'shown') return stt.redone ? 'Answer shown again on redo' : 'Answer shown'; if (stt.redone && !stt.checks) return `Reset for redo (was: ${stt.first})`; if (stt.checks) return `Not yet correct`; return started(e, s) ? 'Started, not checked' : 'Not started'; }
 async function buildPdfSpec(){
   const name = nameIn.value.trim(), date = new Date().toLocaleDateString([], { year:'numeric', month:'long', day:'numeric' });
-  let pts = 0, stars = 0, shown = 0, hints = 0, checks = 0, redone = 0; const rows = [], ORDER = [...TABS.basics.ev, ...TABS.challenge.ev], label = i => `${TABS[tabOf(i)].name} ${numOf(i)}`;
+  let pts = 0, stars = 0, shown = 0, hints = 0, checks = 0, redone = 0; const rows = [], ORDER = [].concat(...Object.keys(TABS).map(t => TABS[t].ev)), label = i => `${TABS[tabOf(i)].name} ${numOf(i)}`;
   ORDER.forEach(i => { const e = EVENTS[i]; let all = true; e.systems.forEach((sy, j) => { const stt = statusOf(i, j); pts += ptsOf(stt); if (stt.done === 'correct') { if (stt.half) redone++; } else all = false; if (stt.done === 'shown') shown++; hints += stt.hints; checks += stt.checks;
     rows.push([`${label(i)}. ${e.title}`, sysLabel(e, sy), resultText(i, j), String(stt.checks), String(stt.hints)]); }); if (all) stars++; });
   const B = [];
