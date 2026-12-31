@@ -44,6 +44,7 @@ dialog h2{font-size:calc(27px*var(--z));color:var(--accent);outline:0}
 .ci{padding:calc(16px*var(--z)) calc(18px*var(--z)) calc(8px*var(--z));display:grid;gap:calc(10px*var(--z))}.ci canvas{border-radius:10px}
 .okr{position:sticky;bottom:0;background:var(--panel);padding:calc(8px*var(--z)) calc(18px*var(--z)) calc(16px*var(--z));text-align:center}.okr button{min-width:calc(170px*var(--z));min-height:calc(54px*var(--z));font-size:calc(21px*var(--z));border-radius:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:calc(10px*var(--z))}.two p{margin-top:5px;text-align:center;line-height:1.2}.up b{color:var(--good)}.dn2 b{color:var(--warn)}
+.hear{display:grid;grid-template-columns:minmax(0,1fr) calc(46px*var(--z));gap:calc(8px*var(--z));align-items:center}#hr{padding:0;width:100%;min-height:calc(46px*var(--z));display:grid;place-items:center}#hr svg{width:calc(26px*var(--z));height:calc(26px*var(--z))}
 .br{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:calc(12px*var(--z));align-items:center}.br p{line-height:1.2}.br b{font-size:1.18em}
 .turnp{display:grid;grid-template-columns:1fr auto 1fr;gap:calc(10px*var(--z));align-items:center;text-align:center;background:#8e1b2e;color:#fff;border-radius:12px;padding:calc(7px*var(--z)) calc(10px*var(--z));line-height:1.15}.turnp svg{width:calc(74px*var(--z));display:block}.turnp i{font-style:normal;font-weight:800;font-size:1.75em;line-height:.9;display:block}
 .sw .ci{animation:sw .3s both}@keyframes sw{from{opacity:0;transform:translateX(26px)}}@media(prefers-reduced-motion:reduce){.sw .ci{animation:none}}
@@ -4086,16 +4087,27 @@ const addPic=opp=>(c,w,H)=>{PAPER(c,w,H);const x0=28,x1=w-10,a=H*.095,f=t=>Math.
   wv(c,f,x0,x1,ya,a,'#0a68ad',2.6);wv(c,g,x0,x1,yb,a,'#cf5a06',2.6);txt(c,'+',14,yb,19,'#1b1012','center');txt(c,'=',14,yc,19,'#1b1012','center');wv(c,s,x0,x1,yc,a,'#9c1b30',3)};
 /* n beats: d is how many more wiggles one wave has */
 const beatFn=(F,n)=>t=>Math.sin(TAU*F*t)+Math.sin(TAU*(F+n)*t+(n?Math.PI:0));
-const beatPic=(c,w,H,ms)=>{PAPER(c,w,H);const n=3,F=16,x0=8,x1=w-8,X=t=>x0+(x1-x0)*t,ya=H*.17,yc=H*.57,a=H*.115,h=.24;c.fillStyle='rgba(25,113,60,.18)';for(let j=0;j<n;j++)c.fillRect(X((j+.5-h/2)/n),0,X(h/n)-X(0),H);c.fillStyle='rgba(179,38,30,.14)';for(let j=0;j<=n;j++)c.fillRect(X((j-h/2)/n),0,X(h/n)-X(0),H);
+/* the example you can hear: two steady tones that start opposite each other, so it is silent when the dot starts and loudest on each green band.
+   3 beats in one 3.6 s trip of the dot. The dot runs on the sound's own clock, so the two cannot drift apart. */
+const EX={T:3.6,n:3,on:true,v:null,b:0,at:0,
+ live(){return !!(this.v&&ac&&ac.state==='running')},
+ frac(ms){if(this.live())return this.at=Math.max(0,tNow-this.v.t0)/this.T%1;return this.at=((ms-this.b)/1000/this.T%1+1)%1},
+ async play(){await wake();if(cn!==0||!this.on||this.v||document.hidden)return;const t=ac.currentTime+.06,g=ac.createGain(),f=440;g.gain.setValueAtTime(.17,t);g.connect(out);
+  const s=[[f,1],[f+this.n/this.T,-1]].map(([q,a])=>{const o=ac.createOscillator(),k=ac.createGain();o.frequency.setValueAtTime(q,0);k.gain.setValueAtTime(a,0);o.connect(k);k.connect(g);o.start(t);return o});this.v={t0:t,g,s}},
+ stop(){const v=this.v;if(!v)return;this.b=performance.now()-this.at*this.T*1000;this.v=null;const t=ac.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(.17,t);v.g.gain.setTargetAtTime(0,t,.04);v.s.forEach(o=>{try{o.stop(t+.4)}catch(e){}})},
+ paint(){const b=$('hr');if(b){b.setAttribute('aria-pressed',this.on);b.setAttribute('aria-label',this.on?'Sound is on. Turn it off':'Sound is off. Turn it on');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${this.on?'<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`}},
+ begin(){this.on=!calm.matches;this.b=performance.now();this.paint();$('hr').onclick=()=>{this.on=!this.on;this.on?this.play():this.stop();this.paint()};if(this.on)this.play()}};
+document.addEventListener('visibilitychange',()=>{document.hidden?EX.stop():cn===0&&EX.on&&EX.play()});
+const beatPic=(c,w,H,ms)=>{PAPER(c,w,H);const go=!calm.matches||EX.live(),tt=go?EX.frac(ms):0,near=(t)=>go&&Math.abs(tt-t)<.25/3,n=3,F=16,x0=8,x1=w-8,X=t=>x0+(x1-x0)*t,ya=H*.17,yc=H*.57,a=H*.115,h=.24;for(let j=0;j<n;j++){c.fillStyle=`rgba(25,113,60,${near((j+.5)/n)?.34:.18})`;c.fillRect(X((j+.5-h/2)/n),0,X(h/n)-X(0),H)}c.fillStyle='rgba(179,38,30,.14)';for(let j=0;j<=n;j++)c.fillRect(X((j-h/2)/n),0,X(h/n)-X(0),H);
   wv(c,t=>Math.sin(TAU*F*t),x0,x1,ya,a,'#0a68ad',1.7);wv(c,t=>Math.sin(TAU*(F+n)*t+Math.PI),x0,x1,ya,a,'#cf5a06',1.7);wv(c,beatFn(F,n),x0,x1,yc,a,'#9c1b30',2);
-  for(let j=0;j<n;j++)txt(c,'loud',X((j+.5)/n),H-10,15,'#19713c','center',800);for(let j=1;j<n;j++)txt(c,'quiet',X(j/n),H-10,15,'#b3261e','center',800);
-  if(!calm.matches){const t=(ms/3600)%1,e=Math.abs(2*Math.sin(Math.PI*n*t));c.strokeStyle='rgba(27,16,18,.45)';c.lineWidth=2;c.beginPath();c.moveTo(X(t),0);c.lineTo(X(t),H-20);c.stroke();c.fillStyle='#1b1012';c.beginPath();c.arc(X(t),yc-a*e,3+2.5*e,0,TAU);c.fill()}};
+  for(let j=0;j<n;j++)txt(c,'loud',X((j+.5)/n),H-10,near((j+.5)/n)?(w<250?16:18):14,'#19713c','center',800);for(let j=1;j<n;j++)txt(c,'quiet',X(j/n),H-10,14,'#b3261e','center',800);
+  if(go){const t=tt,e=Math.abs(2*Math.sin(Math.PI*n*t));c.strokeStyle='rgba(27,16,18,.45)';c.lineWidth=2;c.beginPath();c.moveTo(X(t),0);c.lineTo(X(t),H-20);c.stroke();c.fillStyle='#1b1012';c.beginPath();c.arc(X(t),yc-a*e,3+2.5*e,0,TAU);c.fill()}};
 const rowPic=n=>(c,w,H)=>{PAPER(c,w,H);wv(c,beatFn(17,n),6,w-6,H/2,H*.215,n?'#9c1b30':'#19713c',1.9);for(let j=0;j<n;j++){const X=6+(w-12)*(j+.5)/n;c.fillStyle='#1b1012';c.strokeStyle='#fffdf8';c.lineWidth=2;c.beginPath();c.arc(X,H/2,9,0,TAU);c.fill();c.stroke();txt(c,j+1,X,H/2+1,13,'#fff','center',800)}};
 const CARDS=[
  {t:'When two sounds meet',h:`<p>Sound travels as a wave. When two sounds play together, their waves add up. This is called <b>interference</b>.</p>
  <div class="two"><div><div><canvas id="k0" role="img" aria-label="Two waves in step add up to a taller wave"></canvas></div><p class="up"><b>Constructive</b><br>Crest meets crest: louder</p></div><div><div><canvas id="k1" role="img" aria-label="Two opposite waves add up to a flat line"></canvas></div><p class="dn2"><b>Destructive</b><br>Crest meets trough: quieter</p></div></div>
  <p>When two notes are almost the same, their waves drift in and out of step. You hear loud, quiet, loud, quiet.</p>
- <div><canvas id="k2" role="img" aria-label="Two waves that drift in and out of step, and their sum, which grows and shrinks: loud, quiet, loud, quiet, loud"></canvas></div>
+ <div class="hear"><div><canvas id="k2" role="img" aria-label="Two waves that drift in and out of step, and their sum, which grows and shrinks: loud, quiet, loud, quiet, loud"></canvas></div><button type="button" id="hr"></button></div>
  <p>Each loud part is a <b>beat</b>. The number of beats each second is the <b>beat frequency</b>.</p>`,
   on(){return[['k0',w=>w<230?98:112,addPic(0)],['k1',w=>w<230?98:112,addPic(1)],['k2',w=>w<420?104:116,beatPic]]}},
  {t:'Use the beats to tune',h:`<p>The tuning fork plays the right note. The piano string is a little off. Count the beats in one second to see how far off it is.</p>
@@ -4105,8 +4117,8 @@ const CARDS=[
  <p><b>Fewer beats?</b> You are getting closer. <b>More beats?</b> Turn the other way.</p>`,
   on(){return[4,2,0].map((n,i)=>['k'+i,()=>54,rowPic(n)])}}];
 let kvs=[],cn=-1,cAt=0;
-const dlg=$('card'),drop=()=>{kvs.forEach(k=>k.ro.disconnect());kvs=[]};
-function card(i){drop();cn=i;const k=CARDS[i];$('ch').textContent=k.t;$('cb').innerHTML=k.h.replace('PEG',pegSvg.replace(' id="peg"','').replace(' id="lev"','').replace('role="img" aria-label="Tuning peg with its wrench"','aria-hidden="true"'));dlg.classList.toggle('sw',i>0);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;kvs=k.on().map(([id,h,d])=>new Cv($(id),h,d));$('ok').focus({preventScroll:true});cAt=performance.now()}
+const dlg=$('card'),drop=()=>{EX.stop();kvs.forEach(k=>k.ro.disconnect());kvs=[]};
+function card(i){drop();cn=i;const k=CARDS[i];$('ch').textContent=k.t;$('cb').innerHTML=k.h.replace('PEG',pegSvg.replace(' id="peg"','').replace(' id="lev"','').replace('role="img" aria-label="Tuning peg with its wrench"','aria-hidden="true"'));dlg.classList.toggle('sw',i>0);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;kvs=k.on().map(([id,h,d])=>new Cv($(id),h,d));$('ok').focus({preventScroll:true});cAt=performance.now();if(!i)EX.begin()}
 /* a double tap on OK must not skip the second card */
 const nextCard=()=>{if(performance.now()-cAt<450)return;if(cn+1<CARDS.length)return card(cn+1);shut();$('m')?.scrollIntoView?.({block:'nearest'})};
 const shut=()=>{drop();cn=-1;if(dlg.open)dlg.close()};
@@ -4127,7 +4139,7 @@ const loop=ms=>{clock(ms);M.frame();cvs.forEach(c=>c.paint(ms));kvs.forEach(c=>c
 try{history.scrollRestoration='manual'}catch(e){}
 addEventListener('contextmenu',e=>e.preventDefault());addEventListener('resize',sizeUp);sizeUp();
 show();requestAnimationFrame(loop);
-window.beats={get P(){return P},A,M,SONGS,get ac(){return ac},forkVoice,keyVoice,setOut(o,c){out=o;ac=c},spots,wave,quiet(s){quiet=performance.now()-s*1000}};
+window.beats={get P(){return P},A,M,SONGS,get ac(){return ac},forkVoice,keyVoice,setOut(o,c){out=o;ac=c},EX,get out(){return out},get tNow(){return tNow},spots,wave,quiet(s){quiet=performance.now()-s*1000}};
 }
 </script>
 <div class="hsi-watermark" aria-hidden="true" style="position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:68px;height:68px;opacity:0.15;pointer-events:none;user-select:none;z-index:2147483000;color:inherit"><svg viewBox="0 0 100 100" width="68" height="68" style="display:block;overflow:visible" fill="none" stroke="currentColor"><polygon points="50,2 98,50 50,98 2,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><polygon points="50,7.5 92.5,50 50,92.5 7.5,50" stroke-width="2" vector-effect="non-scaling-stroke"></polygon><polygon points="50,13 87,50 50,87 13,50" stroke-width="1" vector-effect="non-scaling-stroke"></polygon><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Cormorant Garamond', Garamond, 'Times New Roman', serif" font-weight="600" font-size="19" letter-spacing="1">H·S·I</text></svg></div>
