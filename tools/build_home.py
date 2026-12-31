@@ -81,6 +81,7 @@ TOPICS = [
   ('batwaves-hunt', 'Echo Hunter', 'Hunt bugs at night the way a bat does: time an echo to find the distance, compare your ears, use the Doppler effect, and find the silent note made by interference. Then aim, fly and catch the bug for points.'),
   ('echo-hunter-museum', 'Echo Hunter: Museum Version', 'A short bat hunt with no calculations: read an echo time off marked arcs, compare your ears, listen for the Doppler effect, find the silent note, then aim and catch the bug.'),
   ('piano-beats', 'Piano Beats', 'Look inside a grand piano and tune it by ear. Ding a tuning fork, press the key, tap constructive and destructive interference, then see and hear the beats. Turn the peg until the beats stop, then play a song.'),
+ ('piano-beats-museum', 'Piano Beats: Museum Version', 'Two short cards explain wave interference and beats. Then ding a tuning fork, press the key, watch the two waves add, and turn the peg until the beats are gone.'),
   ('waves-cluster-practice', 'Regents Waves Cluster Practice', 'Seventeen Regents-style waves stories: name the phenomena, tap the diagrams, substitute into formulas and test claims.'),
  ]),
  ('electricity', 'Electricity', 'Charges, electric fields, potential difference and circuits.', [
