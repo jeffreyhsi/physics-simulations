@@ -651,7 +651,7 @@ function explorer(c,x,y,h,o,p0){
   const pose=p0===still,K={f:1,w:1,r:0,show:false},hold=K.show?1:0,mix=(u,v)=>u+(v-u)*K.r,go=clamp(Math.abs(p0.v)/3,0,1)*(p0.dead?0:1),p=p0.ph,run=Math.sin(p)*(.25+.55*go)*go;
   c.save();c.translate(x,y);c.scale(p0.f*h/100,h/100);
   if(p0.dead){c.translate(0,-6*p0.dead);c.rotate(-1.45*p0.dead)}
-  const bob=calm||pose?0:go?-Math.abs(Math.cos(p))*4*go:Math.sin(clock*2)*.8;c.translate(0,bob*(1-K.r)+5*K.r);c.rotate(.1*go+.17*K.r+(hold?.05*(1-K.w):0));
+  const bob=calm||pose||p0.hand&&!go?0:go?-Math.abs(Math.cos(p))*4*go:Math.sin(clock*2)*.8;c.translate(0,bob*(1-K.r)+5*K.r);c.rotate(.1*go+.17*K.r+(hold?.05*(1-K.w):0));
   const cheer=p0.cheer?1:0,sw=calm||pose?0:Math.sin(clock*9)*3*go+Math.sin(clock*2)*1.5;
   const leg=(q,col,boot,blade,sq,sb)=>{const b=mix(q-Math.max(0,-Math.cos(p)*(q>=0?1:-1)*go*.9)-.12*go,sb);q=mix(q,sq);
     if(blade){const k=[Math.sin(q)*20,-41+Math.cos(q)*20];line(c,col,10,[0,-41],k);line(c,'#2b3640',9,k,[k[0]+Math.sin(b)*5,k[1]+Math.cos(b)*5]);c.save();c.translate(k[0],k[1]);c.rotate(-b);c.strokeStyle='#38424d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(0,4);c.quadraticCurveTo(-11,13,-3,19);c.quadraticCurveTo(2,22,11,20);c.stroke();c.strokeStyle='#8fa3b5';c.lineWidth=1.6;c.stroke();c.restore();return}
@@ -670,9 +670,11 @@ function explorer(c,x,y,h,o,p0){
   if(o.hair==='hijab'){c.fillStyle=o.hc;c.beginPath();c.moveTo(8,-97);c.quadraticCurveTo(3,-88,6,-77);c.quadraticCurveTo(11,-72,12,-68);c.lineTo(-12,-66);c.quadraticCurveTo(-14,-92,-4,-97);c.closePath();c.fill();c.fillStyle=o.shade;c.beginPath();c.moveTo(-9,-92);c.quadraticCurveTo(-14,-78,-12,-66);c.lineTo(-5,-66);c.quadraticCurveTo(-9,-80,-9,-92);c.fill()}
   else{c.fillStyle=o.hc;c.beginPath();c.ellipse(-5,-84,5,8,.2,0,TAU);c.fill();if(o.hair==='puffs')dot(c,o.hc,-3,-90,5)}
   if(o.beard){c.fillStyle=o.hc;c.beginPath();c.moveTo(-2,-84);c.quadraticCurveTo(-1,-70,8,-71);c.quadraticCurveTo(14,-72,13,-78);c.quadraticCurveTo(8,-76,4,-81);c.closePath();c.fill()}
+  if(!p0.hand){
   c.fillStyle='#1b0e08';c.beginPath();if(p0.dead)c.rect(7,-87,5,1.600);else c.arc(9.500,-86,1.700,0,TAU);c.fill();
   if(o.glasses){c.strokeStyle='#2a2230';c.lineWidth=1.600;c.beginPath();c.arc(9.500,-86,4.200,0,TAU);c.moveTo(5.300,-86.500);c.lineTo(-3,-87.500);c.stroke()}
   c.strokeStyle=o.beard?'#e9b9a0':'#5a2c18';c.lineWidth=1.500;c.beginPath();c.moveTo(8,-79);c.quadraticCurveTo(11,cheer||pose?-76:-79,13,-80);c.stroke();
+  }
   c.fillStyle=o.scarf;c.beginPath();c.roundRect(-8,-77,18,7,3.500);if(o.hair!=='hijab'&&!o.beard)c.fill();else if(o.beard){c.beginPath();c.roundRect(-8,-74,17,6,3);c.fill()}
   if(o.wrap){c.fillStyle=o.wrap[0];c.beginPath();c.ellipse(2,-95,14.500,10.500,-.12,0,TAU);c.fill();c.strokeStyle=o.wrap[1];c.lineWidth=2;for(const q of[-4,0,4]){c.beginPath();c.moveTo(-11,-93+q);c.quadraticCurveTo(3,-104+q*1.300,15.500,-94+q);c.stroke()}}
   else{c.fillStyle=o.lid[0];c.beginPath();c.arc(3,-89,12.500,Math.PI,0);c.lineTo(19,-88);c.lineTo(-10,-88);c.fill();c.fillStyle=o.lid[1];c.beginPath();c.arc(3,-89,12.500,Math.PI,Math.PI*1.350);c.lineTo(-3,-88);c.lineTo(-10,-88);c.fill()}
@@ -686,11 +688,15 @@ const tiny=document.createElement('canvas'),tx2=tiny.getContext('2d'),fine=docum
 /* Drawn 4 times larger, then each pixel takes the color that fills most of it. So the colors stay flat, there are no blurry edges, and
    small things (eye, glasses, smile) count extra so they are not lost. Fully clear pixels are exactly 0. */
 const EXTRA={'1b0e08':3.2,'2a2230':2.4,'5a2c18':2.2,'e9b9a0':2.2,'fff6bf':1.6};
-function crewPixels(w,h,x,y,tall,p){const Z=4;fine.width=w*Z;fine.height=h*Z;CREW.draw(fx2,x*Z,y*Z,tall*Z,me,p,now);const a=new Uint32Array(fx2.getImageData(0,0,w*Z,h*Z).data.buffer),im=new ImageData(w,h),o=new Uint32Array(im.data.buffer),wt={};
+function crewPixels(w,h,x,y,tall,p){const Z=4;fine.width=w*Z;fine.height=h*Z;if(me.glasses)p={...p,hand:true};CREW.draw(fx2,x*Z,y*Z,tall*Z,me,p,now);const a=new Uint32Array(fx2.getImageData(0,0,w*Z,h*Z).data.buffer),im=new ImageData(w,h),o=new Uint32Array(im.data.buffer),wt={};
  for(const k in EXTRA)wt[(parseInt(k.slice(4),16)<<16|parseInt(k.slice(2,4),16)<<8|parseInt(k.slice(0,2),16))>>>0]=EXTRA[k];
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=new Map();let full=0;for(let v=0;v<Z;v++)for(let u=0;u<Z;u++){const q=a[(j*Z+v)*w*Z+i*Z+u];if(q>>>24>127)full++;if(q>>>24===255){const k=q&0xffffff;n.set(k,(n.get(k)||0)+(wt[k]||1))}}
   if(full<8||!n.size)continue;let b=0,m=0;for(const[k,c]of n)if(c>m){m=c;b=k}o[j*w+i]=(0xff000000|b)>>>0}
- return im}
+ if(p.hand)meiFace(o,w,x,y,tall/100,p);return im}
+/* Mei's glasses, eye and smile are placed pixel by pixel, because they run together when they are shrunk. f = frame, l = lens, e = eye, m = mouth */
+const FACE={big:['...ffff.','ffflllf.','...llef.','...ffff.','..m.....','...mmm..'],small:['.....','fflef','..ff.','.....','..mm.'],tiny:['.....','fflef','.....','..mm.']},INK={f:0xff7a4a56,l:0xfff4faff,e:0xff140e1b,m:0xff3c4ab0};
+function meiFace(o,w,x,y,s,p){const go=Math.min(1,Math.abs(p.v)/3),th=.1*go,F=s>.5?FACE.big:s>.43?FACE.small:FACE.tiny,X=9.5*s,Y=-86*s,bob=-Math.abs(Math.cos(p.ph))*4*go*s,cx=Math.round(X*Math.cos(th)-Y*Math.sin(th)),cy=Math.round(X*Math.sin(th)+Y*Math.cos(th)+bob);
+ F.forEach((r,j)=>[...r].forEach((k,i)=>{if(k==='.')return;const dx=cx+i+(s>.5?-4:-3),q=(y+cy+j-(s>.5?2:1))*w+(p.f<0?x-1-dx:x+dx);o[q]=INK[k]}))}
 function crewDots(x,y,tall,clip,p){const w=76,h=84,x0=Math.round(x)-38,y0=Math.round(y)-82,a=new Uint32Array(crewPixels(w,h,38,82,tall,p).data.buffer);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=a[j*w+i],X=x0+i+ox,Y=y0+j+oy;if(q&&X>=0&&X<CW&&Y>=0&&Y<Math.min(CH,clip))T[Y*CW+X]=q}}
 /* in the battle the explorer runs to the chosen cannon or field and cheers after a hit */
