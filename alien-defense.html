@@ -435,7 +435,7 @@ function netArt(s,q){const i=s.i,H=FH[i],bc=SC[s.e.k],n=[4,3,2][i],y0=46,brk=s.R
  // coolant tank
  T=layer();const full=Math.round(22*Math.max(0,S.g.cool/TANK()));box(154,60,13,25,'#dff3ff');box(155,62,11,22,'#20304f');box(155,84-full,11,full,'#4aa7ee');box(156,84-full,2,full,'#a8deff');box(153,58,15,3,'#8d82a4');box(153,85,15,4,'#6d6284');over(out,T,'#17101f');
  // the explorer beside the field: arms up at the rebound, turned away if it breaks
- T=layer();const cheer=!brk&&(q.exit>0||c>.6);crewDots(17,91,46,CH,{f:broke?-1:1,ph:0,v:0,dead:0,cheer,stance:.2});over(out,T);
+ T=layer();const cheer=!brk&&(q.exit>0||c>.6);crewDots(18,91,56,CH,{f:broke?-1:1,ph:0,v:0,dead:0,cheer,stance:.2});over(out,T);
  // bomb
  const by=q.enter<1?-16+(y0-8+16)*q.enter**1.4:c<1?(broke?y0-8+D+(82-(y0-8+D))*Math.min(1,(c-.5)*4):y0-8+dep):brk?200:y0-8-(y0+26)*q.exit**.8;
  // field strands behind and in front of the bomb
@@ -693,10 +693,10 @@ function crewPixels(w,h,x,y,tall,p){const Z=4;fine.width=w*Z;fine.height=h*Z;if(
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=new Map();let full=0;for(let v=0;v<Z;v++)for(let u=0;u<Z;u++){const q=a[(j*Z+v)*w*Z+i*Z+u];if(q>>>24>127)full++;if(q>>>24===255){const k=q&0xffffff;n.set(k,(n.get(k)||0)+(wt[k]||1))}}
   if(full<8||!n.size)continue;let b=0,m=0;for(const[k,c]of n)if(c>m){m=c;b=k}o[j*w+i]=(0xff000000|b)>>>0}
  if(p.hand)meiFace(o,w,x,y,tall/100,p);return im}
-/* Mei's glasses, eye and smile are placed pixel by pixel, because they run together when they are shrunk. f = frame, l = lens, e = eye, m = mouth */
-const FACE={big:['...ffff.','ffflllf.','...llef.','...ffff.','..m.....','...mmm..'],small:['.....','fflef','..ff.','.....','..mm.'],tiny:['.....','fflef','.....','..mm.']},INK={f:0xff7a4a56,l:0xfff4faff,e:0xff140e1b,m:0xff3c4ab0};
+/* Mei's round glasses, eye and smile are placed pixel by pixel, because they run together when they are shrunk. f = frame, e = eye, m = mouth */
+const FACE={big:['...fff.','fff.eef','..f.eef','...fff.','..m....','...mmm.'],small:['.....','ff.ef','.....','.....','..mm.'],tiny:['.....','.ffef','.....','...mm']},INK={f:0xffb8785a,e:0xff140e1b,m:0xff182c5a};
 function meiFace(o,w,x,y,s,p){const go=Math.min(1,Math.abs(p.v)/3),th=.1*go,F=s>.5?FACE.big:s>.43?FACE.small:FACE.tiny,X=9.5*s,Y=-86*s,bob=-Math.abs(Math.cos(p.ph))*4*go*s,cx=Math.round(X*Math.cos(th)-Y*Math.sin(th)),cy=Math.round(X*Math.sin(th)+Y*Math.cos(th)+bob);
- F.forEach((r,j)=>[...r].forEach((k,i)=>{if(k==='.')return;const dx=cx+i+(s>.5?-4:-3),q=(y+cy+j-(s>.5?2:1))*w+(p.f<0?x-1-dx:x+dx);o[q]=INK[k]}))}
+ F.forEach((r,j)=>[...r].forEach((k,i)=>{if(k==='.')return;const dx=cx+i+(s>.5?-5:-3),q=(y+cy+j-(s>.5?2:1))*w+(p.f<0?x-1-dx:x+dx);o[q]=INK[k]}))}
 function crewDots(x,y,tall,clip,p){const w=76,h=84,x0=Math.round(x)-38,y0=Math.round(y)-82,a=new Uint32Array(crewPixels(w,h,38,82,tall,p).data.buffer);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=a[j*w+i],X=x0+i+ox,Y=y0+j+oy;if(q&&X>=0&&X<CW&&Y>=0&&Y<Math.min(CH,clip))T[Y*CW+X]=q}}
 /* in the battle the explorer runs to the chosen cannon or field and cheers after a hit */
