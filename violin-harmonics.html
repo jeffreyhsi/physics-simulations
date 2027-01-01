@@ -3963,10 +3963,11 @@ const p=()=>P[K],q=()=>STR[p().s],fn=n=>q().f*n,ln=n=>2*L0/100/n,dk=n=>p().s+':'
 const gains=()=>p().mix.map((a,i)=>a*resp(WD(),fn(i+1)));
 const KEY='violin-harmonics-1',TITLE='Violin Harmonics',PKEY='violin-harmonics';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({P,who:$('who').value}))}catch(e){}};
-/* every string is 32.8 cm long, so a wavelength found on one string is the same on the others */
+/* every string is 32.8 cm long, so a wavelength found on one string is filled in on the others.
+   Students still tap the nodes and count the waves on every string (cnt marks that) before the wavelength appears */
 const src=n=>[p().s,0,1,2,3].find(s=>p().log[s+':'+n]?.l);
-const sub0=n=>dn(n)?9:src(n)!=null?3:0;
-const rec=n=>{const g=p().log;if(!g[dk(n)]){const s=src(n),o=s!=null?g[s+':'+n]:null;g[dk(n)]=o?{l:o.l,w:o.w,nodes:o.nodes,f:'',miss:0,from:o.from||STR[s].n}:{l:'',f:'',w:'',nodes:0,miss:0}}return g[dk(n)]};const miss=()=>{rec(p().h+1).miss++;save()};
+const sub0=n=>{const g=p().log[dk(n)];return dn(n)?9:g?.l&&(!g.from||g.cnt)?3:0};
+const rec=n=>{const g=p().log;if(!g[dk(n)]){const s=src(n),o=s!=null?g[s+':'+n]:null;g[dk(n)]=o?{l:o.l,w:'',nodes:0,f:'',miss:0,from:o.from||STR[s].n}:{l:'',f:'',w:'',nodes:0,miss:0}}return g[dk(n)]};const sameL=g=>`Same string length and same number of waves as on the ${g.from} string, so the wavelength is the same. Now find the frequency.`;const miss=()=>{rec(p().h+1).miss++;save()};
 /* ================= PDF export (shared by the H·S·I simulations) =================
    "Download my work (PDF)" builds the file in the browser with jsPDF. On Claude it hands the file to the viewer
    through the downloads capability, which asks them to confirm the save; anywhere else (the HTML file opened on its
@@ -4400,9 +4401,9 @@ const M=[
    else b=`<div class="eq"><span>${f1(q().v)}<small>speed (m/s)</small></span><span>=</span><span>${box('f')}<small>frequency (Hz)</small></span><span>×</span><span>${ln(n).toFixed(3)}<small>wavelength (m)</small></span></div><p id="m"></p>${pad()}`;
    w.innerHTML=hs+b;w.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{st.h=+x.dataset.h;st.sub=sub0(st.h+1);st.tap=[];go()});
    F={L:ckL,l:ckl(n),f:ckf(n)};onOk=(id,v)=>{if(id!=='L'){rec(n)[id]=v;save()}if(id==='L'){st.L=v;sc.ruler=false;go();say('32.8 cm is 0.328 m. That never changes on this violin.',true)}else if(id==='l'){st.sub=3;go();say('Right! Now use the wave speed.',true)}else{solve(n);st.sub=9;one(n);document.querySelectorAll('[data-t]').forEach(b=>b.disabled=+b.dataset.t>0&&!all());go();say(n>1?`${n} times the 1st harmonic’s frequency.`:'That is the note you hear: the fundamental.',true)}};
-   w.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(+x.dataset.v===n-1){rec(n).w=WV[n-1];save();st.sub=2;go();say('Yes. A full wave is two loops.',true)}else{miss();say('Look again. One full wave is a hill and a valley: two loops.',false)}});
+   w.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(+x.dataset.v===n-1){const g=rec(n);g.w=WV[n-1];g.cnt=1;save();st.sub=g.from?3:2;go();say(g.from?sameL(g):'Yes. A full wave is two loops.',true)}else{miss();say('Look again. One full wave is a hill and a valley: two loops.',false)}});
    if($('hr'))$('hr').onclick=()=>one(n);if($('nh'))$('nh').onclick=()=>{if(full()){st.tab=1;return show()}st.h=N.findIndex(k=>!dn(k));st.sub=sub0(st.h+1);st.tap=[];go()};
-   if(!dn(n)){const fs=src(n);if(st.sub===3&&fs!=null&&fs!==st.s)say(`Same string length, so the same wavelength as on the ${st.log[fs+':'+n].from||STR[fs].n} string. Now find the frequency.`);if(st.sub===0)say(`Tap every spot on the string that never moves.`);else if(st.L==null)say('Drag the ruler so 0 is at the left end of the string.');for(const i of['L','l','f'])if($(i))focusBox(i)}};
+   if(!dn(n)){const g=st.log[dk(n)];if(st.sub===3&&g?.from)say(sameL(g));if(st.sub===0)say(`Tap every spot on the string that never moves.`);else if(st.L==null)say('Drag the ruler so 0 is at the left end of the string.');for(const i of['L','l','f'])if($(i))focusBox(i)}};
   if(st.tab===0)st.sub=sub0(st.h+1);document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tab=+b.dataset.t;show()});go()}}];
 /* ---------- the opening: an opera singer, then a violinist ---------- */
 let intro=true,op=null;const HS={},WORDS=['Why do people sound different when singing the same note?','And why do expensive violins sound better?'];
