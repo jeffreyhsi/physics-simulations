@@ -4076,11 +4076,12 @@ const FD={
   if(k<0||k>n||Math.abs(u-k/n)>.065){s.miss++;return say(s.miss>1?'That spot moves. Nodes stay still. The two ends count too.':'That spot moves. Nodes stay still.',false)}
   if(!s.tap.includes(k))s.tap.push(k);const c=s.tap.length;if(c<=n)return say(`Yes, a node: it stays still. ${c} of ${n+1} found.`,true);
   s.found.push(n);s.ph='done';HUM.off();one(n);s.fresh=n;this.ui();s.fresh=0;
-  say(n===1?'1 loop. This is the fundamental, 440 Hz: the note you hear.':`${n} loops: the ${NM[n]} harmonic. ${n} × 440 = ${n*F0} Hz.`,true)},
+  this.doneSay(n)},
+ doneSay(n){say(n===1?'1 loop. This is the fundamental, 440 Hz: the note you hear.':`${n} loops: the ${NM[n]} harmonic. ${n} × 440 = ${n*F0} Hz.`,true)},
  /* ---- predicting ---- */
  next(){const s=this.s,c=s.found.length;s.tap=[];s.guess=null;s.moved=0;kill();if(c===4){s.ph='end';s.on=1;this.ui();return this.endSay()}s.ph=c<2?'hunt':'guess';if(c>1)s.on=0;this.ui();this.ask()},
- ask(){const s=this.s,c=s.found.length;if(s.ph==='tap')return say('Tap every spot on the string that never moves.');if(s.ph==='done')return;
-  say(s.ph==='guess'?c===2?'The 1st is at 440 Hz and the 2nd is at 880 Hz. Where will the 3rd be? Slide to your guess.':'You have 440, 880 and 1320 Hz. Where will the 4th be? Slide to your guess.':c?`There is another one ${s.found[0]===1?'above':'below'} ${s.found[0]*F0} Hz. Can you find it?`:'Slide to shake the string. Find a frequency that makes it swing big.')},
+ ask(){const s=this.s,c=s.found.length;if(s.ph==='tap')return say('Tap every spot on the string that never moves.');if(s.ph==='done')return this.doneSay(s.n);
+  say(s.ph==='guess'?c===2?'The 1st is at 440 Hz and the 2nd is at 880 Hz. Where will the 3rd be? Slide to your guess.':'You have 440, 880 and 1320 Hz. Where will the 4th be? Slide to your guess.':c>1?`The ${NM[c+1]} is still out there. Keep sliding.`:c?`There is another one ${s.found[0]===1?'above':'below'} ${s.found[0]*F0} Hz. Can you find it?`:'Slide to shake the string. Find a frequency that makes it swing big.')},
  test(){const s=this.s,g=this.goal()*F0,e=s.f-g;s.guess=s.f;s.ph='hunt';s.on=1;const n=near1(s.f);this.ui();
   if(n===this.goal())return this.lock(n);HUM.to(s.f,size(s.f));clearTimeout(HUM.tm);HUM.tm=setTimeout(()=>HUM.off(.3),2200);say(n?`At ${s.f} Hz you get the ${NM[n]} again. Try ${e<0?'faster':'slower'}.`:`${Math.abs(e)<=90?'Close!':'Good try.'} At ${s.f} Hz it only quivers. Slide a little ${e<0?'faster':'slower'}.`)},
  endSay(){say('Every harmonic is a multiple of the first: 1, 2, 3 and 4 times 440 Hz.',true)},
