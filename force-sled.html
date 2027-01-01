@@ -69,7 +69,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
   #modes button{display:block;padding:0;overflow:hidden}#modes button[aria-pressed=true]{display:none}#modes canvas{display:block;width:100%;height:92px}#modes svg,#modes span,#modes i{display:none}#modes b{display:block;padding:7px 10px 8px;font-size:16px}
 }
 
-#howt{outline:none}
+#howt,#bt{outline:none}
+/* the instruction card: the button stays in view, only the text scrolls if it has to */
+#brief{max-width:560px;width:calc(100% - 28px);max-height:calc(100dvh - 32px);border:2px solid #ffd23e;border-radius:16px;background:#102f55f7;color:var(--ink);padding:18px 20px;box-shadow:0 12px 40px #050f20b0}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:#050f2066}#brief h2{font:400 27px/1.1 "Lilita One",Verdana,serif;margin:0 0 9px;color:var(--paper)}#btext{overflow:auto;flex:0 1 auto}#btext p{margin:0 0 10px}#btext.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0003);mask-image:linear-gradient(#000 calc(100% - 40px),#0003)}#btext b{color:var(--gold)}#bgo{flex:none;margin-top:5px;background:var(--gold);color:#2b1a05;font-size:21px;font-weight:700;min-height:56px;width:100%}#bgo:hover{background:#ffdf8a}@media(max-height:520px){#brief{max-width:700px;padding:10px 16px}#brief h2{margin-bottom:4px;font-size:22px}#btext p{margin-bottom:5px}#bgo{min-height:46px}}
+
 @media(max-width:1020px){#modes span{display:none}#modes b{grid-row:1/3;align-self:center;font-size:17px}#modes i{grid-row:1/3;align-self:center}}
 @media(max-width:759px){#pv{height:clamp(150px,25vh,210px)}}
 @media(min-width:760px) and (max-height:620px){.home #home{padding:34px 22px 32px}#home h1{font-size:32px}#hsub,#modes span,#habout,#cside{display:none}#cbody{grid-template-columns:minmax(0,1fr);padding:8px 16px 12px}#cmain{gap:4px}#modes{grid-auto-rows:minmax(42px,1fr);gap:6px;margin-top:6px}#modes button{padding:2px 12px}#modes svg{width:34px;height:34px}#modes b,#modes i{grid-row:1/3;align-self:center}#pv{min-height:120px;flex-basis:120px}#card h2{font-size:22px}#hwho #who canvas{height:36px}#hstart{min-height:44px}#hfoot{margin-top:8px}}
@@ -124,6 +127,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 <p><b>Mistakes:</b> a wrong force in the Iditarod sends him back to the last checkpoint. The timer runs only while you set forces, and it is shorter in every race. The run ends when time runs out.</p>
 <p><b>Score:</b> 1 point for each right force. Each race adds 10 points with no misses, 6 with one miss or 3 with two.</p>
 <button id="howx">Close</button></dialog>
+<dialog id="brief" aria-labelledby="bt"><h2 id="bt" tabindex="-1"></h2><div id="btext">
+<p><b>Your job:</b> the graph shows how the sled must move. Find the acceleration (the slope), then set the force that the 10 kg sled needs. <span id="bmode"></span></p>
+<p><b>Newton’s 2nd Law:</b> your force + the force from the trail = (10 kg)(acceleration).</p>
+<p><b>Score:</b> <span id="bscore"></span></p></div>
+<button id="bgo">Let’s Start</button></dialog>
 <div id="game"><canvas id="scene" role="img" aria-label="A dog sled with its velocity graph and force arrows"></canvas>
 <div id="bar"><h2 id="lev">Newton’s Sled Dogs</h2><div id="row"><div id="lvls" role="group" aria-label="Level"></div><div id="prog"></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause"></button></div></div></div>
 <div id="msg" role="status"></div><div id="big" aria-hidden="true"></div>
@@ -216,6 +224,8 @@ const LEVELS=[ICE,friction(5),hill(5),hill(-10)],tiltOf=q=>q.k==='hill'?Math.sig
 /* the long race: out over all four trails and back again, and harder every time */
 const RACE=n=>({tr:n<3?[ICE,hill(-10),hill(5),friction(5)]:[ICE,hill(-15),hill(10),friction(10)],amax:n<2?2:3,help:n<4}),RNEW=['','Accelerations up to 2 m/s².','Accelerations up to 3 m/s².','Steeper hills and rougher snow.','Read the graph with no highlighted numbers.'],rnew=n=>RNEW[Math.min(n,4)];
 const COL={F:'#12a066',B:'#d83a34',friction:'#e8811a',hill:'#8a55d6',net:'#1c62c9'},ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+/* card: the short instructions are open, so no clock runs and nothing can be set */
+let card=false;
 let g='ice',mode='home',back='ready',pick=load('force-sled-mode','1'),demo=null,best=load('force-sled-best1',0),clr=load('force-sled-clear',{}),base=0,done=0,left=0,record=false,L=null,race=0,lvl=1,miss=0,place=1,tl=0,t=0,ct=0,clock=0,shake=0,x=0,v=0,f=1,ft=1,fall=0,mad=false,cur={F:0,a:0},set={F:0,a:0},idx=0,trace=[],note='',said=0,box=null,hot=null,gait=0,run2=0,brk=0,sit=1,pullK=0,pgS=0;
 const sgn=q=>q>1e-6?1:q<-1e-6?-1:0,live=()=>mode==='run'||mode==='count',said1=q=>{note=q;said=clock;if(!demo)$('msg').textContent=tx(q)};
 /* the force already on the sled. Friction points against the motion. At rest it only balances the pull, up to its largest size */
@@ -458,11 +468,11 @@ function pause(){if(mode==='paused'){mode=back;ui();return}if(live()||canSet()||
 function ready(){if(L.front)L=L.front;mode='ready';t=0;ct=0;x=0;v=L.S[0].v;f=ft=1;fall=0;mad=false;shake=0;idx=0;trace=[];pgS=0;gait=0;tl=tiltOf(L.S[0].tr);cur={F:0,a:0};set={F:0,a:0};said1(race?rnew(race):'The clock stops at every bend.');ui()}
 /* after a mistake in the race he starts again from the last checkpoint */
 function resume(){const q=L.ck[stretch()];if(!q.i&&!L.front)return ready();const s=L.S[q.i];idx=q.i;t=q.T;x=s.x;v=s.v;f=ft=L.dir;fall=0;mad=false;trace=trace.filter(p=>p[0]<=t);cur={F:0,a:0};set={F:0,a:0};mode='hold';said1(news(s));ui()}
-function go(){if(demo)$('msg').textContent='';if(mode==='hold'){mode='run';said1('');start(idx);ui();return}if(mode!=='ready')return;AU.play('bark');mode='count';t=-1.2;said1('');ui()}
+function go(){if(card)return;if(demo)$('msg').textContent='';if(mode==='hold'){mode='run';said1('');start(idx);ui();return}if(mode!=='ready')return;AU.play('bark');mode='count';t=-1.2;said1('');ui()}
 /* the forces for section i take over */
 function start(i){idx=i;cur={...set};const s=L.S[i];set={F:0,a:0};if(rightF(s,cur.F)&&cur.a!==s.a)said1(`That force is right, but the acceleration was ${sg(s.a)} m/s².`);AU.play(kindF(cur.F,v,s)==='brake'?'brake':s.b?'flag':'cheer');law()}
 const rightF=(s,F)=>F===s.F;
-const vals=()=>mode==='run'||mode==='dead'?cur:set,canSet=()=>mode==='ready'||mode==='hold';
+const vals=()=>mode==='run'||mode==='dead'?cur:set,canSet=()=>!card&&(mode==='ready'||mode==='hold');
 function change(k,d){if(!canSet())return;const lim=k==='F'?FMAX:AMAX;setTo(k,clamp(set[k]+d,-lim,lim))}
 function setTo(k,n){if(!canSet()||set[k]===n)return;set[k]=n;AU.play('click');law()}
 function lose(s){mode='dead';if(race)miss++;fall=0;shake=calm?0:.35;mad=s.b<0&&Math.abs(v)>Math.abs(L.V(t));AU.play(mad?'roar':'crack');const v1=s.v+s.a*s.d,o=shown(s,cur.F),net=cur.F+o,add=o?`${num(cur.F)} N + ${o<0?`(${num(o)} N)`:o+' N'} = ${num(net)} N`:`you set ${num(cur.F)} N`,b=mad?'He was too fast for the polar bear! ':'';
@@ -780,6 +790,14 @@ function homeFit(){if(!demo)return;shrink([...document.querySelectorAll('#who bu
 function choose(k){pick=k;save('force-sled-mode',k);homeHTML();demoRun();thumbs();homeFit();if(innerWidth<760)scrollTo({top:0,behavior:calm?'auto':'smooth'});else document.querySelector(`[data-mode="${k}"]`)?.focus()}
 function goHome(){if(!demo)keepBest();demo={};document.body.className='home';$('msg').textContent='';$('big').textContent='';homeHTML();demoRun();thumbs();homeFit();scrollTo(0,0);if($('top3').offsetParent&&Date.now()-LB.at>60000)loadBoard()}
 function startRun(k=pick){scrollTo(0,0);if(k==='I')startRace();else open(+k)}
+/* from the Control Room: the game loads, then waits behind a short instruction card until Let's Start */
+function brief(){const k=pick,I=k==='I';card=true;startRun(k);$('bt').textContent=MODES[k].name;
+  $('bmode').textContent=I?`You have ${raceTime(1)/60} minutes to set the forces.`:'The clock stops at every bend so you can think.';
+  $('bscore').textContent=I?'1 point for each right force. Each race adds 10 points with no misses, 6 with one miss or 3 with two.':'none here, this is practice. The Iditarod is the scored race.';
+  $('brief').showModal();$('btext').scrollTop=0;more();$('bt').focus({preventScroll:true})}
+/* the last line fades while there is more to scroll to */
+const more=()=>{const e=$('btext');e.classList.toggle('more',e.scrollHeight-e.clientHeight-e.scrollTop>6)};
+function begin(){if(!card)return;card=false;$('brief').close();AU.play('click');ui()}
 /* one ride of the demo */
 function demoRun(k=pick){
   const d=demo;d.w=0;miss=0;if(k==='I'){race=1;g='snow';lvl=1;L=makeRace(1)}else{race=0;g='ice';lvl=+k;L=makeLevel()}ready();d.still=false;
@@ -793,7 +811,7 @@ function thumbs(){
     demo.on=$('big2');demoRun(k);const at=k==='I'?L.ck[1].T+.7:1.3;for(let i=0;i<9000&&!(mode==='run'&&t>=at);i++){demoStep(1/60);update(1/60)}ft=f;draw();const[c,W,H]=fit(cv),z=Math.max(W/430,H/226);c.drawImage($('big2'),(W-430*z)/2,(H-226*z)*.9,430*z,226*z)}
   demo.on=null;demoRun()}
 function setupHome(){
-  setupBoard();$('hstart').onclick=()=>startRun();$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
+  setupBoard();$('hstart').onclick=brief;$('bgo').onclick=begin;$('btext').onscroll=more;addEventListener('resize',more);/* Escape, or Back on a phone, goes back to the Control Room */$('brief').addEventListener('close',()=>{if(card){card=false;goHome()}});$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
   let w=0;addEventListener('resize',()=>{clearTimeout(w);w=setTimeout(()=>{if(demo){thumbs();homeFit()}else ui()},150)})}
 
 function draw(){
