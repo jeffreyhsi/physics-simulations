@@ -67,7 +67,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   #modes button{display:block;padding:0;overflow:hidden}#modes button[aria-pressed=true]{display:none}#modes canvas{display:block;width:100%;height:92px}#modes svg,#modes span,#modes i{display:none}#modes b{display:block;padding:7px 10px 8px;font-size:16px}
 }
 
-#howt{outline:none}
+#howt,#bt{outline:none}
+/* the instruction card: the button stays in view, only the text scrolls if it has to */
+#brief{max-width:560px;width:calc(100% - 28px);max-height:calc(100dvh - 32px);border:2px solid #ffd23e;border-radius:16px;background:#18225af7;color:var(--ink);padding:18px 20px;box-shadow:0 12px 40px #050f20b0}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:#050f2066}#brief h2{font:400 27px/1.1 "Lilita One",Verdana,serif;margin:0 0 9px;color:var(--paper)}#btext{overflow:auto;flex:0 1 auto}#btext p{margin:0 0 10px}#btext.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0003);mask-image:linear-gradient(#000 calc(100% - 40px),#0003)}#btext b{color:var(--gold)}#bgo{flex:none;margin-top:5px;background:var(--gold);color:#2b1a05;font-size:21px;font-weight:700;min-height:56px;width:100%}#bgo:hover{background:#ffdf8a}@media(max-height:520px){#brief{max-width:700px;padding:10px 16px}#brief h2{margin-bottom:4px;font-size:22px}#btext p{margin-bottom:5px}#bgo{min-height:46px}}
 @media(max-width:1020px){#modes span{display:none}#modes b{grid-row:1/3;align-self:center;font-size:17px}#modes i{grid-row:1/3;align-self:center}}
 @media(max-width:759px){#pv{height:clamp(150px,25vh,210px)}}
 @media(min-width:760px) and (max-height:620px){.home #home{padding:34px 22px 32px}#home h1{font-size:32px}#hsub,#modes span,#habout,#cside{display:none}#cbody{grid-template-columns:minmax(0,1fr);padding:8px 16px 12px}#cmain{gap:4px}#modes{grid-auto-rows:minmax(42px,1fr);gap:6px;margin-top:6px}#modes button{padding:2px 12px}#modes svg{width:34px;height:34px}#modes b,#modes i{grid-row:1/3;align-self:center}#pv{min-height:120px;flex-basis:120px}#card h2{font-size:22px}#hwho #who canvas{height:36px}#hstart{min-height:44px}#hfoot{margin-top:8px}}
@@ -125,6 +127,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <p><b>Challenge:</b> you see only the velocity graph. Find the acceleration from its slope and type it in, with a − sign if it is negative.</p>
 <p><b>The shaded area</b> on a velocity graph is the displacement. On an acceleration graph it is the change in velocity.</p>
 <button id="howx">Close</button></dialog>
+<dialog id="brief" aria-labelledby="bt"><h2 id="bt" tabindex="-1"></h2><div id="btext">
+<p><b>Your job:</b> bring each rider to the floor on their yellow circle. The graph shows how the elevator must move. Set the cable tension that makes it follow the graph.</p>
+<p><b>Total mass:</b> the empty elevator is 50 kg and each rider is 10 kg. Count again after every stop.</p>
+<p><b>Newton’s second law:</b> tension − mg = (total mass)(acceleration). Use g = 10 m/s². Up is positive and down is negative.</p>
+<p id="bch"><b>Challenge:</b> find the acceleration from the slope of the velocity graph.</p>
+<p id="bmode"></p></div>
+<button id="bgo">Let’s Start</button></dialog>
 <div id="game"><canvas id="scene" role="img" aria-label="An elevator in a building with its graph"></canvas>
 <div id="bar"><h2 id="lev">Newton’s Skyscraper</h2><div id="row"><div id="score"><b id="tmr"></b><span><b id="sv">0</b> delivered</span></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause"></button></div><div id="gk"></div></div></div>
 <div id="msg" role="status"></div><div id="eq" role="group" aria-label="Newton's second law"></div><div id="panel" hidden></div><div id="ctl"></div></div>
@@ -450,7 +459,7 @@ function timeUp(){left=0;mode='over';AU.play('thud');keepBest();say('');ui()}
 const live=()=>['think','run','doors','dead'].includes(mode);
 function pause(){if(mode==='paused'){mode=back;ui()}else if(live()){back=mode;mode='paused';ui()}}
 function update(dt){
-  clock+=dt;if(!S||mode==='home'||mode==='paused'||mode==='over')return;
+  clock+=dt;if(!S||mode==='home'||mode==='brief'||mode==='paused'||mode==='over')return;
   /* the Timed clock runs all the time, except in a pause and while a brake message is up. The Endless clock runs only while the student is working */
   if(!demo&&(endless()?mode==='think':mode!=='dead')){const w=left;left=Math.max(0,left-dt);if(left<10&&left>0&&mode==='think'&&Math.ceil(w)!==Math.ceil(left))AU.play('count');if(left<=0&&mode==='think')return timeUp()}
   /* the point on the acceleration graph slides quickly to each new value */
@@ -582,6 +591,12 @@ function homeFit(){if(!demo)return;shrink([$('htitle')],innerWidth<760?34:44,18,
 function choose(k){pick=k;save('force-elevator-mode',k);homeHTML();demoRun();thumbs();homeFit();if(innerWidth<760)scrollTo({top:0,behavior:calm?'auto':'smooth'});else document.querySelector(`[data-mode="${k}"]`)?.focus()}
 function goHome(){if(!demo)keepBest();demo={};mode='home';document.body.className='home';$('msg').textContent='';homeHTML();demoRun();thumbs();homeFit();scrollTo(0,0);if($('top3').offsetParent&&Date.now()-LB.at>60000)loadBoard()}
 function startRun(k=pick){scrollTo(0,0);demo=null;newGame(k)}
+/* from the Control Room: the game loads, then waits behind a short instruction card. No clock runs and nothing can be typed until Let's Start */
+const mainText=k=>MODES[k].secs?'You have 5 minutes. Take as many passengers as you can.':`You have ${MODES[k].first} seconds to think on each trip. After every two good trips, you get 5 seconds less.`;
+function brief(){startRun();mode='brief';const q=MODES[gm];$('bt').textContent=q.name;$('bmode').innerHTML=`<b>${q.secs?'Timed':'Endless'}:</b> ${mainText(gm)}`;$('bch').hidden=!chal();ui();$('brief').showModal();$('btext').scrollTop=0;more();$('bt').focus({preventScroll:true})}
+/* the last line fades while there is more to scroll to */
+const more=()=>{const e=$('btext');e.classList.toggle('more',e.scrollHeight-e.clientHeight-e.scrollTop>6)};
+function begin(){if(mode!=='brief')return;mode='think';$('brief').close();AU.play('click');ui()}
 /* it starts on the way to the first riders, thinks for a moment at each part, then goes */
 function demoRun(k=pick){demo.w=0;newGame(k);for(let i=0;i<4000&&S.n<2;i++){demoStep(1/30);update(1/30)}demo.still=false;if(calm&&!demo.on){for(let i=0;i<150;i++){demoStep(1/30);update(1/30)}demo.still=true}}
 function demoStep(dt){if(mode==='dead')return demoRun();if(!canSet())return;demo.w+=dt;if(demo.w>1){demo.w=0;fill()}}
@@ -591,7 +606,7 @@ function thumbs(){
     demo.on=$('big2');demoRun(k);const up=k==='T'||k==='CT'?1:-1;for(let i=0;i<30000&&!(mode==='run'&&S.trip.d===up&&S.in.length>2&&S.sec===(k==='E'?0:1)&&S.t>S.trip.p[S.sec].T+.6);i++){demoStep(1/30);update(1/30)}draw();const[c,W,H]=fit(cv),z=Math.max(W/430,H/226);c.drawImage($('big2'),(W-430*z)/2,(H-226*z)*.6,430*z,226*z)}
   demo.on=null;demoRun()}
 function setupHome(){
-  setupBoard();$('hstart').onclick=()=>startRun();$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
+  setupBoard();$('hstart').onclick=brief;$('bgo').onclick=begin;$('btext').onscroll=more;addEventListener('resize',more);/* Escape, or Back on a phone, goes back to the Control Room */$('brief').addEventListener('close',()=>{if(mode==='brief')goHome()});$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
   let w=0;addEventListener('resize',()=>{clearTimeout(w);w=setTimeout(()=>{if(demo){thumbs();homeFit()}else ui()},150)})}
 
 /* ---------- drawing ---------- */
