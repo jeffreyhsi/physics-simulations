@@ -46,7 +46,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   #modes button{display:block;padding:0;overflow:hidden}#modes button[aria-pressed=true]{display:none}#modes canvas{display:block;width:100%;height:92px}#modes svg,#modes span,#modes i{display:none}#modes b{display:block;padding:7px 10px 8px;font-size:16px}
 }
 
-#howt{outline:none}
+#howt,#bt{outline:none}
+/* the instruction card: the button stays in view, only the text scrolls if it has to */
+#brief{max-width:560px;width:calc(100% - 28px);max-height:calc(100dvh - 32px);border:2px solid #ffd45e;border-radius:16px;background:#21113af7;color:var(--ink);padding:18px 20px;box-shadow:0 12px 40px #050f20b0}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:#050f2066}#brief h2{font:400 34px/1.1 "Jersey 10",Verdana,serif;margin:0 0 9px;color:var(--paper)}#btext{overflow:auto;flex:0 1 auto}#btext p{margin:0 0 10px}#btext.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0003);mask-image:linear-gradient(#000 calc(100% - 40px),#0003)}#btext b{color:var(--gold)}#bgo{flex:none;margin-top:5px;background:var(--gold);color:#2b1a05;font-size:21px;font-weight:700;min-height:56px;width:100%}#bgo:hover{background:#ffdf8a}@media(max-height:520px){#brief{max-width:700px;padding:10px 16px}#brief h2{margin-bottom:4px;font-size:22px}#btext p{margin-bottom:5px}#bgo{min-height:46px}}
 @media(max-width:1020px){#modes span{display:none}#modes b{grid-row:1/3;align-self:center;font-size:17px}#modes i{grid-row:1/3;align-self:center}}
 @media(max-width:759px){#pv{height:clamp(150px,25vh,210px)}}
 @media(min-width:760px) and (max-height:620px){.home #home{padding:34px 22px 32px}#home h1{font-size:40px}#hsub,#modes span,#habout,#cside{display:none}#cbody{grid-template-columns:minmax(0,1fr);padding:8px 16px 12px}#cmain{gap:4px}#modes{grid-auto-rows:minmax(42px,1fr);gap:6px;margin-top:6px}#modes button{padding:2px 12px}#modes svg{width:34px;height:34px}#modes b,#modes i{grid-row:1/3;align-self:center}#pv{min-height:120px;flex-basis:120px}#card h2{font-size:22px}#hwho #who canvas{height:36px}#hstart{min-height:44px}#hfoot{margin-top:8px}}
@@ -71,6 +73,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media(min-width:760px){#modes{grid-auto-rows:minmax(60px,1fr);gap:8px}}
 @media(min-width:760px) and (max-height:620px){#hfoot{align-self:end}}
 
+/* the card before a mission */
+#brief{max-width:560px;width:calc(100% - 28px);max-height:calc(100dvh - 32px);border:2px solid #ffd45e;border-radius:16px;background:#26143ff7;color:#f7f0d8;padding:18px 20px;box-shadow:0 12px 40px #08040eb0;font-size:17px;line-height:1.4}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:#08040e99}#brief h2{font:400 36px/1 "Jersey 10",Verdana,sans-serif;margin:0 0 8px;color:#ffd45e;outline:none}#btext{overflow:auto;flex:0 1 auto}#btext p{margin:0 0 10px}#btext .law{font-size:23px;font-weight:700;color:#7be0b0;margin-bottom:5px}#btext sub{font-size:.7em;line-height:0}#btext b{color:#ffd45e}#btext ol{margin:0 0 10px;padding-left:1.35em}#btext li::marker{color:#ffd45e;font-weight:700}#bgo{flex:none;margin-top:5px;background:#ffd45e;color:#2b1a05;font-size:21px;font-weight:700;min-height:56px;width:100%}#bgo:hover{background:#ffe08c}
+@media(max-height:520px){#brief{max-width:700px;padding:10px 16px}#brief h2{font-size:27px;margin-bottom:3px}#btext p,#btext ol{margin-bottom:5px}#bgo{min-height:46px}}
 /* the game */
 #game{--bg:#120a1c;--panel:#1d1130;--ink:#f7f0d8;--key:#3a2358;--keyink:#f7f0d8;--act:#7be0b0;--actink:#120a1c;--fire:#ff5d6c;--fireink:#1a0710;--blank:#0b0612;--line:#6c4a94;--r:0px;position:fixed;inset:0;-webkit-text-size-adjust:none;text-size-adjust:none;background:var(--bg);color:var(--ink);font:500 1rem/1.35 VT323,Menlo,monospace}
 body:not(.play) #game{display:none}.play{overflow:hidden}
@@ -185,17 +190,18 @@ body:not(.play) #game{display:none}.play{overflow:hidden}
 <p class="small">Use a nickname, not your full name. Everyone in class can see it.</p></div>
 <p id="lbMsg" role="status"></p><div id="lbBtns"><button id="lbRefresh">Refresh</button><button id="lbX">Close</button></div></dialog>
 <dialog id="how" aria-labelledby="howt"><h2 id="howt" tabindex="-1">How to play</h2>
-<p><b>Your job:</b> blast as many aliens as you can before the coolant runs out.</p>
+<p id="how-job"><b>Your job:</b> blast as many aliens as you can before the coolant runs out.</p>
 <p><b>1. Choose:</b> tap a cannon or a force field. If two aliens are lined up, tap the one you want.</p>
 <p><b>2. Match:</b> pick the shell or bomb with that alien’s picture.</p>
 <p><b>3. Calculate:</b> read the alien’s line. Drag up both graphs so the two sides of the equation are equal, then press the red button. Use g = 10 m/s².</p>
-<p><b>Cannon Impulse:</b> F<sub>net</sub>·t = m·Δv. The shell starts from rest. The cannons push for 1, 2 and 4 seconds.</p>
-<p><b>Cannon Energy:</b> F·d = mg·Δh. The cannons push for 2, 4 and 8 meters.</p>
-<p><b>Rebound Impulse:</b> F<sub>net</sub>·t = m·Δv. The bomb comes down and goes back up at the same speed, so think about how much its velocity changes.</p>
-<p><b>Rebound Energy:</b> ½kx² = mg·h. All of the bomb’s energy goes into the field and comes back out.</p>
+<p id="how-CI"><b>Cannon Impulse:</b> F<sub>net</sub>·t = m·Δv. The shell starts from rest. The cannons push for 1, 2 and 4 seconds.</p>
+<p id="how-CE"><b>Cannon Energy:</b> F·d = mg·Δh. The cannons push for 2, 4 and 8 meters.</p>
+<p id="how-RI"><b>Rebound Impulse:</b> F<sub>net</sub>·t = m·Δv. The bomb comes down and goes back up at the same speed, so think about how much its velocity changes.</p>
+<p id="how-RE"><b>Rebound Energy:</b> ½kx² = mg·h. All of the bomb’s energy goes into the field and comes back out.</p>
 <p><b>Coolant:</b> more force uses more coolant. Every alien drops one line after each turn. An alien that gets through leaks 10% of the tank, and so does a missed bomb.</p>
 <p><b>Calculator:</b> tap the calculator button beside the red button.</p>
 <button id="howx">Close</button></dialog>
+<dialog id="brief" aria-labelledby="bt"><h2 id="bt" tabindex="-1"></h2><div id="btext"></div><button id="bgo">Let’s Start</button></dialog>
 <div id="game" data-m="5"><div id="play">
 <header><h2 id="lev"></h2><div id="hud"><span id="score"></span><span id="shield"></span></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause" aria-label="Pause"></button></div></header>
 <div id="main"><section id="stage"><canvas id="cv" role="img" aria-label="Battle scene"></canvas>
@@ -271,7 +277,7 @@ const SAVEBADGE = (() => {
 {
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let demo=null,paused=false; // demo is set while the Control Room is open: the game plays itself in the preview, with no sounds and no scores
+let demo=null,paused=false,card=false; // demo is set while the Control Room is open: the game plays itself in the preview, with no sounds and no scores
 const AU={on:{fx:load('alien-defense-sound',true),mu:load('alien-defense-music',true)}},sound=()=>AU.on.fx;
 /* the four missions: two games, each with an impulse and an energy version */
 const MODES={
@@ -515,7 +521,7 @@ $('panel').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(a==='tile'){if(A)return;g.F[g.turn]=+v;g.v=V(g.e[g.turn].b);fire()}
  else if(a==='go')fire();else if(a==='calc'){$('calc').hidden=false;$('panel').scrollTop=0;$('cd').textContent=calcStr||'0'}else if(a==='shut')$('calc').hidden=true;else if(a==='ck')ck(v);
  else if(a==='use'){const x=calcStr===''?'':solve(calcStr);if(x===''||x==='Error'||+x<=0||A)return;if(star()||S.m===3){$('calc').hidden=true;setF(+x)}else{g.F[g.turn]=x;g.act='F';panel()}}});
-addEventListener('keydown',e=>{if(demo||paused||e.metaKey||e.ctrlKey||e.altKey)return;const cal=$('calc')&&!$('calc').hidden,mp={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','Backspace':'⌫','.':'.'};
+addEventListener('keydown',e=>{if(demo||paused||card||e.metaKey||e.ctrlKey||e.altKey)return;const cal=$('calc')&&!$('calc').hidden,mp={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','Backspace':'⌫','.':'.'};
  if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
  if(cal){const k=/^\d$/.test(e.key)?e.key:mp[e.key];if(k){e.preventDefault();ck(k)}return}
 });
@@ -714,7 +720,7 @@ $('pause').innerHTML=icon('pause');
 function sheet(title,lines,btns,party){$('sheet').innerHTML=`<div><canvas id="hero" aria-hidden="true"></canvas><h2 tabindex="-1">${title}</h2>${lines.map(l=>`<p>${l}</p>`).join('')}${btns.map(([id,t],i)=>`<button id="${id}"${i?'':' class="top"'}>${t}</button>`).join('')}</div>`;$('sheet').hidden=false;$('play').inert=true;
  const[k,w,h]=fit($('hero'));CREW.draw(k,w/2,h-2,h*.86,me,{...CREW.still,cheer:party},0);$('sheet').querySelector('h2').focus({preventScroll:true})}
 function shut(){$('sheet').hidden=true;$('play').inert=false}
-function pause(){if(demo||paused||S.g.over)return;paused=true;hush();quiet();sheet('Paused',[`${me.name} has blasted ${pts(S.g.score)}.`],[['res','Resume'],['home2','Control Room']]);$('res').onclick=()=>{paused=false;shut();$('pause').focus({preventScroll:true});play()};$('home2').onclick=goHome}
+function pause(){if(demo||card||paused||S.g.over)return;paused=true;hush();quiet();sheet('Paused',[`${me.name} has blasted ${pts(S.g.score)}.`],[['res','Resume'],['home2','Control Room']]);$('res').onclick=()=>{paused=false;shut();$('pause').focus({preventScroll:true});play()};$('home2').onclick=goHome}
 function gameOver(){const g=S.g,k=gm();if(!$('sheet').hidden)return;const last=g.msg.replace(' Two new aliens!','');sheet('Out of coolant',[last,`<b class="sc">${pts(g.score)}</b>`,g.record?'New best!':`Your best: ${pts(best[k]||0)}`].filter(Boolean),[['again','Play again'],['pboard','Leaderboard'],['home2','Control Room']],g.score>0);$('again').onclick=()=>startRun(k);$('pboard').onclick=()=>openBoard(k);$('home2').onclick=goHome}
 $('pause').onclick=e=>{e.stopPropagation();pause()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!demo&&!S.g.over)pause();quiet();hush()}else if(ac)play()});
@@ -798,10 +804,15 @@ function choose(k){pick=k;save('alien-defense-mode',k);homeHTML();demoRun();thum
 function goHome(){if(!demo&&S.g)keepBest();hush();quiet();paused=false;shut();document.body.className='home';demo={t:0};homeHTML();demoRun();thumbs();homeFit();scrollTo(0,0);if(ac)play();if($('top3').offsetParent&&Date.now()-LB.at>60000)loadBoard()}
 function startRun(k=pick){pick=k;quiet();scrollTo(0,0);demo=null;paused=false;shut();A=null;setMode(k);document.body.className='play';$('game').dataset.m=S.m;$('lev').textContent=MODES[k].name;sounds();walk.x=null;walk.party=0;walk.i=1;fresh();target($('cv'));panel();size();if(ac)play()}
 $('hwho').innerHTML=`<div id="who" role="group" aria-label="Choose an explorer">${CREW.HEROES.map((q,i)=>`<button data-who="${i}"><canvas></canvas>${q.name}</button>`).join('')}</div>`;
-setupBoard();$('hstart').onclick=()=>startRun();$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
+/* A card opens each mission started from the Control Room (not after Play again). Its physics and "Your job" come from How to play. */
+function brief(k){const q=$('how-'+k).cloneNode(true),f=k[0]==='R';$('bt').textContent=MODES[k].name;q.querySelector('b').remove();const t=q.innerHTML.trim(),i=t.indexOf('. ');
+  $('btext').innerHTML=`<p class="law">${t.slice(0,i)}</p><p>${t.slice(i+2)}</p><p>${$('how-job').innerHTML}</p><ol><li>Choose a ${f?'force field':'cannon'}.</li><li>Pick the matching ${f?'bomb':'shell'}.</li><li>Calculate and set the graphs before ${f?'catching':'firing'}.</li></ol>`;
+  card=true;$('brief').showModal();$('btext').scrollTop=0;$('bt').focus({preventScroll:true})}
+$('bgo').onclick=()=>{card=false;$('brief').close()};$('brief').addEventListener('close',()=>{if(card){card=false;goHome()}}); // Escape or Back returns to the Control Room
+setupBoard();$('hstart').onclick=()=>{startRun();brief(pick)};$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
 {let w=0;addEventListener('resize',()=>{clearTimeout(w);w=setTimeout(()=>{if(demo){thumbs();homeFit()}},150)})}
 SAVEBADGE.init();goHome();document.fonts?.ready.then(()=>{if(demo){homeFit();size()}else pair()});
-window.sim={req,need,costF,tgtV,fire,fmax,setF,setV,panel,solve,pair,S,MODES,LB,lbCode,readRow,startRun,goHome,pause,AU,band,SONG,get A(){return A},get deck(){return deck},get demo(){return demo},get best(){return best},get hum(){return hum},get spots(){return spots},get paused(){return paused},walk};
+window.sim={req,need,costF,tgtV,fire,fmax,setF,setV,panel,solve,pair,S,MODES,LB,lbCode,readRow,startRun,goHome,pause,AU,band,SONG,get A(){return A},get deck(){return deck},get demo(){return demo},get best(){return best},get hum(){return hum},get spots(){return spots},get paused(){return paused},get card(){return card},walk};
 requestAnimationFrame(tick);
 
 }
