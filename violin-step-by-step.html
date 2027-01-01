@@ -21,10 +21,10 @@ button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #f0a
 canvas{display:block;width:100%}
 .dia{width:100%;max-width:700px;display:block;margin:auto}.diaw{background:var(--panel);padding-block:2px}
 .pane{padding-block:8px;display:grid;gap:8px;justify-items:center;text-align:center}
-#strip{overflow-x:auto;display:flex;background:var(--tint);padding:6px 12px;gap:5px;align-items:center;scrollbar-width:none}#strip>:first-child{margin-left:auto}#strip>:last-child{margin-right:auto}
+#strip{overflow-x:auto;overflow-y:hidden;display:flex;background:var(--tint);padding:8px 0 8px calc(12px + var(--a,0px));gap:8px;align-items:center;scrollbar-width:none}#strip::after{content:'';flex:none;width:var(--b,0)}
 #strip span{flex:none;min-width:32px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700;background:var(--panel);color:var(--soft)}
-#strip .ok{color:var(--good);border-color:var(--good)}#strip .on{background:#ffd23f;color:#1d1512;border-color:#ffd23f;font-size:23px;font-weight:800;padding:1px 10px}
-#strip.sheet{background:#fffdf6;padding-block:0}#strip svg{display:block;flex:none}
+#strip .ok{color:var(--good);border-color:var(--good)}#strip .on{background:#ffd23f;color:#1d1512;border-color:#ffd23f;font-weight:800}#strip span.on{transform:scale(1.28)}
+#strip.sheet{background:#fffdf6;padding-block:0;padding-left:var(--a,0px)}#strip svg{display:block;flex:none}
 .eq{display:flex;align-items:flex-start;justify-content:center;gap:clamp(5px,1.6vw,14px);font:800 clamp(25px,7vw,40px)/1.15 Alegreya,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .eq>span{display:grid;justify-items:center}.eq small{font:700 14px/1.1 "Alegreya Sans",sans-serif;color:var(--soft)}
 .box{font:800 .92em/1.1 Alegreya,Georgia,serif;font-variant-numeric:lining-nums;min-width:3.5em;min-height:1.5em;border:2.5px solid var(--line);border-radius:10px;background:var(--panel);padding:2px 6px}
@@ -4029,7 +4029,7 @@ const bindPegs=()=>document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()
 const chips=(on=p().i)=>so().o.map((o,i)=>`<span class="${i===on?'on':p().sol[key(o)]!=null?'ok':''}">${nm(o)}</span>`).join('');
 let paint=on=>{if($('chips'))$('chips').innerHTML=chips(on)};
 const tapes=()=>{let last=-99,u=0;stg.tapes=uniq(so().o).filter(o=>p().sol[key(o)]!=null).map(o=>({o,L:p().sol[key(o)],k:nm(o)})).sort((a,b)=>b.L-a.L);stg.tapes.forEach(t=>{u=Math.abs(t.L-last)*stg.s<34?1-u:0;t.up=u;last=t.L})};
-function seq(from,to,done){stop();let t=120;for(let i=from;i<to;i++){const o=so().o[i],d=so().b[i]*.44,L=p().sol[key(o)]??LL(o);later(()=>{paint(i);stg.L=L;stg.ring();stg.now=nm(o);sound(q().v/(L/50),Math.max(.45,d),S.snd);stg.o.big&&stg.redia?.()},t);t+=d*1000}later(done,t+250)}
+function seq(from,to,done){stop();let t=120;for(let i=from;i<to;i++){const o=so().o[i],d=so().b[i]*.44,L=p().sol[key(o)]??LL(o);later(()=>{paint(i,d*1000);stg.L=L;stg.ring();stg.now=nm(o);sound(q().v/(L/50),Math.max(.45,d),S.snd);stg.o.big&&stg.redia?.()},t);t+=d*1000}later(done,t+250)}
 const nextNew0=()=>{let i=0;while(i<so().o.length&&p().sol[key(so().o[i])]!=null)i++;return i};
 const eqn=(right,spd=f1(q().v),su='speed (m/s)')=>`<div class="eq"><span>${spd}<small>${su}</small></span><span>=</span><span>${f1(fr(so().o[p().i]))}<small>frequency (Hz)</small></span><span>×</span><span>${right}</span></div>`;
 function whyLam(x,o){const t=lam(o);if(!(x>0))return'Type the wavelength first.';if(near(x,t))return'';if(near(x,1/t,.015))return'Flip it: speed ÷ frequency.';if(near(x,t/2,.015))return'That is half of a wave. This box needs the full wavelength.';if(near(x,t*100,.015))return'That is in cm. This box needs meters.';return'Not yet. Divide the speed by the frequency.'}
@@ -4380,19 +4380,30 @@ const SAVEBADGE = (() => {
 })();
 
 /* ---------- the notes in order: letters or sheet music ---------- */
+/* the music moves along: the note being played stays in one place and the rest slides past it.
+   i: note now (outside the song = finished, glide back to the start). ms: how long it lasts when the song plays by itself, so the next note arrives right on time. */
+const MOVE={e:null,k:'',o:false,raf:0,calm:matchMedia('(prefers-reduced-motion: reduce)'),
+ xs(e){const off=e.scrollLeft-e.getBoundingClientRect().left,v=e.querySelector('svg');if(v){const r=v.getBoundingClientRect(),z=r.width/v.getAttribute('width');return v.dataset.x.split(' ').map(x=>r.left+off+x*z)}return[...e.children].map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2+off})},
+ to(e,i,key,ms){const w=e.clientWidth,k=key+'|'+w,fresh=this.e!==e||this.k!==k;if(!w)return;
+  if(fresh){const z=parseFloat(getComputedStyle(e).getPropertyValue('--z'))||1,c=Math.min(w,620*z);this.e=e;this.k=k;e.style.setProperty('--a','0px');e.style.setProperty('--b',w+'px');e.style.setProperty('--a',Math.max(0,(w-c)/2+c*.3-this.xs(e)[0])+'px')}
+  const X=this.xs(e),n=X.length,over=i<0||i>=n,was=this.o;if(over&&was&&!fresh)return;this.o=over;cancelAnimationFrame(this.raf);
+  const T=j=>X[j]-X[0],go=over?0:T(i);if(fresh||this.calm.matches)e.scrollLeft=go;if(this.calm.matches)return;
+  const t0=performance.now(),x0=e.scrollLeft,far=Math.abs(go-x0),wait=over?600:0,d=ms?Math.min(far>60?260:90,ms*.4):Math.min(800,260+far*.7),nx=ms&&!over&&i+1<n?T(i+1):null,g=nx==null?0:Math.min(ms*.6,340),end=nx==null?wait+d:ms,es=t=>(t=Math.max(0,Math.min(1,t)))*t*(3-2*t);
+  const f=()=>{const t=performance.now()-t0;e.scrollLeft=nx!=null&&t>ms-g?go+(nx-go)*es((t-ms+g)/g):x0+(go-x0)*es((t-wait)/d);if(t<end&&e.isConnected)this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)}};
+
 let sheet=false,busy=false;
 const solved=o=>p().sol[key(o)]!=null;
-paint=(on=p().i)=>{const e=$('strip');if(!e)return;e.className=sheet?'sheet':'';e.innerHTML=sheet?staff(on):chips(on);const c=e.querySelector('.on');if(c){const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();e.scrollLeft+=a.left+a.width/2-b.left-b.width/2}};
+paint=(on=p().i,ms)=>{const e=$('strip');if(!e)return;e.className=sheet?'sheet':'';e.innerHTML=sheet?staff(on):chips(on);MOVE.to(e,on,sheet+'/'+p().s+'/'+p().song,ms)};
 function staff(on){const sp=9,k=sp/250,D={C:0,D:1,E:2,F:3,G:4,A:5,B:6},ns=so().o.map((o,i)=>{const m=q().midi+o,n=nm(o);return{n,b:so().b[i],o,st:(Math.floor(m/12)-1-4)*7+D[n[0]]-2}});
  const hi=Math.max(9,...ns.map(n=>n.st)),lo=Math.min(-1,...ns.map(n=>n.st)),top=(hi*sp/2)+sp*2.2,yb=top,Hh=yb+(-lo)*sp/2+sp*2+20,g=(id,x,y,c)=>`<path d="${GL[id]}" transform="translate(${x} ${y}) scale(${k} ${-k})" fill="${c}"/>`;
- let x=52,h='';ns.forEach((n,i)=>{const w=34+n.b*8,cx=x+w/2-4,y=yb-n.st*sp/2,cur=i===on,c=cur?'#1d1512':solved(n.o)?'#19713c':'#1d1512',up=n.st<4,ht=n.b>=2;
+ let x=52,h='';const mid=[];ns.forEach((n,i)=>{const w=34+n.b*8,cx=x+w/2-4,y=yb-n.st*sp/2,cur=i===on;mid.push(x+w/2);const c=cur?'#1d1512':solved(n.o)?'#19713c':'#1d1512',up=n.st<4,ht=n.b>=2;
   if(cur)h+=`<rect class="on" x="${x}" y="2" width="${w}" height="${Hh-4}" rx="8" fill="#ffd23f"/>`;
   for(let s=-2;s>=n.st;s-=2)h+=`<path d="M${cx-10} ${yb-s*sp/2}h20" stroke="#1d1512" stroke-width="1.4"/>`;for(let s=10;s<=n.st;s+=2)h+=`<path d="M${cx-10} ${yb-s*sp/2}h20" stroke="#1d1512" stroke-width="1.4"/>`;
   h+=g(ht?'half':'black',cx-5.3,y,c);const sx=up?cx+4.7:cx-4.7,sy=y+(up?-3.4:3.4)*sp;h+=`<path d="M${sx} ${y+(up?-1.5:1.5)}V${sy}" stroke="${c}" stroke-width="1.5"/>`;
   if(n.b<1)h+=g((n.b<.5?'f16':'f8')+(up?'':'d'),sx-.6,sy,c);if(n.b===.75||n.b===1.5||n.b===3)h+=`<circle cx="${cx+11}" cy="${y-(n.st%2?0:sp/2)}" r="2" fill="${c}"/>`;
   if(n.n[1])h+=g(n.n[1]==='♯'?'sharp':'flat',cx-17,y,c);h+=`<text x="${cx}" y="${Hh-6}" text-anchor="middle" font-size="16" font-weight="800" fill="${c}" font-family="'Alegreya Sans',sans-serif">${n.n}</text>`;x+=w});
  const W=x+10,hl=h.match(/<rect class="on"[^>]*>/)?.[0]||'';h=h.replace(hl,'');
- return`<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Sheet music: ${ns.map(n=>n.n).join(' ')}">${hl}${[0,2,4,6,8].map(s=>`<path d="M6 ${yb-s*sp/2}H${W-6}" stroke="#6b625c"/>`).join('')}${g('clef',12,yb-sp,'#1d1512')}${h}<path d="M${W-7} ${yb-4*sp}V${yb}" stroke="#1d1512" stroke-width="2.5"/></svg>`}
+ return`<svg width="${W}" height="${Hh}" data-x="${mid.join(' ')}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Sheet music: ${ns.map(n=>n.n).join(' ')}">${hl}${[0,2,4,6,8].map(s=>`<path d="M6 ${yb-s*sp/2}H${W-6}" stroke="#6b625c"/>`).join('')}${g('clef',12,yb-sp,'#1d1512')}${h}<path d="M${W-7} ${yb-4*sp}V${yb}" stroke="#1d1512" stroke-width="2.5"/></svg>`}
 /* ---------- tuning (Step by Step) ---------- */
 const V=(n,a,b)=>n?a:b;
 function tuneHtml(){return`<canvas id="cv"></canvas><div class="w pane"><div class="two"><svg class="dial" id="dl" viewBox="0 0 260 140" role="img" aria-label="Tuner"></svg><div class="row" style="gap:26px">${vel()}</div></div>${pg()}<button class="go" id="pl">Pluck the string</button><p id="m" role="status"></p></div>`}
