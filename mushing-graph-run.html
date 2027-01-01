@@ -69,7 +69,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   #modes button{display:block;padding:0;overflow:hidden}#modes button[aria-pressed=true]{display:none}#modes canvas{display:block;width:100%;height:92px}#modes svg,#modes span,#modes i{display:none}#modes b{display:block;padding:7px 10px 8px;font-size:16px}
 }
 
-#howt{outline:none}
+#howt,#bt{outline:none}
+/* the instruction card: the button stays in view, only the text scrolls if it has to */
+#brief{max-width:560px;width:calc(100% - 28px);max-height:calc(100dvh - 32px);border:2px solid #ffd23e;border-radius:16px;background:#102f55f7;color:#f2fbff;padding:18px 20px;box-shadow:0 12px 40px #050f20b0}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:#050f2066}#brief h2{font:400 27px/1.1 "Lilita One",Verdana,serif;margin:0 0 9px;color:#ffd23e}#btext{overflow:auto;flex:0 1 auto}#btext p{margin:0 0 10px}#btext.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0003);mask-image:linear-gradient(#000 calc(100% - 40px),#0003)}#btext b{color:#ffd23e}#bgo{flex:none;margin-top:5px;background:#ffd23e;color:#2b1a05;font-size:21px;font-weight:700;min-height:56px;width:100%}#bgo:hover{background:#ffdf8a}@media(max-height:520px){#brief{max-width:700px;padding:10px 16px}#brief h2{margin-bottom:4px;font-size:22px}#btext p{margin-bottom:5px}#bgo{min-height:46px}}
+
 @media(max-width:1020px){#modes span{display:none}#modes b{grid-row:1/3;align-self:center;font-size:17px}#modes i{grid-row:1/3;align-self:center}}
 @media(max-width:759px){#pv{height:min(210px,25vh)}}
 @media(min-width:760px) and (max-height:620px){.home #home{padding:34px 22px 32px}#home h1{font-size:32px}#hsub,#modes span,#habout,#cside{display:none}#cbody{grid-template-columns:minmax(0,1fr);padding:8px 16px 12px}#cmain{gap:4px}#modes{grid-auto-rows:minmax(42px,1fr);gap:6px;margin-top:6px}#modes button{padding:2px 12px}#modes svg{width:34px;height:34px}#modes b,#modes i{grid-row:1/3;align-self:center}#pv{min-height:120px;flex-basis:120px}#card h2{font-size:22px}#hwho #who canvas{height:36px}#hstart{min-height:44px}#hfoot{margin-top:8px}}
@@ -112,12 +115,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <p id="lbMsg" role="status"></p><div id="lbBtns"><button id="lbRefresh">Refresh</button><button id="lbX">Close</button></div></dialog>
 <dialog id="how" aria-labelledby="howt"><h2 id="howt" tabindex="-1">How to play</h2>
 <p><b>Position, Velocity and Random Graphs:</b> Ice Sled and Avalanche Run take turns, and each pair is harder than the last.</p>
-<p><b>Ice Sled:</b> the clock stops at every bend, so take your time. Use − and + to set the next section, then tap Go. On a position graph, set his velocity (the slope). On a velocity graph, set Δx (the area). Stop for polar bears and turn back at broken ice.</p>
-<p><b>Avalanche Run:</b> every avalanche leaves one gap. Drag the sled to where the graph says he should be at each marked time.</p>
-<p><b>Supply Sled:</b> read the directions and drag the points to draw the position graph before time runs out. Then the sled follows it.</p>
+<p id="how-ice"><b>Ice Sled:</b> the clock stops at every bend, so take your time. Use − and + to set the next section, then tap Go. On a position graph, set his velocity (the slope). On a velocity graph, set Δx (the area). Stop for polar bears and turn back at broken ice.</p>
+<p id="how-snow"><b>Avalanche Run:</b> every avalanche leaves one gap. Drag the sled to where the graph says he should be at each marked time.</p>
+<p id="how-train"><b>Supply Sled:</b> read the directions and drag the points to draw the position graph before time runs out. Then the sled follows it.</p>
 <p><b>Lives:</b> you have three for the whole run. Each mistake costs one.</p>
 <p><b>Score:</b> meters traveled in Ice Sled, 5 m for each avalanche, and 1 point for each delivery in Supply Sled.</p>
 <button id="howx">Close</button></dialog>
+<dialog id="brief" aria-labelledby="bt"><h2 id="bt" tabindex="-1"></h2><div id="btext"></div>
+<button id="bgo">Let’s Start</button></dialog>
 <div id="game"><canvas id="scene" role="img" aria-label="The game scene with its graph"></canvas>
 <div id="bar"><h2 id="lev"></h2><div id="row"><div id="lives" role="img"></div><span id="info"></span></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause"></button></div></div>
 <div id="msg" role="status"></div><div id="big" aria-hidden="true"></div><div id="panel" hidden></div><div id="ctl"></div></div>
@@ -209,6 +214,7 @@ const MODES={
   v:{name:'Velocity Graphs',row:'Read how fast, and which way.',about:'Ice Sled and Avalanche Run take turns, all with velocity graphs.',score:'Meters traveled in Ice Sled, plus 5 m for each avalanche he gets past.'},
   r:{name:'Random Graphs',row:'Position or velocity? Find out each time.',about:'Ice Sled and Avalanche Run take turns. The kind of graph is a surprise.',score:'Meters traveled in Ice Sled, plus 5 m for each avalanche he gets past.'},
   sup:{name:'Supply Sled',row:'Draw the route before time runs out.',about:'Read the directions, draw the graph, and deliver supplies to the igloos.',score:'1 point for each delivery made on time.'}};
+let card=false; /* an instruction card is open: no clock runs */
 let pick=load('mushing-mode','x'),demo=null,bests=load('mushing-best1',{}),stage=1,base=0,far=0,kinds=[],record=false,left=90;if(!MODES[pick])pick='x';if(!bests||typeof bests!=='object')bests={};
 const scoreText=(m,v)=>m==='sup'?v+(v===1?' delivery':' deliveries'):v+' m';
 /* ---------- the six explorers ----------
@@ -466,7 +472,7 @@ const wrongDx=s=>`${hitBy(s)} set to Δx = ${sg(ex.set)} m, but ${sg(s.v)} m/s �
 const slope=s=>{const x1=s.x+s.v*s.d,q=v=>v<0?`(${num(v)})`:num(v);return`(${num(x1)} − ${q(s.x)}) m ÷ ${s.d} s = ${sg(s.v)} m/s`};
 function update(dt){
   clock+=dt;shake=Math.max(0,shake-dt);if(mode==='clear'){ct+=dt;return}if(mode==='dead'){ex.fall+=dt;return}
-  if(mode==='ready'&&g==='train'&&!demo&&!$('how').open&&!$('board').open){const o=Math.ceil(left);left=Math.max(0,left-dt);if(o!==Math.ceil(left)&&left<5)AU.play('count');if(!left)go(true);return}
+  if(mode==='ready'&&g==='train'&&!demo&&!$('how').open&&!$('board').open&&!card){const o=Math.ceil(left);left=Math.max(0,left-dt);if(o!==Math.ceil(left)&&left<5)AU.play('count');if(!left)go(true);return}
   if(!live())return;
   const was=t;t+=dt;if(g==='snow')slopeUpdate(dt,was);if(mode==='count'){if(Math.ceil(-was)!==Math.ceil(-t)&&t<0)AU.play('count');if(t<0)return;t=0;mode='run';AU.play('go');if(pre())take(0);ui();return}
   if(g==='snow')return;const s=L.at(t);ex.burn=Math.abs(ex.burn)<dt?0:ex.burn-Math.sign(ex.burn)*dt;
@@ -516,11 +522,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='pause')pause();else if(b.id==='room')goHome();
   else if(b.id==='main'){if(mode==='ready'||mode==='hold')go();else if(mode==='dead'){if(!lives){mode='over';ui()}else if(g==='train'){base+=far;far=0;L=makeLevel();ready()}else ready(true)}else if(mode==='clear')nextStage();else if(mode==='paused')pause();else if(mode==='over')startRun(pick)}});
 function pause(){if(mode==='paused'){mode=back;ui();return}if(live()||mode==='ready'||mode==='hold'){back=mode;mode='paused';ex.tg=null;ui()}}
-addEventListener('keydown',e=>{const k=e.key;if(demo||$('board').open||$('how').open)return;if(k==='Escape'||k==='p'){pause();return}
+addEventListener('keydown',e=>{const k=e.key;if(demo||card||$('board').open||$('how').open)return;if(k==='Escape'||k==='p'){pause();return}
   if(setting()&&k==='Enter'&&!document.activeElement?.closest?.('button')){e.preventDefault();go();return}
   if(setting()&&/^Arrow(Left|Down|Right|Up)$/.test(k)){e.preventDefault();if(!e.repeat)setV((pre()?nx:tv)+(/Left|Down/.test(k)?-1:1))}
   else if(g==='train'&&mode==='ready'&&k.startsWith('Arrow')){e.preventDefault();if(k==='ArrowLeft')sel=Math.max(1,sel-1);else if(k==='ArrowRight')sel=Math.min(plan.length-1,sel+1);else plan[sel]=clamp(plan[sel]+(k==='ArrowUp'?1:-1),0,12)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!demo&&(live()||mode==='ready'&&g==='train'))pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!demo&&!card&&(live()||mode==='ready'&&g==='train'))pause()});
 /* drawing the train's graph: touch anywhere in a column to set that point */
 let box=null,dragging=false;
 function drawAt(e){if(!box||mode!=='ready'||g!=='train')return;const r=$('scene').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!dragging){if(y<box.g1-20||y>box.g2+26)return;let b=1;L.xp.forEach((q,i)=>{if(i&&Math.abs(box.px(q[0])-x)<Math.abs(box.px(L.xp[b][0])-x))b=i});sel=b;dragging=true}
@@ -870,7 +876,17 @@ function keepBest(){if(demo)return;const q=score();if(q>(bests[pick]||0)){bests[
 function setStage(){
   if(pick==='sup'){g='train';lvl=stage;kind='x'}else{g=stage%2?'ice':'snow';lvl=Math.ceil(stage/2);
     if(pick==='r'){while(kinds.length<stage){const n=kinds.length,k=pickOne(['x','v']);kinds.push(n>1&&kinds[n-1]===k&&kinds[n-2]===k?(k==='x'?'v':'x'):k)}kind=kinds[stage-1]}else kind=pick}
-  L=makeLevel();document.body.className='play '+g;$('msg').textContent='';ready()}
+  L=makeLevel();document.body.className='play '+g;$('msg').textContent='';ready();if(intro.delete(g))brief()}
+/* ---------- instruction cards ----------
+   One card the first time each part comes up after Start in the Control Room. The words are copied from How to Play, so the two always match. */
+const intro=new Set();
+function brief(){const q=$('how-'+g).cloneNode(true),h=q.querySelector('b');$('bt').textContent=h.textContent.replace(/:$/,'');h.remove();const s=q.textContent.trim();$('btext').innerHTML='<p></p>';$('btext').firstChild.textContent=s[0].toUpperCase()+s.slice(1);pron($('btext'));
+  card=true;$('brief').showModal();$('btext').scrollTop=0;more();$('bt').focus({preventScroll:true})}
+/* the last line fades while there is more to scroll to */
+const more=()=>{const e=$('btext');e.classList.toggle('more',e.scrollHeight-e.clientHeight-e.scrollTop>6)};
+function begin(){if(!card)return;card=false;$('brief').close();AU.play('flag');ui()}
+/* Escape, or Back on a phone: before the first part it goes to the Control Room. Later in a run it only closes the card, so the run is not lost */
+function unbrief(){if(!card)return;card=false;if(stage===1)goHome();else ui()}
 function startRun(k=pick){demo=null;pick=k;stage=1;base=far=0;lives=3;kinds=[];record=false;scrollTo(0,0);setStage()}
 function nextStage(){base+=far;far=0;stage++;setStage()}
 
@@ -904,7 +920,7 @@ function thumbs(){
     demo.on=$('big2');demoStage({x:0,v:1,r:3,sup:0}[k],k);for(let i=0;i<(k==='sup'?430:k==='x'?150:190);i++){demoStep(1/60);update(1/60)}gTop=null;for(let i=0;i<3;i++)draw();const[c,W,H]=fit(cv),z=Math.max(W/430,H/226);c.drawImage($('big2'),(W-430*z)/2,(H-226*z)*.8,430*z,226*z)}
   demo.on=null;demoStage(0)}
 function setupHome(){
-  setupBoard();$('hstart').onclick=()=>startRun();$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
+  setupBoard();$('hstart').onclick=()=>{intro.clear();for(const q of pick==='sup'?['train']:['ice','snow'])intro.add(q);startRun()};$('bgo').onclick=begin;$('brief').addEventListener('close',unbrief);$('btext').onscroll=more;addEventListener('resize',more);$('hhow').onclick=()=>{$('how').showModal();$('how').scrollTop=0;$('howt').focus({preventScroll:true})};$('howx').onclick=()=>$('how').close();
   let w=0;addEventListener('resize',()=>{clearTimeout(w);w=setTimeout(()=>{if(demo){thumbs();homeFit()}else ui()},150)})}
 
 /* ---------- class leaderboard: scores go in through a Google Form and are read back from its Sheet ----------
