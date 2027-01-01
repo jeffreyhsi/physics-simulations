@@ -128,11 +128,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <p><b>The shaded area</b> on a velocity graph is the displacement. On an acceleration graph it is the change in velocity.</p>
 <button id="howx">Close</button></dialog>
 <dialog id="brief" aria-labelledby="bt"><h2 id="bt" tabindex="-1"></h2><div id="btext">
-<p><b>Your job:</b> bring each rider to the floor on their yellow circle. The graph shows how the elevator must move. Set the cable tension that makes it follow the graph.</p>
+<p><b>Your job:</b> bring each rider to the floor on their yellow circle. The graph shows how the elevator must move. Set the cable tension. <span id="bmode"></span></p>
 <p><b>Total mass:</b> the empty elevator is 50 kg and each rider is 10 kg. Count again after every stop.</p>
-<p><b>Newton’s second law:</b> tension − mg = (total mass)(acceleration). Use g = 10 m/s². Up is positive and down is negative.</p>
-<p id="bch"><b>Challenge:</b> find the acceleration from the slope of the velocity graph.</p>
-<p id="bmode"></p></div>
+<p><b>Newton’s second law:</b> tension − mg = (total mass)(acceleration). Use g = 10 m/s².<span id="bch"> Find the acceleration from the slope of the graph.</span></p>
+</div>
 <button id="bgo">Let’s Start</button></dialog>
 <div id="game"><canvas id="scene" role="img" aria-label="An elevator in a building with its graph"></canvas>
 <div id="bar"><h2 id="lev">Newton’s Skyscraper</h2><div id="row"><div id="score"><b id="tmr"></b><span><b id="sv">0</b> delivered</span></div><div id="tools"><button data-au="fx"></button><button data-au="mu"></button><button id="pause"></button></div><div id="gk"></div></div></div>
@@ -592,8 +591,8 @@ function choose(k){pick=k;save('force-elevator-mode',k);homeHTML();demoRun();thu
 function goHome(){if(!demo)keepBest();demo={};mode='home';document.body.className='home';$('msg').textContent='';homeHTML();demoRun();thumbs();homeFit();scrollTo(0,0);if($('top3').offsetParent&&Date.now()-LB.at>60000)loadBoard()}
 function startRun(k=pick){scrollTo(0,0);demo=null;newGame(k)}
 /* from the Control Room: the game loads, then waits behind a short instruction card. No clock runs and nothing can be typed until Let's Start */
-const mainText=k=>MODES[k].secs?'You have 5 minutes. Take as many passengers as you can.':`You have ${MODES[k].first} seconds to think on each trip. After every two good trips, you get 5 seconds less.`;
-function brief(){startRun();mode='brief';const q=MODES[gm];$('bt').textContent=q.name;$('bmode').innerHTML=`<b>${q.secs?'Timed':'Endless'}:</b> ${mainText(gm)}`;$('bch').hidden=!chal();ui();$('brief').showModal();$('btext').scrollTop=0;more();$('bt').focus({preventScroll:true})}
+const mainText=k=>MODES[k].secs?'You have 5 minutes to take as many passengers as you can.':`You have ${MODES[k].first} seconds to think on each trip, then 5 seconds less after every two good trips.`;
+function brief(){startRun();mode='brief';const q=MODES[gm];$('bt').textContent=q.name;$('bmode').textContent=mainText(gm);$('bch').hidden=!chal();ui();$('brief').showModal();$('btext').scrollTop=0;more();$('bt').focus({preventScroll:true})}
 /* the last line fades while there is more to scroll to */
 const more=()=>{const e=$('btext');e.classList.toggle('more',e.scrollHeight-e.clientHeight-e.scrollTop>6)};
 function begin(){if(mode!=='brief')return;mode='think';$('brief').close();AU.play('click');ui()}
