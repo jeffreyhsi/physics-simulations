@@ -107,6 +107,10 @@ body.math{position:fixed;inset:0;overflow:hidden;background:#0a2f4c}
 @media (max-height:480px){#who canvas{height:36px}#home #who button{font-size:.8rem}}
 @media (min-width:760px) and (max-height:480px){#pv{height:84px;min-height:0}#cr{display:none}#cb h2{font-size:1.300rem}}
 #math #note{position:absolute;right:8px;top:8px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:1.250rem;background:rgba(5,34,58,.8);border-color:rgba(255,255,255,.5)}#note[aria-pressed=false]{opacity:.75}#note[aria-pressed=false]::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:2.500px;background:#ff8a7e;transform:rotate(-45deg)}
+/* intro cards */
+#brief{border-color:var(--sun);background:#0b3353;max-height:calc(100dvh - 28px);box-shadow:0 12px 40px #021523b0;font-size:1.180rem;line-height:1.400}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:rgba(3,20,34,.55)}#brief h2{color:var(--sun);font-size:2rem;margin:0 0 6px;outline:none}#btext{overflow:auto;flex:0 1 auto;margin-bottom:12px}#btext p{margin:0 0 10px}#btext b{color:var(--sun)}#brief .go2{flex:none}
+#btext ol,#how ol{margin:0 0 8px;padding-left:1.400em}#btext li{margin:0 0 7px}#btext li::marker{color:var(--sun);font-weight:700}#how h3{margin:14px 0 3px;font-size:1.100rem;color:var(--sun)}#how section p{margin:0 0 4px}#how ol{margin:0}
+@media (max-height:480px){#brief{max-width:680px;padding:10px 18px;font-size:1.050rem}#brief h2{font-size:1.500rem;margin-bottom:2px}#btext{margin-bottom:6px}#btext li{margin-bottom:3px}}
 </style>
 </head>
 <body>
@@ -153,11 +157,12 @@ body.math{position:fixed;inset:0;overflow:hidden;background:#0a2f4c}
   <div><svg viewBox="0 0 52 36"><path d="M2 12Q15 2 26 18 37 2 50 12 38 12 26 26 14 12 2 12Z" fill="#fff" stroke="#0b2f4e" stroke-width="2.5"/></svg><span>Seagulls: be in a <b>trough</b>.</span></div>
   <div><svg viewBox="0 0 52 36"><path d="M26 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.500"/></svg><span>Stars show how high the crests should be.</span></div>
 </div>
- <p><b>Surf Run:</b> before each segment, everything stops. Set the amplitude and wavelength, then tap Surf. Laptop keys: arrows, then space.</p>
- <p><b>Pause and Solve:</b> read the amplitude from the star. Read the wavelength from the ruler, then use <i class="v">v</i> = <i class="v">f</i> × <i class="v">λ</i>.</p>
- <p><b>Measure It:</b> time one wave at the buoy, take a photo, measure one wave with the ruler, and find the speed.</p>
- <p><b>Wave Breaker:</b> a wave stops at the buoy. Pick a wave to send from the other side. Where they meet, their heights add. Both waves then keep going.</p><button class="x">Close</button></dialog>
-<dialog id="work"><h2>My work</h2><p id="wl"></p><label for="who">Your name</label><input id="who" type="text" placeholder="First and last name" autocomplete="name" maxlength="80"><button id="pdfBtn" class="go2">Download my work (PDF)</button><p id="pdfNote" role="status">Download your work and turn it in.</p><div class="row2"><button id="wipeB">Start over</button><button class="x">Close</button></div></dialog>
+ <section id="how-run"><h3>Surf Run</h3><p>Before each segment, everything stops.</p><ol><li>Set the amplitude and wavelength to avoid the seagulls and sea life.</li><li>Tap <b>Surf</b>.</li><li>Grab stars for points.</li></ol><p class="xt">Laptop keys: arrows, then space.</p></section>
+ <section id="how-solve"><h3>Pause and Solve</h3><ol><li>Set the amplitude to catch the star.</li><li>Measure the wavelength from sea life to sea life.</li><li>Use <i class="v">v</i> = <i class="v">f</i> × <i class="v">λ</i> to solve for the frequency.</li></ol></section>
+ <section id="how-measure"><h3>Measure It</h3><ol><li>Find the time for one complete wave to pass the buoy.</li><li>Use <i class="v">f</i> = 1/<i class="v">T</i> to solve for the frequency.</li><li>Take a photo and measure one wavelength with the ruler.</li><li>Use <i class="v">v</i> = <i class="v">f</i> × <i class="v">λ</i> to calculate the speed.</li></ol></section>
+ <section id="how-break"><h3>Wave Breaker</h3><p>A wave approaches from the right.</p><p>Create a wave to send from the other side so the waves interfere when they meet, and their heights combine to the desired height.</p></section><button class="x">Close</button></dialog>
+<dialog id="brief" aria-labelledby="bt"><h2 id="bt" tabindex="-1"></h2><div id="btext"></div><button id="bgo" class="go2">Let’s Start</button></dialog>
+<dialog id="work"><h2>My work</h2><p id="wl"></p><label for="nm">Your name</label><input id="nm" type="text" placeholder="First and last name" autocomplete="name" maxlength="80"><button id="pdfBtn" class="go2">Download my work (PDF)</button><p id="pdfNote" role="status">Download your work and turn it in.</p><div class="row2"><button id="wipeB">Start over</button><button class="x">Close</button></div></dialog>
 <div id="pause" class="card hide"><h2>Paused</h2>
  <p>Laptop keys: ↑ ↓ change the amplitude, → ← change the wavelength, space or Enter starts each segment. Space also pauses.</p>
  <button class="go" id="resumeB">Keep surfing</button>
@@ -905,7 +910,7 @@ for(const [id,w,d] of [['aU','A',1],['aD','A',-1],['lU','L',1],['lD','L',-1]]){c
  b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('click',e=>{if(e.detail===0&&mode==='play')change(w,d);});}
 const KEYS={ArrowUp:['A',1],ArrowDown:['A',-1],ArrowRight:['L',1],ArrowLeft:['L',-1],w:['A',1],s:['A',-1],d:['L',1],a:['L',-1]};
-addEventListener('keydown',e=>{const k=KEYS[e.key];if(mode==='play'&&S.hold&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)go();return;}if(k&&mode==='play'){e.preventDefault();if(!e.repeat)press(...k,e.key);}
+addEventListener('keydown',e=>{if($('brief').open)return;const k=KEYS[e.key];if(mode==='play'&&S.hold&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)go();return;}if(k&&mode==='play'){e.preventDefault();if(!e.repeat)press(...k,e.key);}
  else if((e.key===' '||e.key==='Escape'||e.key==='p')&&(mode==='play'||(mode==='pause'&&e.target===document.body))){e.preventDefault();mode==='play'?pause():$('resumeB').click();}});
 addEventListener('keyup',e=>{if(held&&held.id===e.key)held=null;});
 /* ---------- sound: all made in code ---------- */
@@ -981,7 +986,7 @@ function frame(t){
  const dt=Math.min(.05,(t-pt)/1000||0);pt=t;
  if(!frozen){
   if(mode==='play'&&held&&(held.t-=dt)<=0){change(held.w,held.d);held.t=.14;}
-  if(mode==='play'||mode==='math'||mode==='home'&&!(calm.matches&&S.t>3))sim(dt);if(mode==='math'&&G==='measure')$('sr').textContent=M.swt.toFixed(1)+' s';
+  if(!$('brief').open&&(mode==='play'||mode==='math'||mode==='home'&&!(calm.matches&&S.t>3)))sim(dt);if(mode==='math'&&G==='measure')$('sr').textContent=M.swt.toFixed(1)+' s';
   if(mT>0&&mode==='play'&&(mT-=dt)<=0)show('msg',false);
   MU.tick();draw();if(mode==='play'||mode==='pause')hud();}
  requestAnimationFrame(frame);
@@ -1102,7 +1107,7 @@ $('swB').onclick=()=>{if(M.ph!=='ask')return;if(!M.sw){M.swt=0;M.photo=false;}M.
 $('phB').onclick=()=>{if(M.ph!=='ask')return;M.photo=!M.photo;M.sw=false;if(M.photo){M.shot=true;M.rx=.6;}fx(M.photo?'photo':'tap',6);if(M.photo&&(M.act==='T'||M.act==='f'))mq(M.act==='T'?'Nice photo. You still need the period first: let them swim, and use the stopwatch.':'Nice photo. First, turn the period into the frequency.');else ask();paintQ();};
 let grab=null;cv.addEventListener('pointerdown',e=>{if(mode!=='math'||G!=='measure'||!M.photo||M.ph!=='ask')return;const b=cv.getBoundingClientRect();grab=[e.clientX,M.rx];try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();});
 cv.addEventListener('pointermove',e=>{if(grab)M.rx=clamp(grab[1]+(e.clientX-grab[0])/P,-RL+4,(W-X0)/P-2);});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>grab=null);
-addEventListener('keydown',e=>{if(mode!=='math'||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;
+addEventListener('keydown',e=>{if($('brief').open||mode!=='math'||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;
  if(G==='break'){const d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(d){e.preventDefault();const i=CH.indexOf(M.a);brPick(CH[i<0?(d>0?0:5):clamp(i+d,0,5)]);}else if(e.key==='Enter'&&(!e.target.matches('button')||e.target.matches('.pl'))){e.preventDefault();if(!$('mB').disabled)mainBtn();}return;}
 const k={'/':'÷','*':'×','x':'×','Enter':'ent','Backspace':'del','=':'='}[e.key]||(/^[0-9.]$/.test(e.key)?e.key:'');
  if(G==='measure'&&M.photo&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();M.rx=clamp(M.rx+(e.key==='ArrowLeft'?-.1:.1),-RL+4,(W-X0)/P-2);return;}
@@ -1170,7 +1175,11 @@ function choose(k){G=k;store.set('ocean-wave-run-game',k);document.querySelector
  $('cn').textContent=ROOM[k].n;$('cd').textContent=ROOM[k].d;$('cr').textContent=record(k);show('depth',k==='run');document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===from));
  if(k==='run'){M=null;fresh(true,from);}else newRound(true);layout();}
 function home(){mode='home';S&&(S.over=false);ui();mount('pv');choose(G);drawPick();scrollTo(0,0);}
-function begin(){AUon();if(G==='run'){mount('stage');start(from);}else{mode='math';M=null;ui();mount('mv');newRound();}}
+// an intro card each time a game is opened from the control room; its words are the How to play words. Everything waits until Let's Start.
+let card=false;
+function brief(k){const q=$('how-'+k).cloneNode(true);q.querySelectorAll('h3,.xt').forEach(e=>e.remove());$('bt').textContent=ROOM[k].n;$('btext').innerHTML=q.innerHTML;card=true;$('brief').showModal();$('btext').scrollTop=0;$('bt').focus({preventScroll:true});}
+$('bgo').onclick=()=>{card=false;$('brief').close();};$('brief').addEventListener('close',()=>{if(card){card=false;home();}});
+function begin(){AUon();if(G==='run'){mount('stage');start(from);}else{mode='math';M=null;ui();mount('mv');newRound();}brief(G);}
 function thumbs(){const g0=G,s0=S,m0=M,w0=[W,H,P,X0,Y0,dpr,land,cv.width,cv.height];for(const k of['run',...KS]){const t=$('th-'+k);if(!t.clientWidth)continue;G=k;W=t.clientWidth*2.200;H=t.clientHeight*2.200;dpr=1;cv.width=t.width=W;cv.height=t.height=H;fit(true);
   if(k==='run'){M=null;fresh(true,1);const b={lag:0,every:.05};for(let i=0;i<420;i++){auto(b,1/120);step(1/120);}}else if(k==='break'){newRound(true);Object.assign(M,{r:{h:2,a:2,T:4,z:0},c:2.700,m:-2.700,a:2,gone:true,ph:'done'});S.surfY=waveY(0);}else{newRound(true);const n=k==='solve'?3.200:6.500;for(let i=0;i<n*120&&M.ph!=='run';i++)mstep(1/120);}
   draw();t.getContext('2d').drawImage(cv,0,0);}
@@ -1184,14 +1193,14 @@ function wavePic(k,q){const w=640,h=150,c=document.createElement('canvas');c.wid
  const ln=(p,q2,col,wd)=>{x.strokeStyle=col;x.lineWidth=wd;x.beginPath();x.moveTo(...p);x.lineTo(...q2);x.stroke();};ln([10,y0],[w-10,y0],'#9aa8b4',1);x.strokeStyle='#146a9c';x.lineWidth=2.500;x.beginPath();for(let i=0;i<=(w-50);i+=2){const m=i/u;x.lineTo(x0+i,yy(q.A*Math.cos(TAU*m/q.L+ph)));}x.stroke();
  x.font='700 12px Verdana,sans-serif';x.fillStyle='#0b2f4e';const b=q.c?q.L/2:0,p=x0+b*u,r=p+q.L*u,ya=yy(-q.A)+16;ln([p,ya],[r,ya],'#b3261e',2);ln([p,ya-5],[p,ya+5],'#b3261e',2);ln([r,ya-5],[r,ya+5],'#b3261e',2);x.textAlign='center';x.fillText(`wavelength = ${q.L} m`,(p+r)/2,ya+17);if(k==='solve'){ln([p,y0],[p,yy(q.A)],'#b3261e',2);x.fillText(`A = ${q.A} m`,p,yy(q.A)-7);}
  return PDFX.canvasPic(c,2);}
-function buildPdfSpec(){const who=$('who').value.trim(),B=[],dt=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'});
+function buildPdfSpec(){const who=$('nm').value.trim(),B=[],dt=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'});
  B.push({t:'title',text:'Ocean Wave Run',sub:'Amplitude, frequency, period, wavelength, wave speed and interference'},{t:'meta',rows:[['Name',who||'________________',true],['Date',dt,true],['Waves solved',KS.map(k=>`${ROOM[k].n}: ${work.n[k][0]}`).join(', ')],['Best Surf Run',store.get(KEY)?store.get(KEY)+' points':'(no ride yet)']]},{t:'table',head:['Game','Solved','First try','Wrong tries'],cols:[.4,.2,.2,.2],rows:KS.map(k=>[ROOM[k].n,...work.n[k].map(String)])});
  for(const k of KS){const l=work[k];if(!l.length)continue;B.push({t:'newpage'},{t:'h2',eyebrow:k==='break'?'Interference':k==='solve'?'v = f × wavelength':'f = 1 ÷ T, then v = f × wavelength',text:ROOM[k].n});if(work.n[k][0]>l.length)B.push({t:'p',size:9.5,color:'ink2',after:8,text:`The last ${l.length} of ${work.n[k][0]} waves solved.`});
   l.forEach((q,i)=>{const V=q.val,p=k==='break'?brPic(q):wavePic(k,q);B.push({t:'keep',h:p.h*.75+62},{t:'p',bold:true,after:2,text:`Wave ${i+1}`+(q.w?`  (${q.w} wrong ${q.w===1?'try':'tries'})`:'  (first try)')},{t:'p',after:4,text:k==='break'?`Goal: ${q.T?'put the surfer at '+sg(q.T)+' m':'keep the surfer level'}. ${q.tries.length?'Tried first: '+q.tries.map(a=>sg(a)+' m').join(', ')+'. ':''}${kind(q.h,q.a)?'Destructive':'Constructive'} interference.`:k==='solve'?`Given: v = ${q.v} m/s. My answers: A = ${V.A} m, f = ${V.f} Hz.`:`My measurements: T = ${V.T} s, wavelength = ${V.L} m. My calculations: f = ${V.f} Hz, v = ${V.v} m/s. Real speed: ${q.v} m/s.`},{t:'img',...p});});}
  return{footer:'Ocean Wave Run  ·  '+who,blocks:B};}
-PDFX.wire({button:$('pdfBtn'),note:$('pdfNote'),title:'Ocean Wave Run',key:'ocean-wave-run',getName:()=>$('who').value,nameField:$('who'),nameMsg:'Type your name first, so your teacher knows whose work this is.',make:buildPdfSpec});
-$('who').value=work.name||'';$('who').addEventListener('input',()=>{work.name=$('who').value;saveWork();});
-$('wipeB').onclick=()=>{const b=$('wipeB');if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to erase your work';setTimeout(()=>{delete b.dataset.s;b.textContent='Start over';},5000);return;}delete b.dataset.s;b.textContent='Start over';work={name:$('who').value};tally();saveWork();PDFX.newSession('ocean-wave-run');paintWork();choose(G);};
+PDFX.wire({button:$('pdfBtn'),note:$('pdfNote'),title:'Ocean Wave Run',key:'ocean-wave-run',getName:()=>$('nm').value,nameField:$('nm'),nameMsg:'Type your name first, so your teacher knows whose work this is.',make:buildPdfSpec});
+$('nm').value=work.name||'';$('nm').addEventListener('input',()=>{work.name=$('nm').value;saveWork();});
+$('wipeB').onclick=()=>{const b=$('wipeB');if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to erase your work';setTimeout(()=>{delete b.dataset.s;b.textContent='Start over';},5000);return;}delete b.dataset.s;b.textContent='Start over';work={name:$('nm').value};tally();saveWork();PDFX.newSession('ocean-wave-run');paintWork();choose(G);};
 new ResizeObserver(()=>{if(!layout.q)layout.q=requestAnimationFrame(()=>{layout.q=0;layout();});}).observe($('mv'));
 addEventListener('resize',()=>{layout();if(mode==='home')thumbs();});
 labels();{const k=store.get('ocean-wave-run-game');if(ROOM[k])G=k;}fresh(true);home();thumbs();SAVEBADGE.init();requestAnimationFrame(frame);
