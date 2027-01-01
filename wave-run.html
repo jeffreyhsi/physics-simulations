@@ -111,6 +111,7 @@ body.math{position:fixed;inset:0;overflow:hidden;background:#0a2f4c}
 #brief{border-color:var(--sun);background:#0b3353;max-height:calc(100dvh - 28px);box-shadow:0 12px 40px #021523b0;font-size:1.180rem;line-height:1.400}#brief[open]{display:flex;flex-direction:column}#brief::backdrop{background:rgba(3,20,34,.55)}#brief h2{color:var(--sun);font-size:2rem;margin:0 0 6px;outline:none}#btext{overflow:auto;flex:0 1 auto;margin-bottom:12px}#btext p{margin:0 0 10px}#btext b{color:var(--sun)}#brief .go2{flex:none}
 #btext ol,#how ol{margin:0 0 8px;padding-left:1.400em}#btext li{margin:0 0 7px}#btext li::marker{color:var(--sun);font-weight:700}#how h3{margin:14px 0 3px;font-size:1.100rem;color:var(--sun)}#how section p{margin:0 0 4px}#how ol{margin:0}
 @media (max-height:480px){#brief{max-width:680px;padding:10px 18px;font-size:1.050rem}#brief h2{font-size:1.500rem;margin-bottom:2px}#btext{margin-bottom:6px}#btext li{margin-bottom:3px}}
+.drop{padding-right:8px!important}.drop #mt{font-size:1.100rem}
 </style>
 </head>
 <body>
@@ -1175,11 +1176,14 @@ function choose(k){G=k;store.set('ocean-wave-run-game',k);document.querySelector
  $('cn').textContent=ROOM[k].n;$('cd').textContent=ROOM[k].d;$('cr').textContent=record(k);show('depth',k==='run');document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===from));
  if(k==='run'){M=null;fresh(true,from);}else newRound(true);layout();}
 function home(){mode='home';S&&(S.over=false);ui();mount('pv');choose(G);drawPick();scrollTo(0,0);}
+// The title bar moves below the Saved badge when the title would run under it (long names, or a phone set to larger text).
+function fitBar(id){const b=$(id),t=$('mt'),v=document.querySelector('.hsi-save');b.classList.remove('drop');b.style.paddingTop='';if(!v||!t.textContent)return;const n=document.createRange();n.selectNodeContents(t);const q=v.getBoundingClientRect(),hit=[...n.getClientRects()].some(r=>r.width&&r.right>q.left-4&&r.left<q.right&&r.top<q.bottom&&r.bottom>q.top);if(hit||n.getClientRects().length>2){b.classList.add('drop');b.style.paddingTop=Math.ceil(q.bottom+5)+'px';}}
 // an intro card each time a game is opened from the control room; its words are the How to play words. Everything waits until Let's Start.
 let card=false;
 function brief(k){const q=$('how-'+k).cloneNode(true);q.querySelectorAll('h3,.xt').forEach(e=>e.remove());$('bt').textContent=ROOM[k].n;$('btext').innerHTML=q.innerHTML;card=true;$('brief').showModal();$('btext').scrollTop=0;$('bt').focus({preventScroll:true});}
 $('bgo').onclick=()=>{card=false;$('brief').close();};$('brief').addEventListener('close',()=>{if(card){card=false;home();}});
-function begin(){AUon();if(G==='run'){mount('stage');start(from);}else{mode='math';M=null;ui();mount('mv');newRound();}brief(G);}
+function begin(){AUon();if(G==='run'){mount('stage');start(from);}else{mode='math';M=null;ui();mount('mv');newRound();fitBar('mbar');}brief(G);}
+addEventListener('resize',()=>{if(mode==='math')fitBar('mbar');});
 function thumbs(){const g0=G,s0=S,m0=M,w0=[W,H,P,X0,Y0,dpr,land,cv.width,cv.height];for(const k of['run',...KS]){const t=$('th-'+k);if(!t.clientWidth)continue;G=k;W=t.clientWidth*2.200;H=t.clientHeight*2.200;dpr=1;cv.width=t.width=W;cv.height=t.height=H;fit(true);
   if(k==='run'){M=null;fresh(true,1);const b={lag:0,every:.05};for(let i=0;i<420;i++){auto(b,1/120);step(1/120);}}else if(k==='break'){newRound(true);Object.assign(M,{r:{h:2,a:2,T:4,z:0},c:2.700,m:-2.700,a:2,gone:true,ph:'done'});S.surfY=waveY(0);}else{newRound(true);const n=k==='solve'?3.200:6.500;for(let i=0;i<n*120&&M.ph!=='run';i++)mstep(1/120);}
   draw();t.getContext('2d').drawImage(cv,0,0);}

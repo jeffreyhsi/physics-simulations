@@ -46,6 +46,7 @@ label.sl{display:block}label.sl input{width:100%;height:32px;margin:0;accent-col
 @media (max-width:759px){#home{display:flex;flex-direction:column;gap:11px;padding:32px 13px 32px;min-height:0}#hs{display:none}#hh h1{font-size:min(2.200rem,8.600vw)}#pv{flex:none;height:230px;min-height:0}#cb{padding:11px 14px 14px}#cb h2{font-size:1.600rem}
  #modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#modes button{display:flex;flex-direction:column;padding:0 0 7px;gap:5px;overflow:hidden;align-items:stretch;text-align:center;min-height:0}#modes canvas{width:100%;height:96px;border-radius:0}#modes b{font-size:1rem;align-self:center}#modes span,#modes em{display:none}}
 @media (min-width:760px) and (max-height:640px){#home{padding:28px 20px 26px;gap:8px 20px}#modes{gap:7px}#modes button{min-height:0;padding:3px 10px 3px 4px;grid-template-columns:96px 1fr}#modes canvas{width:96px;height:66px}#modes span,#hs{display:none}#cb{padding:8px 16px 12px;gap:6px}#cb h2{font-size:1.400rem}#pv{min-height:110px}}
+.drop{padding-right:8px!important}.drop #mt{font-size:1.100rem}
 </style>
 </head>
 <body class="home">
@@ -69,7 +70,7 @@ label.sl{display:block}label.sl input{width:100%;height:32px;margin:0;accent-col
 </main>
 <dialog id="how"><h2>How to play</h2>
  <p><b>Dolphin Dive:</b> echolocate to find out which part of the wave the fish are in. Surface or dive, then grab them when that part reaches the dolphin’s nose. Faster is worth more. Laptop keys: up, down and space.</p>
- <p><b>Around the Reef:</b> <b>Diffraction</b> is the way waves bend around an edge or spread out through an opening. The reef is different every time. Use the slider so the calf hears your whistle and the shark stays asleep. At least 20% of the wave is enough to hear. Sometimes there is no reef, and you listen for echoes.</p>
+ <p><b>Around the Reef:</b> <b>Diffraction</b> is the way waves bend around an edge or spread out through an opening. The reef is different every time. Use the slider so the calf hears your whistle and the shark stays asleep. At least 20% of the wave is enough to hear. Sometimes there are two or three calves and no shark, so make the wave spread out enough for all of them to hear. Sometimes there is no reef, and you listen for echoes.</p>
  <button class="x go2">OK</button></dialog>
 <dialog id="work"><h2>My work</h2><p id="wl"></p><label>Your name<input id="who" autocomplete="name" maxlength="80" placeholder="First and last name"></label>
  <button id="pdfBtn" class="go2">Download my work (PDF)</button><p id="pdfNote" role="status"></p><div class="row2"><button id="wipeB">Start over</button><button class="x">Close</button></div></dialog>
@@ -657,11 +658,29 @@ function paintWave(t){const{w,h,re,im,ta,img,f}=F,d=img.data,o=TAU*V/f.L*t,c=Mat
 /* ================= the rounds ================= */
 const HEAR=.2,STEP=Array.from({length:16},(_,i)=>(i+1)/2);let lastKind='';
 const mkf=({kind,x,side,mid,G,lam,e,h})=>kind==='edge'?L=>({L,x,ap:side>0?[[-24,e]]:[[e,24]],soft:side}):kind==='island'?L=>({L,x,block:true,ap:[[mid-h/2,mid+h/2]]}):kind==='gap'?L=>({L,x,ap:[[mid-G/2,mid+G/2]]}):w=>({L:lam,x,ap:[[mid-w/2,mid+w/2]]});
+let lastPod=false,sincePod=1,podLast='';const isPod=r=>!!r.who&&r.who.filter(q=>q.w==='calf').length>1,NUM=['no','one','two','three'];
+function podRound(){const kind=podLast==='gap'?'width':podLast==='width'?'gap':any(['gap','width']);podLast=kind;const ST=kind==='width'?STEP.filter(v=>v<=4):STEP;const N=Math.random()<.5?2:3;
+ for(let z=0;z<4000;z++){const x=6.500+Math.random()*1.500,mid=(Math.random()-.5)*1.600,G=any([1,1.500,2,2.500,3,3.500]),lam=any([1,1.500,2,2.500,3]),who=[],up=Math.random()<.5?1:-1;
+  for(let i=0;i<N;i++){const a=i===2?(Math.random()-.5)*.35:up*(i?-1:1)*(.42+Math.random()*.5),d=4.800+Math.random()*4.200;who.push({x:x+d*Math.cos(a),y:mid+d*Math.sin(a),w:'calf'});}
+  if(who.some(q=>q.x>15.800||q.y>4.700||q.y<-4.500||q.x>14.200&&q.y<-3.200)||who.some((q,i)=>who.some((p,j)=>j<i&&Math.hypot(q.x-p.x,(q.y-p.y)*1.300)<3.800)))continue;
+  if(kind==='width'&&who.some((q,i)=>i<2&&Math.abs(q.y-mid)<2.500))continue;const f=mkf({kind,x,mid,G,lam}),ok=v=>who.every(q=>feel(f(v),q.x,q.y)>=HEAR),t=(kind==='width'?[1,2,3,4]:[1,3,5,7]).map(ok);if(t.every(Boolean)||!t.some(Boolean)&&z%4)continue;
+  const good=ST.map(ok),n=good.filter(Boolean).length,a=good.indexOf(true),b=good.lastIndexOf(true);if(n<2||n>11||b-a+1!==n)continue;
+  // every right answer really is a wave that spreads: about as long as the opening, or longer
+  if((kind==='gap'?ST[a]/G:lam/ST[b])<.8)continue;const bad=ST.filter((v,i)=>!good[i]&&(i<a-1||i>b+1));if(!bad.length)continue;
+  // start on a setting that sends the wave straight on, when there is one
+  const straight=bad.filter(v=>kind==='gap'?v<ST[a]:v>ST[b]);
+  return{kind,max:kind==='width'?4:8,dark:false,x,side:1,mid,G,lam,e:0,h:3,f,who,good,lo:ST[a],hi:ST[b],c:any(straight.length?straight:bad),say:kind==='width'?`No shark! Your whistle is ${n1(lam)} m long. Set how wide the opening is so the wave spreads out to ${N===2?'both':'all three'} calves.`:`No shark! Set the wavelength of your whistle so it spreads out to ${N===2?'both':'all three'} calves.`};}
+ return GAMES.reef.round();}
+function podTell(r,ok){const N=r.who.length,k=r.p.filter(p=>p>=HEAR).length,w=r.kind==='width',L=n1(w?r.lam:r.c),G=n1(w?r.c:r.G),q=(w?r.lam:r.c)/(w?r.c:r.G);
+ if(ok)return `${N===2?'Both':'All three'} calves heard you! The ${L} m wave is ${q>1.020?'longer than':q>=.98?'as long as':'almost as long as'} the ${G} m opening, so diffraction spread it out.`;
+ const c=k?`Only ${NUM[k]} of the ${NUM[N]} calves heard you. `:(N===2?'Neither calf heard you. ':'None of the calves heard you. ');
+ if(w)return c+(r.c>r.hi?'Most of the wave went straight on. What opening makes it spread out more?':'The opening is so small that not much of the wave got through.');
+ return c+(r.c<r.lo?'Most of the wave went straight on. What wavelength spreads out more?':'The wave spread out so much that it got weak.');}
 const GAMES={
  /* 1. Every round is set up at random: a reef edge from above or below, a wall with an opening, a reef island, a wall whose opening the student sets,
     or no barrier at all (an echo round). One slider: the wavelength, or the width of the opening. */
  reef:{n:'Around the Reef',go:'Whistle!',
-  round(){const kinds=['edge','gap','island','width','echo'],kind=any(kinds.filter(k=>k!==lastKind));lastKind=kind;
+  round(){const kinds=['edge','gap','island','width','echo'],wasPod=lastPod;if(!wasPod&&(sincePod>=2||Math.random()<.34)){lastPod=true;sincePod=0;return podRound();}lastPod=false;sincePod++;const kind=any(kinds.filter(k=>k!==lastKind));lastKind=kind;
    if(kind==='echo'){let small,big;const e=GAMES.echo.round();small=any([1,1.500,2]);big=any([3,4,5]);const up=Math.random()<.5?1:-1;return Object.assign(e,{kind,opts:null,small,big,ob:[{y:up*(big/2+.3+Math.random()*.4),d:big,w:'tuna'},{y:-up*(2+Math.random()*2.200),d:small,w:'bub'}],c:any(e.k==='both'?[3,4.500,6]:[.5,6,7.500]),
      say:`No reef here, just open water. ${e.k==='big'?`Set the wavelength to get an echo from the ${n1(big)} m tuna, but not from the ${n1(small)} m ball of seaweed.`:`Set the wavelength to get an echo from both the ${n1(big)} m tuna and the ${n1(small)} m ball of seaweed.`}`});}
    let r=null;const hide=Math.random()<.7;for(let z=0;z<900;z++){const x=6.500+Math.random()*2,side=Math.random()<.5?1:-1,mid=(Math.random()-.5)*5,G=any([1,1.500,2,2.500,3,3.500,4]),lam=any([1,1.500,2,3,4]),e=(Math.random()-.5)*4,h=any([2,2.500,3,3.500,4,5]);
@@ -677,7 +696,7 @@ const GAMES={
    r.say=kind==='width'?`Your whistle is ${n1(r.lam)} m long. Set how wide the opening is ${goal}`:`Set the wavelength of your whistle ${goal}`;return r;},
   pre(r){if(r.kind==='echo')GAMES.echo.pre(r);else r.p=r.who.map(q=>feel(r.f(r.c),q.x,q.y));},
   field:r=>r.kind==='echo'?GAMES.echo.field(r):r.f(r.c),ok:r=>r.kind==='echo'?GAMES.echo.ok(r):r.c>=r.lo&&r.c<=r.hi,
-  tell(r,ok){if(r.kind==='echo')return GAMES.echo.tell(r,ok);const w=r.kind==='width',L=w?r.lam:r.c,G=w?r.c:r.kind==='gap'?r.G:0,sh=r.who.length>1,up=r.c<r.lo,wake=sh&&r.p[1]>=HEAR,deaf=r.p[0]<HEAR,pct=pc(r.p[0]);
+  tell(r,ok){if(r.kind==='echo')return GAMES.echo.tell(r,ok);if(isPod(r))return podTell(r,ok);const w=r.kind==='width',L=w?r.lam:r.c,G=w?r.c:r.kind==='gap'?r.G:0,sh=r.who.length>1,up=r.c<r.lo,wake=sh&&r.p[1]>=HEAR,deaf=r.p[0]<HEAR,pct=pc(r.p[0]);
    if(ok){const s=sh?'The calf heard you and the shark slept! ':'The calf heard you! ';return s+(G?(L>=G*1.250?`The ${n1(L)} m wave is longer than the ${n1(G)} m opening, so it spread out a lot.`:L>=G*.8?`The ${n1(L)} m wave is about as long as the ${n1(G)} m opening, so it spread out some.`:`The ${n1(L)} m wave is shorter than the ${n1(G)} m opening, so most of it went straight on.`):!r.dark?`The ${n1(L)} m wave didn’t bend much, so the reef kept the shark in a quiet shadow.`:sh?`The ${n1(L)} m wave bent far enough around the reef for the calf, but not for the shark.`:`The ${n1(L)} m wave bent around the reef.`);}
    if(w)return deaf&&wake?'The shark heard it and the calf didn’t. Try a different opening.':wake?(up?'You woke the shark! The wave spread too far. What opening makes it spread less?':'You woke the shark! Too much of the wave got through.'):up?`Only ${pct} reached the calf. A small opening doesn’t let much through.`:`Only ${pct} reached the calf. Most of the wave went straight on. What opening makes it spread more?`;
    return deaf&&wake?'The shark heard it and the calf didn’t. Try a different wavelength.':wake?(up?'You woke the shark! Try a different wavelength.':'You woke the shark! The wave bent too far. What kind of wave bends less?'):up?`Only ${pct} reached the calf. It is in the quiet shadow of the reef. What kind of wave bends more?`:`Only ${pct} reached the calf. The wave spread out so much that it got weak.`;},
@@ -720,25 +739,27 @@ function draw(){if(R.ph!=='ask'&&F)paintWave(R.burst&&R.ph==='done'?R.t%R.end:R.
  GAMES.reef.draw(R);g.restore();}
 const say=(t,c)=>{if(demo)return;$('say').textContent=t.replace(/(\d) m\b/g,'$1\u00a0m');$('say').className=c||'';};
 function open(dm){demo=!!dm;const r=GAMES.reef.round();R=Object.assign(r,{ph:'ask',t:0,echo:null,tries:[]});F=null;say(R.say);panel();}
-function panel(){if(demo)return;$('mn').textContent='Solved: '+work.n[0];const w=R.kind==='width',b=$('go');$('sl').value=R.c;$('sl').disabled=R.ph!=='ask';$('sn').textContent=w?'Opening':'Wavelength';$('sv').textContent=n1(R.c)+' m';b.disabled=R.ph==='run';b.textContent=R.ph==='done'?(R.ok?'Next':'Try again'):R.ph==='run'?'Watch…':'Whistle!';}
+function panel(){if(demo)return;$('mn').textContent='Solved: '+work.n[0];const w=R.kind==='width',b=$('go');$('sl').max=R.max||8;$('sl').value=R.c;$('sl').disabled=R.ph!=='ask';$('sn').textContent=w?'Opening':'Wavelength';$('sv').textContent=n1(R.c)+' m';b.disabled=R.ph==='run';b.textContent=R.ph==='done'?(R.ok?'Next':'Try again'):R.ph==='run'?'Watch…':'Whistle!';}
 function set(v){if(R.ph==='ask'){R.c=v;$('sv').textContent=n1(v)+' m';}}
 function send(){GAMES.reef.pre(R);build(GAMES.reef.field(R));R.ph='run';R.t=0;R.burst=R.ob?Math.max(.55,2.500*R.c/V):0;R.end=R.ob?(12*2-3)/V+R.burst:16/V+.6;if(!demo)fx(R.ob?'ping':'whistle',[F.f.L,R.ob&&R.echo.some(e=>e.e>.5)?R.end-.6:0]);panel();}
 function main(){if(R.ph==='run')return;if(R.ph==='done'){if(R.ok)return open();R.ph='ask';R.t=0;R.echo=null;F=null;say(R.say);panel();return;}send();}
-function finish(){R.ph='done';const G=GAMES.reef;R.ok=!!G.ok(R);R.dt=0;if(demo)return;if(R.ok){const k=z=>+z.toFixed(3),o={kind:R.kind,c:R.c,tries:R.tries};if(R.kind==='echo')Object.assign(o,{k:R.k,small:R.small,big:R.big,ob:R.ob});else Object.assign(o,{x:k(R.x),side:R.side,mid:k(R.mid),G:R.G,lam:R.lam,e:k(R.e),h:R.h,dark:R.dark,who:R.who.map(q=>({...q,x:k(q.x),y:k(q.y)}))});solved(o);}else R.tries.push(R.c);say(G.tell(R,R.ok),R.ok?'good':'bad');fx(R.ok?'clear':R.p&&R.p[1]>=HEAR?'wake':'no');panel();}
+function finish(){R.ph='done';const G=GAMES.reef;R.ok=!!G.ok(R);R.dt=0;if(demo)return;if(R.ok){const k=z=>+z.toFixed(3),o={kind:R.kind,c:R.c,tries:R.tries};if(R.kind==='echo')Object.assign(o,{k:R.k,small:R.small,big:R.big,ob:R.ob});else Object.assign(o,{x:k(R.x),side:R.side,mid:k(R.mid),G:R.G,lam:R.lam,e:k(R.e),h:R.h,dark:R.dark,who:R.who.map(q=>({...q,x:k(q.x),y:k(q.y)}))});solved(o);}else R.tries.push(R.c);say(G.tell(R,R.ok),R.ok?'good':'bad');fx(R.ok?'clear':R.p&&!isPod(R)&&R.p[1]>=HEAR?'wake':'no');panel();}
 function step(dt){if(R.ph!=='ask'){R.t+=dt;if(R.ph==='run'&&R.t>=R.end)finish();}if(demo){R.dt=(R.dt||0)+dt;if(R.ph==='ask'&&R.dt>1.800){R.c=R.kind==='echo'?(R.k==='both'?R.small:R.big):R.lo;send();}else if(R.ph==='done'&&R.dt>2.500)open(true);}}
 function size(w,h){W=w;H=h;s=Math.min(W/18,H/12.800);if(R&&R.ph!=='ask'&&F)build(F.f);}
 /* a finished round as a picture, for the PDF and the control room */
 function pic(q,w,h){const c=document.createElement('canvas');c.width=w*1.500;c.height=h*1.500;const k=[g,W,H,s,R,F,clock];g=c.getContext('2d');g.setTransform(1.500,0,0,1.500,0,0);clock=1;try{const r={...q,f:q.kind==='echo'?null:mkf(q)};R=Object.assign(r,{ph:'done',echo:null});W=w;H=h;s=Math.min(w/18,h/12.800);GAMES.reef.pre(R);build(GAMES.reef.field(R));R.burst=R.ob?Math.max(.55,2.500*R.c/V):0;R.end=99;R.t=R.ob?17/V+R.burst/2:16/V+1;draw();}finally{[g,W,H,s,R,F,clock]=k;if(F)build(F.f);}return c;}
-return{open,step,draw,size,main,set,pic,panel,GAMES,get R(){return R},get demo(){return demo},n1,pc};})();
+return{open,step,draw,size,main,set,pic,panel,GAMES,isPod,podRound,load(r){R=Object.assign(r,{ph:'ask',t:0,echo:null,tries:[]});F=null;say(R.say);panel();},get R(){return R},get demo(){return demo},n1,pc};})();
 /* ---------- the control room ---------- */
 const ROOM={dive:{n:'Dolphin Dive',d:'Fish hide in the waves. Echolocate, then grab them at a crest, trough, compression or rarefaction.'},reef:{n:'Around the Reef',d:'Diffraction bends waves around a reef. Use it to whistle to your calf without waking the shark. A new reef every time you succeed.'}};
 const MOD={dive:Dive,reef:Reef};
 const show=(i,v)=>$(i).classList.toggle('hide',!v),record=k=>{if(k==='dive'){return work.dive.plays[2]?`Best: ${work.dive.best[2]} of 800 points`+(work.dive.star[2]?' ★':''):'Not played yet';}return work.n[0]?`Solved ${work.n[0]}, ${work.n[1]} on the first try`:'Nothing solved yet';};
 function resize(){const b=cv.parentNode,W=b.clientWidth,H=b.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W||!H)return;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);MOD[G].size(W,H);}
+// The title bar moves below the Saved badge when the title would run under it (long names, or a phone set to larger text).
+function fitBar(id){const b=$(id),t=$('mt'),v=document.querySelector('.hsi-save');b.classList.remove('drop');b.style.paddingTop='';if(!v||!t.textContent)return;const n=document.createRange();n.selectNodeContents(t);const q=v.getBoundingClientRect(),hit=[...n.getClientRects()].some(r=>r.width&&r.right>q.left-4&&r.left<q.right&&r.top<q.bottom&&r.bottom>q.top);if(hit||n.getClientRects().length>2){b.classList.add('drop');b.style.paddingTop=Math.ceil(q.bottom+5)+'px';}}
 function mount(id){const p=$(id);if(cv.parentNode!==p)p.prepend(cv);}
 function choose(k){G=k;store.set('dolphin-waves-game',k);document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));document.querySelectorAll('[data-rec]').forEach(e=>e.textContent=record(e.dataset.rec));$('cn').textContent=ROOM[k].n;$('cd').textContent=ROOM[k].d;$('cr').textContent=record(k);if(k==='dive')Dive.open(2,true);else Reef.open(true);resize();}
 function home(){mode='home';document.body.className='home';show('home',true);show('play',false);mount('pv');choose(G);MU.set();scrollTo(0,0);}
-function begin(){mode='play';AUon();document.body.className='play';show('home',false);show('play',true);mount('view');const d=G==='dive';$('mt').textContent=ROOM[G].n;show('Ls',!d);show('mn',!d);show('go',true);if(!d)show('lanes',false);
+function begin(){mode='play';AUon();document.body.className='play';show('home',false);show('play',true);mount('view');const d=G==='dive';$('mt').textContent=ROOM[G].n;fitBar('bar');show('Ls',!d);show('mn',!d);show('go',true);if(!d)show('lanes',false);
  $('say').className='';if(d)Dive.open(2);else Reef.open();resize();MU.set();}
 function thumbs(){const a=$('th-dive'),b=$('th-reef'),w=300,h=220,k=g;a.width=b.width=w;a.height=b.height=h;g=a.getContext('2d');Dive.open(2,true);Dive.size(w,h);Dive.draw();g=k;
  const c=Reef.pic({kind:'gap',x:7,side:1,mid:0,G:2,lam:2,e:0,h:3,c:3,tries:[],who:[{x:13,y:1,w:'calf'}]},300,220);b.getContext('2d').drawImage(c,0,0,w,h);}
@@ -758,7 +779,7 @@ function paintWork(){$('wl').innerHTML=`<b>Dolphin Dive</b>: ${record('dive').to
 function buildPdfSpec(){const who=$('who').value.trim(),B=[],n1=x=>x===undefined?'':Reef.n1(x),dt=new Date().toLocaleDateString([],{year:'numeric',month:'long',day:'numeric'}),w=work.dive;
  B.push({t:'title',text:'Dolphin Waves',sub:'Parts of transverse and longitudinal waves, and diffraction'},{t:'meta',rows:[['Name',who||'________________',true],['Date',dt,true],['Dolphin Dive',w.plays[2]?`best ${w.best[2]} of 800 points, played ${w.plays[2]} ${w.plays[2]===1?'time':'times'}`:'not played yet'],['Around the Reef',`${work.n[0]} solved, ${work.n[1]} on the first try, wrong tries: ${work.n[2]}`]]});
  if(work.reef.length){B.push({t:'newpage'},{t:'h2',eyebrow:'Diffraction',text:'Around the Reef'});if(work.n[0]>work.reef.length)B.push({t:'p',size:9.5,color:'ink2',after:8,text:`The last ${work.reef.length} of ${work.n[0]} rounds solved.`});
-  work.reef.forEach((q,i)=>{const p=PDFX.canvasPic(Reef.pic(q,430,306),1.500),W=q.kind==='width',goal=q.kind==='echo'?(q.k==='big'?`Get an echo from the ${q.big} m tuna, but not from the ${n1(q.small)} m seaweed.`:`Get an echo from both the ${q.big} m tuna and the ${n1(q.small)} m seaweed.`):q.who.length>1?'The calf must hear the whistle. The shark must stay asleep.':'The calf must hear the whistle.',
+  work.reef.forEach((q,i)=>{const p=PDFX.canvasPic(Reef.pic(q,430,306),1.500),W=q.kind==='width',goal=q.kind==='echo'?(q.k==='big'?`Get an echo from the ${q.big} m tuna, but not from the ${n1(q.small)} m seaweed.`:`Get an echo from both the ${q.big} m tuna and the ${n1(q.small)} m seaweed.`):Reef.isPod(q)?`${q.who.length===2?'Both':'All three'} calves must hear the whistle. No shark.`:q.who.length>1?'The calf must hear the whistle. The shark must stay asleep.':'The calf must hear the whistle.',
    set={edge:'One reef edge.',gap:`An opening ${n1(q.G)} m wide.`,island:`A reef ${n1(q.h)} m long, with open water on both sides.`,width:`The whistle was ${n1(q.lam)} m long. I set the opening.`,echo:'No reef.'}[q.kind],u=q.kind==='width'?'opening':'wavelength';
    B.push({t:'keep',h:p.h*.75+76},{t:'p',bold:true,after:2,text:`Round ${i+1}`+(q.tries.length?`  (${q.tries.length} wrong ${q.tries.length===1?'try':'tries'})`:'  (first try)')},{t:'p',after:2,text:`${set} ${goal}`},{t:'p',after:4,text:`My answer: ${u} = ${n1(q.c)} m.`+(q.tries.length?` Tried first: ${q.tries.map(x=>n1(x)+' m').join(', ')}.`:'')},{t:'img',...p});});}
  return{footer:'Dolphin Waves  ·  '+who,blocks:B};}
@@ -768,6 +789,7 @@ $('wipeB').onclick=()=>{const b=$('wipeB');if(!b.dataset.s){b.dataset.s=1;b.text
 /* ---------- run ---------- */
 let pt=0,frozen=false,rq=0;function frame(n){const dt=Math.min(.05,(n-pt)/1000||0);pt=n;if(!frozen){clock+=dt;MOD[G].step(dt);MOD[G].draw();MU.tick();}requestAnimationFrame(frame);}
 for(const i of['pv','view'])new ResizeObserver(()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;resize();});}).observe($(i));
+addEventListener('resize',()=>{if(mode==='play')fitBar('bar');});if(document.fonts)document.fonts.ready.then(()=>{if(mode==='play')fitBar('bar');});
 labels();thumbs();{const k=store.get('dolphin-waves-game');G=k==='reef'?'reef':'dive';}home();SAVEBADGE.init();requestAnimationFrame(frame);
 window.dw={Dive,Reef,choose,begin,home,buildPdfSpec,fx,MU,wire,loadUke,work:()=>work,get mode(){return mode},get ac(){return ac},freeze(v){frozen=v}};
 }
