@@ -4001,7 +4001,7 @@ const say=(t,ok)=>{const m=$('m');if(m){m.textContent=t;m.className=ok===true?'o
 let voice=null,holding=false,vis={a:[0,0,0,0],t0:0,dec:false};
 const G0=.11;
 function kill(){if(voice){const v=voice;voice=null;v.g.forEach(g=>{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.04)});setTimeout(()=>v.o.forEach(o=>{try{o.stop()}catch(e){}}),400)}holding=false;const h=$('hold');if(h){h.setAttribute('aria-pressed',false);h.textContent='Hold the note'}}
-async function tone(gs,mode){await wake();hush();kill();const t=ac.currentTime+.01,f=q().f,g=[],o=gs.map((a,i)=>{const o=ac.createOscillator(),k=ac.createGain();o.frequency.value=f*(i+1);k.gain.setValueAtTime(0,t);if(mode==='hold')k.gain.setTargetAtTime(a*G0,t,.05);else{k.gain.linearRampToValueAtTime(a*G0*1.5,t+.008);k.gain.setTargetAtTime(0,t+.012,.6/(1+.22*i))}o.connect(k);k.connect(out);o.start(t);if(mode!=='hold')o.stop(t+4);g.push(k);return o});voice={o,g};holding=mode==='hold'}
+async function tone(gs,mode,f=q().f){await wake();hush();kill();const t=ac.currentTime+.01,g=[],o=gs.map((a,i)=>{const o=ac.createOscillator(),k=ac.createGain();o.frequency.value=f*(i+1);k.gain.setValueAtTime(0,t);if(mode==='hold')k.gain.setTargetAtTime(a*G0,t,.05);else{k.gain.linearRampToValueAtTime(a*G0*1.5,t+.008);k.gain.setTargetAtTime(0,t+.012,.6/(1+.22*i))}o.connect(k);k.connect(out);o.start(t);if(mode!=='hold')o.stop(t+4);g.push(k);return o});voice={o,g};holding=mode==='hold'}
 const live2=()=>{if(holding&&voice)gains().forEach((a,i)=>voice.g[i].gain.setTargetAtTime(a*G0,ac.currentTime,.03))};
 const one=n=>{tone(N.map(k=>k===n?1:0),'pluck')};
 /* ---------- drawing ---------- */
@@ -4042,9 +4042,10 @@ function bindMix(){document.querySelectorAll('[data-m]').forEach(r=>r.oninput=()
  if($('real'))$('real').onclick=()=>{kill();sound(q().f,0,'pizz')};if(p().mix.every(x=>!x))p().mix=[...BASE.pluck];paintMix()}
 const mixAm=(k,g)=>{const m=g?gains():p().mix,t=Math.max(1,...N.map(n=>1));return m.map((a,i)=>a*k/(g?3:1.6)/t)};
 /* ================= Find the waves: shake the A string, find its harmonics, tap the nodes, predict the next one =================
-   r = shaking frequency / 440. Each harmonic answers strongly only when r is close to its number (GA sets how close; wider than on a real string, so it can be found with a finger). */
-let TALL=false;const F0=440,GA=.075,TOL=30,NM=['','1st','2nd','3rd','4th'];
-const near1=f=>{const n=Math.round(f/F0);return n>=1&&n<=4&&Math.abs(f-n*F0)<=TOL?n:0},size=f=>Math.max(...[1,2,3,4,5].map(n=>GA/Math.hypot(n-f/F0,GA)));
+   The hunt uses 400 Hz so the multiples are easy to predict; once the 4th is found, everything switches to the real A string, 440 Hz (EASY, REAL).
+   r = shaking frequency / the 1st harmonic. Each harmonic answers strongly only when r is close to its number (GA sets how close; wider than on a real string, so it can be found with a finger). */
+let TALL=false;const EASY=400,REAL=440,F0=()=>FD.s?.ph==='end'?REAL:EASY,ring=n=>tone(N.map(k=>k===n?1:0),'pluck',F0()),GA=.075,TOL=30,NM=['','1st','2nd','3rd','4th'];
+const near1=f=>{const n=Math.round(f/F0());return n>=1&&n<=4&&Math.abs(f-n*F0())<=TOL?n:0},size=f=>Math.max(...[1,2,3,4,5].map(n=>GA/Math.hypot(n-f/F0(),GA)));
 /* the shaker's tone: a quiet hum, loud when the string answers */
 const HUM={o:null,g:null,tm:0,
  async to(f,a){await wake();if(!this.o){kill();hush();this.o=ac.createOscillator();this.g=ac.createGain();this.g.gain.value=0;this.o.frequency.value=f;this.o.connect(this.g);this.g.connect(out);this.o.start()}const t=ac.currentTime;this.o.frequency.setTargetAtTime(f,t,.012);this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(.018+.2*a**1.6,t,.05)},
@@ -4061,44 +4062,45 @@ const FD={
  /* ---- sliding ---- */
  slide(f){const s=this.s;if(!/hunt|guess|end/.test(s.ph))return;f=Math.round(clamp(f,0,this.max()));s.f=f;s.on=s.ph!=='guess';const r=$('fr');if(+r.value!==f)r.value=f;this.label();clearTimeout(this.hold);if(s.ph==='guess'){s.moved=1;this.acts();return}
   const a=size(f),n=near1(f);HUM.to(f,a);clearTimeout(HUM.tm);HUM.tm=setTimeout(()=>HUM.off(.3),2600);
-  if(s.ph==='end'){if(n)say(`${n} × 440 = ${n*F0} Hz`,true);return}
+  if(s.ph==='end')return this.mark(n);
   if(n&&!s.found.includes(n))this.hold=setTimeout(()=>this.lock(n),420);
-  else if(n)say(`You already found this one: the ${NM[n]}, ${n*F0} Hz.`);
+  else if(n)say(`You already found this one: the ${NM[n]}, ${n*F0()} Hz.`);
   else if(a>.42)say('It is growing! Go slowly.');
   else if(s.guess==null)say('It only quivers here. Keep sliding.');
-  else say(f<this.goal()*F0?'It only quivers here. Try faster.':'It only quivers here. Try slower.')},
+  else say(f<this.goal()*F0()?'It only quivers here. Try faster.':'It only quivers here. Try slower.')},
  drop(){const s=this.s,n=near1(s.f);if(s.ph==='hunt'&&s.on&&n&&!s.found.includes(n)){clearTimeout(this.hold);this.lock(n)}},
  lock(n){const s=this.s,g=this.goal();if(s.ph!=='hunt'||s.found.includes(n))return;if(g&&n!==g)return say(`That wave has ${n} loops, so it is the ${NM[n]}. The ${NM[g]} is a little slower.`);
-  clearTimeout(this.hold);clearTimeout(HUM.tm);s.ph='tap';s.n=n;s.f=n*F0;s.tap=[];s.miss=0;s.on=1;HUM.to(s.f,1);HUM.tm=setTimeout(()=>HUM.off(.45),1500);this.ui();
+  clearTimeout(this.hold);clearTimeout(HUM.tm);s.ph='tap';s.n=n;s.f=n*F0();s.tap=[];s.miss=0;s.on=1;HUM.to(s.f,1);HUM.tm=setTimeout(()=>HUM.off(.45),1500);this.ui();
   const e=s.guess==null?null:Math.abs(s.guess-s.f);say(`${e==null?'A standing wave!':e<=TOL?`You predicted it: ${s.f} Hz!`:`There it is: ${s.f} Hz.`} Tap every spot on the string that never moves.`,true)},
  /* ---- tapping the nodes ---- */
  tap(x,y,g){const s=this.s;if(s.ph!=='tap'||y>g.Y(0)+62)return;const n=s.n,u=(x-g.X(0))/(g.X(L0)-g.X(0)),k=Math.round(u*n);
   if(k<0||k>n||Math.abs(u-k/n)>.065){s.miss++;return say(s.miss>1?'That spot moves. Nodes stay still. The two ends count too.':'That spot moves. Nodes stay still.',false)}
   if(!s.tap.includes(k))s.tap.push(k);const c=s.tap.length;if(c<=n)return say(`Yes, a node: it stays still. ${c} of ${n+1} found.`,true);
-  s.found.push(n);s.ph='done';HUM.off();one(n);s.fresh=n;this.ui();s.fresh=0;
+  s.found.push(n);s.ph='done';HUM.off();ring(n);s.fresh=n;this.ui();s.fresh=0;
   this.doneSay(n)},
- doneSay(n){say(n===1?'1 loop. This is the fundamental, 440 Hz: the note you hear.':`${n} loops: the ${NM[n]} harmonic. ${n} × 440 = ${n*F0} Hz.`,true)},
+ doneSay(n){say(n===1?`1 loop. This is the fundamental, the main note you hear: ${EASY} Hz.`:`${n} loops: the ${NM[n]} harmonic. ${n} × ${EASY} = ${n*EASY} Hz.`,true)},
  /* ---- predicting ---- */
- next(){const s=this.s,c=s.found.length;s.tap=[];s.guess=null;s.moved=0;kill();if(c===4){s.ph='end';s.on=1;this.ui();return this.endSay()}s.ph=c<2?'hunt':'guess';if(c>1)s.on=0;this.ui();this.ask()},
+ next(){const s=this.s,c=s.found.length;s.tap=[];s.guess=null;s.moved=0;kill();if(c===4){s.ph='end';s.f=4*REAL;s.on=1;s.fresh=9;this.ui();s.fresh=0;return this.endSay()}s.ph=c<2?'hunt':'guess';if(c>1)s.on=0;this.ui();this.ask()},
  ask(){const s=this.s,c=s.found.length;if(s.ph==='tap')return say('Tap every spot on the string that never moves.');if(s.ph==='done')return this.doneSay(s.n);
-  say(s.ph==='guess'?c===2?'The 1st is at 440 Hz and the 2nd is at 880 Hz. Where will the 3rd be? Slide to your guess.':'You have 440, 880 and 1320 Hz. Where will the 4th be? Slide to your guess.':c>1?`The ${NM[c+1]} is still out there. Keep sliding.`:c?`There is another one ${s.found[0]===1?'above':'below'} ${s.found[0]*F0} Hz. Can you find it?`:'Slide to shake the string. Find a frequency that makes it swing big.')},
- test(){const s=this.s,g=this.goal()*F0,e=s.f-g;s.guess=s.f;s.ph='hunt';s.on=1;const n=near1(s.f);this.ui();
+  say(s.ph==='guess'?c===2?'The 1st is at 400 Hz and the 2nd is at 800 Hz. Where will the 3rd be? Slide to your guess.':'You have 400, 800 and 1200 Hz. Where will the 4th be? Slide to your guess.':c>1?`The ${NM[c+1]} is still out there. Keep sliding.`:c?`There is another one ${s.found[0]===1?'above':'below'} ${s.found[0]*F0()} Hz. Can you find it?`:'Slide to shake the string. Find a frequency that makes it swing big.')},
+ test(){const s=this.s,g=this.goal()*F0(),e=s.f-g;s.guess=s.f;s.ph='hunt';s.on=1;const n=near1(s.f);this.ui();
   if(n===this.goal())return this.lock(n);HUM.to(s.f,size(s.f));clearTimeout(HUM.tm);HUM.tm=setTimeout(()=>HUM.off(.3),2200);say(n?`At ${s.f} Hz you get the ${NM[n]} again. Try ${e<0?'faster':'slower'}.`:`${Math.abs(e)<=90?'Close!':'Good try.'} At ${s.f} Hz it only quivers. Slide a little ${e<0?'faster':'slower'}.`)},
- endSay(){say('Every harmonic is a multiple of the first: 1, 2, 3 and 4 times 440 Hz.',true)},
- all(){const s=this.s;HUM.off();[1,2,3,4].forEach(n=>later(()=>{s.f=n*F0;this.label();$('fr').value=s.f;one(n);say(`${n} × 440 = ${n*F0} Hz`,true);document.querySelectorAll('#lad>div').forEach((d,i)=>d.classList.toggle('now',i===n-1))},(n-1)*1100));later(()=>{document.querySelectorAll('#lad>div').forEach(d=>d.classList.remove('now'));this.endSay()},4600)},
+ endSay(){say('Every harmonic is a multiple of the first. We used 400 Hz for easy numbers. The actual frequencies are 440, 880, 1320 and 1760 Hz.',true)},
+ all(){const s=this.s;HUM.off();[1,2,3,4].forEach(n=>later(()=>{s.f=n*F0();this.label();$('fr').value=s.f;ring(n);this.mark(n)},(n-1)*1100));later(()=>this.mark(0),4600)},
+ mark(n){document.querySelectorAll('#lad>div').forEach((d,i)=>d.classList.toggle('now',i===n-1))},
  /* ---- what is on the page ---- */
  label(){const s=this.s;$('hz').innerHTML=`${s.ph==='guess'&&!s.moved?'?':s.f} Hz<small>${s.ph==='guess'?'your guess':'shaking frequency'}</small>`},
  ui(){const s=this.s,lk=s.ph==='tap'||s.ph==='done';$('fr').value=s.f;$('rl').classList.toggle('off',lk);$('hzr').classList.toggle('off',lk);$('fr').disabled=lk;this.label();
-  const fl=[...s.found,...(s.ph==='tap'?[s.n]:[])].map(n=>`<i style="--p:${n*F0/2000};--h:${HC[n-1]}">${n*F0}</i>`).join('')+(s.guess!=null&&s.ph!=='guess'?`<i class="gs" style="--p:${s.guess/2000}">guess</i>`:'')+(this.max()<2000?'<span class="cov"></span>':'');$('fl').innerHTML=fl;$('rl').classList.toggle('gu',s.guess!=null&&s.ph!=='guess');
-  $('lad').innerHTML=[1,2,3,4].map(n=>s.found.includes(n)?`<div class="${s.fresh===n?'new':''}" style="--h:${HC[n-1]}">${Array.from({length:n},(_,k)=>`<b style="--k:${n-1-k}">440</b>`).join('')}<span>${n} × 440<br>${n*F0} Hz</span></div>`:`<div><b class="q">?</b><span>${NM[n]}</span></div>`).join('');this.acts()},
+  const fl=[...s.found,...(s.ph==='tap'?[s.n]:[])].map(n=>`<i style="--p:${n*F0()/2000};--h:${HC[n-1]}">${n*F0()}</i>`).join('')+(s.guess!=null&&s.ph!=='guess'?`<i class="gs" style="--p:${s.guess/2000}">guess</i>`:'')+(this.max()<2000?'<span class="cov"></span>':'');$('fl').innerHTML=fl;$('rl').classList.toggle('gu',s.guess!=null&&s.ph!=='guess');
+  $('lad').innerHTML=[1,2,3,4].map(n=>s.found.includes(n)?`<div class="${s.fresh===n||s.fresh===9?'new':''}" style="--h:${HC[n-1]}">${Array.from({length:n},(_,k)=>`<b style="--k:${n-1-k}">${F0()}</b>`).join('')}<span>${n} × ${F0()}<br>${n*F0()} Hz</span></div>`:`<div><b class="q">?</b><span>${NM[n]}</span></div>`).join('');this.acts()},
  acts(){const s=this.s,c=s.found.length,d=$('do');
-  if(s.ph==='done'){d.innerHTML=`<button class="go" id="nx">${c===4?'See the pattern':c===1?'Find another one':`Predict the ${NM[c+1]}`}</button>`;$('nx').onclick=()=>this.next()}
+  if(s.ph==='done'){d.innerHTML=`<button class="go" id="nx">${c===4?'See the real numbers':c===1?'Find another one':`Predict the ${NM[c+1]}`}</button>`;$('nx').onclick=()=>this.next()}
   else if(s.ph==='guess'){if(!$('ts')){d.innerHTML='<button class="go" id="ts">Test my guess</button>';$('ts').onclick=()=>this.test()}$('ts').disabled=!s.moved}
   else if(s.ph==='end'){d.innerHTML='<button id="ha">Hear all four</button><button class="go" id="nx">Next: mix them</button>';$('ha').onclick=()=>{timers.forEach(clearTimeout);timers=[];this.all()};$('nx').onclick=()=>{p().tab=1;show()}}
   else d.innerHTML=''},
  leave(){HUM.off();clearTimeout(this.hold)},
  /* ---- drawing: the string really swings n times as often for the nth harmonic, all slowed down the same ---- */
- draw(c,g,now){const s=this.s,t=now/1000,dt=Math.min(.05,Math.max(0,t-(this.T||t)));this.T=t;const a=g.X(0),b=g.X(L0),yf=u=>g.Y(yAt(2,u*L0)),A=TALL?Math.min(95,g.s*6.5):Math.min(62,g.s*4),r=s.f/F0,lk=s.ph==='tap'||s.ph==='done',n=lk?s.n:0,k=calm?1:1-Math.exp(-dt/.09);
+ draw(c,g,now){const s=this.s,t=now/1000,dt=Math.min(.05,Math.max(0,t-(this.T||t)));this.T=t;const a=g.X(0),b=g.X(L0),yf=u=>g.Y(yAt(2,u*L0)),A=TALL?Math.min(95,g.s*6.5):Math.min(62,g.s*4),r=s.f/F0(),lk=s.ph==='tap'||s.ph==='done',n=lk?s.n:0,k=calm?1:1-Math.exp(-dt/.09);
   if(!calm)this.phi+=dt*TAU2*.5*r;let sz=0;for(let j=0;j<5;j++){const q=j+1-r,d=q*q+GA*GA,on=s.on||lk?1:0;this.re[j]+=(on*GA*q/d-this.re[j])*k;this.im[j]+=(-on*GA*GA/d-this.im[j])*k;sz=Math.max(sz,Math.hypot(this.re[j],this.im[j]))}
   const co=Math.cos(calm?-1.57:this.phi),si=Math.sin(calm?-1.57:this.phi),y=(u,C,S)=>{let v=0;for(let j=0;j<5;j++)v+=(this.re[j]*C-this.im[j]*S)*Math.sin((j+1)*Math.PI*u);return v*A},line=(C,S,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.beginPath();for(let i=0;i<=140;i++){const u=i/140;c.lineTo(a+u*(b-a),yf(u)-y(u,C,S))}c.stroke()};
   const m=sz>.6?Math.round(r):0;if(sz>.5)for(const h of[1,.66,.33,-.33,-.66,-1])line(0,h,`rgba(255,255,255,${.5*clamp((sz-.5)*3,0,1)})`,1.3);line(co,si,m&&m<5?HC[m-1]:'#fff',sz>.6?4.5:3.5);
